@@ -9,21 +9,18 @@ const Stack = createNativeStackNavigator<DonationsStackParamList>();
 
 const DonationsNavigator: React.FC = () => {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen 
         name="DonationsList" 
         component={DonationsListScreen}
-        options={{ title: 'Donations' }}
       />
       <Stack.Screen 
         name="DonationDetails" 
         component={DonationDetailsScreen}
-        options={{ title: 'Donation Details' }}
       />
       <Stack.Screen 
         name="CreateDonation" 
         component={CreateDonationScreen}
-        options={{ title: 'Create Donation' }}
       />
     </Stack.Navigator>
   );

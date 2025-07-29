@@ -8,16 +8,14 @@ const Stack = createNativeStackNavigator<ProfileStackParamList>();
 
 const ProfileNavigator: React.FC = () => {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen 
         name="Profile" 
         component={ProfileScreen}
-        options={{ title: 'Profile' }}
       />
       <Stack.Screen 
         name="Settings" 
         component={SettingsScreen}
-        options={{ title: 'Settings' }}
       />
     </Stack.Navigator>
   );

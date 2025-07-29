@@ -7,11 +7,10 @@ const Stack = createNativeStackNavigator<ScheduleStackParamList>();
 
 const ScheduleNavigator: React.FC = () => {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen 
         name="ScheduleOverview" 
         component={ScheduleOverviewScreen}
-        options={{ title: 'Schedule' }}
       />
     </Stack.Navigator>
   );
