@@ -290,6 +290,7 @@ export type DonationsStackParamList = {
 
 export type ScheduleStackParamList = {
   ScheduleOverview: undefined;
+  ScheduleDetails: { sectionKey: string; sectionTitle: string; sectionIcon: string };
   PickupDetails: { pickupId: string };
   PickupWorkflow: { pickupId: string; step: string };
 };
