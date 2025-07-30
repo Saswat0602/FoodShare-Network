@@ -6,14 +6,13 @@ import DonationItem from '../../components/donations/DonationItem';
 import Card from '../../components/common/Card';
 import Header from '../../components/common/Header';
 import { FlashList } from '@shopify/flash-list';
-import styles from './DonationsListScreenStyles';
 
 const DonationsListScreen: React.FC<any> = ({ navigation }) => {
   const { theme } = useTheme();
   const { donations } = useDonations();
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background, flex: 1 }]}>
+    <View style={{ backgroundColor: theme.colors.background, flex: 1 }}>
       <Header 
         title="Donations"
         rightIcon="plus"
@@ -30,7 +29,7 @@ const DonationsListScreen: React.FC<any> = ({ navigation }) => {
             showActions={true}
           />
         )}
-        ListEmptyComponent={<Card><Text style={styles.empty}>No donations available.</Text></Card>}
+        ListEmptyComponent={<Card><Text style={{ color: '#aaa', fontStyle: 'italic', textAlign: 'center' }}>No donations available.</Text></Card>}
         contentContainerStyle={{ paddingBottom: 16, paddingHorizontal: 16 }}
         estimatedItemSize={80}
       />

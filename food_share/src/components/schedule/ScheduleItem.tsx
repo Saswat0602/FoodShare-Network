@@ -2,7 +2,10 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTheme } from '../../contexts/ThemeContext';
-import styles from './ScheduleItemStyles';
+import Card from '../common/Card';
+import StatusBadge from '../common/StatusBadge';
+import ListItem from '../common/ListItem';
+import IconContainer from '../common/IconContainer';
 
 interface ScheduleItemProps {
   item: {
@@ -65,137 +68,166 @@ const ScheduleItem: React.FC<ScheduleItemProps> = ({
 
   if (variant === 'compact') {
     return (
-      <TouchableOpacity
-        style={[styles.compactCard, { backgroundColor: theme.colors.card }]}
+      <ListItem
+        title={item.title}
+        subtitle={`${item.location} • ${formatDate(item.date)}`}
+        leftIcon={getStatusIcon(item.status)}
         onPress={onPress}
-        activeOpacity={0.8}
-      >
-        <View style={styles.compactHeader}>
-          <View style={[styles.compactIcon, { backgroundColor: statusColor + '15' }]}>
-            <MaterialCommunityIcons
-              name={getStatusIcon(item.status)}
-              size={18}
-              color={statusColor}
-            />
-          </View>
-          <View style={styles.compactContent}>
-            <Text style={[styles.compactTitle, { color: theme.colors.textPrimary }]}>
-              {item.title}
-            </Text>
-            <Text style={[styles.compactSubtitle, { color: theme.colors.textSecondary }]}>
-              {item.location} • {formatDate(item.date)}
-            </Text>
-          </View>
-          <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
-        </View>
-      </TouchableOpacity>
+        style={{ 
+          backgroundColor: theme.colors.card,
+          marginVertical: 4,
+          borderRadius: 12,
+          padding: 12,
+        }}
+      />
     );
   }
 
   return (
-    <View style={[styles.detailedCard, { backgroundColor: theme.colors.surface }]}>
-      <View style={styles.detailedHeader}>
-        <View style={[styles.priorityIndicator, { backgroundColor: statusColor }]} />
-        <View style={[styles.detailedIcon, { backgroundColor: statusColor + '15' }]}>
-          <MaterialCommunityIcons
-            name={getStatusIcon(item.status)}
-            size={26}
-            color={statusColor}
-          />
-        </View>
-        <View style={styles.detailedInfo}>
-          <Text style={[styles.detailedTitle, { color: theme.colors.textPrimary }]}>
+    <Card elevation={1} style={{ 
+      marginVertical: 8, 
+      borderWidth: 1, 
+      borderColor: theme.colors.textHint + '20',
+      backgroundColor: theme.colors.surface 
+    }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
+        <View style={{ width: 4, height: 40, borderRadius: 2, backgroundColor: statusColor, marginRight: 12 }} />
+        <IconContainer 
+          name={getStatusIcon(item.status)} 
+          size={26} 
+          color={statusColor} 
+          backgroundColor={statusColor + '15'}
+          containerStyle={{ marginRight: 12 }}
+        />
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 20, fontWeight: '700', color: theme.colors.textPrimary, marginBottom: 4 }}>
             {item.title}
           </Text>
-          <Text style={[styles.detailedDescription, { color: theme.colors.textSecondary }]}>
+          <Text style={{ fontSize: 14, lineHeight: 20, color: theme.colors.textSecondary }}>
             {item.description}
           </Text>
         </View>
-        <View style={[styles.statusBadge, { backgroundColor: statusColor + '20' }]}>
-          <Text style={[styles.statusText, { color: statusColor }]}>
-            {item.status.replace('_', ' ').toUpperCase()}
-          </Text>
-        </View>
+        <StatusBadge status={item.status.replace('_', ' ')} size="medium" />
       </View>
 
-      <View style={styles.detailedDetails}>
-        <View style={[styles.detailRow, { backgroundColor: statusColor + '08' }]}>
-          <View style={[styles.detailIconContainer, { backgroundColor: statusColor + '15' }]}>
-            <MaterialCommunityIcons name="map-marker" size={16} color={statusColor} />
-          </View>
-          <Text style={[styles.detailText, { color: theme.colors.textPrimary }]}>
-            {item.location}
-          </Text>
-        </View>
-        <View style={[styles.detailRow, { backgroundColor: statusColor + '08' }]}>
-          <View style={[styles.detailIconContainer, { backgroundColor: statusColor + '15' }]}>
-            <MaterialCommunityIcons name="clock-outline" size={16} color={statusColor} />
-          </View>
-          <Text style={[styles.detailText, { color: theme.colors.textPrimary }]}>
-            {formatDate(item.date)}
-          </Text>
-        </View>
+      <View style={{ gap: 8, marginBottom: 16 }}>
+        <ListItem 
+          title={item.location}
+          leftIcon="map-marker"
+          style={{ 
+            backgroundColor: statusColor + '15', 
+            padding: 12, 
+            borderRadius: 8,
+            borderWidth: 1,
+            borderColor: statusColor + '20',
+            marginBottom: 4
+          }}
+        />
+        <ListItem 
+          title={formatDate(item.date)}
+          leftIcon="clock-outline"
+          style={{ 
+            backgroundColor: statusColor + '15', 
+            padding: 12, 
+            borderRadius: 8,
+            borderWidth: 1,
+            borderColor: statusColor + '20',
+            marginBottom: 4
+          }}
+        />
         {item.donor && (
-          <View style={[styles.detailRow, { backgroundColor: statusColor + '08' }]}>
-            <View style={[styles.detailIconContainer, { backgroundColor: statusColor + '15' }]}>
-              <MaterialCommunityIcons name="account" size={16} color={statusColor} />
-            </View>
-            <Text style={[styles.detailText, { color: theme.colors.textPrimary }]}>
-              Donor: {item.donor}
-            </Text>
-          </View>
+          <ListItem 
+            title={`Donor: ${item.donor}`}
+            leftIcon="account"
+            style={{ 
+              backgroundColor: statusColor + '15', 
+              padding: 12, 
+              borderRadius: 8,
+              borderWidth: 1,
+              borderColor: statusColor + '20',
+              marginBottom: 4
+            }}
+          />
         )}
         {item.charity && (
-          <View style={[styles.detailRow, { backgroundColor: statusColor + '08' }]}>
-            <View style={[styles.detailIconContainer, { backgroundColor: statusColor + '15' }]}>
-              <MaterialCommunityIcons name="home" size={16} color={statusColor} />
-            </View>
-            <Text style={[styles.detailText, { color: theme.colors.textPrimary }]}>
-              Charity: {item.charity}
-            </Text>
-          </View>
+          <ListItem 
+            title={`Charity: ${item.charity}`}
+            leftIcon="home"
+            style={{ 
+              backgroundColor: statusColor + '15', 
+              padding: 12, 
+              borderRadius: 8,
+              borderWidth: 1,
+              borderColor: statusColor + '20',
+              marginBottom: 4
+            }}
+          />
         )}
         {item.volunteer && (
-          <View style={[styles.detailRow, { backgroundColor: statusColor + '08' }]}>
-            <View style={[styles.detailIconContainer, { backgroundColor: statusColor + '15' }]}>
-              <MaterialCommunityIcons name="truck" size={16} color={statusColor} />
-            </View>
-            <Text style={[styles.detailText, { color: theme.colors.textPrimary }]}>
-              Volunteer: {item.volunteer}
-            </Text>
-          </View>
+          <ListItem 
+            title={`Volunteer: ${item.volunteer}`}
+            leftIcon="truck"
+            style={{ 
+              backgroundColor: statusColor + '15', 
+              padding: 12, 
+              borderRadius: 8,
+              borderWidth: 1,
+              borderColor: statusColor + '20',
+              marginBottom: 4
+            }}
+          />
         )}
         {item.quantity && item.unit && item.category && (
-          <View style={[styles.detailRow, { backgroundColor: statusColor + '08' }]}>
-            <View style={[styles.detailIconContainer, { backgroundColor: statusColor + '15' }]}>
-              <MaterialCommunityIcons name="scale" size={16} color={statusColor} />
-            </View>
-            <Text style={[styles.detailText, { color: theme.colors.textPrimary }]}>
-              {item.quantity} {item.unit} • {item.category}
-            </Text>
-          </View>
+          <ListItem 
+            title={`${item.quantity} ${item.unit} • ${item.category}`}
+            leftIcon="scale"
+            style={{ 
+              backgroundColor: statusColor + '15', 
+              padding: 12, 
+              borderRadius: 8,
+              borderWidth: 1,
+              borderColor: statusColor + '20',
+              marginBottom: 4
+            }}
+          />
         )}
       </View>
 
       {showMetaInfo && (
-        <View style={styles.metaInfo}>
-          <View style={styles.metaItem}>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ 
+            flexDirection: 'row', 
+            alignItems: 'center', 
+            paddingHorizontal: 8, 
+            paddingVertical: 4, 
+            borderRadius: 12, 
+            backgroundColor: statusColor + '08',
+            flex: 1
+          }}>
             <MaterialCommunityIcons name="calendar" size={14} color={statusColor} />
-            <Text style={[styles.metaText, { color: statusColor }]}>
+            <Text style={{ fontSize: 12, fontWeight: '500', color: statusColor, marginLeft: 4 }}>
               {item.status}
             </Text>
           </View>
           {item.category && (
-            <View style={styles.metaItem}>
+            <View style={{ 
+              flexDirection: 'row', 
+              alignItems: 'center', 
+              paddingHorizontal: 8, 
+              paddingVertical: 4, 
+              borderRadius: 12, 
+              backgroundColor: statusColor + '08',
+              flex: 1
+            }}>
               <MaterialCommunityIcons name="package-variant" size={14} color={statusColor} />
-              <Text style={[styles.metaText, { color: statusColor }]}>
+              <Text style={{ fontSize: 12, fontWeight: '500', color: statusColor, marginLeft: 4 }}>
                 {item.category}
               </Text>
             </View>
           )}
         </View>
       )}
-    </View>
+    </Card>
   );
 };
 

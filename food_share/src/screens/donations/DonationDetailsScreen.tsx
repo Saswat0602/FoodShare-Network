@@ -5,7 +5,6 @@ import { useDonations } from '../../hooks/useDonations';
 import DonationItem from '../../components/donations/DonationItem';
 import Header from '../../components/common/Header';
 import { Donation } from '../../types';
-import styles from './DonationDetailsScreenStyles';
 
 const DonationDetailsScreen: React.FC<any> = ({ route, navigation }) => {
   const { theme } = useTheme();
@@ -15,7 +14,7 @@ const DonationDetailsScreen: React.FC<any> = ({ route, navigation }) => {
 
   if (!donation) {
     return (
-      <View style={[styles.container, { backgroundColor: theme.colors.background, justifyContent: 'center', alignItems: 'center', flex: 1 }]}>  
+      <View style={{ backgroundColor: theme.colors.background, justifyContent: 'center', alignItems: 'center', flex: 1 }}>  
         <Header 
           title="Donation Details"
           showBackButton
@@ -27,13 +26,13 @@ const DonationDetailsScreen: React.FC<any> = ({ route, navigation }) => {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background, flex: 1 }]}>  
+    <View style={{ backgroundColor: theme.colors.background, flex: 1 }}>  
       <Header 
         title="Donation Details"
         showBackButton
         onBackPress={() => navigation.goBack()}
       />
-      <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
         <DonationItem
           donation={{
             id: donation.id,
