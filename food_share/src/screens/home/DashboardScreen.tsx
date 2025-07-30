@@ -1,9 +1,9 @@
 import React from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
   Dimensions,
   StatusBar,
   FlatList
@@ -84,7 +84,7 @@ const DashboardScreen: React.FC = () => {
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <StatusBar barStyle="dark-content" backgroundColor={theme.colors.background} />
-      
+
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
         <View style={styles.headerContent}>
@@ -96,7 +96,7 @@ const DashboardScreen: React.FC = () => {
               {user.fullName}
             </Text>
           </View>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[styles.profileButton, { backgroundColor: theme.colors.primary }]}
             onPress={() => navigation.navigate('Profile' as never)}
           >
@@ -158,7 +158,7 @@ const DashboardScreen: React.FC = () => {
             </Text>
           </TouchableOpacity>
         </View>
-        <View style={[styles.activityContainer, { backgroundColor: theme.colors.surface, minHeight: 420, maxHeight: height * 0.6, paddingHorizontal: 8, paddingVertical: 8 }]}> 
+        <View style={[styles.activityContainer, { backgroundColor: theme.colors.surface, minHeight: 420, maxHeight: height * 0.6, paddingHorizontal: 8, paddingVertical: 8 }]}>
           <FlashList
             data={recentActivity}
             renderItem={({ item, index }) => (
@@ -166,19 +166,19 @@ const DashboardScreen: React.FC = () => {
                 styles.activityItem,
                 index < recentActivity.length - 1 && { borderBottomWidth: 1, borderBottomColor: '#F0F0F0' }
               ]}>
-                <View style={[styles.activityIcon, { backgroundColor: getStatusColor(item.status) + '15' }]}> 
+                <View style={[styles.activityIcon, { backgroundColor: getStatusColor(item.status) + '15' }]}>
                   <Icon name={getStatusIcon(item.status)} size={24} color={getStatusColor(item.status)} />
                 </View>
                 <View style={styles.activityContent}>
-                  <Text style={[styles.activityTitle, { color: theme.colors.textPrimary }]}> 
+                  <Text style={[styles.activityTitle, { color: theme.colors.textPrimary }]}>
                     {item.title}
                   </Text>
-                  <Text style={[styles.activityTime, { color: theme.colors.textSecondary }]}> 
+                  <Text style={[styles.activityTime, { color: theme.colors.textSecondary }]}>
                     {item.time}
                   </Text>
                 </View>
-                <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '15' }]}> 
-                  <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}> 
+                <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '15' }]}>
+                  <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>
                     {item.status.replace('_', ' ')}
                   </Text>
                 </View>
@@ -371,4 +371,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default DashboardScreen; 
+export default DashboardScreen;

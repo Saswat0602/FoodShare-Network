@@ -1,0 +1,361 @@
+import React from 'react';
+import { View, TouchableOpacity, Text, Alert, ScrollView, Image } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { useTheme } from '../../contexts/ThemeContext';
+import { useProfile } from '../../hooks/useProfile';
+import { useDispatch } from 'react-redux';
+import { logoutUser } from '../../redux/slices/authSlice';
+import { AppDispatch } from '../../redux/store';
+import Header from '../../components/common/Header';
+import ProfileHeader from '../../components/profile/ProfileHeader';
+import ProfileStats from '../../components/profile/ProfileStats';
+import ProfileInfoSection from '../../components/profile/ProfileInfoSection';
+import styles from './ProfileScreenStyles';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import Feather from 'react-native-vector-icons/Feather';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import ProfileEditModal from '../../components/profile/ProfileEditModal';
+import { dummyUsers } from '../../data/users';
+
+const ProfileScreen: React.FC<any> = ({ navigation }) => {
+  const { theme } = useTheme();
+  const dispatch = useDispatch<AppDispatch>();
+  const [user, setUser] = React.useState(dummyUsers[0]);
+  const [editModalVisible, setEditModalVisible] = React.useState(false);
+
+  const handleLogout = () => {
+    Alert.alert(
+      'Logout',
+      'Are you sure you want to logout?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Logout',
+          style: 'destructive',
+          onPress: () => {
+            dispatch(logoutUser());
+          },
+        },
+      ]
+    );
+  };
+
+  // Profile completeness calculation
+  const completeness = Math.round(([
+    user.fullName,
+    user.email,
+    user.phone,
+    user.address?.street,
+    user.profilePhoto,
+    user.organizationName,
+  ].filter(Boolean).length / 6) * 100);
+
+  // Get user initials
+  const getInitials = (name: string) => {
+    if (!name) return 'U';
+    const names = name.split(' ');
+    if (names.length === 1) return names[0].charAt(0).toUpperCase();
+    return (names[0].charAt(0) + names[names.length - 1].charAt(0)).toUpperCase();
+  };
+
+  // Professional badges/achievements
+  const badges = [
+    { icon: 'trophy', label: 'Top Contributor', color: '#FFD700' },
+    { icon: 'shield-checkmark', label: 'Verified Member', color: '#4CAF50' },
+    { icon: 'heart', label: 'Community Hero', color: '#E91E63' },
+    { icon: 'star', label: 'Excellence Award', color: '#FF9800' },
+  ];
+
+  // Recent activity with better formatting
+  const recentActivity = [
+    {
+      icon: 'gift-outline',
+      label: 'Donated 15 meals to local shelter',
+      date: '2 hours ago',
+      status: 'completed'
+    },
+    {
+      icon: 'car-outline',
+      label: 'Food pickup completed successfully',
+      date: 'Yesterday',
+      status: 'completed'
+    },
+    {
+      icon: 'people-outline',
+      label: 'Joined community event',
+      date: '3 days ago',
+      status: 'active'
+    },
+  ];
+
+  // Quick action items
+  const quickActions = [
+    { icon: 'create-outline', label: 'Edit Profile', action: () => setEditModalVisible(true), color: theme.colors.primary },
+    { icon: 'lock-closed-outline', label: 'Security', action: () => navigation.navigate('ChangePassword'), color: '#6366f1' },
+    { icon: 'pulse-outline', label: 'Activity', action: () => navigation.navigate('Activity'), color: '#10b981' },
+    { icon: 'settings-outline', label: 'Settings', action: () => navigation.navigate('Settings'), color: '#f59e0b' },
+  ];
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'completed': return '#10b981';
+      case 'active': return '#3b82f6';
+      default: return '#6b7280';
+    }
+  };
+
+  return (
+    <ScrollView
+      style={[styles.container, { backgroundColor: theme.colors.background }]}
+      contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
+    >
+      <ProfileEditModal
+        visible={editModalVisible}
+        onClose={() => setEditModalVisible(false)}
+        user={user}
+        onSave={data => setUser(prev => {
+          const mergedNotifications = {
+            push: data.preferences?.notifications?.push ?? prev.preferences?.notifications?.push ?? false,
+            email: data.preferences?.notifications?.email ?? prev.preferences?.notifications?.email ?? false,
+            sms: data.preferences?.notifications?.sms ?? prev.preferences?.notifications?.sms ?? false,
+            newDonations: data.preferences?.notifications?.newDonations ?? prev.preferences?.notifications?.newDonations ?? false,
+            pickupUpdates: data.preferences?.notifications?.pickupUpdates ?? prev.preferences?.notifications?.pickupUpdates ?? false,
+            ratings: data.preferences?.notifications?.ratings ?? prev.preferences?.notifications?.ratings ?? false,
+          };
+          const mergedServiceRadius = data.preferences?.serviceRadius ?? prev.preferences?.serviceRadius ?? 10;
+          const mergedFoodCategories = data.preferences?.foodCategories ?? prev.preferences?.foodCategories ?? [];
+          return {
+            ...prev,
+            ...data,
+            preferences: {
+              ...prev.preferences,
+              ...data.preferences,
+              notifications: mergedNotifications,
+              serviceRadius: mergedServiceRadius,
+              foodCategories: mergedFoodCategories,
+            },
+          };
+        })}
+      />
+
+      {/* Header with Gradient Background */}
+      <LinearGradient
+        colors={[theme.colors.primary, theme.colors.primary + 'CC', theme.colors.primary + '88']}
+        style={styles.headerGradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+      >
+        <View style={styles.headerContent}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}
+          >
+            <Ionicons name="chevron-back" size={24} color="#fff" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Profile</Text>
+          <TouchableOpacity
+            style={styles.moreButton}
+            onPress={() => navigation.navigate('Settings')}
+          >
+            <Ionicons name="ellipsis-horizontal" size={24} color="#fff" />
+          </TouchableOpacity>
+        </View>
+      </LinearGradient>
+
+      {/* Profile Header Card */}
+      <View style={styles.profileCard}>
+        <View style={styles.avatarContainer}>
+          <View style={styles.avatarWrapper}>
+            {user.profilePhoto ? (
+              <Image source={{ uri: user.profilePhoto }} style={styles.avatar} />
+            ) : (
+              <View style={styles.avatarPlaceholder}>
+                <Text style={styles.avatarInitials}>{getInitials(user.fullName || 'User')}</Text>
+              </View>
+            )}
+            <TouchableOpacity style={styles.cameraButton}>
+              <Ionicons name="camera" size={16} color="#fff" />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.userInfo}>
+          <Text style={styles.userName}>{user.fullName || 'User Name'}</Text>
+          <Text style={styles.userRole}>{user.organizationName || 'Organization'}</Text>
+          <View style={styles.verificationBadge}>
+            <Ionicons name="shield-checkmark" size={16} color="#4CAF50" />
+            <Text style={styles.verificationText}>Verified Member</Text>
+          </View>
+          
+          {/* Profile Completeness Indicator - Moved below verified badge */}
+          <View style={styles.completenessContainer}>
+            <View style={styles.completenessProgress}>
+              <View style={[styles.completenessFill, { width: `${completeness}%` }]} />
+            </View>
+            <Text style={styles.completenessText}>{completeness}% Complete</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Stats Cards */}
+      <View style={styles.statsContainer}>
+        <View style={styles.statCard}>
+          <LinearGradient
+            colors={['#FFD700', '#FFA000']}
+            style={styles.statGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+          >
+            <Ionicons name="star" size={24} color="#fff" />
+          </LinearGradient>
+          <Text style={styles.statValue}>{user.rating?.toFixed(1) || '4.8'}</Text>
+          <Text style={styles.statLabel}>Rating</Text>
+        </View>
+        <View style={styles.statCard}>
+          <LinearGradient
+            colors={['#3b82f6', '#1d4ed8']}
+            style={styles.statGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+          >
+            <Ionicons name="chatbubble-ellipses" size={24} color="#fff" />
+          </LinearGradient>
+          <Text style={styles.statValue}>{user.reviewCount || '127'}</Text>
+          <Text style={styles.statLabel}>Reviews</Text>
+        </View>
+        <View style={styles.statCard}>
+          <LinearGradient
+            colors={['#10b981', '#059669']}
+            style={styles.statGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+          >
+            <Ionicons name="calendar" size={24} color="#fff" />
+          </LinearGradient>
+          <Text style={styles.statValue}>
+            {user.createdAt ? new Date(user.createdAt).getFullYear() : '2024'}
+          </Text>
+          <Text style={styles.statLabel}>Joined</Text>
+        </View>
+      </View>
+
+      {/* Quick Actions */}
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>Quick Actions</Text>
+        <View style={styles.actionsGrid}>
+          {quickActions.map((action, index) => (
+            <TouchableOpacity
+              key={index}
+              style={styles.actionItem}
+              onPress={action.action}
+              activeOpacity={0.7}
+            >
+              <View style={[styles.actionIcon, { backgroundColor: action.color + '20' }]}>
+                <Ionicons name={action.icon} size={20} color={action.color} />
+              </View>
+              <Text style={styles.actionLabel}>{action.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+
+      {/* Contact Information */}
+      <View style={styles.card}>
+        <View style={styles.sectionHeader}>
+          <Ionicons name="person-circle-outline" size={20} color={theme.colors.primary} />
+          <Text style={styles.sectionTitle}>Contact Information</Text>
+        </View>
+        <View style={styles.infoList}>
+          <View style={styles.infoItem}>
+            <Ionicons name="call-outline" size={18} color="#6b7280" />
+            <Text style={styles.infoText}>{user.phone || '+1 (555) 123-4567'}</Text>
+          </View>
+          <View style={styles.infoItem}>
+            <Ionicons name="mail-outline" size={18} color="#6b7280" />
+            <Text style={styles.infoText}>{user.email || 'user@example.com'}</Text>
+          </View>
+          <View style={styles.infoItem}>
+            <Ionicons name="location-outline" size={18} color="#6b7280" />
+            <Text style={styles.infoText}>
+              {user.address?.street && user.address?.city
+                ? `${user.address.street}, ${user.address.city}`
+                : 'Location not provided'
+              }
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Achievements & Badges */}
+      <View style={styles.card}>
+        <View style={styles.sectionHeader}>
+          <Ionicons name="trophy-outline" size={20} color={theme.colors.primary} />
+          <Text style={styles.sectionTitle}>Achievements</Text>
+        </View>
+        <View style={styles.badgesGrid}>
+          {badges.map((badge, index) => (
+            <View key={index} style={styles.badgeItem}>
+              <View style={[styles.badgeIcon, { backgroundColor: badge.color + '20' }]}>
+                <Ionicons name={badge.icon} size={20} color={badge.color} />
+              </View>
+              <Text style={styles.badgeLabel}>{badge.label}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      {/* Recent Activity */}
+      <View style={styles.card}>
+        <View style={styles.sectionHeader}>
+          <Ionicons name="pulse-outline" size={20} color={theme.colors.primary} />
+          <Text style={styles.sectionTitle}>Recent Activity</Text>
+        </View>
+        <View style={styles.activityList}>
+          {recentActivity.map((item, index) => (
+            <View key={index} style={styles.activityItem}>
+              <View style={[styles.activityIcon, { backgroundColor: getStatusColor(item.status) + '20' }]}>
+                <Ionicons name={item.icon} size={18} color={getStatusColor(item.status)} />
+              </View>
+              <View style={styles.activityContent}>
+                <Text style={styles.activityLabel}>{item.label}</Text>
+                <Text style={styles.activityDate}>{item.date}</Text>
+              </View>
+              <View style={[styles.statusDot, { backgroundColor: getStatusColor(item.status) }]} />
+            </View>
+          ))}
+        </View>
+      </View>
+
+      {/* About Section */}
+      {user.bio && (
+        <View style={styles.card}>
+          <View style={styles.sectionHeader}>
+            <Ionicons name="document-text-outline" size={20} color={theme.colors.primary} />
+            <Text style={styles.sectionTitle}>About Me</Text>
+          </View>
+          <Text style={styles.aboutText}>{user.bio}</Text>
+        </View>
+      )}
+
+      {/* Logout Button */}
+      <TouchableOpacity
+        style={styles.logoutButton}
+        onPress={handleLogout}
+        activeOpacity={0.8}
+      >
+        <Ionicons name="log-out-outline" size={20} color="#ef4444" />
+        <Text style={styles.logoutText}>Sign Out</Text>
+      </TouchableOpacity>
+
+      {/* Bottom Spacing */}
+      <View style={styles.bottomSpacing} />
+    </ScrollView>
+  );
+};
+
+export default ProfileScreen;
