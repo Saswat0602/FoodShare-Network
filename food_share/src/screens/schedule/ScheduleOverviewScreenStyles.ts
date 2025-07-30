@@ -18,6 +18,27 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     paddingHorizontal: 4,
   },
+  headerSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 20,
+  },
+  titleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  headerIcon: {
+    marginRight: 12,
+  },
+  statusIndicator: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   statsTitle: {
     fontSize: 32,
     fontWeight: 'bold',
@@ -38,13 +59,21 @@ const styles = StyleSheet.create({
   statItem: {
     flex: 1,
     alignItems: 'center',
-    padding: 12,
-    borderRadius: 10,
-    elevation: 1,
+    padding: 16,
+    borderRadius: 12,
+    elevation: 2,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+  },
+  statIconContainer: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
   },
   statValue: {
     fontSize: 16,
@@ -59,6 +88,17 @@ const styles = StyleSheet.create({
   },
   cardsContainer: {
     marginBottom: 32,
+  },
+  cardsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+    paddingHorizontal: 4,
+  },
+  cardsTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginLeft: 8,
   },
   cardWrapper: {
     marginBottom: 12,
@@ -133,15 +173,40 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 8,
   },
+  actionButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   recentSection: {
     marginBottom: 16,
   },
-  recentTitle: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 18,
+  recentHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 16,
     paddingHorizontal: 4,
+  },
+  recentTitleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  recentTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginLeft: 8,
     letterSpacing: -0.3,
+  },
+  activityIndicator: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   recentItems: {
     gap: 12,
@@ -155,21 +220,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 4,
   },
-  recentItemHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  recentItemTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    marginLeft: 12,
-    flex: 1,
-  },
-  recentItemSubtitle: {
-    fontSize: 14,
-    marginLeft: 32,
-  },
+
 
 
   // Legacy styles for backward compatibility

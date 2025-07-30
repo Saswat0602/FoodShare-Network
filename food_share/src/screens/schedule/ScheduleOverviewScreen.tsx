@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Text, ScrollView, Dimensions } from 'react-native';
+import { View, TouchableOpacity, Text, ScrollView, Dimensions } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { usePickups } from '../../hooks/usePickups';
 import Header from '../../components/common/Header';
+import ScheduleItem from '../../components/schedule/ScheduleItem';
 import { dummyPickups } from '../../data/pickups';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import LinearGradient from 'react-native-linear-gradient';
@@ -145,32 +146,7 @@ const ScheduleOverviewScreen: React.FC = () => {
     });
   };
 
-  const formatDate = (date: Date) => {
-    return date.toLocaleDateString('en-US', { 
-      month: 'short', 
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'scheduled': return '#2E7D32';
-      case 'in_progress': return '#FF6F00';
-      case 'delivered': return '#4CAF50';
-      default: return theme.colors.textSecondary;
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'scheduled': return 'calendar-clock';
-      case 'in_progress': return 'truck-fast';
-      case 'delivered': return 'check-circle';
-      default: return 'help-circle';
-    }
-  };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>  
@@ -182,17 +158,34 @@ const ScheduleOverviewScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.statsContainer}>
-          <Text style={[styles.statsTitle, { color: theme.colors.textPrimary }]}>
-            Delivery Overview
-          </Text>
-          <Text style={[styles.statsSubtitle, { color: theme.colors.textSecondary }]}>
-            Track your food sharing activities
-          </Text>
+          <View style={styles.headerSection}>
+            <View style={styles.titleContainer}>
+              <MaterialCommunityIcons 
+                name="truck-delivery" 
+                size={28} 
+                color="#2E7D32" 
+                style={styles.headerIcon}
+              />
+              <View>
+                <Text style={[styles.statsTitle, { color: theme.colors.textPrimary }]}>
+                  Delivery Overview
+                </Text>
+                <Text style={[styles.statsSubtitle, { color: theme.colors.textSecondary }]}>
+                  Track your food sharing activities
+                </Text>
+              </View>
+            </View>
+            <View style={[styles.statusIndicator, { backgroundColor: '#2E7D32' }]}>
+              <MaterialCommunityIcons name="leaf" size={16} color="white" />
+            </View>
+          </View>
           
           {/* Quick Stats */}
           <View style={styles.quickStats}>
             <View style={[styles.statItem, { backgroundColor: theme.colors.surface }]}>
-              <MaterialCommunityIcons name="calendar-today" size={16} color="#2E7D32" />
+              <View style={[styles.statIconContainer, { backgroundColor: '#E8F5E8' }]}>
+                <MaterialCommunityIcons name="calendar-today" size={18} color="#2E7D32" />
+              </View>
               <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
                 {scheduledData.length}
               </Text>
@@ -201,7 +194,9 @@ const ScheduleOverviewScreen: React.FC = () => {
               </Text>
             </View>
             <View style={[styles.statItem, { backgroundColor: theme.colors.surface }]}>
-              <MaterialCommunityIcons name="calendar-week" size={16} color="#FF6F00" />
+              <View style={[styles.statIconContainer, { backgroundColor: '#FFF3E0' }]}>
+                <MaterialCommunityIcons name="calendar-week" size={18} color="#FF6F00" />
+              </View>
               <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
                 {scheduledData.length + inProgressData.length}
               </Text>
@@ -210,7 +205,9 @@ const ScheduleOverviewScreen: React.FC = () => {
               </Text>
             </View>
             <View style={[styles.statItem, { backgroundColor: theme.colors.surface }]}>
-              <MaterialCommunityIcons name="check-circle" size={16} color="#4CAF50" />
+              <View style={[styles.statIconContainer, { backgroundColor: '#E8F5E8' }]}>
+                <MaterialCommunityIcons name="check-circle" size={18} color="#4CAF50" />
+              </View>
               <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
                 {completedData.length}
               </Text>
@@ -222,6 +219,13 @@ const ScheduleOverviewScreen: React.FC = () => {
         </View>
 
         <View style={styles.cardsContainer}>
+          <View style={styles.cardsHeader}>
+            <MaterialCommunityIcons name="view-list" size={20} color="#2E7D32" />
+            <Text style={[styles.cardsTitle, { color: theme.colors.textPrimary }]}>
+              Schedule Categories
+            </Text>
+          </View>
+          
           {sectionItems.map((section, index) => (
             <TouchableOpacity
               key={section.key}
@@ -249,11 +253,13 @@ const ScheduleOverviewScreen: React.FC = () => {
                 </View>
                 
                 <View style={styles.cardFooter}>
-                  <MaterialCommunityIcons
-                    name="chevron-right"
-                    size={20}
-                    color={theme.colors.textSecondary}
-                  />
+                  <View style={[styles.actionButton, { backgroundColor: section.gradient[0] + '15' }]}>
+                    <MaterialCommunityIcons
+                      name="arrow-right"
+                      size={16}
+                      color={section.gradient[0]}
+                    />
+                  </View>
                 </View>
               </View>
             </TouchableOpacity>
@@ -261,26 +267,33 @@ const ScheduleOverviewScreen: React.FC = () => {
         </View>
 
         <View style={styles.recentSection}>
-          <Text style={[styles.recentTitle, { color: theme.colors.textPrimary }]}>
-            Recent Activity
-          </Text>
+          <View style={styles.recentHeader}>
+            <View style={styles.recentTitleContainer}>
+              <MaterialCommunityIcons name="clock-outline" size={20} color="#2E7D32" />
+              <Text style={[styles.recentTitle, { color: theme.colors.textPrimary }]}>
+                Recent Activity
+              </Text>
+            </View>
+            <View style={[styles.activityIndicator, { backgroundColor: '#2E7D32' }]}>
+              <MaterialCommunityIcons name="pulse" size={12} color="white" />
+            </View>
+          </View>
+          
           <View style={styles.recentItems}>
             {finalInProgressData.slice(0, 2).map((item, index) => (
-              <View key={item.id} style={[styles.recentItem, { backgroundColor: theme.colors.card }]}>
-                <View style={styles.recentItemHeader}>
-                  <MaterialCommunityIcons
-                    name="truck-fast"
-                    size={20}
-                    color="#2E7D32"
-                  />
-                  <Text style={[styles.recentItemTitle, { color: theme.colors.textPrimary }]}>
-                    {item.donation.title}
-                  </Text>
-                </View>
-                <Text style={[styles.recentItemSubtitle, { color: theme.colors.textSecondary }]}>
-                  {item.location} • {formatDate(item.date)}
-                </Text>
-              </View>
+              <ScheduleItem
+                key={item.id}
+                item={{
+                  id: item.id,
+                  title: item.donation.title,
+                  description: item.donation.description || 'Food donation for pickup',
+                  status: item.status,
+                  date: item.date,
+                  location: item.location,
+                }}
+                variant="compact"
+                showMetaInfo={false}
+              />
             ))}
           </View>
         </View>

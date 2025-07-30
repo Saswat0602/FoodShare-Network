@@ -1,11 +1,14 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, StatusBar } from 'react-native';
+import { View, Text, TouchableOpacity, StatusBar } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import LinearGradient from 'react-native-linear-gradient';
+import ScheduleItem from '../../components/schedule/ScheduleItem';
 import { dummyPickups } from '../../data/pickups';
+import styles from './ScheduleDetailsScreenStyles';
 
 interface RouteParams {
   sectionKey: string;
@@ -52,99 +55,22 @@ const ScheduleDetailsScreen: React.FC = () => {
     unit: pickup.donation.unit,
   }));
 
-  const getStatusColor = (status: string) => {
+  const getStatusGradient = (status: string) => {
     switch (status) {
-      case 'scheduled': return '#2E7D32';
-      case 'in_progress': return '#FF6F00';
-      case 'picked_up': return '#2196F3';
-      case 'delivered': return '#4CAF50';
-      default: return theme.colors.textSecondary;
+      case 'scheduled': return ['#2E7D32', '#4CAF50']; // Green gradient (your theme)
+      case 'in_progress': return ['#FF6F00', '#FFB74D']; // Orange gradient
+      case 'picked_up': return ['#FF8F00', '#FFCC02']; // Amber gradient
+      case 'delivered': return ['#4CAF50', '#81C784']; // Light green gradient
+      default: return ['#757575', '#9E9E9E']; // Gray gradient
     }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'scheduled': return 'calendar-clock';
-      case 'in_progress': return 'truck-fast';
-      case 'picked_up': return 'package-variant';
-      case 'delivered': return 'check-circle';
-      default: return 'help-circle';
-    }
-  };
-
-  const formatDate = (date: Date) => {
-    return date.toLocaleDateString('en-US', { 
-      month: 'short', 
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
   };
 
   const renderItem = ({ item, index }: { item: any; index: number }) => (
-    <View style={[styles.itemCard, { backgroundColor: theme.colors.surface }]}>
-      <View style={styles.itemHeader}>
-        <View style={[styles.itemIcon, { backgroundColor: getStatusColor(item.status) + '15' }]}>
-          <MaterialCommunityIcons
-            name={getStatusIcon(item.status)}
-            size={24}
-            color={getStatusColor(item.status)}
-          />
-        </View>
-        <View style={styles.itemInfo}>
-          <Text style={[styles.itemTitle, { color: theme.colors.textPrimary }]}>
-            {item.title}
-          </Text>
-          <Text style={[styles.itemDescription, { color: theme.colors.textSecondary }]}>
-            {item.description}
-          </Text>
-        </View>
-        <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '20' }]}>
-          <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>
-            {item.status.replace('_', ' ').toUpperCase()}
-          </Text>
-        </View>
-      </View>
-
-      <View style={styles.itemDetails}>
-        <View style={styles.detailRow}>
-          <MaterialCommunityIcons name="map-marker" size={16} color={theme.colors.textSecondary} />
-          <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
-            {item.location}
-          </Text>
-        </View>
-        <View style={styles.detailRow}>
-          <MaterialCommunityIcons name="clock-outline" size={16} color={theme.colors.textSecondary} />
-          <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
-            {formatDate(item.date)}
-          </Text>
-        </View>
-        <View style={styles.detailRow}>
-          <MaterialCommunityIcons name="account" size={16} color={theme.colors.textSecondary} />
-          <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
-            Donor: {item.donor}
-          </Text>
-        </View>
-        <View style={styles.detailRow}>
-          <MaterialCommunityIcons name="home" size={16} color={theme.colors.textSecondary} />
-          <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
-            Charity: {item.charity}
-          </Text>
-        </View>
-        <View style={styles.detailRow}>
-          <MaterialCommunityIcons name="truck" size={16} color={theme.colors.textSecondary} />
-          <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
-            Volunteer: {item.volunteer}
-          </Text>
-        </View>
-        <View style={styles.detailRow}>
-          <MaterialCommunityIcons name="scale" size={16} color={theme.colors.textSecondary} />
-          <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
-            {item.quantity} {item.unit} • {item.category}
-          </Text>
-        </View>
-      </View>
-    </View>
+    <ScheduleItem
+      item={item}
+      variant="detailed"
+      showMetaInfo={true}
+    />
   );
 
   const renderEmptyComponent = () => (
@@ -165,38 +91,43 @@ const ScheduleDetailsScreen: React.FC = () => {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <StatusBar barStyle="dark-content" backgroundColor={theme.colors.background} />
+      <StatusBar barStyle="light-content" backgroundColor="#2E7D32" />
       
-      {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-        <View style={styles.headerContent}>
+      {/* Enhanced Header with Gradient */}
+      <LinearGradient
+        colors={getStatusGradient('scheduled')}
+        style={[styles.headerGradient, { paddingTop: insets.top + 16 }]}
+      >
+        <View style={styles.headerContentEnhanced}>
           <TouchableOpacity
-            style={styles.backButton}
+            style={styles.backButtonEnhanced}
             onPress={() => navigation.goBack()}
           >
             <MaterialCommunityIcons
               name="arrow-left"
               size={24}
-              color={theme.colors.textPrimary}
+              color="#2E7D32"
             />
           </TouchableOpacity>
-          <View style={styles.headerInfo}>
-            <MaterialCommunityIcons
-              name={sectionIcon as any}
-              size={24}
-              color={getStatusColor('scheduled')}
-            />
-            <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
+          <View style={styles.headerInfoEnhanced}>
+            <View style={styles.headerIconContainer}>
+              <MaterialCommunityIcons
+                name={sectionIcon as any}
+                size={24}
+                color="#2E7D32"
+              />
+            </View>
+            <Text style={styles.headerTitleEnhanced}>
               {sectionTitle}
             </Text>
           </View>
-          <View style={[styles.countBadge, { backgroundColor: getStatusColor('scheduled') }]}>
-            <Text style={[styles.countText, { color: 'white' }]}>
+          <View style={styles.countBadgeEnhanced}>
+            <Text style={styles.countTextEnhanced}>
               {transformedData.length}
             </Text>
           </View>
         </View>
-      </View>
+      </LinearGradient>
 
       {/* Content */}
       <View style={styles.content}>
@@ -213,133 +144,5 @@ const ScheduleDetailsScreen: React.FC = () => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E0E0E0',
-  },
-  headerContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#F5F5F5',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-    marginLeft: 16,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginLeft: 12,
-  },
-  countBadge: {
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    minWidth: 32,
-    alignItems: 'center',
-  },
-  countText: {
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 20,
-  },
-  listContent: {
-    paddingTop: 16,
-    paddingBottom: 20,
-  },
-  itemCard: {
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  itemHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginBottom: 16,
-  },
-  itemIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 16,
-  },
-  itemInfo: {
-    flex: 1,
-  },
-  itemTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 4,
-  },
-  itemDescription: {
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    alignSelf: 'flex-start',
-  },
-  statusText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  itemDetails: {
-    gap: 8,
-  },
-  detailRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  detailText: {
-    fontSize: 14,
-    marginLeft: 8,
-    flex: 1,
-  },
-  emptyContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 60,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginTop: 16,
-    marginBottom: 8,
-  },
-  emptySubtitle: {
-    fontSize: 16,
-    textAlign: 'center',
-  },
-});
 
 export default ScheduleDetailsScreen; 
