@@ -1,0 +1,101 @@
+import React from 'react';
+import { View, Text, ViewStyle, TextStyle } from 'react-native';
+import { useTheme } from '../../contexts/ThemeContext';
+
+interface StatusBadgeProps {
+  status: string;
+  size?: 'small' | 'medium' | 'large';
+  variant?: 'filled' | 'outlined';
+  containerStyle?: ViewStyle;
+  textStyle?: TextStyle;
+}
+
+const StatusBadge: React.FC<StatusBadgeProps> = ({
+  status,
+  size = 'medium',
+  variant = 'filled',
+  containerStyle,
+  textStyle,
+}) => {
+  const { theme } = useTheme();
+
+  const getStatusColor = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'available':
+      case 'scheduled':
+      case 'delivered':
+        return '#4CAF50'; // Green
+      case 'in_progress':
+      case 'reserved':
+        return '#FF8F00'; // Amber
+      case 'picked_up':
+      case 'claimed':
+        return '#2E7D32'; // Dark green
+      case 'expired':
+      case 'cancelled':
+        return '#F44336'; // Red
+      default:
+        return theme.colors.textSecondary;
+    }
+  };
+
+  const getSizeStyles = () => {
+    switch (size) {
+      case 'small':
+        return {
+          paddingHorizontal: 6,
+          paddingVertical: 2,
+          borderRadius: 8,
+          fontSize: 10,
+        };
+      case 'large':
+        return {
+          paddingHorizontal: 12,
+          paddingVertical: 8,
+          borderRadius: 16,
+          fontSize: 14,
+        };
+      default: // medium
+        return {
+          paddingHorizontal: 10,
+          paddingVertical: 6,
+          borderRadius: 12,
+          fontSize: 12,
+        };
+    }
+  };
+
+  const statusColor = getStatusColor(status);
+  const sizeStyles = getSizeStyles();
+
+  return (
+    <View
+      style={[
+        {
+          ...sizeStyles,
+          backgroundColor: variant === 'filled' ? statusColor + '20' : 'transparent',
+          borderWidth: variant === 'outlined' ? 1 : 0,
+          borderColor: statusColor,
+          alignSelf: 'flex-start',
+        },
+        containerStyle,
+      ]}
+    >
+      <Text
+        style={[
+          {
+            fontSize: sizeStyles.fontSize,
+            fontWeight: '600' as const,
+            color: variant === 'filled' ? statusColor : statusColor,
+            textTransform: 'uppercase' as const,
+          },
+          textStyle,
+        ]}
+      >
+        {status.replace('_', ' ')}
+      </Text>
+    </View>
+  );
+};
+
+export default StatusBadge; 

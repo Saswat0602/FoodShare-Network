@@ -1,8 +1,8 @@
 import React from 'react';
-import { View, Text, FlatList, ScrollView } from 'react-native';
+import { View, Text } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useDonations } from '../../hooks/useDonations';
-import DonationListItem from '../../components/donations/DonationListItem';
+import DonationItem from '../../components/donations/DonationItem';
 import Card from '../../components/common/Card';
 import Header from '../../components/common/Header';
 import { FlashList } from '@shopify/flash-list';
@@ -23,13 +23,15 @@ const DonationsListScreen: React.FC<any> = ({ navigation }) => {
         data={donations}
         keyExtractor={item => item.id}
         renderItem={({ item }) => (
-          <DonationListItem
+          <DonationItem
             donation={item}
+            variant="card"
             onPress={() => navigation.navigate('DonationDetails', { donationId: item.id })}
+            showActions={true}
           />
         )}
         ListEmptyComponent={<Card><Text style={styles.empty}>No donations available.</Text></Card>}
-        contentContainerStyle={{ paddingBottom: 16 }}
+        contentContainerStyle={{ paddingBottom: 16, paddingHorizontal: 16 }}
         estimatedItemSize={80}
       />
     </View>

@@ -1,8 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image, ScrollView } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useDonations } from '../../hooks/useDonations';
-import Card from '../../components/common/Card';
+import DonationItem from '../../components/donations/DonationItem';
 import Header from '../../components/common/Header';
 import { Donation } from '../../types';
 import styles from './DonationDetailsScreenStyles';
@@ -33,28 +33,27 @@ const DonationDetailsScreen: React.FC<any> = ({ route, navigation }) => {
         showBackButton
         onBackPress={() => navigation.goBack()}
       />
-      <Card>
-        <Text style={[styles.title, { color: theme.colors.primary }]}>{donation.title}</Text>
-        <FlatImageList images={donation.photos || []} />
-        <Text style={styles.label}>Description:</Text>
-        <Text style={styles.value}>{donation.description}</Text>
-        <Text style={styles.label}>Quantity:</Text>
-        <Text style={styles.value}>{donation.quantity} {donation.unit}</Text>
-        <Text style={styles.label}>Expiry:</Text>
-        <Text style={styles.value}>{donation.expiryDate}</Text>
-        <Text style={styles.label}>Status:</Text>
-        <Text style={styles.value}>{donation.status}</Text>
-      </Card>
+      <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
+        <DonationItem
+          donation={{
+            id: donation.id,
+            title: donation.title,
+            description: donation.description,
+            status: donation.status,
+            quantity: donation.quantity,
+            unit: donation.unit,
+            expiryDate: donation.expiryDate,
+            photos: donation.photos,
+            category: donation.category,
+            donor: donation.donor.fullName,
+            location: `${donation.pickupAddress.street}, ${donation.pickupAddress.city}`,
+          }}
+          variant="detailed"
+          showActions={true}
+        />
+      </ScrollView>
     </View>
   );
 };
-
-const FlatImageList = ({ images }: { images: string[] }) => (
-  <View style={{ flexDirection: 'row', marginVertical: 8 }}>
-    {images.map((uri, idx) => (
-      <Image key={idx} source={{ uri }} style={{ width: 80, height: 60, borderRadius: 8, marginRight: 8 }} />
-    ))}
-  </View>
-);
 
 export default DonationDetailsScreen; 

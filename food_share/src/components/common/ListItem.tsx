@@ -38,7 +38,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 10,
     marginVertical: 4,
-    elevation: 1,
   },
   icon: {
     marginRight: 12,
