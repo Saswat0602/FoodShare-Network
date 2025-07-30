@@ -144,7 +144,7 @@ const OTPVerificationScreen: React.FC = () => {
           <View style={OTPVerificationScreenStyles.resendContainer}>
             <Text style={[OTPVerificationScreenStyles.resendText, { color: theme.colors.textSecondary }]}>
               Didn't receive the code?
-            </Text>
+      </Text>
             
             {canResend ? (
               <AuthButton
@@ -157,7 +157,7 @@ const OTPVerificationScreen: React.FC = () => {
             ) : (
               <Text style={[OTPVerificationScreenStyles.timerText, { color: theme.colors.textSecondary }]}>
                 Resend code in {formatTime(timeLeft)}
-              </Text>
+      </Text>
             )}
           </View>
 

@@ -61,29 +61,29 @@ const LoginScreen: React.FC = () => {
       // Quick loading for development
       await new Promise(resolve => setTimeout(resolve, 500));
       
-      dispatch(setUser({
-        id: '1',
+    dispatch(setUser({
+      id: '1',
         fullName: 'Demo User',
         email: email || 'demo@foodshare.com',
-        phone: '1234567890',
-        role: 'donor',
-        profilePhoto: undefined,
-        address: {
-          street: '123 Main St',
-          city: 'Sample City',
-          state: 'Sample State',
-          zipCode: '12345',
-          country: 'Sample Country',
-          latitude: 0,
-          longitude: 0,
-        },
-        organizationName: undefined,
-        rating: 5,
-        reviewCount: 0,
-        isVerified: true,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      }));
+      phone: '1234567890',
+      role: 'donor',
+      profilePhoto: undefined,
+      address: {
+        street: '123 Main St',
+        city: 'Sample City',
+        state: 'Sample State',
+        zipCode: '12345',
+        country: 'Sample Country',
+        latitude: 0,
+        longitude: 0,
+      },
+      organizationName: undefined,
+      rating: 5,
+      reviewCount: 0,
+      isVerified: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }));
       
       // Navigate to main app for development
       navigation.navigate('Main' as never);
@@ -134,26 +134,26 @@ const LoginScreen: React.FC = () => {
               keyboardType="email-address"
               leftIcon="email"
               error={errors.email}
-            />
+      />
 
             <AuthInput
               label="Password"
-              value={password}
-              onChangeText={setPassword}
+        value={password}
+        onChangeText={setPassword}
               placeholder="Enter your password"
               secureTextEntry={true}
               leftIcon="lock"
               error={errors.password}
-            />
+      />
 
-            <TouchableOpacity
+      <TouchableOpacity
               style={LoginScreenStyles.forgotPasswordContainer}
               onPress={() => navigation.navigate('ForgotPassword' as never)}
-            >
+      >
               <Text style={[LoginScreenStyles.forgotPasswordText, { color: theme.colors.primary }]}>
                 Forgot Password?
               </Text>
-            </TouchableOpacity>
+      </TouchableOpacity>
 
             <View style={LoginScreenStyles.buttonContainer}>
               <AuthButton

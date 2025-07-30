@@ -153,7 +153,7 @@ const ForgotPasswordScreen: React.FC = () => {
           <View style={ForgotPasswordScreenStyles.descriptionContainer}>
             <Text style={[ForgotPasswordScreenStyles.descriptionText, { color: theme.colors.textSecondary }]}>
               Don't worry! It happens to the best of us. Enter your email address and we'll send you a link to reset your password.
-            </Text>
+      </Text>
           </View>
 
           <View style={ForgotPasswordScreenStyles.formContainer}>

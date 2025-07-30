@@ -249,7 +249,7 @@ const RegisterScreen: React.FC = () => {
             {errors.terms && (
               <Text style={{ color: theme.colors.error, fontSize: 12, marginTop: 4 }}>
                 {errors.terms}
-              </Text>
+      </Text>
             )}
 
             <View style={RegisterScreenStyles.buttonContainer}>
@@ -266,7 +266,7 @@ const RegisterScreen: React.FC = () => {
               <View style={[RegisterScreenStyles.divider, { backgroundColor: theme.colors.border }]} />
               <Text style={[RegisterScreenStyles.dividerText, { color: theme.colors.textSecondary }]}>
                 or continue with
-              </Text>
+      </Text>
               <View style={[RegisterScreenStyles.divider, { backgroundColor: theme.colors.border }]} />
             </View>
 
