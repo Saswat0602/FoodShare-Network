@@ -15,6 +15,8 @@ export interface User {
   isVerified: boolean;
   createdAt: string;
   updatedAt: string;
+  bio?: string; // Added for About Me section
+  preferences?: UserPreferences; // Added for Edit Profile modal
 }
 
 export interface Address {
@@ -274,6 +276,7 @@ export type MainTabParamList = {
 
 export type HomeStackParamList = {
   Dashboard: undefined;
+  RecentActivity: undefined;
   Notifications: undefined;
   Analytics: undefined;
 };
