@@ -7,6 +7,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import LinearGradient from 'react-native-linear-gradient';
 import ScheduleItem from '../../components/schedule/ScheduleItem';
+import { getScheduleStatusGradient } from '../../components/schedule/ScheduleUtils';
 import { dummyPickups } from '../../data/pickups';
 import styles from './ScheduleDetailsScreenStyles';
 
@@ -55,15 +56,7 @@ const ScheduleDetailsScreen: React.FC = () => {
     unit: pickup.donation.unit,
   }));
 
-  const getStatusGradient = (status: string) => {
-    switch (status) {
-      case 'scheduled': return ['#2E7D32', '#4CAF50']; // Green gradient (your theme)
-      case 'in_progress': return ['#FF6F00', '#FFB74D']; // Orange gradient
-      case 'picked_up': return ['#FF8F00', '#FFCC02']; // Amber gradient
-      case 'delivered': return ['#4CAF50', '#81C784']; // Light green gradient
-      default: return ['#757575', '#9E9E9E']; // Gray gradient
-    }
-  };
+
 
   const renderItem = ({ item, index }: { item: any; index: number }) => (
     <ScheduleItem
@@ -95,7 +88,7 @@ const ScheduleDetailsScreen: React.FC = () => {
       
       {/* Enhanced Header with Gradient */}
       <LinearGradient
-        colors={getStatusGradient('scheduled')}
+        colors={getScheduleStatusGradient('scheduled')}
         style={[styles.headerGradient, { paddingTop: insets.top + 16 }]}
       >
         <View style={styles.headerContentEnhanced}>

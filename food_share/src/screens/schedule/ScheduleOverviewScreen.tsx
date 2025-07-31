@@ -4,6 +4,8 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { usePickups } from '../../hooks/usePickups';
 import Header from '../../components/common/Header';
 import ScheduleItem from '../../components/schedule/ScheduleItem';
+import ScheduleStatCard from '../../components/schedule/ScheduleStatCard';
+import ScheduleCategoryCard from '../../components/schedule/ScheduleCategoryCard';
 import { dummyPickups } from '../../data/pickups';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation } from '@react-navigation/native';
@@ -173,41 +175,24 @@ const ScheduleOverviewScreen: React.FC = () => {
 
         {/* Statistics Cards */}
         <View style={styles.statsGrid}>
-          <View style={[styles.statCard, { backgroundColor: theme.colors.surface }]}>
-            <View style={styles.statHeader}>
-              <MaterialCommunityIcons name="calendar-today" size={20} color="#2E7D32" />
-              <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
-                {finalScheduledData.length}
-              </Text>
-            </View>
-            <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-              Scheduled Today
-            </Text>
-          </View>
-
-          <View style={[styles.statCard, { backgroundColor: theme.colors.surface }]}>
-            <View style={styles.statHeader}>
-              <MaterialCommunityIcons name="truck" size={20} color="#1976D2" />
-              <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
-                {finalInProgressData.length}
-              </Text>
-            </View>
-            <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-              In Progress
-            </Text>
-          </View>
-
-          <View style={[styles.statCard, { backgroundColor: theme.colors.surface }]}>
-            <View style={styles.statHeader}>
-              <MaterialCommunityIcons name="check-circle" size={20} color="#388E3C" />
-              <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
-                {finalCompletedData.length}
-              </Text>
-            </View>
-            <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-              Completed
-            </Text>
-          </View>
+          <ScheduleStatCard
+            icon="calendar-today"
+            value={finalScheduledData.length}
+            label="Scheduled Today"
+            iconColor="#2E7D32"
+          />
+          <ScheduleStatCard
+            icon="truck"
+            value={finalInProgressData.length}
+            label="In Progress"
+            iconColor="#1976D2"
+          />
+          <ScheduleStatCard
+            icon="check-circle"
+            value={finalCompletedData.length}
+            label="Completed"
+            iconColor="#388E3C"
+          />
         </View>
 
         {/* Main Categories */}
@@ -218,42 +203,15 @@ const ScheduleOverviewScreen: React.FC = () => {
 
           <View style={styles.categoriesGrid}>
             {sectionItems.map((section, index) => (
-              <TouchableOpacity
+              <ScheduleCategoryCard
                 key={section.key}
-                style={[styles.categoryCard, { backgroundColor: theme.colors.surface }]}
+                title={section.title}
+                subtitle={section.subtitle}
+                icon={section.icon}
+                color={section.color}
+                count={section.count}
                 onPress={() => handleCardPress(section)}
-                activeOpacity={0.7}
-              >
-                <View style={styles.categoryHeader}>
-                  <View style={[styles.categoryIcon, { backgroundColor: section.color + '15' }]}>
-                    <MaterialCommunityIcons
-                      name={section.icon as any}
-                      size={24}
-                      color={section.color}
-                    />
-                  </View>
-                  <View style={[styles.categoryBadge, { backgroundColor: section.color }]}>
-                    <Text style={styles.categoryBadgeText}>{section.count}</Text>
-                  </View>
-                </View>
-
-                <View style={styles.categoryContent}>
-                  <Text style={[styles.categoryTitle, { color: theme.colors.textPrimary }]}>
-                    {section.title}
-                  </Text>
-                  <Text style={[styles.categorySubtitle, { color: theme.colors.textSecondary }]}>
-                    {section.subtitle}
-                  </Text>
-                </View>
-
-                <View style={styles.categoryFooter}>
-                  <MaterialCommunityIcons
-                    name="chevron-right"
-                    size={20}
-                    color={theme.colors.textSecondary}
-                  />
-                </View>
-              </TouchableOpacity>
+              />
             ))}
           </View>
         </View>

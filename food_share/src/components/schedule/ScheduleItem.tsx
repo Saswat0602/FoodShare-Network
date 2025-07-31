@@ -1,11 +1,12 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTheme } from '../../contexts/ThemeContext';
 import Card from '../common/Card';
-import StatusBadge from '../common/StatusBadge';
 import ListItem from '../common/ListItem';
-import IconContainer from '../common/IconContainer';
+import ScheduleHeader from './ScheduleHeader';
+import ScheduleInfoItem from './ScheduleInfoItem';
+import ScheduleMetaInfo from './ScheduleMetaInfo';
+import { getScheduleStatusColor, getScheduleStatusIcon, formatScheduleDate } from './ScheduleUtils';
 
 interface ScheduleItemProps {
   item: {
@@ -34,44 +35,15 @@ const ScheduleItem: React.FC<ScheduleItemProps> = ({
   showMetaInfo = true,
 }) => {
   const { theme } = useTheme();
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'scheduled': return '#2E7D32'; // Your primary green
-      case 'in_progress': return '#FF6F00'; // Orange (complements green)
-      case 'picked_up': return '#FF8F00'; // Amber (warm tone)
-      case 'delivered': return '#4CAF50'; // Lighter green (success)
-      default: return theme.colors.textSecondary;
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'scheduled': return 'calendar-clock';
-      case 'in_progress': return 'truck-fast';
-      case 'picked_up': return 'package-variant';
-      case 'delivered': return 'check-circle';
-      default: return 'help-circle';
-    }
-  };
-
-  const formatDate = (date: Date) => {
-    return date.toLocaleDateString('en-US', { 
-      month: 'short', 
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
-
-  const statusColor = getStatusColor(item.status);
+  const statusColor = getScheduleStatusColor(item.status);
+  const statusIcon = getScheduleStatusIcon(item.status);
 
   if (variant === 'compact') {
     return (
       <ListItem
         title={item.title}
-        subtitle={`${item.location} • ${formatDate(item.date)}`}
-        leftIcon={getStatusIcon(item.status)}
+        subtitle={`${item.location} • ${formatScheduleDate(item.date)}`}
+        leftIcon={statusIcon}
         onPress={onPress}
         style={{ 
           backgroundColor: theme.colors.card,
@@ -90,142 +62,61 @@ const ScheduleItem: React.FC<ScheduleItemProps> = ({
       borderColor: theme.colors.textHint + '20',
       backgroundColor: theme.colors.surface 
     }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
-        <View style={{ width: 4, height: 40, borderRadius: 2, backgroundColor: statusColor, marginRight: 12 }} />
-        <IconContainer 
-          name={getStatusIcon(item.status)} 
-          size={26} 
-          color={statusColor} 
-          backgroundColor={statusColor + '15'}
-          containerStyle={{ marginRight: 12 }}
-        />
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 20, fontWeight: '700', color: theme.colors.textPrimary, marginBottom: 4 }}>
-            {item.title}
-          </Text>
-          <Text style={{ fontSize: 14, lineHeight: 20, color: theme.colors.textSecondary }}>
-            {item.description}
-          </Text>
-        </View>
-        <StatusBadge status={item.status.replace('_', ' ')} size="medium" />
-      </View>
+      <ScheduleHeader
+        title={item.title}
+        description={item.description}
+        status={item.status}
+        statusColor={statusColor}
+        statusIcon={statusIcon}
+      />
 
       <View style={{ gap: 8, marginBottom: 16 }}>
-        <ListItem 
+        <ScheduleInfoItem 
           title={item.location}
           leftIcon="map-marker"
-          style={{ 
-            backgroundColor: statusColor + '15', 
-            padding: 12, 
-            borderRadius: 8,
-            borderWidth: 1,
-            borderColor: statusColor + '20',
-            marginBottom: 4
-          }}
+          statusColor={statusColor}
         />
-        <ListItem 
-          title={formatDate(item.date)}
+        <ScheduleInfoItem 
+          title={formatScheduleDate(item.date)}
           leftIcon="clock-outline"
-          style={{ 
-            backgroundColor: statusColor + '15', 
-            padding: 12, 
-            borderRadius: 8,
-            borderWidth: 1,
-            borderColor: statusColor + '20',
-            marginBottom: 4
-          }}
+          statusColor={statusColor}
         />
         {item.donor && (
-          <ListItem 
+          <ScheduleInfoItem 
             title={`Donor: ${item.donor}`}
             leftIcon="account"
-            style={{ 
-              backgroundColor: statusColor + '15', 
-              padding: 12, 
-              borderRadius: 8,
-              borderWidth: 1,
-              borderColor: statusColor + '20',
-              marginBottom: 4
-            }}
+            statusColor={statusColor}
           />
         )}
         {item.charity && (
-          <ListItem 
+          <ScheduleInfoItem 
             title={`Charity: ${item.charity}`}
             leftIcon="home"
-            style={{ 
-              backgroundColor: statusColor + '15', 
-              padding: 12, 
-              borderRadius: 8,
-              borderWidth: 1,
-              borderColor: statusColor + '20',
-              marginBottom: 4
-            }}
+            statusColor={statusColor}
           />
         )}
         {item.volunteer && (
-          <ListItem 
+          <ScheduleInfoItem 
             title={`Volunteer: ${item.volunteer}`}
             leftIcon="truck"
-            style={{ 
-              backgroundColor: statusColor + '15', 
-              padding: 12, 
-              borderRadius: 8,
-              borderWidth: 1,
-              borderColor: statusColor + '20',
-              marginBottom: 4
-            }}
+            statusColor={statusColor}
           />
         )}
         {item.quantity && item.unit && item.category && (
-          <ListItem 
+          <ScheduleInfoItem 
             title={`${item.quantity} ${item.unit} • ${item.category}`}
             leftIcon="scale"
-            style={{ 
-              backgroundColor: statusColor + '15', 
-              padding: 12, 
-              borderRadius: 8,
-              borderWidth: 1,
-              borderColor: statusColor + '20',
-              marginBottom: 4
-            }}
+            statusColor={statusColor}
           />
         )}
       </View>
 
       {showMetaInfo && (
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <View style={{ 
-            flexDirection: 'row', 
-            alignItems: 'center', 
-            paddingHorizontal: 8, 
-            paddingVertical: 4, 
-            borderRadius: 12, 
-            backgroundColor: statusColor + '08',
-            flex: 1
-          }}>
-            <MaterialCommunityIcons name="calendar" size={14} color={statusColor} />
-            <Text style={{ fontSize: 12, fontWeight: '500', color: statusColor, marginLeft: 4 }}>
-              {item.status}
-            </Text>
-          </View>
-          {item.category && (
-            <View style={{ 
-              flexDirection: 'row', 
-              alignItems: 'center', 
-              paddingHorizontal: 8, 
-              paddingVertical: 4, 
-              borderRadius: 12, 
-              backgroundColor: statusColor + '08',
-              flex: 1
-            }}>
-              <MaterialCommunityIcons name="package-variant" size={14} color={statusColor} />
-              <Text style={{ fontSize: 12, fontWeight: '500', color: statusColor, marginLeft: 4 }}>
-                {item.category}
-              </Text>
-            </View>
-          )}
-        </View>
+        <ScheduleMetaInfo
+          status={item.status}
+          category={item.category}
+          statusColor={statusColor}
+        />
       )}
     </Card>
   );
