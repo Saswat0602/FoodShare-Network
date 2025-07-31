@@ -3,7 +3,6 @@ import { View, TouchableOpacity, Text, ScrollView, Dimensions } from 'react-nati
 import { useTheme } from '../../contexts/ThemeContext';
 import { usePickups } from '../../hooks/usePickups';
 import Header from '../../components/common/Header';
-import ScheduleItem from '../../components/schedule/ScheduleItem';
 import ScheduleStatCard from '../../components/schedule/ScheduleStatCard';
 import ScheduleCategoryCard from '../../components/schedule/ScheduleCategoryCard';
 import { dummyPickups } from '../../data/pickups';
