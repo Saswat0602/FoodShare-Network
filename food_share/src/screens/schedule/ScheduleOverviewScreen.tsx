@@ -19,7 +19,7 @@ const SECTION_DATA = [
     title: 'Scheduled',
     subtitle: 'Upcoming pickups',
     icon: 'calendar-clock',
-    gradient: ['#2E7D32', '#4CAF50'],
+    color: '#2E7D32',
     count: 0
   },
   {
@@ -27,15 +27,15 @@ const SECTION_DATA = [
     title: 'In Progress',
     subtitle: 'Active deliveries',
     icon: 'truck-fast',
-    gradient: ['#FF6F00', '#FFB74D'],
+    color: '#1976D2',
     count: 0
   },
   {
     key: 'completed',
     title: 'Completed',
-    subtitle: 'Successful deliveries',
+    subtitle: 'Successfully delivered',
     icon: 'check-circle',
-    gradient: ['#4CAF50', '#81C784'],
+    color: '#388E3C',
     count: 0
   },
 ];
@@ -49,14 +49,6 @@ const ScheduleOverviewScreen: React.FC = () => {
   const scheduled = dummyPickups.filter(p => p.status === 'scheduled');
   const inProgress = dummyPickups.filter(p => p.status === 'in_progress' || p.status === 'picked_up' || p.status === 'in_transit');
   const completed = dummyPickups.filter(p => p.status === 'delivered');
-
-  console.log('Schedule Data:', {
-    totalPickups: dummyPickups.length,
-    scheduled: scheduled.length,
-    inProgress: inProgress.length,
-    completed: completed.length,
-    scheduledData: scheduled.map(p => ({ id: p.id, title: p.donation.title, status: p.status }))
-  });
 
   // Transform pickup data to match the expected format
   const scheduledData = scheduled.map(pickup => ({
@@ -136,8 +128,9 @@ const ScheduleOverviewScreen: React.FC = () => {
     { ...SECTION_DATA[2], data: finalCompletedData, count: finalCompletedData.length },
   ];
 
+  const totalDeliveries = finalScheduledData.length + finalInProgressData.length + finalCompletedData.length;
+
   const handleCardPress = (section: any) => {
-    console.log('Card pressed:', section);
     navigation.navigate('ScheduleDetails', {
       sectionKey: section.key,
       sectionTitle: section.title,
@@ -145,154 +138,161 @@ const ScheduleOverviewScreen: React.FC = () => {
     });
   };
 
-
-
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <Header title="Schedule" />
+      <Header title="Schedule Overview" />
 
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.statsContainer}>
-          <View style={styles.headerSection}>
-            <View style={styles.titleContainer}>
+        {/* Summary Header */}
+        <View style={[styles.summaryCard, { backgroundColor: theme.colors.surface }]}>
+          <View style={styles.summaryHeader}>
+            <View style={styles.summaryIconContainer}>
               <MaterialCommunityIcons
-                name="truck-delivery"
-                size={28}
+                name="clipboard-list"
+                size={24}
                 color="#2E7D32"
-                style={styles.headerIcon}
               />
-              <View>
-                <Text style={[styles.statsTitle, { color: theme.colors.textPrimary }]}>
-                  Delivery Overview
-                </Text>
-                <Text style={[styles.statsSubtitle, { color: theme.colors.textSecondary }]}>
-                  Track your food sharing activities
-                </Text>
-              </View>
             </View>
-            <View style={[styles.statusIndicator, { backgroundColor: '#2E7D32' }]}>
-              <MaterialCommunityIcons name="leaf" size={16} color="white" />
-            </View>
-          </View>
-
-          {/* Quick Stats */}
-          <View style={styles.quickStats}>
-            <View style={[styles.statItem, { backgroundColor: theme.colors.surface }]}>
-              <View style={[styles.statIconContainer, { backgroundColor: '#E8F5E8' }]}>
-                <MaterialCommunityIcons name="calendar-today" size={18} color="#2E7D32" />
-              </View>
-              <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
-                {scheduledData.length}
+            <View style={styles.summaryTextContainer}>
+              <Text style={[styles.summaryTitle, { color: theme.colors.textPrimary }]}>
+                Delivery Summary
               </Text>
-              <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-                Today
+              <Text style={[styles.summarySubtitle, { color: theme.colors.textSecondary }]}>
+                Total {totalDeliveries} deliveries managed
               </Text>
             </View>
-            <View style={[styles.statItem, { backgroundColor: theme.colors.surface }]}>
-              <View style={[styles.statIconContainer, { backgroundColor: '#FFF3E0' }]}>
-                <MaterialCommunityIcons name="calendar-week" size={18} color="#FF6F00" />
-              </View>
-              <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
-                {scheduledData.length + inProgressData.length}
-              </Text>
-              <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-                This Week
-              </Text>
-            </View>
-            <View style={[styles.statItem, { backgroundColor: theme.colors.surface }]}>
-              <View style={[styles.statIconContainer, { backgroundColor: '#E8F5E8' }]}>
-                <MaterialCommunityIcons name="check-circle" size={18} color="#4CAF50" />
-              </View>
-              <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
-                {completedData.length}
-              </Text>
-              <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-                Completed
-              </Text>
+            <View style={styles.summaryBadge}>
+              <Text style={styles.summaryBadgeText}>Active</Text>
             </View>
           </View>
         </View>
 
-        <View style={styles.cardsContainer}>
-          <View style={styles.cardsHeader}>
-            <MaterialCommunityIcons name="view-list" size={20} color="#2E7D32" />
-            <Text style={[styles.cardsTitle, { color: theme.colors.textPrimary }]}>
-              Schedule Categories
+        {/* Statistics Cards */}
+        <View style={styles.statsGrid}>
+          <View style={[styles.statCard, { backgroundColor: theme.colors.surface }]}>
+            <View style={styles.statHeader}>
+              <MaterialCommunityIcons name="calendar-today" size={20} color="#2E7D32" />
+              <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
+                {finalScheduledData.length}
+              </Text>
+            </View>
+            <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
+              Scheduled Today
             </Text>
           </View>
 
-          {sectionItems.map((section, index) => (
-            <TouchableOpacity
-              key={section.key}
-              style={styles.cardWrapper}
-              onPress={() => handleCardPress(section)}
-              activeOpacity={0.8}
-            >
-              <View style={[styles.cardContainer, { backgroundColor: theme.colors.surface }]}>
-                <View style={styles.cardHeader}>
-                  <View style={[styles.iconContainer, { backgroundColor: section.gradient[0] + '15' }]}>
+          <View style={[styles.statCard, { backgroundColor: theme.colors.surface }]}>
+            <View style={styles.statHeader}>
+              <MaterialCommunityIcons name="truck" size={20} color="#1976D2" />
+              <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
+                {finalInProgressData.length}
+              </Text>
+            </View>
+            <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
+              In Progress
+            </Text>
+          </View>
+
+          <View style={[styles.statCard, { backgroundColor: theme.colors.surface }]}>
+            <View style={styles.statHeader}>
+              <MaterialCommunityIcons name="check-circle" size={20} color="#388E3C" />
+              <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
+                {finalCompletedData.length}
+              </Text>
+            </View>
+            <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
+              Completed
+            </Text>
+          </View>
+        </View>
+
+        {/* Main Categories */}
+        <View style={styles.categoriesSection}>
+          <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
+            Categories
+          </Text>
+
+          <View style={styles.categoriesGrid}>
+            {sectionItems.map((section, index) => (
+              <TouchableOpacity
+                key={section.key}
+                style={[styles.categoryCard, { backgroundColor: theme.colors.surface }]}
+                onPress={() => handleCardPress(section)}
+                activeOpacity={0.7}
+              >
+                <View style={styles.categoryHeader}>
+                  <View style={[styles.categoryIcon, { backgroundColor: section.color + '15' }]}>
                     <MaterialCommunityIcons
                       name={section.icon as any}
                       size={24}
-                      color={section.gradient[0]}
+                      color={section.color}
                     />
                   </View>
-                  <View style={[styles.countBadge, { backgroundColor: section.gradient[0] }]}>
-                    <Text style={[styles.countText, { color: 'white' }]}>{section.count}</Text>
+                  <View style={[styles.categoryBadge, { backgroundColor: section.color }]}>
+                    <Text style={styles.categoryBadgeText}>{section.count}</Text>
                   </View>
                 </View>
 
-                <View style={styles.cardBody}>
-                  <Text style={[styles.cardTitle, { color: theme.colors.textPrimary }]}>{section.title}</Text>
-                  <Text style={[styles.cardSubtitle, { color: theme.colors.textSecondary }]}>{section.subtitle}</Text>
+                <View style={styles.categoryContent}>
+                  <Text style={[styles.categoryTitle, { color: theme.colors.textPrimary }]}>
+                    {section.title}
+                  </Text>
+                  <Text style={[styles.categorySubtitle, { color: theme.colors.textSecondary }]}>
+                    {section.subtitle}
+                  </Text>
                 </View>
 
-                <View style={styles.cardFooter}>
-                  <View style={[styles.actionButton, { backgroundColor: section.gradient[0] + '15' }]}>
-                    <MaterialCommunityIcons
-                      name="arrow-right"
-                      size={16}
-                      color={section.gradient[0]}
-                    />
-                  </View>
+                <View style={styles.categoryFooter}>
+                  <MaterialCommunityIcons
+                    name="chevron-right"
+                    size={20}
+                    color={theme.colors.textSecondary}
+                  />
                 </View>
-              </View>
-            </TouchableOpacity>
-          ))}
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
 
+        {/* Recent Activity */}
         <View style={styles.recentSection}>
           <View style={styles.recentHeader}>
-            <View style={styles.recentTitleContainer}>
-              <MaterialCommunityIcons name="clock-outline" size={20} color="#2E7D32" />
-              <Text style={[styles.recentTitle, { color: theme.colors.textPrimary }]}>
-                Recent Activity
-              </Text>
-            </View>
-            <View style={[styles.activityIndicator, { backgroundColor: '#2E7D32' }]}>
-              <MaterialCommunityIcons name="pulse" size={12} color="white" />
-            </View>
+            <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
+              Recent Activity
+            </Text>
+            <TouchableOpacity style={styles.viewAllButton}>
+              <Text style={[styles.viewAllText, { color: '#2E7D32' }]}>View All</Text>
+            </TouchableOpacity>
           </View>
 
-          <View style={styles.recentItems}>
-            {finalInProgressData.slice(0, 2).map((item, index) => (
-              <ScheduleItem
-                key={item.id}
-                item={{
-                  id: item.id,
-                  title: item.donation.title,
-                  description: item.donation.description || 'Food donation for pickup',
-                  status: item.status,
-                  date: item.date,
-                  location: item.location,
-                }}
-                variant="compact"
-                showMetaInfo={false}
-              />
+          <View style={styles.recentList}>
+            {finalInProgressData.slice(0, 3).map((item, index) => (
+              <View key={item.id} style={[styles.recentItem, { backgroundColor: theme.colors.surface }]}>
+                <View style={styles.recentItemIcon}>
+                  <MaterialCommunityIcons
+                    name="truck-fast"
+                    size={16}
+                    color="#1976D2"
+                  />
+                </View>
+                <View style={styles.recentItemContent}>
+                  <Text style={[styles.recentItemTitle, { color: theme.colors.textPrimary }]}>
+                    {item.donation.title}
+                  </Text>
+                  <Text style={[styles.recentItemSubtitle, { color: theme.colors.textSecondary }]}>
+                    {item.location}
+                  </Text>
+                </View>
+                <View style={styles.recentItemTime}>
+                  <Text style={[styles.recentTimeText, { color: theme.colors.textSecondary }]}>
+                    {item.date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </Text>
+                </View>
+              </View>
             ))}
           </View>
         </View>
