@@ -40,7 +40,8 @@ const DonationItem: React.FC<DonationItemProps> = ({
       case 'available': return '#10b981'; // Emerald green for available
       case 'reserved': return '#f59e0b'; // Amber for reserved
       case 'claimed': return '#3b82f6'; // Blue for claimed
-      case 'expired': return '#ef4444'; // Red for expired
+      case 'expired': return '#6b7280'; // Gray for expired
+      case 'cancelled': return '#ef4444'; // Red for cancelled (darker for visibility)
       case 'pending': return '#8b5cf6'; // Purple for pending
       case 'urgent': return '#dc2626'; // Dark red for urgent
       default: return '#6b7280'; // Gray for unknown
@@ -53,6 +54,7 @@ const DonationItem: React.FC<DonationItemProps> = ({
       case 'reserved': return 'clock-outline';
       case 'claimed': return 'package-variant-closed';
       case 'expired': return 'alert-circle-outline';
+      case 'cancelled': return 'close-circle-outline';
       case 'pending': return 'progress-clock';
       case 'urgent': return 'fire';
       default: return 'help-circle-outline';
@@ -62,20 +64,9 @@ const DonationItem: React.FC<DonationItemProps> = ({
   const getCategoryColor = (category?: string) => {
     if (!category) return '#6b7280';
     
-    const colors = {
-      'fruits': '#f97316', // Orange
-      'vegetables': '#22c55e', // Green
-      'dairy': '#3b82f6', // Blue
-      'bread': '#f59e0b', // Amber
-      'meat': '#dc2626', // Red
-      'canned': '#8b5cf6', // Purple
-      'frozen': '#06b6d4', // Cyan
-      'beverages': '#ec4899', // Pink
-      'snacks': '#fbbf24', // Yellow
-      'pantry': '#84cc16', // Lime
-    };
-    
-    return colors[category.toLowerCase() as keyof typeof colors] || '#6b7280';
+    // Use consistent color for all categories, but gray for inactive status
+    const isInactiveStatus = donation.status === 'expired' || donation.status === 'cancelled';
+    return isInactiveStatus ? '#6b7280' : theme.colors.primary; // Gray for inactive, primary for active
   };
 
   const formatExpiryDate = (date: string) => {
@@ -88,6 +79,10 @@ const DonationItem: React.FC<DonationItemProps> = ({
   };
 
   const statusColor = getStatusColor(donation.status);
+  
+  // Use consistent color for all tags, but gray theme for expired/cancelled
+  const isInactiveStatus = donation.status === 'expired' || donation.status === 'cancelled';
+  const tagColor = isInactiveStatus ? '#6b7280' : theme.colors.primary; // Gray for inactive, primary for active
 
   if (variant === 'compact') {
     const categoryColor = getCategoryColor(donation.category);
@@ -110,6 +105,7 @@ const DonationItem: React.FC<DonationItemProps> = ({
 
   if (variant === 'card') {
     const categoryColor = getCategoryColor(donation.category);
+    const isInactiveStatus = donation.status === 'expired' || donation.status === 'cancelled';
     
     return (
       <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
@@ -163,11 +159,11 @@ const DonationItem: React.FC<DonationItemProps> = ({
                 paddingHorizontal: 8, 
                 paddingVertical: 4, 
                 borderRadius: 12, 
-                backgroundColor: statusColor + '08',
+                backgroundColor: (isInactiveStatus ? '#6b7280' : theme.colors.primary) + '08',
                 flex: 1
               }}>
-                <MaterialCommunityIcons name="scale" size={14} color={statusColor} />
-                <Text style={{ fontSize: 12, fontWeight: '500', color: statusColor, marginLeft: 4 }}>
+                <MaterialCommunityIcons name="scale" size={14} color={isInactiveStatus ? '#6b7280' : theme.colors.primary} />
+                <Text style={{ fontSize: 12, fontWeight: '500', color: isInactiveStatus ? '#6b7280' : theme.colors.primary, marginLeft: 4 }}>
                   {donation.quantity} {donation.unit}
                 </Text>
               </View>
@@ -178,11 +174,11 @@ const DonationItem: React.FC<DonationItemProps> = ({
                   paddingHorizontal: 8, 
                   paddingVertical: 4, 
                   borderRadius: 12, 
-                  backgroundColor: statusColor + '08',
+                  backgroundColor: (isInactiveStatus ? '#6b7280' : theme.colors.primary) + '08',
                   flex: 1
                 }}>
-                  <MaterialCommunityIcons name="calendar-clock" size={14} color={statusColor} />
-                  <Text style={{ fontSize: 12, fontWeight: '500', color: statusColor, marginLeft: 4 }}>
+                  <MaterialCommunityIcons name="calendar-clock" size={14} color={isInactiveStatus ? '#6b7280' : theme.colors.primary} />
+                  <Text style={{ fontSize: 12, fontWeight: '500', color: isInactiveStatus ? '#6b7280' : theme.colors.primary, marginLeft: 4 }}>
                     {formatExpiryDate(donation.expiryDate)}
                   </Text>
                 </View>
@@ -202,12 +198,12 @@ const DonationItem: React.FC<DonationItemProps> = ({
       backgroundColor: theme.colors.surface 
     }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
-        <View style={{ width: 4, height: 40, borderRadius: 2, backgroundColor: statusColor, marginRight: 12 }} />
+        <View style={{ width: 4, height: 40, borderRadius: 2, backgroundColor: isInactiveStatus ? '#6b7280' : theme.colors.primary, marginRight: 12 }} />
         <IconContainer 
           name="food" 
           size={26} 
-          color={statusColor} 
-          backgroundColor={statusColor + '15'}
+          color={isInactiveStatus ? '#6b7280' : theme.colors.primary} 
+          backgroundColor={(isInactiveStatus ? '#6b7280' : theme.colors.primary) + '15'}
           containerStyle={{ marginRight: 12 }}
         />
         <View style={{ flex: 1 }}>
@@ -240,11 +236,11 @@ const DonationItem: React.FC<DonationItemProps> = ({
                 width: 80, 
                 height: 80, 
                 borderRadius: 8, 
-                backgroundColor: statusColor + '15',
+                backgroundColor: tagColor + '15',
                 justifyContent: 'center', 
                 alignItems: 'center' 
               }}>
-                <Text style={{ fontSize: 16, fontWeight: '600', color: statusColor }}>
+                <Text style={{ fontSize: 16, fontWeight: '600', color: tagColor }}>
                   +{donation.photos.length - 3}
                 </Text>
               </View>
@@ -257,12 +253,14 @@ const DonationItem: React.FC<DonationItemProps> = ({
         <ListItem 
           title={`${donation.quantity} ${donation.unit}`}
           leftIcon="scale"
+          iconColor={tagColor}
+          textColor={tagColor}
           style={{ 
-            backgroundColor: statusColor + '15', 
+            backgroundColor: tagColor + '15', 
             padding: 12, 
             borderRadius: 8,
             borderWidth: 1,
-            borderColor: statusColor + '20',
+            borderColor: tagColor + '20',
             marginBottom: 4
           }}
         />
@@ -270,12 +268,14 @@ const DonationItem: React.FC<DonationItemProps> = ({
           <ListItem 
             title={`Expires: ${formatExpiryDate(donation.expiryDate)}`}
             leftIcon="calendar"
+            iconColor={tagColor}
+            textColor={tagColor}
             style={{ 
-              backgroundColor: statusColor + '15', 
+              backgroundColor: tagColor + '15', 
               padding: 12, 
               borderRadius: 8,
               borderWidth: 1,
-              borderColor: statusColor + '20',
+              borderColor: tagColor + '20',
               marginBottom: 4
             }}
           />
@@ -284,12 +284,14 @@ const DonationItem: React.FC<DonationItemProps> = ({
           <ListItem 
             title={`Category: ${donation.category}`}
             leftIcon="tag"
+            iconColor={tagColor}
+            textColor={tagColor}
             style={{ 
-              backgroundColor: statusColor + '15', 
+              backgroundColor: tagColor + '15', 
               padding: 12, 
               borderRadius: 8,
               borderWidth: 1,
-              borderColor: statusColor + '20',
+              borderColor: tagColor + '20',
               marginBottom: 4
             }}
           />
@@ -298,12 +300,14 @@ const DonationItem: React.FC<DonationItemProps> = ({
           <ListItem 
             title={`Donor: ${typeof donation.donor === 'string' ? donation.donor : donation.donor.fullName || donation.donor.organizationName || 'Unknown'}`}
             leftIcon="account"
+            iconColor={tagColor}
+            textColor={tagColor}
             style={{ 
-              backgroundColor: statusColor + '15', 
+              backgroundColor: tagColor + '15', 
               padding: 12, 
               borderRadius: 8,
               borderWidth: 1,
-              borderColor: statusColor + '20',
+              borderColor: tagColor + '20',
               marginBottom: 4
             }}
           />
@@ -312,19 +316,21 @@ const DonationItem: React.FC<DonationItemProps> = ({
           <ListItem 
             title={`Location: ${donation.location}`}
             leftIcon="map-marker"
+            iconColor={tagColor}
+            textColor={tagColor}
             style={{ 
-              backgroundColor: statusColor + '15', 
+              backgroundColor: tagColor + '15', 
               padding: 12, 
               borderRadius: 8,
               borderWidth: 1,
-              borderColor: statusColor + '20',
+              borderColor: tagColor + '20',
               marginBottom: 4
             }}
           />
         )}
       </View>
 
-      {showActions && (
+      {showActions && !isInactiveStatus && (
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <ActionButton 
             title="Share"
@@ -335,6 +341,8 @@ const DonationItem: React.FC<DonationItemProps> = ({
               flex: 1,
               elevation: 0,
               shadowOpacity: 0,
+              backgroundColor: 'transparent',
+              borderColor: tagColor,
             }}
           />
         </View>

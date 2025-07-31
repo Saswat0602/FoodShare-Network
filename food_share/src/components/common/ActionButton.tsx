@@ -39,8 +39,8 @@ const ActionButton: React.FC<ActionButtonProps> = ({
       case 'outline':
         return {
           backgroundColor: 'transparent',
-          borderColor: theme.colors.primary,
-          textColor: theme.colors.primary,
+          borderColor: theme.colors.primary, // Primary color for outline
+          textColor: theme.colors.primary, // Primary color for text
         };
       case 'ghost':
         return {

@@ -32,8 +32,9 @@ const StatusBadge: React.FC<StatusBadgeProps> = ({
       case 'claimed':
         return '#2E7D32'; // Dark green
       case 'expired':
+        return '#6b7280'; // Gray for expired
       case 'cancelled':
-        return '#F44336'; // Red
+        return '#ef4444'; // Red for cancelled (darker for visibility)
       default:
         return theme.colors.textSecondary;
     }

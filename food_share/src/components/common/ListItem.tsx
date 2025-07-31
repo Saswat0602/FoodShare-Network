@@ -10,17 +10,22 @@ interface ListItemProps {
   rightIcon?: string;
   onPress?: () => void;
   style?: ViewStyle;
+  iconColor?: string;
+  textColor?: string;
 }
 
-const ListItem: React.FC<ListItemProps> = ({ title, subtitle, leftIcon, rightIcon, onPress, style }) => {
+const ListItem: React.FC<ListItemProps> = ({ title, subtitle, leftIcon, rightIcon, onPress, style, iconColor, textColor }) => {
   const { theme } = useTheme();
+  const finalIconColor = iconColor || theme.colors.primary;
+  const finalTextColor = textColor || theme.colors.textPrimary;
+  
   return (
     <TouchableOpacity onPress={onPress} style={[styles.container, { backgroundColor: theme.colors.surface }, style]} activeOpacity={onPress ? 0.7 : 1}>
       {leftIcon && (
-        <MaterialCommunityIcons name={leftIcon} size={28} color={theme.colors.primary} style={styles.icon} />
+        <MaterialCommunityIcons name={leftIcon} size={28} color={finalIconColor} style={styles.icon} />
       )}
       <View style={styles.textContainer}>
-        <Text style={[styles.title, { color: theme.colors.textPrimary }]}>{title}</Text>
+        <Text style={[styles.title, { color: finalTextColor }]}>{title}</Text>
         {subtitle && <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>{subtitle}</Text>}
       </View>
       {rightIcon && (

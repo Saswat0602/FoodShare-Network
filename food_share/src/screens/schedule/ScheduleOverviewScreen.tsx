@@ -6,7 +6,6 @@ import Header from '../../components/common/Header';
 import ScheduleItem from '../../components/schedule/ScheduleItem';
 import { dummyPickups } from '../../data/pickups';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ScheduleStackParamList } from '../../types';
@@ -15,25 +14,25 @@ import styles from './ScheduleOverviewScreenStyles';
 const { width } = Dimensions.get('window');
 
 const SECTION_DATA = [
-  { 
-    key: 'scheduled', 
-    title: 'Scheduled', 
+  {
+    key: 'scheduled',
+    title: 'Scheduled',
     subtitle: 'Upcoming pickups',
     icon: 'calendar-clock',
     gradient: ['#2E7D32', '#4CAF50'],
     count: 0
   },
-  { 
-    key: 'inProgress', 
-    title: 'In Progress', 
+  {
+    key: 'inProgress',
+    title: 'In Progress',
     subtitle: 'Active deliveries',
     icon: 'truck-fast',
     gradient: ['#FF6F00', '#FFB74D'],
     count: 0
   },
-  { 
-    key: 'completed', 
-    title: 'Completed', 
+  {
+    key: 'completed',
+    title: 'Completed',
     subtitle: 'Successful deliveries',
     icon: 'check-circle',
     gradient: ['#4CAF50', '#81C784'],
@@ -62,8 +61,8 @@ const ScheduleOverviewScreen: React.FC = () => {
   // Transform pickup data to match the expected format
   const scheduledData = scheduled.map(pickup => ({
     id: pickup.id,
-    donation: { 
-      title: pickup.donation.title, 
+    donation: {
+      title: pickup.donation.title,
       description: pickup.donation.description || 'Food donation for pickup'
     },
     status: pickup.status,
@@ -73,8 +72,8 @@ const ScheduleOverviewScreen: React.FC = () => {
 
   const inProgressData = inProgress.map(pickup => ({
     id: pickup.id,
-    donation: { 
-      title: pickup.donation.title, 
+    donation: {
+      title: pickup.donation.title,
       description: pickup.donation.description || 'Food donation in progress'
     },
     status: pickup.status,
@@ -84,8 +83,8 @@ const ScheduleOverviewScreen: React.FC = () => {
 
   const completedData = completed.map(pickup => ({
     id: pickup.id,
-    donation: { 
-      title: pickup.donation.title, 
+    donation: {
+      title: pickup.donation.title,
       description: pickup.donation.description || 'Completed food donation'
     },
     status: pickup.status,
@@ -149,10 +148,10 @@ const ScheduleOverviewScreen: React.FC = () => {
 
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>  
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <Header title="Schedule" />
-      
-      <ScrollView 
+
+      <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -160,10 +159,10 @@ const ScheduleOverviewScreen: React.FC = () => {
         <View style={styles.statsContainer}>
           <View style={styles.headerSection}>
             <View style={styles.titleContainer}>
-              <MaterialCommunityIcons 
-                name="truck-delivery" 
-                size={28} 
-                color="#2E7D32" 
+              <MaterialCommunityIcons
+                name="truck-delivery"
+                size={28}
+                color="#2E7D32"
                 style={styles.headerIcon}
               />
               <View>
@@ -179,7 +178,7 @@ const ScheduleOverviewScreen: React.FC = () => {
               <MaterialCommunityIcons name="leaf" size={16} color="white" />
             </View>
           </View>
-          
+
           {/* Quick Stats */}
           <View style={styles.quickStats}>
             <View style={[styles.statItem, { backgroundColor: theme.colors.surface }]}>
@@ -225,7 +224,7 @@ const ScheduleOverviewScreen: React.FC = () => {
               Schedule Categories
             </Text>
           </View>
-          
+
           {sectionItems.map((section, index) => (
             <TouchableOpacity
               key={section.key}
@@ -246,12 +245,12 @@ const ScheduleOverviewScreen: React.FC = () => {
                     <Text style={[styles.countText, { color: 'white' }]}>{section.count}</Text>
                   </View>
                 </View>
-                
+
                 <View style={styles.cardBody}>
                   <Text style={[styles.cardTitle, { color: theme.colors.textPrimary }]}>{section.title}</Text>
                   <Text style={[styles.cardSubtitle, { color: theme.colors.textSecondary }]}>{section.subtitle}</Text>
                 </View>
-                
+
                 <View style={styles.cardFooter}>
                   <View style={[styles.actionButton, { backgroundColor: section.gradient[0] + '15' }]}>
                     <MaterialCommunityIcons
@@ -278,7 +277,7 @@ const ScheduleOverviewScreen: React.FC = () => {
               <MaterialCommunityIcons name="pulse" size={12} color="white" />
             </View>
           </View>
-          
+
           <View style={styles.recentItems}>
             {finalInProgressData.slice(0, 2).map((item, index) => (
               <ScheduleItem
@@ -302,4 +301,4 @@ const ScheduleOverviewScreen: React.FC = () => {
   );
 };
 
-export default ScheduleOverviewScreen; 
+export default ScheduleOverviewScreen;
