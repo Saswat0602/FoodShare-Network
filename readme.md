@@ -3,6 +3,7 @@
 ## 🏗️ **Technology Stack**
 
 ### **Core Framework & Database**
+
 - **Framework**: NestJS (TypeScript)
 - **Database**: PostgreSQL 15+
 - **ORM**: Prisma 5.x
@@ -13,6 +14,7 @@
 - **Search**: Elasticsearch (optional for advanced search)
 
 ### **Authentication & Security**
+
 - **JWT**: @nestjs/jwt
 - **Passport**: @nestjs/passport
 - **Rate Limiting**: @nestjs/throttler
@@ -20,6 +22,7 @@
 - **Security**: helmet, bcrypt
 
 ### **External Integrations**
+
 - **Push Notifications**: Firebase Admin SDK
 - **SMS**: Twilio
 - **Email**: SendGrid
@@ -290,6 +293,7 @@ CREATE TABLE audit_logs (
 ```
 
 ### **Enums Definition**
+
 ```sql
 -- Create custom types
 CREATE TYPE organization_type AS ENUM (
@@ -341,6 +345,7 @@ CREATE TYPE vehicle_type_enum AS ENUM ('BICYCLE', 'MOTORCYCLE', 'CAR', 'VAN', 'T
 ```
 
 ### **Database Indexes (Performance Optimization)**
+
 ```sql
 -- Users table indexes
 CREATE INDEX idx_users_email ON users(email);
@@ -396,6 +401,7 @@ CREATE INDEX idx_analytics_event ON analytics_events(event_type, created_at);
 ## 🚀 **NestJS Project Structure**
 
 ### **Project Architecture**
+
 ```
 src/
 ├── main.ts                     # Application bootstrap
@@ -444,6 +450,7 @@ src/
 ## 📡 **API Endpoints Design**
 
 ### **Authentication Endpoints**
+
 ```typescript
 // Authentication Routes
 POST   /api/v1/auth/register              # User registration
@@ -458,6 +465,7 @@ POST   /api/v1/auth/resend-verification   # Resend verification
 ```
 
 ### **User Management Endpoints**
+
 ```typescript
 // User Routes
 GET    /api/v1/users/profile              # Get current user profile
@@ -471,6 +479,7 @@ GET    /api/v1/users/statistics           # User statistics
 ```
 
 ### **Organization Endpoints**
+
 ```typescript
 // Organization Routes
 POST   /api/v1/organizations              # Create organization
@@ -486,6 +495,7 @@ GET    /api/v1/organizations/:id/statistics # Organization statistics
 ```
 
 ### **Donation Endpoints**
+
 ```typescript
 // Donation Routes
 POST   /api/v1/donations                  # Create donation
@@ -502,6 +512,7 @@ GET    /api/v1/donations/my-donations     # Get user's donations
 ```
 
 ### **Claims Endpoints**
+
 ```typescript
 // Claims Routes
 POST   /api/v1/donations/:id/claim        # Claim a donation
@@ -515,6 +526,7 @@ GET    /api/v1/claims/:id/timeline        # Get claim timeline
 ```
 
 ### **Pickup Endpoints**
+
 ```typescript
 // Pickup Routes
 GET    /api/v1/pickups                    # List pickups for volunteer
@@ -529,6 +541,7 @@ PUT    /api/v1/pickups/schedule           # Update volunteer schedule
 ```
 
 ### **Review Endpoints**
+
 ```typescript
 // Review Routes
 POST   /api/v1/reviews                    # Create review
@@ -543,6 +556,7 @@ POST   /api/v1/reviews/:id/report         # Report review
 ```
 
 ### **Notification Endpoints**
+
 ```typescript
 // Notification Routes
 GET    /api/v1/notifications              # List notifications
@@ -555,6 +569,7 @@ POST   /api/v1/notifications/test         # Send test notification
 ```
 
 ### **Analytics Endpoints**
+
 ```typescript
 // Analytics Routes
 GET    /api/v1/analytics/dashboard        # Dashboard analytics
@@ -566,6 +581,7 @@ GET    /api/v1/analytics/reports          # Generate reports
 ```
 
 ### **File Upload Endpoints**
+
 ```typescript
 // File Routes
 POST   /api/v1/files/upload               # Upload file
@@ -576,6 +592,7 @@ GET    /api/v1/files/presigned-url        # Get presigned URL for direct upload
 ```
 
 ### **Maps & Location Endpoints**
+
 ```typescript
 // Maps Routes
 GET    /api/v1/maps/geocode               # Geocode address
@@ -589,6 +606,7 @@ POST   /api/v1/maps/optimize-route        # Optimize multi-stop route
 ## 📦 **Required NestJS Packages**
 
 ### **Core Dependencies**
+
 ```json
 {
   "dependencies": {
@@ -616,6 +634,7 @@ POST   /api/v1/maps/optimize-route        # Optimize multi-stop route
 ```
 
 ### **Database & ORM**
+
 ```json
 {
   "dependencies": {
@@ -630,6 +649,7 @@ POST   /api/v1/maps/optimize-route        # Optimize multi-stop route
 ```
 
 ### **Redis & Caching**
+
 ```json
 {
   "dependencies": {
@@ -644,6 +664,7 @@ POST   /api/v1/maps/optimize-route        # Optimize multi-stop route
 ```
 
 ### **File Upload & Storage**
+
 ```json
 {
   "dependencies": {
@@ -661,6 +682,7 @@ POST   /api/v1/maps/optimize-route        # Optimize multi-stop route
 ```
 
 ### **External Services**
+
 ```json
 {
   "dependencies": {
@@ -675,6 +697,7 @@ POST   /api/v1/maps/optimize-route        # Optimize multi-stop route
 ```
 
 ### **Logging & Monitoring**
+
 ```json
 {
   "dependencies": {
@@ -687,6 +710,7 @@ POST   /api/v1/maps/optimize-route        # Optimize multi-stop route
 ```
 
 ### **Testing**
+
 ```json
 {
   "devDependencies": {
@@ -741,3 +765,4 @@ export class DonationService {
   async search(query: string, filters: SearchFiltersDto): Promise<Donation[]>
   async findNearby(lat: number, lng: number, radius: number): Promise<Donation[]>
   async uploadImages(id: string, files
+```
