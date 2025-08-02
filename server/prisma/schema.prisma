@@ -45,12 +45,19 @@ model User {
   id                String              @id @default(cuid())
   email             String              @unique
   phone             String?             @unique
-  password          String
+  password          String?             // Made optional for OAuth users
   role              UserRole
   userType          UserType
   isActive          Boolean             @default(true)
   isVerified        Boolean             @default(false)
   verificationStatus VerificationStatus @default(PENDING)
+
+  // OAuth Provider Information
+  oauthProvider     String?             // 'google', 'facebook', etc.
+  oauthProviderId   String?             // ID from OAuth provider
+  oauthAccessToken  String?             // OAuth access token
+  oauthRefreshToken String?             // OAuth refresh token
+  oauthExpiresAt    DateTime?           // OAuth token expiry
 
   // Profile Information
   profile           UserProfile?
@@ -102,6 +109,8 @@ model User {
   @@index([isActive])
   @@index([verificationStatus])
   @@index([createdAt])
+  @@index([oauthProvider, oauthProviderId])
+  @@unique([oauthProvider, oauthProviderId])
 }
 
 model UserProfile {

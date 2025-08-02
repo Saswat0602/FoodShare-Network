@@ -2,18 +2,27 @@ import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/co
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
+import { OAuth2Client } from 'google-auth-library';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { GoogleLoginDto } from './dto/google-login.dto';
+import { UserRole, UserType } from '@prisma/client';
 
 @Injectable()
 export class AuthService {
+  private googleClient: OAuth2Client;
+
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
     private configService: ConfigService,
-  ) {}
+  ) {
+    this.googleClient = new OAuth2Client(
+      this.configService.get('GOOGLE_CLIENT_ID'),
+    );
+  }
 
   async register(registerDto: RegisterDto) {
     const { email, password, role, userType, profile, address } = registerDto;
@@ -75,6 +84,11 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    // Check if user has password (not OAuth-only user)
+    if (!user.password) {
+      throw new UnauthorizedException('This account requires OAuth authentication');
+    }
+
     // Verify password
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
@@ -94,6 +108,107 @@ export class AuthService {
       user: this.excludePassword(user),
       tokens,
     };
+  }
+
+  async googleLogin(googleLoginDto: GoogleLoginDto) {
+    const { idToken, accessToken, deviceInfo } = googleLoginDto;
+
+    try {
+      // Verify Google ID token
+      const ticket = await this.googleClient.verifyIdToken({
+        idToken,
+        audience: this.configService.get('GOOGLE_CLIENT_ID'),
+      });
+
+      const payload = ticket.getPayload();
+      if (!payload) {
+        throw new UnauthorizedException('Invalid Google token');
+      }
+
+      const { sub: googleId, email, given_name, family_name, picture } = payload;
+
+      if (!email) {
+        throw new UnauthorizedException('Email not found in Google token');
+      }
+
+      // Check if user exists
+      let user = await this.prisma.user.findFirst({
+        where: {
+          OR: [
+            { oauthProviderId: googleId, oauthProvider: 'google' },
+            { email },
+          ],
+        },
+        include: {
+          profile: true,
+          addresses: true,
+        },
+      });
+
+      let isNewUser = false;
+
+      if (user) {
+        // Update existing user's OAuth information
+        await this.prisma.user.update({
+          where: { id: user.id },
+          data: {
+            oauthProvider: 'google',
+            oauthProviderId: googleId,
+            oauthAccessToken: accessToken,
+            oauthExpiresAt: new Date(Date.now() + 3600 * 1000), // 1 hour
+            lastLoginAt: new Date(),
+          },
+        });
+
+        // Update profile picture if not set
+        if (picture && !user.profile?.avatar) {
+          await this.prisma.userProfile.update({
+            where: { userId: user.id },
+            data: { avatar: picture },
+          });
+        }
+      } else {
+        // Create new user
+        isNewUser = true;
+        user = await this.prisma.user.create({
+          data: {
+            email,
+            oauthProvider: 'google',
+            oauthProviderId: googleId,
+            oauthAccessToken: accessToken,
+            oauthExpiresAt: new Date(Date.now() + 3600 * 1000),
+            role: UserRole.DONOR, // Default role
+            userType: UserType.INDIVIDUAL, // Default user type
+            isVerified: true, // Google users are pre-verified
+            verificationStatus: 'VERIFIED',
+            profile: {
+              create: {
+                firstName: given_name || '',
+                lastName: family_name || '',
+                displayName: `${given_name || ''} ${family_name || ''}`.trim(),
+                avatar: picture,
+              },
+            },
+            lastLoginAt: new Date(),
+          },
+          include: {
+            profile: true,
+            addresses: true,
+          },
+        });
+      }
+
+      // Generate tokens
+      const tokens = await this.generateTokens(user.id, deviceInfo);
+
+      return {
+        user: this.excludePassword(user),
+        tokens,
+        isNewUser,
+      };
+    } catch (error) {
+      throw new UnauthorizedException('Google authentication failed');
+    }
   }
 
   async refreshToken(refreshTokenDto: RefreshTokenDto) {
@@ -142,6 +257,68 @@ export class AuthService {
     return { message: 'Logged out successfully' };
   }
 
+  async linkGoogleAccount(userId: string, googleLoginDto: GoogleLoginDto) {
+    const { idToken, accessToken } = googleLoginDto;
+
+    try {
+      // Verify Google ID token
+      const ticket = await this.googleClient.verifyIdToken({
+        idToken,
+        audience: this.configService.get('GOOGLE_CLIENT_ID'),
+      });
+
+      const payload = ticket.getPayload();
+      if (!payload) {
+        throw new UnauthorizedException('Invalid Google token');
+      }
+
+      const { sub: googleId, email } = payload;
+
+      // Check if Google account is already linked to another user
+      const existingGoogleUser = await this.prisma.user.findFirst({
+        where: {
+          oauthProviderId: googleId,
+          oauthProvider: 'google',
+          id: { not: userId },
+        },
+      });
+
+      if (existingGoogleUser) {
+        throw new ConflictException('This Google account is already linked to another user');
+      }
+
+      // Link Google account to current user
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          oauthProvider: 'google',
+          oauthProviderId: googleId,
+          oauthAccessToken: accessToken,
+          oauthExpiresAt: new Date(Date.now() + 3600 * 1000),
+        },
+      });
+
+      return { message: 'Google account linked successfully' };
+    } catch (error) {
+      throw new UnauthorizedException('Failed to link Google account');
+    }
+  }
+
+  async unlinkGoogleAccount(userId: string) {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        oauthProvider: null,
+        oauthProviderId: null,
+        oauthAccessToken: null,
+        oauthRefreshToken: null,
+        oauthExpiresAt: null,
+      },
+    });
+
+    return { message: 'Google account unlinked successfully' };
+  }
+
   private async generateTokens(userId: string, deviceInfo?: any) {
     const payload = { sub: userId };
 
@@ -178,14 +355,14 @@ export class AuthService {
       },
     });
 
-    if (user && await bcrypt.compare(password, user.password)) {
+    if (user && user.password && await bcrypt.compare(password, user.password)) {
       return this.excludePassword(user);
     }
     return null;
   }
 
   private excludePassword(user: any) {
-    const { password, ...userWithoutPassword } = user;
-    return userWithoutPassword;
+    const { password, oauthAccessToken, oauthRefreshToken, ...userWithoutSensitiveData } = user;
+    return userWithoutSensitiveData;
   }
 } 

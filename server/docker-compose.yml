@@ -4,7 +4,7 @@ services:
   backend:
     build: .
     ports:
-      - "3000:3000"
+      - "5000:5000"
     environment:
       - NODE_ENV=development
       - DATABASE_URL=postgresql://foodshare:password@postgres:5432/foodshare_db
