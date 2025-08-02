@@ -1,15 +1,825 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
-  output   = "../generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+// ============================================
+// CORE USER MANAGEMENT
+// ============================================
+
+enum UserRole {
+  DONOR
+  CHARITY
+  VOLUNTEER
+  ADMIN
+}
+
+enum UserType {
+  INDIVIDUAL
+  RESTAURANT
+  HOTEL
+  GROCERY_STORE
+  FOOD_MANUFACTURER
+  CATERING_SERVICE
+  CHARITY_ORGANIZATION
+  NGO
+  COMMUNITY_CENTER
+  FOOD_BANK
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  EXPIRED
+}
+
+model User {
+  id                String              @id @default(cuid())
+  email             String              @unique
+  phone             String?             @unique
+  password          String
+  role              UserRole
+  userType          UserType
+  isActive          Boolean             @default(true)
+  isVerified        Boolean             @default(false)
+  verificationStatus VerificationStatus @default(PENDING)
+
+  // Profile Information
+  profile           UserProfile?
+
+  // Authentication
+  refreshTokens     RefreshToken[]
+  passwordResets    PasswordReset[]
+
+  // Location
+  addresses         Address[]
+
+  // Donations & Claims
+  donations         Donation[]
+  claims            Claim[]
+
+  // Volunteer Activities
+  volunteerPickups  PickupAssignment[]
+
+  // Ratings & Reviews
+  givenRatings      Rating[]            @relation("RatingGiver")
+  receivedRatings   Rating[]            @relation("RatingReceiver")
+
+  // Notifications
+  notifications     Notification[]
+  notificationSettings NotificationSettings?
+
+  // Verification Documents
+  verificationDocuments VerificationDocument[]
+
+  // Activity Logs
+  activityLogs      ActivityLog[]
+
+  // Reports
+  reportsMade       Report[]            @relation("ReportMaker")
+  reportsReceived   Report[]            @relation("ReportReceived")
+
+  // Saved Searches
+  savedSearches     SavedSearch[]
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  lastLoginAt       DateTime?
+
+  @@map("users")
+  @@index([email])
+  @@index([phone])
+  @@index([role])
+  @@index([userType])
+  @@index([isActive])
+  @@index([verificationStatus])
+  @@index([createdAt])
+}
+
+model UserProfile {
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  firstName         String
+  lastName          String
+  displayName       String?
+  avatar            String?
+  bio               String?
+
+  // Organization Details (for non-individual users)
+  organizationName  String?
+  organizationLicense String?
+  taxId             String?
+  website           String?
+
+  // Contact Information
+  contactPerson     String?
+  contactPhone      String?
+  contactEmail      String?
+
+  // Service Areas & Preferences
+  serviceRadius     Float?              @default(10.0) // in kilometers
+  operatingHours    Json?               // Store operating hours
+  specializations   String[]            @default([])
+
+  // Statistics
+  totalDonations    Int                 @default(0)
+  totalClaims       Int                 @default(0)
+  totalVolunteerHours Float             @default(0)
+  impactScore       Float               @default(0)
+
+  // Ratings
+  averageRating     Float               @default(0)
+  totalRatings      Int                 @default(0)
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@map("user_profiles")
+  @@index([userId])
+  @@index([organizationName])
+  @@index([averageRating])
+}
+
+model Address {
+  id                String              @id @default(cuid())
+  userId            String
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type              String              @default("primary") // primary, secondary, pickup, delivery
+  label             String?             // Home, Office, Warehouse
+
+  street            String
+  city              String
+  state             String
+  country           String
+  postalCode        String
+
+  latitude          Float
+  longitude         Float
+
+  // Additional location details
+  landmark          String?
+  instructions      String?
+
+  isDefault         Boolean             @default(false)
+
+  // Relations
+  donations         Donation[]
+  pickupLocations   PickupLocation[]
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@map("addresses")
+  @@index([userId])
+  @@index([latitude, longitude])
+  @@index([city, state])
+}
+
+// ============================================
+// AUTHENTICATION & SECURITY
+// ============================================
+
+model RefreshToken {
+  id                String              @id @default(cuid())
+  userId            String
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token             String              @unique
+  expiresAt         DateTime
+  isRevoked         Boolean             @default(false)
+  deviceInfo        Json?               // Store device/browser info
+
+  createdAt         DateTime            @default(now())
+
+  @@map("refresh_tokens")
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt])
+}
+
+model PasswordReset {
+  id                String              @id @default(cuid())
+  userId            String
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token             String              @unique
+  expiresAt         DateTime
+  isUsed            Boolean             @default(false)
+
+  createdAt         DateTime            @default(now())
+
+  @@map("password_resets")
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt])
+}
+
+model VerificationDocument {
+  id                String              @id @default(cuid())
+  userId            String
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  documentType      String              // business_license, charity_registration, id_proof
+  documentUrl       String
+  documentNumber    String?
+
+  status            VerificationStatus  @default(PENDING)
+  reviewedBy        String?             // Admin user ID
+  reviewedAt        DateTime?
+  reviewNotes       String?
+
+  expiresAt         DateTime?
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@map("verification_documents")
+  @@index([userId])
+  @@index([status])
+  @@index([documentType])
+}
+
+// ============================================
+// DONATION MANAGEMENT
+// ============================================
+
+enum DonationStatus {
+  DRAFT
+  ACTIVE
+  CLAIMED
+  PICKED_UP
+  COMPLETED
+  EXPIRED
+  CANCELLED
+}
+
+enum FoodCategory {
+  FRUITS_VEGETABLES
+  BAKERY_ITEMS
+  DAIRY_PRODUCTS
+  MEAT_SEAFOOD
+  PREPARED_MEALS
+  PACKAGED_FOODS
+  BEVERAGES
+  FROZEN_FOODS
+  GRAINS_CEREALS
+  CONDIMENTS_SPICES
+  OTHER
+}
+
+enum DonationUrgency {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model Donation {
+  id                String              @id @default(cuid())
+  donorId           String
+  donor             User                @relation(fields: [donorId], references: [id], onDelete: Cascade)
+
+  title             String
+  description       String?
+  category          FoodCategory
+  subcategory       String?
+
+  // Quantity & Units
+  quantity          Float
+  unit              String              // kg, pieces, servings, etc.
+  estimatedServings Int?
+
+  // Expiry & Freshness
+  expiryDate        DateTime?
+  bestBefore        DateTime?
+  harvestDate       DateTime?
+  freshness         String?             // fresh, good, fair
+
+  // Food Safety
+  allergens         String[]            @default([])
+  dietaryInfo       String[]            @default([]) // vegetarian, vegan, gluten-free, etc.
+  ingredients       String?
+  nutritionalInfo   Json?
+
+  // Pickup Information
+  addressId         String
+  address           Address             @relation(fields: [addressId], references: [id])
+  pickupInstructions String?
+  availableFrom     DateTime
+  availableUntil    DateTime
+
+  // Status & Urgency
+  status            DonationStatus      @default(ACTIVE)
+  urgency           DonationUrgency     @default(MEDIUM)
+
+  // Visibility & Requirements
+  isPublic          Boolean             @default(true)
+  requiresTransport Boolean             @default(false)
+  requiresRefrigeration Boolean         @default(false)
+  specialRequirements String?
+
+  // Images & Documentation
+  images            DonationImage[]
+
+  // Claims & Pickups
+  claims            Claim[]
+
+  // Ratings & Reviews
+  ratings           Rating[]
+
+  // Activity tracking
+  viewCount         Int                 @default(0)
+  claimCount        Int                 @default(0)
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  publishedAt       DateTime?
+  expiredAt         DateTime?
+
+  @@map("donations")
+  @@index([donorId])
+  @@index([status])
+  @@index([category])
+  @@index([urgency])
+  @@index([expiryDate])
+  @@index([availableFrom, availableUntil])
+  @@index([createdAt])
+  @@index([addressId])
+}
+
+model DonationImage {
+  id                String              @id @default(cuid())
+  donationId        String
+  donation          Donation            @relation(fields: [donationId], references: [id], onDelete: Cascade)
+
+  imageUrl          String
+  thumbnailUrl      String?
+  altText           String?
+  order             Int                 @default(0)
+
+  createdAt         DateTime            @default(now())
+
+  @@map("donation_images")
+  @@index([donationId])
+  @@index([order])
+}
+
+// ============================================
+// CLAIM & PICKUP MANAGEMENT
+// ============================================
+
+enum ClaimStatus {
+  PENDING
+  CONFIRMED
+  SCHEDULED
+  IN_TRANSIT
+  DELIVERED
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+model Claim {
+  id                String              @id @default(cuid())
+  donationId        String
+  donation          Donation            @relation(fields: [donationId], references: [id], onDelete: Cascade)
+
+  claimantId        String
+  claimant          User                @relation(fields: [claimantId], references: [id], onDelete: Cascade)
+
+  status            ClaimStatus         @default(PENDING)
+
+  // Requested quantities (can be less than total donation)
+  requestedQuantity Float?
+  confirmedQuantity Float?
+
+  // Pickup scheduling
+  preferredPickupTime DateTime?
+  scheduledPickupTime DateTime?
+  actualPickupTime  DateTime?
+
+  // Special requirements or notes
+  requirements      String?
+  notes             String?
+
+  // Pickup assignments
+  pickupAssignments PickupAssignment[]
+
+  // Pickup verification
+  pickupLogs        PickupLog[]
+
+  // Ratings
+  ratings           Rating[]
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  confirmedAt       DateTime?
+  completedAt       DateTime?
+
+  @@map("claims")
+  @@index([donationId])
+  @@index([claimantId])
+  @@index([status])
+  @@index([scheduledPickupTime])
+  @@index([createdAt])
+}
+
+enum PickupStatus {
+  ASSIGNED
+  ACCEPTED
+  EN_ROUTE
+  ARRIVED
+  PICKED_UP
+  DELIVERED
+  COMPLETED
+  CANCELLED
+}
+
+model PickupAssignment {
+  id                String              @id @default(cuid())
+  claimId           String
+  claim             Claim               @relation(fields: [claimId], references: [id], onDelete: Cascade)
+
+  volunteerId       String?
+  volunteer         User?               @relation(fields: [volunteerId], references: [id])
+
+  status            PickupStatus        @default(ASSIGNED)
+
+  // Scheduling
+  assignedAt        DateTime            @default(now())
+  acceptedAt        DateTime?
+  startedAt         DateTime?
+  completedAt       DateTime?
+
+  // Route information
+  estimatedDistance Float?              // in kilometers
+  estimatedDuration Int?                // in minutes
+  actualDistance    Float?
+  actualDuration    Int?
+
+  // Compensation (if applicable)
+  compensation      Float?
+  compensationType  String?             // fixed, per_km, hourly
+
+  // Locations for multi-stop routes
+  pickupLocations   PickupLocation[]
+
+  // Verification
+  pickupLogs        PickupLog[]
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@map("pickup_assignments")
+  @@index([claimId])
+  @@index([volunteerId])
+  @@index([status])
+  @@index([assignedAt])
+}
+
+model PickupLocation {
+  id                String              @id @default(cuid())
+  pickupAssignmentId String
+  pickupAssignment  PickupAssignment    @relation(fields: [pickupAssignmentId], references: [id], onDelete: Cascade)
+
+  addressId         String
+  address           Address             @relation(fields: [addressId], references: [id])
+
+  type              String              // pickup, delivery
+  order             Int                 // Route order
+
+  estimatedArrival  DateTime?
+  actualArrival     DateTime?
+
+  notes             String?
+
+  @@map("pickup_locations")
+  @@index([pickupAssignmentId])
+  @@index([addressId])
+  @@index([order])
+}
+
+model PickupLog {
+  id                String              @id @default(cuid())
+  claimId           String?
+  claim             Claim?              @relation(fields: [claimId], references: [id])
+
+  pickupAssignmentId String?
+  pickupAssignment  PickupAssignment?   @relation(fields: [pickupAssignmentId], references: [id])
+
+  verifiedBy        String              // User ID of verifier
+
+  // Verification details
+  verificationPhotos String[]           @default([])
+  actualQuantity    Float?
+  qualityRating     Int?                // 1-5 scale
+  condition         String?             // excellent, good, fair, poor
+
+  // Location verification
+  latitude          Float?
+  longitude         Float?
+  verifiedAt        DateTime            @default(now())
+
+  // Additional notes
+  notes             String?
+  issues            String?
+
+  // Signatures (base64 encoded)
+  donorSignature    String?
+  recipientSignature String?
+
+  createdAt         DateTime            @default(now())
+
+  @@map("pickup_logs")
+  @@index([claimId])
+  @@index([pickupAssignmentId])
+  @@index([verifiedAt])
+}
+
+// ============================================
+// RATING & REVIEW SYSTEM
+// ============================================
+
+enum RatingType {
+  DONATION_QUALITY
+  PICKUP_SERVICE
+  OVERALL_EXPERIENCE
+  VOLUNTEER_PERFORMANCE
+}
+
+model Rating {
+  id                String              @id @default(cuid())
+
+  // Relationships
+  fromUserId        String
+  fromUser          User                @relation("RatingGiver", fields: [fromUserId], references: [id], onDelete: Cascade)
+
+  toUserId          String
+  toUser            User                @relation("RatingReceiver", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  donationId        String?
+  donation          Donation?           @relation(fields: [donationId], references: [id])
+
+  claimId           String?
+  claim             Claim?              @relation(fields: [claimId], references: [id])
+
+  // Rating details
+  type              RatingType
+  score             Int                 // 1-5 scale
+  review            String?
+
+  // Rating criteria (for detailed feedback)
+  criteria          Json?               // { punctuality: 5, quality: 4, communication: 5 }
+
+  // Moderation
+  isPublic          Boolean             @default(true)
+  isFlagged         Boolean             @default(false)
+  moderatedBy       String?
+  moderatedAt       DateTime?
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@map("ratings")
+  @@index([fromUserId])
+  @@index([toUserId])
+  @@index([donationId])
+  @@index([claimId])
+  @@index([type])
+  @@index([score])
+  @@index([createdAt])
+  @@unique([fromUserId, toUserId, donationId, type])
+}
+
+// ============================================
+// NOTIFICATION SYSTEM
+// ============================================
+
+enum NotificationType {
+  NEW_DONATION
+  DONATION_CLAIMED
+  PICKUP_SCHEDULED
+  PICKUP_REMINDER
+  PICKUP_COMPLETED
+  RATING_RECEIVED
+  VERIFICATION_STATUS
+  SYSTEM_ANNOUNCEMENT
+  URGENT_PICKUP
+}
+
+enum NotificationPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model Notification {
+  id                String              @id @default(cuid())
+  userId            String
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type              NotificationType
+  priority          NotificationPriority @default(MEDIUM)
+
+  title             String
+  message           String
+  data              Json?               // Additional structured data
+
+  // Deep linking
+  actionUrl         String?
+  actionLabel       String?
+
+  // Status
+  isRead            Boolean             @default(false)
+  isDeleted         Boolean             @default(false)
+
+  // Push notification tracking
+  isPushed          Boolean             @default(false)
+  pushError         String?
+
+  // Scheduling
+  scheduledFor      DateTime?
+
+  createdAt         DateTime            @default(now())
+  readAt            DateTime?
+
+  @@map("notifications")
+  @@index([userId])
+  @@index([type])
+  @@index([priority])
+  @@index([isRead])
+  @@index([scheduledFor])
+  @@index([createdAt])
+}
+
+model NotificationSettings {
+  id                String              @id @default(cuid())
+  userId            String              @unique
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Push notification preferences
+  pushEnabled       Boolean             @default(true)
+  pushTokens        String[]            @default([]) // FCM tokens for multiple devices
+
+  // Email preferences
+  emailEnabled      Boolean             @default(true)
+  emailFrequency    String              @default("immediate") // immediate, daily, weekly
+
+  // SMS preferences
+  smsEnabled        Boolean             @default(false)
+
+  // Notification type preferences
+  newDonations      Boolean             @default(true)
+  pickupReminders   Boolean             @default(true)
+  ratings           Boolean             @default(true)
+  systemMessages    Boolean             @default(true)
+  marketing         Boolean             @default(false)
+
+  // Quiet hours
+  quietHoursEnabled Boolean             @default(false)
+  quietHoursStart   String?             // "22:00"
+  quietHoursEnd     String?             // "08:00"
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@map("notification_settings")
+}
+
+// ============================================
+// REPORTING & MODERATION
+// ============================================
+
+enum ReportType {
+  INAPPROPRIATE_CONTENT
+  FAKE_DONATION
+  NO_SHOW
+  POOR_QUALITY
+  SAFETY_CONCERN
+  SPAM
+  HARASSMENT
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+model Report {
+  id                String              @id @default(cuid())
+
+  reporterId        String
+  reporter          User                @relation("ReportMaker", fields: [reporterId], references: [id], onDelete: Cascade)
+
+  reportedUserId    String?
+  reportedUser      User?               @relation("ReportReceived", fields: [reportedUserId], references: [id])
+
+  donationId        String?
+  claimId           String?
+
+  type              ReportType
+  status            ReportStatus        @default(PENDING)
+
+  title             String
+  description       String
+  evidence          String[]            @default([]) // URLs to evidence files
+
+  // Resolution
+  resolvedBy        String?             // Admin user ID
+  resolvedAt        DateTime?
+  resolution        String?
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@map("reports")
+  @@index([reporterId])
+  @@index([reportedUserId])
+  @@index([type])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ============================================
+// ANALYTICS & TRACKING
+// ============================================
+
+model ActivityLog {
+  id                String              @id @default(cuid())
+  userId            String?
+  user              User?               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  entity            String              // donation, claim, user, etc.
+  entityId          String?
+  action            String              // created, updated, deleted, viewed
+
+  // Request details
+  ipAddress         String?
+  userAgent         String?
+
+  // Additional context
+  metadata          Json?
+
+  createdAt         DateTime            @default(now())
+
+  @@map("activity_logs")
+  @@index([userId])
+  @@index([entity, entityId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+// ============================================
+// SYSTEM CONFIGURATION
+// ============================================
+
+model SystemSetting {
+  id                String              @id @default(cuid())
+  key               String              @unique
+  value             String
+  dataType          String              @default("string") // string, number, boolean, json
+  category          String              @default("general")
+  description       String?
+  isPublic          Boolean             @default(false)
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@map("system_settings")
+  @@index([category])
+}
+
+// ============================================
+// SEARCH & DISCOVERY
+// ============================================
+
+model SavedSearch {
+  id                String              @id @default(cuid())
+  userId            String
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  name              String
+  searchQuery       Json                // Serialized search parameters
+
+  isActive          Boolean             @default(true)
+  notifyOnMatch     Boolean             @default(false)
+
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@map("saved_searches")
+  @@index([userId])
+} 
