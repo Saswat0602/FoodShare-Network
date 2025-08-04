@@ -21,6 +21,15 @@ export class UpdateProfileDto {
     serviceRadius?: number;
     operatingHours?: any;
     specializations?: string[];
+    
+    // User Preferences & Capabilities
+    canReceiveDonations?: boolean;
+    canMakeDonations?: boolean;
+    canVolunteer?: boolean;
+    preferredDonationTypes?: string[];
+    maxPickupDistance?: number;
+    vehicleType?: string;
+    availabilitySchedule?: any;
   };
 
   @ApiProperty({ required: false, type: [Object] })
