@@ -32,6 +32,12 @@ enum UserType {
   NGO
   COMMUNITY_CENTER
   FOOD_BANK
+  SOCIAL_WORKER
+  VOLUNTEER_ORGANIZATION
+  RELIGIOUS_ORGANIZATION
+  SCHOOL_UNIVERSITY
+  HOSPITAL_CLINIC
+  CORPORATE_OFFICE
 }
 
 enum VerificationStatus {
@@ -139,6 +145,15 @@ model UserProfile {
   serviceRadius     Float?              @default(10.0) // in kilometers
   operatingHours    Json?               // Store operating hours
   specializations   String[]            @default([])
+  
+  // User Preferences & Capabilities
+  canReceiveDonations Boolean           @default(true)
+  canMakeDonations   Boolean            @default(true)
+  canVolunteer       Boolean            @default(false)
+  preferredDonationTypes String[]       @default([]) // ["free", "paid", "both"]
+  maxPickupDistance  Float?             // Maximum distance willing to travel for pickups
+  vehicleType        String?            // car, bike, truck, none
+  availabilitySchedule Json?            // Weekly availability schedule
 
   // Statistics
   totalDonations    Int                 @default(0)
@@ -335,6 +350,17 @@ model Donation {
   requiresTransport Boolean             @default(false)
   requiresRefrigeration Boolean         @default(false)
   specialRequirements String?
+  
+  // Pricing & Payment
+  isFree            Boolean             @default(true)
+  price             Float?              // Price in local currency
+  currency          String?             @default("USD")
+  paymentMethod     String?             // cash, card, online, etc.
+  negotiable        Boolean             @default(false)
+  
+  // Target Recipients
+  targetRecipients  String[]            @default([]) // ["individuals", "ngos", "charities", "social_workers"]
+  priorityRecipients String[]           @default([]) // Priority recipients for urgent donations
 
   // Images & Documentation
   images            DonationImage[]
@@ -363,6 +389,9 @@ model Donation {
   @@index([availableFrom, availableUntil])
   @@index([createdAt])
   @@index([addressId])
+  @@index([isFree])
+  @@index([price])
+  @@index([targetRecipients])
 }
 
 model DonationImage {
