@@ -9,15 +9,15 @@ import { UsersModule } from './modules/users/users.module';
 import { DonationsModule } from './modules/donations/donations.module';
 import { ClaimsModule } from './modules/claims/claims.module';
 import { PickupsModule } from './modules/pickups/pickups.module';
-import { RatingsModule } from './modules/ratings/ratings.module';
-import { NotificationsModule } from './modules/notifications/notifications.module';
+// import { RatingsModule } from './modules/ratings/ratings.module';
+// import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { SearchModule } from './modules/search/search.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
-import { VerificationModule } from './modules/verification/verification.module';
+// import { VerificationModule } from './modules/verification/verification.module';
 import { AdminModule } from './modules/admin/admin.module';
-import { AnalyticsModule } from './modules/analytics/analytics.module';
-import { WebSocketModule } from './modules/websocket/websocket.module';
+// import { AnalyticsModule } from './modules/analytics/analytics.module';
+// import { WebSocketModule } from './modules/websocket/websocket.module';
 
 @Module({
   imports: [
@@ -39,15 +39,15 @@ import { WebSocketModule } from './modules/websocket/websocket.module';
     DonationsModule,
     ClaimsModule,
     PickupsModule,
-    RatingsModule,
-    NotificationsModule,
+    // RatingsModule,
+    // NotificationsModule,
     ReportsModule,
     SearchModule,
     UploadsModule,
-    VerificationModule,
+    // VerificationModule,
     AdminModule,
-    AnalyticsModule,
-    WebSocketModule,
+    // AnalyticsModule,
+    // WebSocketModule,
   ],
 })
 export class AppModule {}

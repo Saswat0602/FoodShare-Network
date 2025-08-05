@@ -4,18 +4,17 @@ services:
   backend:
     build: .
     ports:
-      - "5000:5000"
+      - "5500:5500"
     environment:
       - NODE_ENV=development
+      - PORT=5500
       - DATABASE_URL=postgresql://foodshare:password@postgres:5432/foodshare_db
-      - REDIS_URL=redis://redis:6379
       - JWT_SECRET=dev-jwt-secret-key
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - AWS_S3_BUCKET=${AWS_S3_BUCKET}
     depends_on:
       - postgres
-      - redis
     volumes:
       - .:/app
       - /app/node_modules
@@ -35,14 +34,14 @@ services:
     restart: unless-stopped
     container_name: foodshare-postgres
 
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6380:6379"
-    volumes:
-      - redis_data:/data
-    restart: unless-stopped
-    container_name: foodshare-redis
+  # redis:
+  #   image: redis:7-alpine
+  #   ports:
+  #     - "6380:6379"
+  #   volumes:
+  #     - redis_data:/data
+  #   restart: unless-stopped
+  #   container_name: foodshare-redis
 
   adminer:
     image: adminer:latest
@@ -56,5 +55,4 @@ services:
     container_name: foodshare-adminer
 
 volumes:
-  postgres_data:
-  redis_data: 
+  postgres_data: 
