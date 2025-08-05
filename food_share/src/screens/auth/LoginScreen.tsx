@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,14 +6,13 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
-import { useDispatch } from 'react-redux';
-import { setUser } from '../../redux/slices/authSlice';
 import { useNavigation } from '@react-navigation/native';
-import { AppDispatch } from '../../redux/store';
 import { LoginScreenStyles } from './LoginScreenStyles';
+import { useAuth } from '../../hooks/useAuth';
 
 // Import custom components
 import AuthHeader from '../../components/auth/AuthHeader';
@@ -24,14 +23,18 @@ import AuthFooter from '../../components/auth/AuthFooter';
 const LoginScreen: React.FC = () => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
-  const dispatch = useDispatch<AppDispatch>();
   const navigation = useNavigation();
+  const { login, loading, error, clearError } = useAuth();
   
   // Form state
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
+  // Clear errors on mount
+  useEffect(() => {
+    clearError();
+  }, [clearError]);
 
   // Validation
   const validateForm = () => {
@@ -53,45 +56,22 @@ const LoginScreen: React.FC = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  // Handle login - Development mode (bypass validation)
+  // Handle login with real API
   const handleLogin = async () => {
-    setLoading(true);
+    if (!validateForm()) {
+      return;
+    }
+
+    clearError();
     
-    try {
-      // Quick loading for development
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-    dispatch(setUser({
-      id: '1',
-        fullName: 'Demo User',
-        email: email || 'demo@foodshare.com',
-      phone: '1234567890',
-      role: 'donor',
-      profilePhoto: undefined,
-      address: {
-        street: '123 Main St',
-        city: 'Sample City',
-        state: 'Sample State',
-        zipCode: '12345',
-        country: 'Sample Country',
-        latitude: 0,
-        longitude: 0,
-      },
-      organizationName: undefined,
-      rating: 5,
-      reviewCount: 0,
-      isVerified: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    }));
-      
-      // Navigate to main app for development
+    const success = await login({ email, password });
+    
+    if (success) {
+      // Navigate to main app
       navigation.navigate('Main' as never);
-      
-    } catch (error) {
-      console.error('Login error:', error);
-    } finally {
-      setLoading(false);
+    } else {
+      // Error is handled by the hook and displayed below
+      Alert.alert('Login Failed', error || 'Please check your credentials and try again.');
     }
   };
 

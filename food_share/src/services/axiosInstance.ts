@@ -1,0 +1,125 @@
+import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_CONFIG } from '../config';
+
+// API Configuration
+const API_BASE_URL = API_CONFIG.BASE_URL;
+
+// Create axios instance with interceptors
+const axiosInstance: AxiosInstance = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: API_CONFIG.TIMEOUT,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Request interceptor to add auth token
+axiosInstance.interceptors.request.use(
+  async (config: AxiosRequestConfig) => {
+    try {
+      const token = await AsyncStorage.getItem('accessToken');
+      if (token && config.headers) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    } catch (error) {
+      console.error('Error getting token:', error);
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Response interceptor to handle token refresh
+axiosInstance.interceptors.response.use(
+  (response: AxiosResponse) => {
+    return response;
+  },
+  async (error) => {
+    const originalRequest = error.config;
+
+    // Handle 401 errors and token refresh
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+
+      try {
+        const refreshToken = await AsyncStorage.getItem('refreshToken');
+        if (refreshToken) {
+          const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
+            refreshToken,
+          });
+
+          const { accessToken, refreshToken: newRefreshToken } = response.data;
+          
+          await AsyncStorage.setItem('accessToken', accessToken);
+          await AsyncStorage.setItem('refreshToken', newRefreshToken);
+
+          // Retry original request with new token
+          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+          return axiosInstance(originalRequest);
+        }
+      } catch (refreshError) {
+        // Refresh failed, redirect to login
+        await AsyncStorage.multiRemove(['accessToken', 'refreshToken', 'user']);
+        // You can dispatch a logout action here if using Redux
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
+
+// API endpoints
+export const API_ENDPOINTS = {
+  // Auth
+  AUTH: {
+    LOGIN: '/auth/login',
+    REGISTER: '/auth/register',
+    REFRESH: '/auth/refresh',
+    LOGOUT: '/auth/logout',
+    FORGOT_PASSWORD: '/auth/forgot-password',
+    RESET_PASSWORD: '/auth/reset-password',
+    VERIFY_OTP: '/auth/verify-otp',
+    GOOGLE_LOGIN: '/auth/google',
+  },
+  // Users
+  USERS: {
+    PROFILE: '/users/profile',
+    UPDATE_PROFILE: '/users/profile',
+    UPLOAD_AVATAR: '/users/avatar',
+  },
+  // Donations
+  DONATIONS: {
+    LIST: '/donations',
+    CREATE: '/donations',
+    DETAILS: (id: string) => `/donations/${id}`,
+    UPDATE: (id: string) => `/donations/${id}`,
+    DELETE: (id: string) => `/donations/${id}`,
+    CLAIM: (id: string) => `/donations/${id}/claim`,
+    MY_DONATIONS: '/donations/my-donations',
+    NEARBY: '/donations/nearby',
+  },
+  // Pickups
+  PICKUPS: {
+    LIST: '/pickups',
+    CREATE: '/pickups',
+    DETAILS: (id: string) => `/pickups/${id}`,
+    UPDATE: (id: string) => `/pickups/${id}`,
+    COMPLETE: (id: string) => `/pickups/${id}/complete`,
+  },
+  // Notifications
+  NOTIFICATIONS: {
+    LIST: '/notifications',
+    MARK_READ: (id: string) => `/notifications/${id}/read`,
+    MARK_ALL_READ: '/notifications/mark-all-read',
+  },
+  // Search
+  SEARCH: {
+    DONATIONS: '/search/donations',
+    USERS: '/search/users',
+  },
+};
+
+export default axiosInstance; 
