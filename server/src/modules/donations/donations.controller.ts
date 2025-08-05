@@ -70,4 +70,16 @@ export class DonationsController {
   async remove(@Param('id') id: string, @Request() req) {
     return this.donationsService.removeDonation(id, req.user.id);
   }
+
+  @Get('smart-matches')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get smart matches for user based on preferences and user type' })
+  @ApiResponse({ status: 200, description: 'Smart matches retrieved successfully' })
+  async getSmartMatches(
+    @Request() req,
+    @Query() preferences: any,
+  ) {
+    return this.donationsService.getSmartMatches(req.user.id, req.user.userType, preferences);
+  }
 } 

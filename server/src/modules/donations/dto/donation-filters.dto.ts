@@ -57,4 +57,34 @@ export class DonationFiltersDto {
   @IsOptional()
   @IsIn(['asc', 'desc'])
   sortOrder?: 'asc' | 'desc';
+
+  // New filtering options
+  @ApiProperty({ required: false, description: 'Filter by free vs paid donations' })
+  @IsOptional()
+  @IsIn(['free', 'paid', 'both'])
+  pricingType?: 'free' | 'paid' | 'both';
+
+  @ApiProperty({ required: false, description: 'Maximum price filter' })
+  @IsOptional()
+  @IsNumber()
+  maxPrice?: number;
+
+  @ApiProperty({ required: false, description: 'Minimum price filter' })
+  @IsOptional()
+  @IsNumber()
+  minPrice?: number;
+
+  @ApiProperty({ 
+    required: false, 
+    description: 'Filter by target recipients',
+    example: ['individuals', 'ngos', 'charities', 'social_workers']
+  })
+  @IsOptional()
+  @IsString({ each: true })
+  targetRecipients?: string[];
+
+  @ApiProperty({ required: false, description: 'Filter by user type' })
+  @IsOptional()
+  @IsString()
+  donorType?: string;
 } 
