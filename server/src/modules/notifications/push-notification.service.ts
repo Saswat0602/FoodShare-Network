@@ -1,0 +1,168 @@
+import { Injectable, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import * as admin from 'firebase-admin';
+
+@Injectable()
+export class PushNotificationService implements OnModuleInit {
+  private firebaseApp: admin.app.App;
+
+  constructor(private configService: ConfigService) {}
+
+  async onModuleInit() {
+    // Initialize Firebase Admin SDK
+    if (!admin.apps.length) {
+      this.firebaseApp = admin.initializeApp({
+        credential: admin.credential.cert({
+          projectId: this.configService.get('FIREBASE_PROJECT_ID'),
+          privateKey: this.configService.get('FIREBASE_PRIVATE_KEY')?.replace(/\\n/g, '\n'),
+          clientEmail: this.configService.get('FIREBASE_CLIENT_EMAIL'),
+        }),
+      });
+    } else {
+      this.firebaseApp = admin.app();
+    }
+  }
+
+  async sendToToken(token: string, message: {
+    title: string;
+    body: string;
+    data?: Record<string, string>;
+    imageUrl?: string;
+  }) {
+    try {
+      const result = await this.firebaseApp.messaging().send({
+        token,
+        notification: {
+          title: message.title,
+          body: message.body,
+          imageUrl: message.imageUrl,
+        },
+        data: message.data,
+        android: {
+          priority: 'high',
+          notification: {
+            channelId: 'foodshare_channel',
+            priority: 'high',
+            defaultSound: true,
+            defaultVibrateTimings: true,
+          },
+        },
+        apns: {
+          payload: {
+            aps: {
+              sound: 'default',
+              badge: 1,
+            },
+          },
+        },
+      });
+
+      return result;
+    } catch (error) {
+      console.error('Push notification failed:', error);
+      throw error;
+    }
+  }
+
+  async sendToTokens(tokens: string[], message: {
+    title: string;
+    body: string;
+    data?: Record<string, string>;
+    imageUrl?: string;
+  }) {
+    try {
+      const result = await this.firebaseApp.messaging().sendMulticast({
+        tokens,
+        notification: {
+          title: message.title,
+          body: message.body,
+          imageUrl: message.imageUrl,
+        },
+        data: message.data,
+        android: {
+          priority: 'high',
+          notification: {
+            channelId: 'foodshare_channel',
+            priority: 'high',
+            defaultSound: true,
+            defaultVibrateTimings: true,
+          },
+        },
+        apns: {
+          payload: {
+            aps: {
+              sound: 'default',
+              badge: 1,
+            },
+          },
+        },
+      });
+
+      return result;
+    } catch (error) {
+      console.error('Multicast push notification failed:', error);
+      throw error;
+    }
+  }
+
+  async sendToTopic(topic: string, message: {
+    title: string;
+    body: string;
+    data?: Record<string, string>;
+    imageUrl?: string;
+  }) {
+    try {
+      const result = await this.firebaseApp.messaging().send({
+        topic,
+        notification: {
+          title: message.title,
+          body: message.body,
+          imageUrl: message.imageUrl,
+        },
+        data: message.data,
+        android: {
+          priority: 'high',
+          notification: {
+            channelId: 'foodshare_channel',
+            priority: 'high',
+            defaultSound: true,
+            defaultVibrateTimings: true,
+          },
+        },
+        apns: {
+          payload: {
+            aps: {
+              sound: 'default',
+              badge: 1,
+            },
+          },
+        },
+      });
+
+      return result;
+    } catch (error) {
+      console.error('Topic push notification failed:', error);
+      throw error;
+    }
+  }
+
+  async subscribeToTopic(tokens: string[], topic: string) {
+    try {
+      const result = await this.firebaseApp.messaging().subscribeToTopic(tokens, topic);
+      return result;
+    } catch (error) {
+      console.error('Topic subscription failed:', error);
+      throw error;
+    }
+  }
+
+  async unsubscribeFromTopic(tokens: string[], topic: string) {
+    try {
+      const result = await this.firebaseApp.messaging().unsubscribeFromTopic(tokens, topic);
+      return result;
+    } catch (error) {
+      console.error('Topic unsubscription failed:', error);
+      throw error;
+    }
+  }
+} 
