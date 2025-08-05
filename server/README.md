@@ -9,8 +9,11 @@ A comprehensive food sharing platform built with NestJS, featuring AI-powered ma
 # Navigate to server directory
 cd server
 
-# Run the automated setup script
+# Run the automated setup script (local development)
 ./setup.sh
+
+# OR run Docker setup (recommended for development)
+./docker-setup.sh
 ```
 
 ### **Manual Setup**
@@ -24,6 +27,9 @@ docker-compose up -d postgres redis
 # Setup database
 npm run db:generate
 npm run db:migrate
+
+# Seed database
+npm run db:seed
 
 # Start development server
 npm run start:dev
@@ -102,6 +108,7 @@ Once running, access:
 - **Swagger UI**: `http://localhost:5000/api`
 - **Health Check**: `http://localhost:5000/health`
 - **API Base**: `http://localhost:5000/api/v1`
+- **Adminer (Database)**: `http://localhost:8081`
 
 ## 🔧 **Development**
 
@@ -254,3 +261,16 @@ For production readiness checklist, see [PRODUCTION_READY_CHECKLIST.md](./PRODUC
 ## 🎉 **Success!**
 
 Your FoodShare Network API is now running at `http://localhost:5000`! 🚀
+
+### **🔑 Login Credentials**
+- **Admin**: `admin@foodshare.app` / `admin123`
+- **Super Admin**: `superadmin@foodshare.app` / `super123`
+- **Users**: `user1@foodshare.app` to `user10@foodshare.app` / `password123`
+
+### **📊 Database Access (Adminer)**
+- **URL**: `http://localhost:8081`
+- **System**: PostgreSQL
+- **Server**: `postgres`
+- **Username**: `foodshare`
+- **Password**: `password`
+- **Database**: `foodshare_db`

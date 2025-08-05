@@ -104,15 +104,51 @@ npm run start:dev
 ./start-dev.sh
 ```
 
-## 🐳 **Docker Setup (Alternative)**
+## 🐳 **Docker Setup (Recommended for Development)**
 
-### **Full Docker Setup**
+### **One Command Docker Setup**
+```bash
+# Navigate to server directory and run:
+./docker-setup.sh
+```
+
+### **Manual Docker Setup**
 ```bash
 # Build and start all services
-docker-compose up -d
+docker-compose up -d --build
 
+# Wait for services to be ready
+sleep 30
+
+# Generate Prisma client
+docker-compose exec backend npm run db:generate
+
+# Run migrations
+docker-compose exec backend npm run db:migrate
+
+# Seed database with sample data
+docker-compose exec backend npm run db:seed
+```
+
+### **Docker Commands**
+```bash
 # View logs
-docker-compose logs -f app
+docker-compose logs -f
+
+# Stop services
+docker-compose down
+
+# Restart services
+docker-compose restart
+
+# Access backend shell
+docker-compose exec backend sh
+
+# Reseed database
+make seed-fresh
+
+# Reset everything
+make dev-reset && make seed
 ```
 
 ### **Production Docker Setup**
