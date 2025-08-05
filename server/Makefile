@@ -66,6 +66,9 @@ dev-studio:
 dev-seed:
 	docker compose -p $(PROJECT) -f docker-compose.yml exec backend npx prisma db seed
 
+dev-seed-fresh:
+	docker compose -p $(PROJECT) -f docker-compose.yml exec backend npx prisma migrate reset --force && docker compose -p $(PROJECT) -f docker-compose.yml exec backend npx prisma db seed
+
 dev-shell:
 	docker compose -p $(PROJECT) -f docker-compose.yml exec backend sh
 
@@ -94,6 +97,7 @@ migrate-deploy: dev-deploy
 migrate-status: dev-status
 studio: dev-studio
 seed: dev-seed
+seed-fresh: dev-seed-fresh
 shell: dev-shell
 
 # Utility commands
