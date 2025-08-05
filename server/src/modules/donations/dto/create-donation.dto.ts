@@ -71,6 +71,10 @@ export class CreateDonationDto {
   @IsString()
   ingredients?: string;
 
+  @ApiProperty({ required: false, description: 'Nutritional information' })
+  @IsOptional()
+  nutritionalInfo?: any;
+
   @ApiProperty()
   @IsString()
   addressId: string;

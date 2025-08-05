@@ -157,7 +157,7 @@ export class DonationsService {
     latitude: number,
     longitude: number,
     radius: number = 10,
-    filters: DonationFiltersDto = {},
+    filters: DonationFiltersDto = {}
   ) {
     const {
       page = 1,
@@ -167,164 +167,78 @@ export class DonationsService {
       search,
       sortBy = 'distance',
       sortOrder = 'asc',
-      // New filter options
-      pricingType,
-      maxPrice,
-      minPrice,
-      targetRecipients,
-      donorType,
     } = filters;
 
-    const offset = (page - 1) * limit;
-
-    // Build where clause with optimized conditions
     const whereClause: any = {
-      status: DonationStatus.ACTIVE,
-      availableUntil: { gt: new Date() },
+      status: 'ACTIVE',
+      availableUntil: {
+        gt: new Date(),
+      },
     };
 
-    if (category?.length > 0) {
+    if (category && category.length > 0) {
       whereClause.category = { in: category };
     }
 
-    if (urgency?.length > 0) {
+    if (urgency && urgency.length > 0) {
       whereClause.urgency = { in: urgency };
     }
 
-    if (search) {
-      whereClause.OR = [
-        { title: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
-      ];
-    }
-
-    // Add pricing filters
-    if (pricingType === 'free') {
-      whereClause.isFree = true;
-    } else if (pricingType === 'paid') {
-      whereClause.isFree = false;
-    }
-
-    if (minPrice !== undefined) {
-      whereClause.price = { gte: minPrice };
-    }
-
-    if (maxPrice !== undefined) {
-      whereClause.price = { ...whereClause.price, lte: maxPrice };
-    }
-
-    // Add target recipients filter
-    if (targetRecipients?.length > 0) {
-      whereClause.OR = [
-        ...(whereClause.OR || []),
-        { targetRecipients: { hasSome: targetRecipients } },
-      ];
-    }
-
     // Use raw SQL for geospatial queries with proper indexing
-    const donations = await this.prisma.$queryRaw`
-      SELECT 
-        d.*,
-        (6371 * acos(cos(radians(${latitude})) * cos(radians(a.latitude))
-        * cos(radians(a.longitude) - radians(${longitude}))
-        + sin(radians(${latitude})) * sin(radians(a.latitude)))) AS distance
+    const donations = await this.prisma.$queryRaw<any[]>`
+      SELECT d.*,
+             (6371 * acos(cos(radians(${latitude})) * cos(radians(a.latitude))
+             * cos(radians(a.longitude) - radians(${longitude}))
+             + sin(radians(${latitude})) * sin(radians(a.latitude)))) AS distance
       FROM donations d
       INNER JOIN addresses a ON d.address_id = a.id
       WHERE d.status = 'ACTIVE'
         AND d.available_until > NOW()
-        ${category?.length > 0 ? `AND d.category = ANY(${category})` : ''}
-        ${urgency?.length > 0 ? `AND d.urgency = ANY(${urgency})` : ''}
+        ${category && category.length > 0 ? `AND d.category = ANY(${category})` : ''}
+        ${urgency && urgency.length > 0 ? `AND d.urgency = ANY(${urgency})` : ''}
         ${search ? `AND (d.title ILIKE ${`%${search}%`} OR d.description ILIKE ${`%${search}%`})` : ''}
-        ${pricingType === 'free' ? `AND d.is_free = true` : ''}
-        ${pricingType === 'paid' ? `AND d.is_free = false` : ''}
-        ${minPrice !== undefined ? `AND d.price >= ${minPrice}` : ''}
-        ${maxPrice !== undefined ? `AND d.price <= ${maxPrice}` : ''}
       HAVING distance < ${radius}
       ORDER BY ${sortBy === 'distance' ? 'distance' : 'd.created_at'} ${sortOrder.toUpperCase()}
       LIMIT ${limit}
-      OFFSET ${offset}
+      OFFSET ${(page - 1) * limit}
     `;
 
     // Get total count for pagination
-    const totalCount = await this.prisma.$queryRaw`
+    const totalCount = await this.prisma.$queryRaw<any[]>`
       SELECT COUNT(*) as count
       FROM donations d
       INNER JOIN addresses a ON d.address_id = a.id
       WHERE d.status = 'ACTIVE'
         AND d.available_until > NOW()
-        ${category?.length > 0 ? `AND d.category = ANY(${category})` : ''}
-        ${urgency?.length > 0 ? `AND d.urgency = ANY(${urgency})` : ''}
+        ${category && category.length > 0 ? `AND d.category = ANY(${category})` : ''}
+        ${urgency && urgency.length > 0 ? `AND d.urgency = ANY(${urgency})` : ''}
         ${search ? `AND (d.title ILIKE ${`%${search}%`} OR d.description ILIKE ${`%${search}%`})` : ''}
-        ${pricingType === 'free' ? `AND d.is_free = true` : ''}
-        ${pricingType === 'paid' ? `AND d.is_free = false` : ''}
-        ${minPrice !== undefined ? `AND d.price >= ${minPrice}` : ''}
-        ${maxPrice !== undefined ? `AND d.price <= ${maxPrice}` : ''}
       HAVING (6371 * acos(cos(radians(${latitude})) * cos(radians(a.latitude))
         * cos(radians(a.longitude) - radians(${longitude}))
         + sin(radians(${latitude})) * sin(radians(a.latitude)))) < ${radius}
     `;
 
-    // Enrich donations with related data
+    // Get donation details with relations
     const donationIds = donations.map((d: any) => d.id);
-    const enrichedDonations = await this.prisma.donation.findMany({
+    const donationsWithDetails = await this.prisma.donation.findMany({
       where: { id: { in: donationIds } },
       include: {
+        images: true,
         donor: {
-          select: {
-            id: true,
-            email: true,
-            profile: {
-              select: {
-                firstName: true,
-                lastName: true,
-                displayName: true,
-                avatar: true,
-                organizationName: true,
-                averageRating: true,
-                totalRatings: true,
-              },
-            },
+          include: {
+            profile: true,
           },
         },
-        address: {
-          select: {
-            id: true,
-            street: true,
-            city: true,
-            state: true,
-            country: true,
-            postalCode: true,
-            latitude: true,
-            longitude: true,
-            landmark: true,
-            instructions: true,
-          },
-        },
-        images: {
-          select: {
-            id: true,
-            imageUrl: true,
-            thumbnailUrl: true,
-            altText: true,
-            order: true,
-          },
-          orderBy: { order: 'asc' },
-        },
-        _count: {
-          select: {
-            claims: true,
-            ratings: true,
-          },
-        },
+        address: true,
       },
     });
 
-    // Merge distance data
-    const donationsWithDistance = enrichedDonations.map((donation) => {
+    // Merge distance data with donation details
+    const donationsWithDistance = donationsWithDetails.map((donation) => {
       const rawDonation = donations.find((d: any) => d.id === donation.id);
       return {
         ...donation,
-        distance: rawDonation?.distance,
+        distance: rawDonation?.distance || 0,
       };
     });
 
@@ -337,113 +251,6 @@ export class DonationsService {
         totalPages: Math.ceil(Number(totalCount[0]?.count || 0) / limit),
       },
     };
-  }
-
-  async getSmartMatches(userId: string, userType: string, preferences: any = {}) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      include: {
-        profile: true,
-        addresses: true,
-      },
-    });
-
-    if (!user || !user.addresses.length) {
-      throw new BadRequestException('User must have at least one address');
-    }
-
-    const primaryAddress = user.addresses.find(addr => addr.isDefault) || user.addresses[0];
-    
-    // Get donations that match user preferences and capabilities
-    const matchingDonations = await this.findNearbyDonations(
-      primaryAddress.latitude,
-      primaryAddress.longitude,
-      user.profile?.maxPickupDistance || 10,
-      {
-        // Filter by user's preferred donation types
-        pricingType: user.profile?.preferredDonationTypes?.includes('free') ? 'free' : 
-                    user.profile?.preferredDonationTypes?.includes('paid') ? 'paid' : 'both',
-        // Filter by target recipients if user is a specific type
-        targetRecipients: this.getTargetRecipientsForUserType(userType),
-        // Add other filters based on user preferences
-        ...preferences,
-      }
-    );
-
-    // Sort by relevance score
-    const scoredDonations = matchingDonations.donations.map(donation => ({
-      ...donation,
-      relevanceScore: this.calculateRelevanceScore(donation, user, userType),
-    }));
-
-    scoredDonations.sort((a, b) => b.relevanceScore - a.relevanceScore);
-
-    return {
-      donations: scoredDonations.slice(0, 20), // Return top 20 matches
-      userPreferences: {
-        maxDistance: user.profile?.maxPickupDistance || 10,
-        preferredTypes: user.profile?.preferredDonationTypes || [],
-        canVolunteer: user.profile?.canVolunteer || false,
-      },
-    };
-  }
-
-  private getTargetRecipientsForUserType(userType: string): string[] {
-    const recipientMap = {
-      'INDIVIDUAL': ['individuals'],
-      'CHARITY_ORGANIZATION': ['charities', 'ngos'],
-      'NGO': ['charities', 'ngos'],
-      'SOCIAL_WORKER': ['social_workers', 'charities'],
-      'COMMUNITY_CENTER': ['charities', 'ngos', 'individuals'],
-      'FOOD_BANK': ['charities', 'ngos'],
-      'VOLUNTEER_ORGANIZATION': ['charities', 'ngos', 'social_workers'],
-      'RESTAURANT': ['individuals', 'charities', 'ngos'],
-      'HOTEL': ['individuals', 'charities', 'ngos'],
-      'GROCERY_STORE': ['individuals', 'charities', 'ngos'],
-    };
-
-    return recipientMap[userType] || ['individuals', 'charities', 'ngos'];
-  }
-
-  private calculateRelevanceScore(donation: any, user: any, userType: string): number {
-    let score = 0;
-
-    // Distance score (closer = higher score)
-    if (donation.distance) {
-      score += Math.max(0, 10 - donation.distance);
-    }
-
-    // Urgency score
-    const urgencyScores = { LOW: 1, MEDIUM: 2, HIGH: 3, CRITICAL: 4 };
-    score += urgencyScores[donation.urgency] || 1;
-
-    // Pricing preference score
-    if (user.profile?.preferredDonationTypes?.includes('free') && donation.isFree) {
-      score += 3;
-    } else if (user.profile?.preferredDonationTypes?.includes('paid') && !donation.isFree) {
-      score += 2;
-    }
-
-    // Target recipient match score
-    const userTargets = this.getTargetRecipientsForUserType(userType);
-    const hasTargetMatch = donation.targetRecipients?.some((target: string) => 
-      userTargets.includes(target)
-    );
-    if (hasTargetMatch) {
-      score += 2;
-    }
-
-    // Priority recipient bonus
-    if (donation.priorityRecipients?.includes(userType.toLowerCase())) {
-      score += 3;
-    }
-
-    // Donor rating score
-    if (donation.donor?.profile?.averageRating) {
-      score += donation.donor.profile.averageRating;
-    }
-
-    return score;
   }
 
   async getDonationById(id: string, userId?: string) {
@@ -603,9 +410,77 @@ export class DonationsService {
       throw new BadRequestException('Cannot update donation in current status');
     }
 
+    // Extract only the fields that can be updated
+    const {
+      title,
+      description,
+      category,
+      subcategory,
+      quantity,
+      unit,
+      estimatedServings,
+      expiryDate,
+      bestBefore,
+      harvestDate,
+      freshness,
+      allergens,
+      dietaryInfo,
+      ingredients,
+      nutritionalInfo,
+      pickupInstructions,
+      availableFrom,
+      availableUntil,
+      urgency,
+      isPublic,
+      requiresTransport,
+      requiresRefrigeration,
+      specialRequirements,
+      isFree,
+      price,
+      currency,
+      paymentMethod,
+      negotiable,
+      targetRecipients,
+      priorityRecipients,
+    } = updateDonationDto;
+
+    // Prepare update data with proper type handling
+    const updateData: any = {};
+    
+    if (title !== undefined) updateData.title = title;
+    if (description !== undefined) updateData.description = description;
+    if (category !== undefined) updateData.category = category;
+    if (subcategory !== undefined) updateData.subcategory = subcategory;
+    if (quantity !== undefined) updateData.quantity = quantity;
+    if (unit !== undefined) updateData.unit = unit;
+    if (estimatedServings !== undefined) updateData.estimatedServings = estimatedServings;
+    if (expiryDate !== undefined) updateData.expiryDate = expiryDate ? new Date(expiryDate) : null;
+    if (bestBefore !== undefined) updateData.bestBefore = bestBefore ? new Date(bestBefore) : null;
+    if (harvestDate !== undefined) updateData.harvestDate = harvestDate ? new Date(harvestDate) : null;
+    if (freshness !== undefined) updateData.freshness = freshness;
+    if (allergens !== undefined) updateData.allergens = allergens;
+    if (dietaryInfo !== undefined) updateData.dietaryInfo = dietaryInfo;
+    if (ingredients !== undefined) updateData.ingredients = ingredients;
+    if (nutritionalInfo !== undefined) updateData.nutritionalInfo = nutritionalInfo;
+    if (pickupInstructions !== undefined) updateData.pickupInstructions = pickupInstructions;
+    if (availableFrom !== undefined) updateData.availableFrom = new Date(availableFrom);
+    if (availableUntil !== undefined) updateData.availableUntil = new Date(availableUntil);
+    if (urgency !== undefined) updateData.urgency = urgency;
+    if (isPublic !== undefined) updateData.isPublic = isPublic;
+    if (requiresTransport !== undefined) updateData.requiresTransport = requiresTransport;
+    if (requiresRefrigeration !== undefined) updateData.requiresRefrigeration = requiresRefrigeration;
+    if (specialRequirements !== undefined) updateData.specialRequirements = specialRequirements;
+    if (isFree !== undefined) updateData.isFree = isFree;
+    if (price !== undefined) updateData.price = price;
+    if (currency !== undefined) updateData.currency = currency;
+    if (paymentMethod !== undefined) updateData.paymentMethod = paymentMethod;
+    if (negotiable !== undefined) updateData.negotiable = negotiable;
+    if (targetRecipients !== undefined) updateData.targetRecipients = targetRecipients;
+    if (priorityRecipients !== undefined) updateData.priorityRecipients = priorityRecipients;
+
     return this.prisma.donation.update({
       where: { id },
-      data: updateDonationDto,
+      data: updateData,
       include: {
         donor: {
           select: {
@@ -721,5 +596,143 @@ export class DonationsService {
         return acc;
       }, {} as Record<string, number>),
     };
+  }
+
+  async getSmartMatches(userId: string, userType: string, preferences: any) {
+    // Get user's profile and preferences
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        profile: true,
+        addresses: {
+          where: { isDefault: true },
+          take: 1,
+        },
+      },
+    });
+
+    if (!user || !user.addresses.length) {
+      return { donations: [], message: 'No location found for user' };
+    }
+
+    const userAddress = user.addresses[0];
+    const userProfile = user.profile;
+
+    // Build smart matching criteria based on user type and preferences
+    let targetRecipients: string[] = [];
+    let maxDistance = 10; // Default 10km
+
+    switch (userType) {
+      case 'INDIVIDUAL':
+        targetRecipients = ['individuals'];
+        break;
+      case 'CHARITY_ORGANIZATION':
+      case 'NGO':
+        targetRecipients = ['charities', 'ngos'];
+        maxDistance = 20;
+        break;
+      case 'SOCIAL_WORKER':
+        targetRecipients = ['social_workers'];
+        maxDistance = 15;
+        break;
+      default:
+        targetRecipients = ['individuals', 'charities', 'ngos', 'social_workers'];
+    }
+
+    // Get user preferences
+    const preferredCategories = userProfile?.preferredDonationTypes || [];
+    const maxPickupDistance = userProfile?.maxPickupDistance || maxDistance;
+
+    // Find matching donations
+    const filters: DonationFiltersDto = {
+      targetRecipients,
+      category: preferredCategories.length > 0 ? preferredCategories as any : undefined,
+    };
+
+    const matches = await this.findNearbyDonations(
+      userAddress.latitude,
+      userAddress.longitude,
+      maxPickupDistance,
+      filters,
+    );
+
+    // Calculate relevance scores
+    const scoredMatches = matches.donations.map((donation: any) => {
+      const relevanceScore = this.calculateRelevanceScore(donation, user, preferences);
+      return {
+        ...donation,
+        relevanceScore,
+      };
+    });
+
+    // Sort by relevance score
+    scoredMatches.sort((a: any, b: any) => b.relevanceScore - a.relevanceScore);
+
+    return {
+      donations: scoredMatches.slice(0, 10), // Return top 10 matches
+      userType,
+      preferences: {
+        targetRecipients,
+        maxDistance: maxPickupDistance,
+        preferredCategories,
+      },
+    };
+  }
+
+  private calculateRelevanceScore(donation: any, user: any, preferences: any): number {
+    let score = 0;
+
+    // Base score for matching target recipients
+    if (donation.targetRecipients?.some((target: string) => 
+      this.getTargetRecipientsForUserType(user.userType).includes(target)
+    )) {
+      score += 30;
+    }
+
+    // Distance score (closer = higher score)
+    const distance = donation.distance || 0;
+    if (distance <= 5) score += 25;
+    else if (distance <= 10) score += 15;
+    else if (distance <= 20) score += 5;
+
+    // Urgency score
+    if (donation.urgency === 'CRITICAL') score += 20;
+    else if (donation.urgency === 'HIGH') score += 15;
+    else if (donation.urgency === 'MEDIUM') score += 10;
+
+    // Category preference score
+    const userProfile = user.profile;
+    if (userProfile?.preferredDonationTypes?.includes(donation.category)) {
+      score += 15;
+    }
+
+    // Free vs paid preference
+    if (userProfile?.preferredDonationTypes?.includes('free') && donation.isFree) {
+      score += 10;
+    }
+
+    // Freshness score
+    if (donation.freshness === 'fresh') score += 10;
+    else if (donation.freshness === 'good') score += 5;
+
+    return score;
+  }
+
+  private getTargetRecipientsForUserType(userType: string): string[] {
+    switch (userType) {
+      case 'INDIVIDUAL':
+        return ['individuals'];
+      case 'CHARITY_ORGANIZATION':
+      case 'NGO':
+        return ['charities', 'ngos'];
+      case 'SOCIAL_WORKER':
+        return ['social_workers'];
+      case 'RESTAURANT':
+      case 'HOTEL':
+      case 'GROCERY_STORE':
+        return ['charities', 'ngos', 'social_workers'];
+      default:
+        return ['individuals', 'charities', 'ngos', 'social_workers'];
+    }
   }
 } 

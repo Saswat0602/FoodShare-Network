@@ -5,7 +5,7 @@ import { ClaimStatus } from '@prisma/client';
 
 interface UpdateClaimDto {
   confirmedQuantity?: number;
-  scheduledPickupTime?: Date;
+  scheduledPickupTime?: string;
   notes?: string;
 }
 
@@ -411,7 +411,7 @@ export class ClaimsService {
         data: {
           status: ClaimStatus.CONFIRMED,
           confirmedQuantity,
-          scheduledPickupTime,
+          scheduledPickupTime: scheduledPickupTime ? new Date(scheduledPickupTime) : undefined,
           confirmedAt: new Date(),
           notes: notes || claim.notes,
         },
