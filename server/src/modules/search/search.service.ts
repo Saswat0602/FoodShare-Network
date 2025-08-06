@@ -63,11 +63,11 @@ export class SearchService {
       searchConditions.push(`d.requires_refrigeration = ${requiresRefrigeration}`);
     }
 
-    if (dietaryInfo?.length > 0) {
+    if (dietaryInfo && dietaryInfo.length > 0) {
       searchConditions.push(`d.dietary_info && ARRAY[${dietaryInfo.map(d => `'${d}'`).join(',')}]`);
     }
 
-    if (allergens?.length > 0) {
+    if (allergens && allergens.length > 0) {
       searchConditions.push(`NOT (d.allergens && ARRAY[${allergens.map(a => `'${a}'`).join(',')}])`);
     }
 
@@ -127,8 +127,8 @@ export class SearchService {
       pagination: {
         page,
         limit,
-        total: Number(totalCount[0]?.count || 0),
-        totalPages: Math.ceil(Number(totalCount[0]?.count || 0) / limit),
+        total: Number((totalCount as any)[0]?.count || 0),
+        totalPages: Math.ceil(Number((totalCount as any)[0]?.count || 0) / limit),
       },
     };
   }
@@ -161,7 +161,7 @@ export class SearchService {
     const offset = (page - 1) * limit;
 
     // Build search conditions
-    const searchConditions = [];
+    const searchConditions: string[] = [];
     if (query) {
       searchConditions.push(
         `(u.email ILIKE '%${query}%' OR up.first_name ILIKE '%${query}%' OR up.last_name ILIKE '%${query}%' OR up.display_name ILIKE '%${query}%' OR up.organization_name ILIKE '%${query}%')`
@@ -235,8 +235,8 @@ export class SearchService {
       pagination: {
         page,
         limit,
-        total: Number(totalCount[0]?.count || 0),
-        totalPages: Math.ceil(Number(totalCount[0]?.count || 0) / limit),
+        total: Number((totalCount as any)[0]?.count || 0),
+        totalPages: Math.ceil(Number((totalCount as any)[0]?.count || 0) / limit),
       },
     };
   }

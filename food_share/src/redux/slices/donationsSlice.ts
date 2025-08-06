@@ -227,7 +227,7 @@ const applyFilters = (donations: Donation[], filters: DonationFilters): Donation
     filtered = filtered.filter(donation =>
       donation.title.toLowerCase().includes(searchLower) ||
       donation.description.toLowerCase().includes(searchLower) ||
-      donation.donor.fullName.toLowerCase().includes(searchLower)
+      (donation.donor.fullName?.toLowerCase() || '').includes(searchLower)
     );
   }
   
@@ -267,7 +267,7 @@ const applyFilters = (donations: Donation[], filters: DonationFilters): Donation
   
   // Donor rating filter
   if (filters.donorRating) {
-    filtered = filtered.filter(donation => donation.donor.rating >= filters.donorRating!);
+    filtered = filtered.filter(donation => (donation.donor.rating || 0) >= filters.donorRating!);
   }
   
   // Sort filter

@@ -32,19 +32,62 @@ export interface RegisterData {
 export interface User {
   id: string;
   email: string;
-  fullName: string;
-  phone: string;
+  phone?: string;
   role: UserRole;
+  fullName?: string;
   profilePhoto?: string;
-  address: Address;
+  profile?: UserProfile;
+  address?: Address;
   organizationName?: string;
-  rating: number;
-  reviewCount: number;
+  rating?: number;
+  reviewCount?: number;
   isVerified: boolean;
   createdAt: string;
   updatedAt: string;
   bio?: string;
   preferences?: UserPreferences;
+}
+
+export interface UserProfile {
+  id: string;
+  userId: string;
+  firstName: string;
+  lastName: string;
+  displayName?: string;
+  avatar?: string;
+  bio?: string;
+  story?: string;
+  organizationName?: string;
+  organizationLicense?: string;
+  taxId?: string;
+  website?: string;
+  contactPerson?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  serviceRadius?: number;
+  specializations?: string[];
+  canReceiveDonations?: boolean;
+  canMakeDonations?: boolean;
+  canVolunteer?: boolean;
+  preferredDonationTypes?: string[];
+  maxPickupDistance?: number;
+  vehicleType?: string;
+  availabilitySchedule?: any;
+  totalDonations?: number;
+  totalClaims?: number;
+  totalVolunteerHours?: number;
+  impactScore?: number;
+  averageRating?: number;
+  totalRatings?: number;
+  isPublic?: boolean;
+  showEmail?: boolean;
+  showPhone?: boolean;
+  showAddress?: boolean;
+  profileTheme?: string;
+  profileLayout?: string;
+  socialLinks?: any;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Address {

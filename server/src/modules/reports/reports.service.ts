@@ -227,6 +227,7 @@ export class ReportsService {
           id: true,
           status: true,
           reportedUserId: true,
+          type: true,
         },
       });
 
@@ -280,7 +281,7 @@ export class ReportsService {
 
       // If report is resolved and involves a user, update user status
       if (status === 'RESOLVED' && report.reportedUserId) {
-        await this.handleReportResolution(tx, report.reportedUserId, type);
+        await this.handleReportResolution(tx, report.reportedUserId, report.type);
       }
 
       return updated;

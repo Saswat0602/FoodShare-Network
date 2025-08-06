@@ -94,7 +94,7 @@ const DashboardScreen: React.FC = () => {
               Good {new Date().getHours() < 12 ? 'Morning' : new Date().getHours() < 17 ? 'Afternoon' : 'Evening'}
             </Text>
             <Text style={[styles.userName, { color: theme.colors.textPrimary }]}>
-              {user?.fullName || 'User'}
+              {`${user?.profile?.firstName || ''} ${user?.profile?.lastName || ''}`.trim() || 'User'}
             </Text>
           </View>
           <TouchableOpacity

@@ -71,7 +71,8 @@ export class PushNotificationService implements OnModuleInit {
     imageUrl?: string;
   }) {
     try {
-      const result = await this.firebaseApp.messaging().sendMulticast({
+      // Send to multiple tokens using sendEachForMulticast
+      const result = await this.firebaseApp.messaging().sendEachForMulticast({
         tokens,
         notification: {
           title: message.title,

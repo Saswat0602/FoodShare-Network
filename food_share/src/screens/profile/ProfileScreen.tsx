@@ -94,12 +94,12 @@ const ProfileScreen: React.FC<any> = ({ navigation }) => {
 
   // Profile completeness calculation
   const completeness = user ? Math.round(([
-    user.fullName,
+    user.profile?.firstName,
+    user.profile?.lastName,
     user.email,
     user.phone,
-    user.address?.street,
-    user.profilePhoto,
-    user.organizationName,
+    user.profile?.avatar,
+    user.profile?.organizationName,
   ].filter(Boolean).length / 6) * 100) : 0;
 
   // Get user initials
@@ -202,11 +202,11 @@ const ProfileScreen: React.FC<any> = ({ navigation }) => {
       <View style={styles.profileCard}>
         <View style={styles.avatarContainer}>
           <View style={styles.avatarWrapper}>
-            {user.profilePhoto ? (
-              <Image source={{ uri: user.profilePhoto }} style={styles.avatar} />
+            {user.profile?.avatar ? (
+              <Image source={{ uri: user.profile.avatar }} style={styles.avatar} />
             ) : (
               <View style={styles.avatarPlaceholder}>
-                <Text style={styles.avatarInitials}>{getInitials(user.fullName || 'User')}</Text>
+                <Text style={styles.avatarInitials}>{getInitials(`${user.profile?.firstName || ''} ${user.profile?.lastName || ''}`.trim() || 'User')}</Text>
               </View>
             )}
             <TouchableOpacity style={styles.cameraButton}>
@@ -216,7 +216,7 @@ const ProfileScreen: React.FC<any> = ({ navigation }) => {
         </View>
 
         <View style={styles.userInfo}>
-          <Text style={styles.userName}>{user.fullName || 'User Name'}</Text>
+          <Text style={styles.userName}>{`${user.profile?.firstName || ''} ${user.profile?.lastName || ''}`.trim() || 'User Name'}</Text>
           <Text style={styles.userRole}>{user.organizationName || 'Organization'}</Text>
           <View style={styles.verificationBadge}>
             <Ionicons name="shield-checkmark" size={16} color="#4CAF50" />

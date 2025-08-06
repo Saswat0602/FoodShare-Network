@@ -219,7 +219,7 @@ export const dummyDonations: Donation[] = [
     photos: [
       'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&h=300&fit=crop',
     ],
-    pickupAddress: dummyUsers.find(u => u.id === 'donor-1')!.address,
+    pickupAddress: dummyUsers.find(u => u.id === 'donor-1')!.address!,
     availableTimeSlots: [
       { id: 'slot-14', startTime: '2024-07-25T09:00:00Z', endTime: '2024-07-25T12:00:00Z', isAvailable: true },
     ],
@@ -242,7 +242,7 @@ export const dummyDonations: Donation[] = [
     photos: [
       'https://images.unsplash.com/photo-1519864600265-abb23847ef2c?w=400&h=300&fit=crop',
     ],
-    pickupAddress: dummyUsers.find(u => u.id === 'donor-2')!.address,
+    pickupAddress: dummyUsers.find(u => u.id === 'donor-2')!.address!,
     availableTimeSlots: [
       { id: 'slot-15', startTime: '2024-07-26T10:00:00Z', endTime: '2024-07-26T13:00:00Z', isAvailable: true },
     ],
@@ -265,7 +265,7 @@ export const dummyDonations: Donation[] = [
     photos: [
       'https://images.unsplash.com/photo-1502741338009-cac2772e18bc?w=400&h=300&fit=crop',
     ],
-    pickupAddress: dummyUsers.find(u => u.id === 'donor-3')!.address,
+    pickupAddress: dummyUsers.find(u => u.id === 'donor-3')!.address!,
     availableTimeSlots: [
       { id: 'slot-16', startTime: '2024-07-29T11:00:00Z', endTime: '2024-07-29T14:00:00Z', isAvailable: true },
     ],
@@ -288,7 +288,7 @@ export const dummyDonations: Donation[] = [
     photos: [
       'https://images.unsplash.com/photo-1464306076886-debca5e8a6b0?w=400&h=300&fit=crop',
     ],
-    pickupAddress: dummyUsers.find(u => u.id === 'donor-1')!.address,
+    pickupAddress: dummyUsers.find(u => u.id === 'donor-1')!.address!,
     availableTimeSlots: [
       { id: 'slot-17', startTime: '2024-07-30T09:00:00Z', endTime: '2024-07-30T12:00:00Z', isAvailable: true },
     ],
@@ -389,7 +389,7 @@ export const dummyDonations: Donation[] = [
       'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&h=300&fit=crop',
       'https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&h=300&fit=crop',
     ].slice(i, i + 3),
-    pickupAddress: dummyUsers[(i % 3)].address,
+    pickupAddress: dummyUsers[(i % 3)].address!,
     availableTimeSlots: [
       { id: `slot-${30 + i * 2}`, startTime: `2024-08-${15 + i}T09:00:00Z`, endTime: `2024-08-${15 + i}T12:00:00Z`, isAvailable: true },
       { id: `slot-${31 + i * 2}`, startTime: `2024-08-${15 + i}T13:00:00Z`, endTime: `2024-08-${15 + i}T16:00:00Z`, isAvailable: i % 2 === 0 },

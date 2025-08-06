@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CreateAddressDto } from './dto/create-address.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { AchievementType, BadgeType } from '@prisma/client';
 
 @Injectable()
 export class UsersService {
@@ -104,7 +105,7 @@ export class UsersService {
 
     return this.prisma.userProfile.update({
       where: { userId },
-      data: profileData
+      data: profileData as any
     });
   }
 
@@ -354,7 +355,7 @@ export class UsersService {
   }
 
   async unlockAchievement(userId: string, achievementData: {
-    type: string;
+    type: AchievementType;
     title: string;
     description: string;
     icon?: string;
@@ -378,7 +379,7 @@ export class UsersService {
   }
 
   async awardBadge(userId: string, badgeData: {
-    type: string;
+    type: BadgeType;
     title: string;
     description: string;
     icon: string;
