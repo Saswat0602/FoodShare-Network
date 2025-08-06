@@ -22,6 +22,8 @@ const initialState: ProfileState = {
       newDonations: true,
       pickupUpdates: true,
       ratings: true,
+      verificationApproved: true,
+      verificationRejected: false,
     },
     serviceRadius: 10, // miles
     foodCategories: ['fruits', 'vegetables', 'dairy', 'bread'],

@@ -4,7 +4,7 @@ import { spacing, borderRadius, shadows, layout, zIndex } from './spacing';
 
 // Theme Interface
 export interface Theme {
-  colors: typeof lightColors & { disabled?: string };
+  colors: typeof lightColors;
   typography: typeof typography;
   spacing: typeof spacing;
   borderRadius: typeof borderRadius;

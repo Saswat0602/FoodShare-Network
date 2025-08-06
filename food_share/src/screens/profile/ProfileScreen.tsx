@@ -126,6 +126,8 @@ const ProfileScreen: React.FC<any> = ({ navigation }) => {
             newDonations: data.preferences?.notifications?.newDonations ?? prev.preferences?.notifications?.newDonations ?? false,
             pickupUpdates: data.preferences?.notifications?.pickupUpdates ?? prev.preferences?.notifications?.pickupUpdates ?? false,
             ratings: data.preferences?.notifications?.ratings ?? prev.preferences?.notifications?.ratings ?? false,
+            verificationApproved: data.preferences?.notifications?.verificationApproved ?? prev.preferences?.notifications?.verificationApproved ?? false,
+            verificationRejected: data.preferences?.notifications?.verificationRejected ?? prev.preferences?.notifications?.verificationRejected ?? false,
           };
           const mergedServiceRadius = data.preferences?.serviceRadius ?? prev.preferences?.serviceRadius ?? 10;
           const mergedFoodCategories = data.preferences?.foodCategories ?? prev.preferences?.foodCategories ?? [];

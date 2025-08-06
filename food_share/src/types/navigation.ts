@@ -1,0 +1,64 @@
+import { Address } from './auth';
+
+// Navigation Types
+export type RootStackParamList = {
+  Splash: undefined;
+  Onboarding: undefined;
+  Auth: undefined;
+  Main: undefined;
+};
+
+export type AuthStackParamList = {
+  Login: undefined;
+  Register: undefined;
+  ForgotPassword: undefined;
+  OTPVerification: { email: string };
+};
+
+export type OnboardingStackParamList = {
+  Welcome: undefined;
+  Features: undefined;
+  RoleSelection: undefined;
+};
+
+export type MainTabParamList = {
+  Home: undefined;
+  Donations: undefined;
+  Schedule: undefined;
+  Profile: undefined;
+};
+
+export type HomeStackParamList = {
+  Dashboard: undefined;
+  RecentActivity: undefined;
+  Notifications: undefined;
+  Analytics: undefined;
+};
+
+export type DonationsStackParamList = {
+  DonationsList: undefined;
+  DonationDetails: { donationId: string };
+  CreateDonation: undefined;
+  FilterScreen: undefined;
+};
+
+export type ScheduleStackParamList = {
+  ScheduleOverview: undefined;
+  ScheduleDetails: { sectionKey: string; sectionTitle: string; sectionIcon: string };
+  PickupDetails: { pickupId: string };
+  PickupWorkflow: { pickupId: string; step: string };
+};
+
+export type ProfileStackParamList = {
+  Profile: undefined;
+  EditProfile: undefined;
+  Settings: undefined;
+  Verification: undefined;
+};
+
+export type ModalStackParamList = {
+  Chat: { userId: string };
+  Map: { locations: Address[] };
+  Camera: { onCapture: (photo: string) => void };
+  Rating: { userId: string; donationId?: string };
+}; 

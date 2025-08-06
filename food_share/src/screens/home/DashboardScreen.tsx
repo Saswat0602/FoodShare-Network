@@ -38,7 +38,7 @@ const DashboardScreen: React.FC = () => {
         { label: 'Total Impact', value: `${myDonations.length * 10}kg`, icon: 'leaf', color: '#8BC34A', bgColor: '#F1F8E9' },
         { label: 'Rating', value: user.rating.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
       ];
-    } else if (role === 'charity') {
+    } else if (role === 'recipient' || role === 'organization') {
       const myClaims = pickups.filter(p => p.charityId === user.id);
       return [
         { label: 'Claimed Items', value: myClaims.length, icon: 'check-circle', color: '#2196F3', bgColor: '#E3F2FD' },
@@ -62,7 +62,7 @@ const DashboardScreen: React.FC = () => {
         { label: 'View Analytics', icon: 'bar-chart', action: () => console.log('Analytics'), color: '#2196F3' },
         { label: 'Donation History', icon: 'history', action: () => navigation.navigate('DonationsList' as never), color: '#FF9800' },
       ];
-    } else if (role === 'charity') {
+    } else if (role === 'recipient' || role === 'organization') {
       return [
         { label: 'Browse Donations', icon: 'gift', action: () => navigation.navigate('DonationsList' as never), color: '#4CAF50' },
         { label: 'Pickup Schedule', icon: 'calendar', action: () => navigation.navigate('ScheduleOverview' as never), color: '#2196F3' },
