@@ -167,7 +167,7 @@ const MyDonationsScreen: React.FC = () => {
         <View style={styles.donationActions}>
           <TouchableOpacity
             style={[styles.actionButton, { backgroundColor: theme.colors.primary }]}
-            onPress={() => navigation.navigate('DonationDetails' as never, { donationId: item.id } as never)}
+            onPress={() => (navigation as any).navigate('DonationDetails', { donationId: item.id })}
           >
             <Text style={[styles.actionButtonText, { color: theme.colors.onPrimary }]}>
               View Details
