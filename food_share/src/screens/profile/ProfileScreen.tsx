@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, TouchableOpacity, Text, Alert, ScrollView, Image } from 'react-native';
+import React, { useEffect } from 'react';
+import { View, TouchableOpacity, Text, Alert, ScrollView, Image, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useProfile } from '../../hooks/useProfile';
@@ -16,13 +16,61 @@ import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import Feather from 'react-native-vector-icons/Feather';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import ProfileEditModal from '../../components/profile/ProfileEditModal';
-import { dummyUsers } from '../../data/users';
 
 const ProfileScreen: React.FC<any> = ({ navigation }) => {
   const { theme } = useTheme();
   const dispatch = useDispatch<AppDispatch>();
-  const [user, setUser] = React.useState(dummyUsers[0]);
+  const { user, analytics, loading, error, fetchAnalytics } = useProfile();
   const [editModalVisible, setEditModalVisible] = React.useState(false);
+
+  // Load analytics on mount
+  useEffect(() => {
+    fetchAnalytics();
+  }, [fetchAnalytics]);
+
+  // Show loading state
+  if (loading) {
+    return (
+      <View style={[styles.container, { backgroundColor: theme.colors.background, justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color={theme.colors.primary} />
+        <Text style={[styles.loadingText, { color: theme.colors.textSecondary }]}>
+          Loading profile...
+        </Text>
+      </View>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <View style={[styles.container, { backgroundColor: theme.colors.background, justifyContent: 'center', alignItems: 'center' }]}>
+        <MaterialIcons name="error" size={64} color={theme.colors.error} />
+        <Text style={[styles.errorText, { color: theme.colors.error }]}>
+          {error}
+        </Text>
+        <TouchableOpacity
+          style={[styles.retryButton, { backgroundColor: theme.colors.primary }]}
+          onPress={fetchAnalytics}
+        >
+          <Text style={[styles.retryButtonText, { color: theme.colors.onPrimary }]}>
+            Retry
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  // Show profile content
+  if (!user) {
+    return (
+      <View style={[styles.container, { backgroundColor: theme.colors.background, justifyContent: 'center', alignItems: 'center' }]}>
+        <MaterialIcons name="person-off" size={64} color={theme.colors.textSecondary} />
+        <Text style={[styles.errorText, { color: theme.colors.textSecondary }]}>
+          No user data available
+        </Text>
+      </View>
+    );
+  }
 
   const handleLogout = () => {
     Alert.alert(
@@ -45,14 +93,14 @@ const ProfileScreen: React.FC<any> = ({ navigation }) => {
   };
 
   // Profile completeness calculation
-  const completeness = Math.round(([
+  const completeness = user ? Math.round(([
     user.fullName,
     user.email,
     user.phone,
     user.address?.street,
     user.profilePhoto,
     user.organizationName,
-  ].filter(Boolean).length / 6) * 100);
+  ].filter(Boolean).length / 6) * 100) : 0;
 
   // Get user initials
   const getInitials = (name: string) => {
@@ -95,9 +143,10 @@ const ProfileScreen: React.FC<any> = ({ navigation }) => {
   // Quick action items
   const quickActions = [
     { icon: 'create-outline', label: 'Edit Profile', action: () => setEditModalVisible(true), color: theme.colors.primary },
-    { icon: 'lock-closed-outline', label: 'Security', action: () => navigation.navigate('ChangePassword'), color: '#6366f1' },
-    { icon: 'pulse-outline', label: 'Activity', action: () => navigation.navigate('Activity'), color: '#10b981' },
-    { icon: 'settings-outline', label: 'Settings', action: () => navigation.navigate('Settings'), color: '#f59e0b' },
+    { icon: 'gift-outline', label: 'My Donations', action: () => navigation.navigate('MyDonations'), color: '#10b981' },
+    { icon: 'handshake-outline', label: 'My Claims', action: () => navigation.navigate('MyClaims'), color: '#f59e0b' },
+    { icon: 'analytics-outline', label: 'Analytics', action: () => navigation.navigate('Analytics'), color: '#6366f1' },
+    { icon: 'settings-outline', label: 'Settings', action: () => navigation.navigate('Settings'), color: '#8b5cf6' },
   ];
 
   const getStatusColor = (status: string) => {
@@ -118,31 +167,11 @@ const ProfileScreen: React.FC<any> = ({ navigation }) => {
         visible={editModalVisible}
         onClose={() => setEditModalVisible(false)}
         user={user}
-        onSave={data => setUser(prev => {
-          const mergedNotifications = {
-            push: data.preferences?.notifications?.push ?? prev.preferences?.notifications?.push ?? false,
-            email: data.preferences?.notifications?.email ?? prev.preferences?.notifications?.email ?? false,
-            sms: data.preferences?.notifications?.sms ?? prev.preferences?.notifications?.sms ?? false,
-            newDonations: data.preferences?.notifications?.newDonations ?? prev.preferences?.notifications?.newDonations ?? false,
-            pickupUpdates: data.preferences?.notifications?.pickupUpdates ?? prev.preferences?.notifications?.pickupUpdates ?? false,
-            ratings: data.preferences?.notifications?.ratings ?? prev.preferences?.notifications?.ratings ?? false,
-            verificationApproved: data.preferences?.notifications?.verificationApproved ?? prev.preferences?.notifications?.verificationApproved ?? false,
-            verificationRejected: data.preferences?.notifications?.verificationRejected ?? prev.preferences?.notifications?.verificationRejected ?? false,
-          };
-          const mergedServiceRadius = data.preferences?.serviceRadius ?? prev.preferences?.serviceRadius ?? 10;
-          const mergedFoodCategories = data.preferences?.foodCategories ?? prev.preferences?.foodCategories ?? [];
-          return {
-            ...prev,
-            ...data,
-            preferences: {
-              ...prev.preferences,
-              ...data.preferences,
-              notifications: mergedNotifications,
-              serviceRadius: mergedServiceRadius,
-              foodCategories: mergedFoodCategories,
-            },
-          };
-        })}
+        onSave={data => {
+          // TODO: Implement profile update
+          console.log('Profile update data:', data);
+          setEditModalVisible(false);
+        }}
       />
 
       {/* Header with Gradient Background */}

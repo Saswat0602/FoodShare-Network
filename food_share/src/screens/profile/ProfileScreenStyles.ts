@@ -381,6 +381,27 @@ const styles = StyleSheet.create({
   bottomSpacing: {
     height: 20,
   },
+  loadingText: {
+    fontSize: 16,
+    marginTop: 16,
+    fontWeight: '500',
+  },
+  errorText: {
+    fontSize: 16,
+    marginTop: 16,
+    textAlign: 'center',
+    fontWeight: '500',
+  },
+  retryButton: {
+    marginTop: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+  },
+  retryButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
 });
 
 export default styles;

@@ -1,4 +1,4 @@
-import { Controller, Get, Put, Post, Body, Param, UseGuards, Request } from '@nestjs/common';
+import { Controller, Get, Put, Post, Body, Param, UseGuards, Request, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
@@ -33,10 +33,62 @@ export class UsersController {
     return this.usersService.addAddress(req.user.id, createAddressDto);
   }
 
-  @Get(':id')
+  @Get('profile/:userId/public')
   @ApiOperation({ summary: 'Get public user profile' })
   @ApiResponse({ status: 200, description: 'Public profile retrieved successfully' })
-  async getPublicProfile(@Param('id') id: string) {
-    return this.usersService.getPublicProfile(id);
+  async getPublicProfile(@Param('userId') userId: string) {
+    return this.usersService.getPublicProfile(userId);
+  }
+
+  // New endpoints for comprehensive profile analytics
+  @Get('analytics')
+  @ApiOperation({ summary: 'Get user analytics' })
+  @ApiResponse({ status: 200, description: 'User analytics retrieved successfully' })
+  async getUserAnalytics(@Request() req) {
+    return this.usersService.getUserAnalytics(req.user.id);
+  }
+
+  @Get('donations')
+  @ApiOperation({ summary: 'Get user donations' })
+  @ApiResponse({ status: 200, description: 'User donations retrieved successfully' })
+  async getUserDonations(
+    @Request() req,
+    @Query('status') status?: string,
+    @Query('category') category?: string,
+    @Query('dateFrom') dateFrom?: string,
+    @Query('dateTo') dateTo?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    const filters = {
+      status,
+      category,
+      dateFrom,
+      dateTo,
+      page: page ? parseInt(page) : undefined,
+      limit: limit ? parseInt(limit) : undefined,
+    };
+    return this.usersService.getUserDonations(req.user.id, filters);
+  }
+
+  @Get('claims')
+  @ApiOperation({ summary: 'Get user claims' })
+  @ApiResponse({ status: 200, description: 'User claims retrieved successfully' })
+  async getUserClaims(
+    @Request() req,
+    @Query('status') status?: string,
+    @Query('dateFrom') dateFrom?: string,
+    @Query('dateTo') dateTo?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    const filters = {
+      status,
+      dateFrom,
+      dateTo,
+      page: page ? parseInt(page) : undefined,
+      limit: limit ? parseInt(limit) : undefined,
+    };
+    return this.usersService.getUserClaims(req.user.id, filters);
   }
 } 

@@ -88,6 +88,11 @@ export const API_ENDPOINTS = {
   USERS: {
     PROFILE: '/users/profile',
     UPDATE_PROFILE: '/users/profile',
+    ANALYTICS: '/users/analytics',
+    DONATIONS: '/users/donations',
+    CLAIMS: '/users/claims',
+    PUBLIC_PROFILE: '/users/profile',
+    ADD_ADDRESS: '/users/addresses',
     UPLOAD_AVATAR: '/users/avatar',
   },
   // Donations

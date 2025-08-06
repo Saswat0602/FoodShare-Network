@@ -24,33 +24,34 @@ const DashboardScreen: React.FC = () => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const user = useProfile();
+  const profile = useProfile();
   const { donations } = useDonations();
   const { pickups } = usePickups();
-  const role = user.role;
+  const user = profile.user;
+  const role = user?.role;
 
   // Role-based stats
   const getStats = () => {
     if (role === 'donor') {
-      const myDonations = donations.filter(d => d.donorId === user.id);
+      const myDonations = donations.filter(d => d.donorId === user?.id);
       return [
         { label: 'Active Donations', value: myDonations.length, icon: 'gift', color: '#4CAF50', bgColor: '#E8F5E8' },
         { label: 'Total Impact', value: `${myDonations.length * 10}kg`, icon: 'leaf', color: '#8BC34A', bgColor: '#F1F8E9' },
-        { label: 'Rating', value: user.rating.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
+        { label: 'Rating', value: user?.rating?.toFixed(1) || '0.0', icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
       ];
     } else if (role === 'recipient' || role === 'organization') {
-      const myClaims = pickups.filter(p => p.charityId === user.id);
+      const myClaims = pickups.filter(p => p.charityId === user?.id);
       return [
         { label: 'Claimed Items', value: myClaims.length, icon: 'check-circle', color: '#2196F3', bgColor: '#E3F2FD' },
         { label: 'Pending Pickups', value: myClaims.filter(p => p.status === 'scheduled').length, icon: 'clock-o', color: '#FF9800', bgColor: '#FFF3E0' },
-        { label: 'Impact Score', value: user.rating.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
+        { label: 'Impact Score', value: user?.rating?.toFixed(1) || '0.0', icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
       ];
     } else {
-      const myPickups = pickups.filter(p => p.volunteerId === user.id);
+      const myPickups = pickups.filter(p => p.volunteerId === user?.id);
       return [
         { label: 'Available Pickups', value: pickups.filter(p => p.status === 'scheduled').length, icon: 'truck', color: '#9C27B0', bgColor: '#F3E5F5' },
         { label: 'Completed', value: myPickups.filter(p => p.status === 'delivered').length, icon: 'check-circle', color: '#4CAF50', bgColor: '#E8F5E8' },
-        { label: 'Rating', value: user.rating.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
+        { label: 'Rating', value: user?.rating?.toFixed(1) || '0.0', icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
       ];
     }
   };
@@ -93,7 +94,7 @@ const DashboardScreen: React.FC = () => {
               Good {new Date().getHours() < 12 ? 'Morning' : new Date().getHours() < 17 ? 'Afternoon' : 'Evening'}
             </Text>
             <Text style={[styles.userName, { color: theme.colors.textPrimary }]}>
-              {user.fullName}
+              {user?.fullName || 'User'}
             </Text>
           </View>
           <TouchableOpacity
