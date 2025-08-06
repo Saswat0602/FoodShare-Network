@@ -6,6 +6,7 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
+  Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -21,12 +22,14 @@ import AuthInput from '../../components/auth/AuthInput';
 import AuthButton from '../../components/auth/AuthButton';
 import AuthFooter from '../../components/auth/AuthFooter';
 import RoleSelectionCard from '../../components/auth/RoleSelectionCard';
+import { useAuth } from '../../hooks/useAuth';
 
 const RegisterScreen: React.FC = () => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const dispatch = useDispatch<AppDispatch>();
   const navigation = useNavigation();
+  const { googleLogin, loading: authLoading, error: authError, clearError } = useAuth();
   
   // Form state
   const [fullName, setFullName] = useState('');
@@ -119,10 +122,28 @@ const RegisterScreen: React.FC = () => {
     }
   };
 
-  // Handle social registration
-  const handleSocialRegister = (provider: string) => {
-    console.log(`${provider} registration pressed`);
-    // Implement social registration logic here
+  // Handle Google registration
+  const handleGoogleRegister = async () => {
+    try {
+      clearError();
+      const success = await googleLogin();
+      if (success) {
+        navigation.navigate('Main' as never);
+      } else {
+        Alert.alert(
+          'Google Sign-Up Failed', 
+          authError || 'Unable to sign up with Google. Please try again.',
+          [{ text: 'OK' }]
+        );
+      }
+    } catch (err: any) {
+      console.error('Google registration error:', err);
+      Alert.alert(
+        'Google Sign-Up Error',
+        err.message || 'An unexpected error occurred. Please try again.',
+        [{ text: 'OK' }]
+      );
+    }
   };
 
   return (
@@ -271,13 +292,16 @@ const RegisterScreen: React.FC = () => {
             </View>
 
             <View style={RegisterScreenStyles.socialButtonsContainer}>
-              <View style={RegisterScreenStyles.socialButton}>
-                <AuthButton
-                  title="Continue with Google"
-                  onPress={() => handleSocialRegister('google')}
-                  variant="outline"
-                />
-              </View>
+              <AuthButton
+                title="Continue with Google"
+                onPress={handleGoogleRegister}
+                loading={authLoading}
+                variant="outline"
+                size="large"
+                icon="google"
+                iconPosition="left"
+                style={RegisterScreenStyles.socialButton}
+              />
             </View>
           </View>
         </ScrollView>

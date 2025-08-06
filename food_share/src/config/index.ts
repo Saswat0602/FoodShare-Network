@@ -14,9 +14,11 @@ export const AUTH_CONFIG = {
 
 // Google OAuth Configuration
 export const GOOGLE_CONFIG = {
-  CLIENT_ID: Config.GOOGLE_CLIENT_ID || '',
-  CLIENT_SECRET: Config.GOOGLE_CLIENT_SECRET || '',
-  CALLBACK_URL: Config.GOOGLE_CALLBACK_URL || 'http://localhost:5500/api/v1/auth/google/callback',
+  WEB_CLIENT_ID: Config.GOOGLE_WEB_CLIENT_ID || Config.GOOGLE_CLIENT_ID || '',
+  IOS_CLIENT_ID: Config.GOOGLE_IOS_CLIENT_ID || '',
+  ANDROID_CLIENT_ID: Config.GOOGLE_ANDROID_CLIENT_ID || '',
+  SCOPES: ['openid', 'profile', 'email'],
+  OFFLINE_ACCESS: true,
 };
 
 // AWS Configuration

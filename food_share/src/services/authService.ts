@@ -28,6 +28,7 @@ export interface AuthResponse {
   user: any;
   accessToken: string;
   refreshToken: string;
+  isNewUser?: boolean;
 }
 
 export interface ForgotPasswordData {
@@ -46,6 +47,12 @@ export interface VerifyOTPData {
 
 export interface GoogleLoginData {
   idToken: string;
+  accessToken?: string;
+  deviceInfo?: {
+    deviceId?: string;
+    platform?: string;
+    version?: string;
+  };
 }
 
 export interface RefreshTokenData {

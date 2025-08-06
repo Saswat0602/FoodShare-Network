@@ -24,7 +24,7 @@ const LoginScreen: React.FC = () => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const { login, loading, error, clearError } = useAuth();
+  const { login, googleLogin, loading, error, clearError } = useAuth();
   
   // Form state
   const [email, setEmail] = useState('');
@@ -75,10 +75,28 @@ const LoginScreen: React.FC = () => {
     }
   };
 
-  // Handle social login
-  const handleSocialLogin = (provider: string) => {
-    console.log(`${provider} login pressed`);
-    // Implement social login logic here
+  // Handle Google login
+  const handleGoogleLogin = async () => {
+    try {
+      clearError();
+      const success = await googleLogin();
+      if (success) {
+        navigation.navigate('Main' as never);
+      } else {
+        Alert.alert(
+          'Google Sign-In Failed', 
+          error || 'Unable to sign in with Google. Please try again.',
+          [{ text: 'OK' }]
+        );
+      }
+    } catch (err: any) {
+      console.error('Google login error:', err);
+      Alert.alert(
+        'Google Sign-In Error',
+        err.message || 'An unexpected error occurred. Please try again.',
+        [{ text: 'OK' }]
+      );
+    }
   };
 
   return (
@@ -154,15 +172,16 @@ const LoginScreen: React.FC = () => {
             </View>
 
             <View style={LoginScreenStyles.socialButtonsContainer}>
-              <View style={LoginScreenStyles.socialButton}>
-                <AuthButton
-                  title="Continue with Google"
-                  onPress={() => handleSocialLogin('google')}
-                  variant="outline"
-                  icon="google"
-                  iconPosition="left"
-                />
-              </View>
+              <AuthButton
+                title="Continue with Google"
+                onPress={handleGoogleLogin}
+                loading={loading}
+                variant="outline"
+                size="large"
+                icon="google"
+                iconPosition="left"
+                style={LoginScreenStyles.socialButton}
+              />
             </View>
           </View>
         </ScrollView>

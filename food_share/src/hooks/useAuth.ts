@@ -1,6 +1,8 @@
 import { useState, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import DeviceInfo from 'react-native-device-info';
 import authService, {
   LoginCredentials,
   RegisterData,
@@ -9,6 +11,7 @@ import authService, {
   VerifyOTPData,
   GoogleLoginData,
 } from '../services/authService';
+import googleSignInService from '../services/googleSignInService';
 import { setUser, resetAuth } from '../redux/slices/authSlice';
 import { AppDispatch } from '../redux/store';
 
@@ -64,12 +67,26 @@ export const useAuth = () => {
   // Logout
   const logout = useCallback(async (): Promise<void> => {
     try {
+      // Logout from backend
       await authService.logout();
     } catch (error) {
       console.error('Logout API error:', error);
+    }
+
+    try {
+      // Sign out from Google if signed in
+      const isGoogleSignedIn = await googleSignInService.isSignedIn();
+      if (isGoogleSignedIn) {
+        await googleSignInService.signOut();
+        console.log('✅ Signed out from Google');
+      }
+    } catch (error) {
+      console.error('Google sign out error:', error);
     } finally {
+      // Clear local storage and reset state
       await AsyncStorage.multiRemove(['accessToken', 'refreshToken', 'user']);
       dispatch(resetAuth());
+      console.log('✅ Logout completed');
     }
   }, [dispatch]);
 
@@ -128,20 +145,54 @@ export const useAuth = () => {
   }, [dispatch]);
 
   // Google Login
-  const googleLogin = useCallback(async (idToken: string): Promise<boolean> => {
+  const googleLogin = useCallback(async (): Promise<boolean> => {
     setLoading(true);
     setError(null);
     try {
-      const { user, accessToken, refreshToken } = await authService.googleLogin({ idToken });
+      // First, get Google user info from Google Sign-In
+      const googleUser = await googleSignInService.signIn();
+      
+      // Prepare device info
+      const deviceInfo = {
+        deviceId: await DeviceInfo.getUniqueId(),
+        platform: Platform.OS,
+        version: DeviceInfo.getVersion(),
+      };
+
+      // Send to backend
+      const { user, accessToken, refreshToken, isNewUser } = await authService.googleLogin({
+        idToken: googleUser.idToken,
+        accessToken: googleUser.accessToken,
+        deviceInfo,
+      });
+
+      // Store tokens and user data
       await AsyncStorage.multiSet([
         ['accessToken', accessToken],
         ['refreshToken', refreshToken],
         ['user', JSON.stringify(user)],
       ]);
+
       dispatch(setUser(user));
+      
+      // Log success with user status
+      console.log('✅ Google login successful:', {
+        email: user.email,
+        isNewUser: isNewUser || false,
+      });
+
       return true;
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Google login failed.';
+      console.error('❌ Google login error:', err);
+      
+      // Try to sign out from Google on failure
+      try {
+        await googleSignInService.signOut();
+      } catch (signOutError) {
+        console.error('Error signing out from Google after failed login:', signOutError);
+      }
+
+      const errorMessage = err.response?.data?.message || err.message || 'Google login failed.';
       setError(errorMessage);
       return false;
     } finally {
