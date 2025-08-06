@@ -47,6 +47,30 @@ enum VerificationStatus {
   EXPIRED
 }
 
+enum AchievementType {
+  DONATION_MILESTONE
+  CLAIM_MILESTONE
+  STREAK_MILESTONE
+  COMMUNITY_CONTRIBUTION
+  VOLUNTEER_HOURS
+  IMPACT_SCORE
+  VERIFICATION_BADGE
+  SPECIAL_RECOGNITION
+}
+
+enum BadgeType {
+  FIRST_DONATION
+  DONATION_MASTER
+  CLAIM_CHAMPION
+  VOLUNTEER_HERO
+  COMMUNITY_LEADER
+  IMPACT_MAKER
+  VERIFIED_MEMBER
+  TRUSTED_PARTNER
+  STREAK_KEEPER
+  CARBON_SAVIOR
+}
+
 model User {
   id                String              @id @default(cuid())
   email             String              @unique
@@ -106,6 +130,24 @@ model User {
   // Uploaded Files
   uploadedFiles     UploadedFile[]
 
+  // NEW: Social Connections
+  followers         UserFollow[]        @relation("UserFollowers")
+  following         UserFollow[]        @relation("UserFollowing")
+
+  // NEW: Achievements & Badges
+  achievements      Achievement[]
+  badges            Badge[]
+
+  // NEW: Streaks & Stats
+  streaks           Streak[]
+  impactStats       ImpactStat[]
+
+  // NEW: Preferences & Settings
+  preferences       UserPreferences?
+
+  // NEW: Health & Dietary Info
+  dietaryPreferences DietaryPreference?
+
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
   lastLoginAt       DateTime?
@@ -132,6 +174,7 @@ model UserProfile {
   displayName       String?
   avatar            String?
   bio               String?
+  story             String?             // Personal story for profile
 
   // Organization Details (for non-individual users)
   organizationName  String?
@@ -168,6 +211,19 @@ model UserProfile {
   averageRating     Float               @default(0)
   totalRatings      Int                 @default(0)
 
+  // NEW: Social Media Links
+  socialLinks       Json?               // { facebook, twitter, instagram, linkedin }
+
+  // NEW: Profile Visibility
+  isPublic          Boolean             @default(true)
+  showEmail         Boolean             @default(false)
+  showPhone         Boolean             @default(false)
+  showAddress       Boolean             @default(false)
+
+  // NEW: Theme & Customization
+  profileTheme      String?             // Custom theme color
+  profileLayout     String?             // Layout preference
+
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
 
@@ -175,6 +231,191 @@ model UserProfile {
   @@index([userId])
   @@index([organizationName])
   @@index([averageRating])
+}
+
+// NEW: User Follow System
+model UserFollow {
+  id                String              @id @default(cuid())
+  followerId        String
+  follower          User                @relation("UserFollowers", fields: [followerId], references: [id], onDelete: Cascade)
+  
+  followingId       String
+  following         User                @relation("UserFollowing", fields: [followingId], references: [id], onDelete: Cascade)
+  
+  createdAt         DateTime            @default(now())
+
+  @@unique([followerId, followingId])
+  @@map("user_follows")
+  @@index([followerId])
+  @@index([followingId])
+}
+
+// NEW: Achievement System
+model Achievement {
+  id                String              @id @default(cuid())
+  userId            String
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type              AchievementType
+  title             String
+  description       String
+  icon              String?
+  points            Int                 @default(0)
+  unlockedAt        DateTime            @default(now())
+  
+  // Achievement metadata
+  metadata          Json?               // Additional data like milestone numbers
+  
+  createdAt         DateTime            @default(now())
+
+  @@map("achievements")
+  @@index([userId])
+  @@index([type])
+  @@index([unlockedAt])
+}
+
+// NEW: Badge System
+model Badge {
+  id                String              @id @default(cuid())
+  userId            String
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type              BadgeType
+  title             String
+  description       String
+  icon              String
+  color             String
+  earnedAt          DateTime            @default(now())
+  
+  // Badge metadata
+  metadata          Json?               // Additional data like achievement criteria
+  
+  createdAt         DateTime            @default(now())
+
+  @@map("badges")
+  @@index([userId])
+  @@index([type])
+  @@index([earnedAt])
+}
+
+// NEW: Streak Tracking
+model Streak {
+  id                String              @id @default(cuid())
+  userId            String
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type              String              // "donation", "claim", "volunteer"
+  currentStreak     Int                 @default(0)
+  longestStreak     Int                 @default(0)
+  lastActivityDate  DateTime?
+  startDate         DateTime            @default(now())
+  
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@unique([userId, type])
+  @@map("streaks")
+  @@index([userId])
+  @@index([type])
+}
+
+// NEW: Impact Statistics
+model ImpactStat {
+  id                String              @id @default(cuid())
+  userId            String
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  date              DateTime            @default(now())
+  donationsMade     Int                 @default(0)
+  donationsReceived Int                 @default(0)
+  claimsMade        Int                 @default(0)
+  claimsReceived    Int                 @default(0)
+  volunteerHours    Float               @default(0)
+  carbonSaved       Float               @default(0) // in kg CO2
+  moneySaved        Float               @default(0) // in local currency
+  peopleHelped      Int                 @default(0)
+  
+  createdAt         DateTime            @default(now())
+
+  @@map("impact_stats")
+  @@index([userId])
+  @@index([date])
+}
+
+// NEW: User Preferences
+model UserPreferences {
+  id                String              @id @default(cuid())
+  userId            String              @unique
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Notification Preferences
+  pushNotifications Boolean             @default(true)
+  emailNotifications Boolean            @default(true)
+  smsNotifications  Boolean             @default(false)
+  
+  // Notification Types
+  newDonations      Boolean             @default(true)
+  donationUpdates   Boolean             @default(true)
+  claimUpdates      Boolean             @default(true)
+  pickupReminders   Boolean             @default(true)
+  ratingNotifications Boolean           @default(true)
+  achievementNotifications Boolean      @default(true)
+  socialNotifications Boolean           @default(true)
+  
+  // Privacy Settings
+  profileVisibility String              @default("public") // public, friends, private
+  showLocation      Boolean             @default(true)
+  showContactInfo   Boolean             @default(false)
+  allowMessages     Boolean             @default(true)
+  
+  // App Preferences
+  language          String              @default("en")
+  theme             String              @default("light") // light, dark, auto
+  fontSize          String              @default("medium") // small, medium, large
+  autoRefresh       Boolean             @default(true)
+  
+  // Quiet Hours
+  quietHoursEnabled Boolean             @default(false)
+  quietHoursStart   String?             // "22:00"
+  quietHoursEnd     String?             // "08:00"
+  
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@map("user_preferences")
+}
+
+// NEW: Dietary Preferences
+model DietaryPreference {
+  id                String              @id @default(cuid())
+  userId            String              @unique
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Dietary Restrictions
+  isVegetarian      Boolean             @default(false)
+  isVegan           Boolean             @default(false)
+  isGlutenFree      Boolean             @default(false)
+  isDairyFree       Boolean             @default(false)
+  isNutFree         Boolean             @default(false)
+  
+  // Allergens
+  allergens         String[]            @default([])
+  
+  // Health Goals
+  healthGoals       String[]            @default([]) // ["weight_loss", "muscle_gain", "maintenance"]
+  
+  // Nutritional Preferences
+  preferOrganic     Boolean             @default(false)
+  preferLocal       Boolean             @default(false)
+  preferFresh       Boolean             @default(true)
+  
+  // Additional Notes
+  notes             String?
+  
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@map("dietary_preferences")
 }
 
 model Address {
@@ -655,6 +896,10 @@ enum NotificationType {
   VERIFICATION_STATUS
   SYSTEM_ANNOUNCEMENT
   URGENT_PICKUP
+  ACHIEVEMENT_UNLOCKED
+  BADGE_EARNED
+  STREAK_MILESTONE
+  SOCIAL_INTERACTION
 }
 
 enum NotificationPriority {
