@@ -28,11 +28,11 @@ const ScheduleDetailsScreen: React.FC = () => {
   const getFilteredPickups = () => {
     switch (sectionKey) {
       case 'scheduled':
-        return dummyPickups.filter(p => p.status === 'scheduled');
+        return dummyPickups.filter(p => p.status === 'ASSIGNED');
       case 'inProgress':
-        return dummyPickups.filter(p => p.status === 'in_progress' || p.status === 'picked_up' || p.status === 'in_transit');
+        return dummyPickups.filter(p => p.status === 'EN_ROUTE' || p.status === 'PICKED_UP' || p.status === 'ARRIVED');
       case 'completed':
-        return dummyPickups.filter(p => p.status === 'delivered');
+        return dummyPickups.filter(p => p.status === 'COMPLETED');
       default:
         return [];
     }
@@ -43,17 +43,17 @@ const ScheduleDetailsScreen: React.FC = () => {
   // Transform pickup data for display
   const transformedData = pickups.map(pickup => ({
     id: pickup.id,
-    title: pickup.donation.title,
-    description: pickup.donation.description || 'Food donation for pickup',
+    title: pickup.claim.donation.title,
+    description: pickup.claim.donation.description || 'Food donation for pickup',
     status: pickup.status,
-    date: new Date(pickup.scheduledTime),
-    location: `${pickup.pickupAddress.street}, ${pickup.pickupAddress.city}`,
-    donor: pickup.donor.fullName,
-    charity: pickup.charity.fullName,
-    volunteer: pickup.volunteer?.fullName || 'Unassigned',
-    category: pickup.donation.category,
-    quantity: pickup.donation.quantity,
-    unit: pickup.donation.unit,
+    date: new Date(pickup.assignedAt),
+    location: `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}`,
+    donor: pickup.claim.donation.donor?.profile?.firstName + ' ' + pickup.claim.donation.donor?.profile?.lastName || 'Unknown',
+    charity: pickup.claim.claimant?.profile?.firstName + ' ' + pickup.claim.claimant?.profile?.lastName || 'Unknown',
+    volunteer: pickup.volunteer?.profile?.firstName + ' ' + pickup.volunteer?.profile?.lastName || 'Unassigned',
+    category: pickup.claim.donation.category,
+    quantity: pickup.claim.donation.quantity,
+    unit: pickup.claim.donation.unit,
   }));
 
 

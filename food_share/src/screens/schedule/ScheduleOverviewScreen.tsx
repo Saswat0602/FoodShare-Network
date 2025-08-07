@@ -47,42 +47,42 @@ const ScheduleOverviewScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<ScheduleStackParamList>>();
 
   // Use real pickup data from the data folder
-  const scheduled = dummyPickups.filter(p => p.status === 'scheduled');
-  const inProgress = dummyPickups.filter(p => p.status === 'in_progress' || p.status === 'picked_up' || p.status === 'in_transit');
-  const completed = dummyPickups.filter(p => p.status === 'delivered');
+  const scheduled = dummyPickups.filter(p => p.status === 'ASSIGNED');
+  const inProgress = dummyPickups.filter(p => p.status === 'EN_ROUTE' || p.status === 'PICKED_UP' || p.status === 'ARRIVED');
+  const completed = dummyPickups.filter(p => p.status === 'COMPLETED');
 
   // Transform pickup data to match the expected format
   const scheduledData = scheduled.map(pickup => ({
     id: pickup.id,
     donation: {
-      title: pickup.donation.title,
-      description: pickup.donation.description || 'Food donation for pickup'
+      title: pickup.claim.donation.title,
+      description: pickup.claim.donation.description || 'Food donation for pickup'
     },
     status: pickup.status,
-    date: new Date(pickup.scheduledTime),
-    location: `${pickup.pickupAddress.street}, ${pickup.pickupAddress.city}`
+    date: new Date(pickup.assignedAt),
+    location: `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}`
   }));
 
   const inProgressData = inProgress.map(pickup => ({
     id: pickup.id,
     donation: {
-      title: pickup.donation.title,
-      description: pickup.donation.description || 'Food donation in progress'
+      title: pickup.claim.donation.title,
+      description: pickup.claim.donation.description || 'Food donation in progress'
     },
     status: pickup.status,
-    date: new Date(pickup.scheduledTime),
-    location: `${pickup.pickupAddress.street}, ${pickup.pickupAddress.city}`
+    date: new Date(pickup.assignedAt),
+    location: `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}`
   }));
 
   const completedData = completed.map(pickup => ({
     id: pickup.id,
     donation: {
-      title: pickup.donation.title,
-      description: pickup.donation.description || 'Completed food donation'
+      title: pickup.claim.donation.title,
+      description: pickup.claim.donation.description || 'Completed food donation'
     },
     status: pickup.status,
-    date: new Date(pickup.scheduledTime),
-    location: `${pickup.pickupAddress.street}, ${pickup.pickupAddress.city}`
+    date: new Date(pickup.assignedAt),
+    location: `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}`
   }));
 
   // Add fallback data if no real data exists

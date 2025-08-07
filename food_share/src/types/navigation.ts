@@ -25,6 +25,7 @@ export type MainTabParamList = {
   Home: undefined;
   Donations: undefined;
   Claims: undefined;
+  Pickups: undefined;
   Schedule: undefined;
   Profile: undefined;
 };
@@ -62,6 +63,11 @@ export type ClaimsStackParamList = {
   ClaimsList: undefined;
   ClaimDetails: { claimId: string };
   CreateClaim: { donationId: string };
+};
+
+export type PickupStackParamList = {
+  PickupList: undefined;
+  PickupDetails: { pickupId: string };
 };
 
 export type ModalStackParamList = {

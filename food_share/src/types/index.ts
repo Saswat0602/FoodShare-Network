@@ -8,4 +8,5 @@ export * from './ui';
 export * from './api';
 export * from './realTime';
 export * from './gamification';
-export * from './claims'; 
+export * from './claims';
+export * from './pickups'; 

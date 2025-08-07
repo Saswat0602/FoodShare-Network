@@ -1,14 +1,14 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { Pickup, ScheduleEvent, PickupStatus } from '../../types';
+import { PickupAssignment, ScheduleEvent, PickupStatus } from '../../types';
 import { dummyPickups, getPickupsByStatus } from '../../data/pickups';
 
 // State interface
 interface ScheduleState {
-  pickups: Pickup[];
-  scheduledPickups: Pickup[];
-  inProgressPickups: Pickup[];
-  completedPickups: Pickup[];
-  selectedPickup: Pickup | null;
+  pickups: PickupAssignment[];
+  scheduledPickups: PickupAssignment[];
+  inProgressPickups: PickupAssignment[];
+  completedPickups: PickupAssignment[];
+  selectedPickup: PickupAssignment | null;
   calendarEvents: ScheduleEvent[];
   isLoading: boolean;
   error: string | null;
@@ -64,7 +64,7 @@ export const updatePickupStatus = createAsyncThunk(
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 600));
       
-      const completedAt = status === 'delivered' ? new Date().toISOString() : undefined;
+      const completedAt = status === 'COMPLETED' ? new Date().toISOString() : undefined;
       
       return { id, status, completedAt, updatedAt: new Date().toISOString() };
     } catch (error) {
@@ -75,12 +75,12 @@ export const updatePickupStatus = createAsyncThunk(
 
 export const createPickup = createAsyncThunk(
   'schedule/createPickup',
-  async (pickupData: Omit<Pickup, 'id' | 'createdAt' | 'updatedAt'>, { rejectWithValue }) => {
+  async (pickupData: Omit<PickupAssignment, 'id' | 'createdAt' | 'updatedAt'>, { rejectWithValue }) => {
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1000));
       
-      const newPickup: Pickup = {
+      const newPickup: PickupAssignment = {
         ...pickupData,
         id: `pickup-${Date.now()}`,
         createdAt: new Date().toISOString(),
@@ -102,14 +102,14 @@ const scheduleSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
-    setSelectedPickup: (state, action: PayloadAction<Pickup | null>) => {
+    setSelectedPickup: (state, action: PayloadAction<PickupAssignment | null>) => {
       state.selectedPickup = action.payload;
     },
-    addPickup: (state, action: PayloadAction<Pickup>) => {
+    addPickup: (state, action: PayloadAction<PickupAssignment>) => {
       state.pickups.unshift(action.payload);
       updatePickupCategories(state);
     },
-    updatePickup: (state, action: PayloadAction<Partial<Pickup> & { id: string }>) => {
+    updatePickup: (state, action: PayloadAction<Partial<PickupAssignment> & { id: string }>) => {
       const index = state.pickups.findIndex(p => p.id === action.payload.id);
       if (index !== -1) {
         state.pickups[index] = { ...state.pickups[index], ...action.payload };
@@ -234,11 +234,11 @@ const scheduleSlice = createSlice({
 
 // Helper function to update pickup categories
 const updatePickupCategories = (state: ScheduleState) => {
-  state.scheduledPickups = state.pickups.filter(p => p.status === 'scheduled');
+  state.scheduledPickups = state.pickups.filter(p => p.status === 'ASSIGNED');
   state.inProgressPickups = state.pickups.filter(p => 
-    p.status === 'in_progress' || p.status === 'picked_up' || p.status === 'in_transit'
+    p.status === 'EN_ROUTE' || p.status === 'PICKED_UP' || p.status === 'ARRIVED'
   );
-  state.completedPickups = state.pickups.filter(p => p.status === 'delivered');
+  state.completedPickups = state.pickups.filter(p => p.status === 'COMPLETED');
 };
 
 // Helper function to generate calendar events from pickups
@@ -249,14 +249,14 @@ const generateCalendarEvents = (state: ScheduleState) => {
     events.push({
       id: `pickup-${pickup.id}`,
       type: 'pickup',
-      title: `Pickup: ${pickup.donation.title}`,
-      description: `Pickup from ${pickup.donor.fullName} to ${pickup.charity.fullName}`,
-      startTime: pickup.scheduledTime,
-      endTime: new Date(new Date(pickup.scheduledTime).getTime() + 60 * 60 * 1000).toISOString(), // 1 hour duration
-      location: pickup.pickupAddress,
-      status: pickup.status === 'scheduled' ? 'pending' : 
-              pickup.status === 'in_progress' || pickup.status === 'picked_up' || pickup.status === 'in_transit' ? 'confirmed' :
-              pickup.status === 'delivered' ? 'completed' : 'cancelled',
+            title: `Pickup: ${pickup.claim.donation.title}`,
+      description: `Pickup from ${pickup.claim.donation.donor?.profile?.firstName} ${pickup.claim.donation.donor?.profile?.lastName} to ${pickup.claim.claimant?.profile?.firstName} ${pickup.claim.claimant?.profile?.lastName}`,
+      startTime: pickup.assignedAt,
+      endTime: new Date(new Date(pickup.assignedAt).getTime() + 60 * 60 * 1000).toISOString(), // 1 hour duration
+      location: pickup.claim.donation.pickupAddress,
+      status: pickup.status === 'ASSIGNED' ? 'pending' :
+              pickup.status === 'EN_ROUTE' || pickup.status === 'PICKED_UP' || pickup.status === 'ARRIVED' ? 'confirmed' :
+              pickup.status === 'COMPLETED' ? 'completed' : 'cancelled',
       relatedId: pickup.id,
     });
   });

@@ -265,7 +265,7 @@
 | Feature | Impact | Effort | Priority |
 |---------|--------|--------|----------|
 | Claims Management | High | Medium | ✅ Completed |
-| Pickup Management | High | High | 🔴 Critical |
+| Pickup Management | High | High | ✅ Completed |
 | Ratings System | Medium | Medium | 🟡 High |
 | Search & Discovery | Medium | Medium | 🟡 High |
 | Social Features | Medium | High | 🟢 Medium |
