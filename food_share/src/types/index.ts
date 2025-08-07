@@ -10,4 +10,5 @@ export * from './realTime';
 export * from './gamification';
 export * from './claims';
 export * from './ratings';
-export * from './search'; 
+export * from './search';
+export * from './social'; 

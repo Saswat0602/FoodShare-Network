@@ -28,6 +28,7 @@ export type MainTabParamList = {
   Pickups: undefined;
   Ratings: undefined;
   Search: undefined;
+  Social: undefined;
   Schedule: undefined;
   Profile: undefined;
 };
@@ -83,6 +84,14 @@ export type SearchStackParamList = {
   Search: undefined;
   SearchFilters: undefined;
   SearchResults: { results: any };
+};
+
+export type SocialStackParamList = {
+  SocialFeed: undefined;
+  UserProfile: { userId: string };
+  ActivityDetails: { activityId: string };
+  SocialSettings: undefined;
+  DiscoverUsers: undefined;
 };
 
 export type ModalStackParamList = {

@@ -268,7 +268,7 @@
 | Pickup Management | High | High | ✅ Completed |
 | Ratings System | Medium | Medium | ✅ Completed |
 | Search & Discovery | Medium | Medium | ✅ Completed |
-| Social Features | Medium | High | 🟢 Medium |
+| Social Features | Medium | High | ✅ Completed |
 | Maps & Location | High | High | 🟢 Medium |
 | AI Features | High | Very High | 🔵 Low |
 

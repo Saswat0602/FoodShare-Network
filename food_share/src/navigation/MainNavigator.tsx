@@ -10,6 +10,7 @@ import ClaimsNavigator from './ClaimsNavigator';
 import PickupNavigator from './PickupNavigator';
 import RatingsNavigator from './RatingsNavigator';
 import SearchNavigator from './SearchNavigator';
+import SocialNavigator from './SocialNavigator';
 import ScheduleNavigator from './ScheduleNavigator';
 import ProfileNavigator from './ProfileNavigator';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -101,6 +102,16 @@ const MainNavigator: React.FC = () => {
                       tabBarLabel: 'Search',
                       tabBarIcon: ({ color, size }) => (
                         <MaterialCommunityIcons name="magnify" size={size} color={color} />
+                      ),
+                    }}
+                  />
+                  <Tab.Screen
+                    name="Social"
+                    component={SocialNavigator}
+                    options={{
+                      tabBarLabel: 'Social',
+                      tabBarIcon: ({ color, size }) => (
+                        <MaterialCommunityIcons name="account-group" size={size} color={color} />
                       ),
                     }}
                   />

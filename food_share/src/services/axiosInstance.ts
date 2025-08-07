@@ -94,6 +94,21 @@ export const API_ENDPOINTS = {
     PUBLIC_PROFILE: '/users/profile',
     ADD_ADDRESS: '/users/addresses',
     UPLOAD_AVATAR: '/users/avatar',
+    // Social endpoints
+    FOLLOW: (id: string) => `/users/follow/${id}`,
+    FOLLOWERS: '/users/followers',
+    FOLLOWING: '/users/following',
+    SOCIAL_FEED: '/users/social-feed',
+    SOCIAL_RECOMMENDATIONS: '/users/social-recommendations',
+    SOCIAL_NOTIFICATIONS: '/users/social-notifications',
+    SOCIAL_SETTINGS: '/users/social-settings',
+    SOCIAL_STATS: '/users/social-stats',
+    SOCIAL_LEADERBOARD: '/users/social-leaderboard',
+    SOCIAL_CHALLENGES: '/users/social-challenges',
+    SOCIAL_GROUPS: '/users/social-groups',
+    SOCIAL_EVENTS: '/users/social-events',
+    SHARE_ACTIVITY: '/users/share-activity',
+    MUTUAL_FOLLOWERS: '/users/mutual-followers',
   },
   // Donations
   DONATIONS: {
