@@ -148,6 +148,15 @@ model User {
   // NEW: Health & Dietary Info
   dietaryPreferences DietaryPreference?
 
+  // NEW: Matching System
+  matchingPreferences MatchingPreferences?
+  availabilityAlerts AvailabilityAlert[]
+  matchLikes        MatchLike[]
+  savedMatches      SavedMatch[]
+  matchFeedback     MatchFeedback[]
+  matchInteractions MatchInteraction[]
+  matchingReports   MatchingReport[]
+
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
   lastLoginAt       DateTime?
@@ -614,6 +623,12 @@ model Donation {
 
   // Ratings & Reviews
   ratings           Rating[]
+
+  // Matching System
+  matchLikes        MatchLike[]
+  savedMatches      SavedMatch[]
+  matchFeedback     MatchFeedback[]
+  matchInteractions MatchInteraction[]
 
   // Activity tracking
   viewCount         Int                 @default(0)
@@ -1141,5 +1156,172 @@ model UploadedFile {
   @@map("uploaded_files")
   @@index([userId])
   @@index([mimeType])
+  @@index([createdAt])
+}
+
+// ============================================
+// MATCHING SYSTEM
+// ============================================
+
+model MatchingPreferences {
+  id                    String              @id @default(cuid())
+  userId                String              @unique
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Category preferences
+  preferredCategories   String[]            @default([])
+  acceptableCategories  String[]            @default([])
+  dietaryRestrictions   String[]            @default([])
+
+  // Location preferences
+  maxDistance           Float               @default(10.0) // in kilometers
+
+  // Quality preferences
+  urgencyPreferences    String[]            @default(["HIGH", "MEDIUM", "LOW"])
+  freshnessPreferences  String[]            @default(["EXCELLENT", "GOOD", "ACCEPTABLE"])
+
+  // Quantity preferences
+  quantityPreferences   Json                // { min: number, max: number, unit: string }
+
+  // Time preferences
+  timePreferences       Json                // { preferredHours: string[], maxPickupDelay: number }
+
+  // Notification settings
+  notificationSettings  Json                // { email: boolean, push: boolean, sms: boolean, frequency: string }
+
+  // Algorithm settings
+  algorithmSettings     Json                // { prioritizeDistance: boolean, prioritizeUrgency: boolean, etc. }
+
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  @@map("matching_preferences")
+}
+
+model AvailabilityAlert {
+  id                    String              @id @default(cuid())
+  userId                String
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Alert criteria
+  category              String?
+  subcategory           String?
+  location              Json?               // { latitude: number, longitude: number }
+  radius                Float               @default(10.0) // in kilometers
+  urgency               String?
+  quantity              Int?
+  unit                  String?
+  dietaryRestrictions   String[]            @default([])
+  specialRequirements   String[]            @default([])
+
+  // Notification preferences
+  notificationPreferences Json              // { email: boolean, push: boolean, sms: boolean }
+
+  isActive              Boolean             @default(true)
+  lastTriggeredAt       DateTime?
+
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  @@map("availability_alerts")
+  @@index([userId])
+  @@index([category])
+  @@index([isActive])
+}
+
+model MatchLike {
+  id                    String              @id @default(cuid())
+  userId                String
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  donationId            String
+  donation              Donation            @relation(fields: [donationId], references: [id], onDelete: Cascade)
+
+  createdAt             DateTime            @default(now())
+
+  @@unique([userId, donationId])
+  @@map("match_likes")
+  @@index([userId])
+  @@index([donationId])
+}
+
+model SavedMatch {
+  id                    String              @id @default(cuid())
+  userId                String
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  donationId            String
+  donation              Donation            @relation(fields: [donationId], references: [id], onDelete: Cascade)
+
+  notes                 String?
+  priority              String              @default("normal") // low, normal, high
+
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  @@unique([userId, donationId])
+  @@map("saved_matches")
+  @@index([userId])
+  @@index([donationId])
+}
+
+model MatchFeedback {
+  id                    String              @id @default(cuid())
+  userId                String
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  donationId            String
+  donation              Donation            @relation(fields: [donationId], references: [id], onDelete: Cascade)
+
+  rating                Int                 // 1-5 stars
+  feedback              String?
+  categories            String[]            @default([]) // helpful, accurate, relevant, etc.
+  helpful               Boolean?
+  wouldClaimAgain       Boolean?
+  suggestions           String?
+
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  @@unique([userId, donationId])
+  @@map("match_feedback")
+  @@index([userId])
+  @@index([donationId])
+}
+
+model MatchInteraction {
+  id                    String              @id @default(cuid())
+  userId                String
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  donationId            String
+  donation              Donation            @relation(fields: [donationId], references: [id], onDelete: Cascade)
+
+  interactionType       String              // viewed, liked, saved, claimed, etc.
+  metadata              Json?               // Additional interaction data
+
+  createdAt             DateTime            @default(now())
+
+  @@map("match_interactions")
+  @@index([userId])
+  @@index([donationId])
+  @@index([interactionType])
+  @@index([createdAt])
+}
+
+model MatchingReport {
+  id                    String              @id @default(cuid())
+  userId                String
+  user                  User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  reportType            String              // daily, weekly, monthly, custom
+  period                Json                // { startDate: string, endDate: string }
+  data                  Json                // Report data
+  format                String              @default("json") // json, csv, pdf
+
+  downloadUrl           String?
+  expiresAt             DateTime?
+
+  createdAt             DateTime            @default(now())
+
+  @@map("matching_reports")
+  @@index([userId])
+  @@index([reportType])
   @@index([createdAt])
 } 
