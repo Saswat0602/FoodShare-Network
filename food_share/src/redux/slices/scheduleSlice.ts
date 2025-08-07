@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { PickupAssignment, ScheduleEvent, PickupStatus } from '../../types';
-import { dummyPickups, getPickupsByStatus } from '../../data/pickups';
+import pickupService from '../../services/pickupService';
 
 // State interface
 interface ScheduleState {
@@ -29,13 +29,12 @@ const initialState: ScheduleState = {
 // Async thunks
 export const fetchPickups = createAsyncThunk(
   'schedule/fetchPickups',
-  async (_, { rejectWithValue }) => {
+  async (filters: any = {}, { rejectWithValue }) => {
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 800));
-      return dummyPickups;
-    } catch (error) {
-      return rejectWithValue('Failed to fetch pickups');
+      const pickups = await pickupService.getPickupAssignments(filters);
+      return pickups;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch pickups');
     }
   }
 );
@@ -44,15 +43,10 @@ export const fetchPickupById = createAsyncThunk(
   'schedule/fetchPickupById',
   async (id: string, { rejectWithValue }) => {
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 500));
-      const pickup = dummyPickups.find(p => p.id === id);
-      if (!pickup) {
-        throw new Error('Pickup not found');
-      }
+      const pickup = await pickupService.getPickupAssignmentById(id);
       return pickup;
-    } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch pickup');
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch pickup');
     }
   }
 );
@@ -61,35 +55,24 @@ export const updatePickupStatus = createAsyncThunk(
   'schedule/updatePickupStatus',
   async ({ id, status }: { id: string; status: PickupStatus }, { rejectWithValue }) => {
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 600));
-      
-      const completedAt = status === 'COMPLETED' ? new Date().toISOString() : undefined;
-      
-      return { id, status, completedAt, updatedAt: new Date().toISOString() };
-    } catch (error) {
-      return rejectWithValue('Failed to update pickup status');
+      const pickup = await pickupService.updatePickupAssignment(id, { status });
+      return pickup;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to update pickup status');
     }
   }
 );
 
-export const createPickup = createAsyncThunk(
-  'schedule/createPickup',
-  async (pickupData: Omit<PickupAssignment, 'id' | 'createdAt' | 'updatedAt'>, { rejectWithValue }) => {
+
+
+export const completePickup = createAsyncThunk(
+  'schedule/completePickup',
+  async (id: string, { rejectWithValue }) => {
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      const newPickup: PickupAssignment = {
-        ...pickupData,
-        id: `pickup-${Date.now()}`,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      
-      return newPickup;
-    } catch (error) {
-      return rejectWithValue('Failed to create pickup');
+      const pickup = await pickupService.completePickup(id);
+      return pickup;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to complete pickup');
     }
   }
 );
@@ -185,27 +168,15 @@ const scheduleSlice = createSlice({
       })
       .addCase(updatePickupStatus.fulfilled, (state, action) => {
         state.isLoading = false;
-        const { id, status, completedAt, updatedAt } = action.payload;
-        
-        const pickupIndex = state.pickups.findIndex(p => p.id === id);
+        const pickupIndex = state.pickups.findIndex(p => p.id === action.payload.id);
         if (pickupIndex !== -1) {
-          state.pickups[pickupIndex] = {
-            ...state.pickups[pickupIndex],
-            status,
-            completedAt,
-            updatedAt,
-          };
+          state.pickups[pickupIndex] = action.payload;
           updatePickupCategories(state);
           generateCalendarEvents(state);
         }
         
-        if (state.selectedPickup?.id === id) {
-          state.selectedPickup = {
-            ...state.selectedPickup,
-            status,
-            completedAt,
-            updatedAt,
-          };
+        if (state.selectedPickup?.id === action.payload.id) {
+          state.selectedPickup = action.payload;
         }
       })
       .addCase(updatePickupStatus.rejected, (state, action) => {
@@ -213,19 +184,28 @@ const scheduleSlice = createSlice({
         state.error = action.payload as string;
       });
     
-    // Create pickup
+
+
+    // Complete pickup
     builder
-      .addCase(createPickup.pending, (state) => {
+      .addCase(completePickup.pending, (state) => {
         state.isLoading = true;
         state.error = null;
       })
-      .addCase(createPickup.fulfilled, (state, action) => {
+      .addCase(completePickup.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.pickups.unshift(action.payload);
-        updatePickupCategories(state);
-        generateCalendarEvents(state);
+        const pickupIndex = state.pickups.findIndex(p => p.id === action.payload.id);
+        if (pickupIndex !== -1) {
+          state.pickups[pickupIndex] = action.payload;
+          updatePickupCategories(state);
+          generateCalendarEvents(state);
+        }
+        
+        if (state.selectedPickup?.id === action.payload.id) {
+          state.selectedPickup = action.payload;
+        }
       })
-      .addCase(createPickup.rejected, (state, action) => {
+      .addCase(completePickup.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       });
@@ -249,7 +229,7 @@ const generateCalendarEvents = (state: ScheduleState) => {
     events.push({
       id: `pickup-${pickup.id}`,
       type: 'pickup',
-            title: `Pickup: ${pickup.claim.donation.title}`,
+      title: `Pickup: ${pickup.claim.donation.title}`,
       description: `Pickup from ${pickup.claim.donation.donor?.profile?.firstName} ${pickup.claim.donation.donor?.profile?.lastName} to ${pickup.claim.claimant?.profile?.firstName} ${pickup.claim.claimant?.profile?.lastName}`,
       startTime: pickup.assignedAt,
       endTime: new Date(new Date(pickup.assignedAt).getTime() + 60 * 60 * 1000).toISOString(), // 1 hour duration

@@ -1,11 +1,15 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { User, UserPreferences, NotificationPreferences } from '../../types';
-import { dummyUsers } from '../../data/users';
+import { User, NotificationPreferences } from '../../types';
+import userService, { UserPreferences } from '../../services/userService';
 
 // State interface
 interface ProfileState {
   profile: User | null;
-  preferences: UserPreferences;
+  preferences: {
+    notifications: NotificationPreferences;
+    serviceRadius: number;
+    foodCategories: string[];
+  };
   isVerified: boolean;
   isLoading: boolean;
   error: string | null;
@@ -36,84 +40,128 @@ const initialState: ProfileState = {
 // Async thunks
 export const fetchProfile = createAsyncThunk(
   'profile/fetchProfile',
-  async (userId: string, { rejectWithValue }) => {
+  async (_, { rejectWithValue }) => {
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 800));
-      const user = dummyUsers.find(u => u.id === userId);
-      if (!user) {
-        throw new Error('User not found');
-      }
+      const user = await userService.getProfile();
       return user;
-    } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch profile');
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch profile');
     }
   }
 );
 
 export const updateProfile = createAsyncThunk(
   'profile/updateProfile',
-  async ({ userId, updates }: { userId: string; updates: Partial<User> }, { rejectWithValue }) => {
+  async (updates: Partial<User>, { rejectWithValue }) => {
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      const user = dummyUsers.find(u => u.id === userId);
-      if (!user) {
-        throw new Error('User not found');
-      }
-      
-      const updatedUser = { ...user, ...updates, updatedAt: new Date().toISOString() };
-      return updatedUser;
-    } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Failed to update profile');
+      const user = await userService.updateProfile(updates);
+      return user;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to update profile');
     }
   }
 );
 
 export const updatePreferences = createAsyncThunk(
   'profile/updatePreferences',
-  async (preferences: UserPreferences, { rejectWithValue }) => {
+  async (preferences: { notifications?: NotificationPreferences; serviceRadius?: number; foodCategories?: string[] }, { rejectWithValue }) => {
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 600));
-      return preferences;
-    } catch (error) {
-      return rejectWithValue('Failed to update preferences');
+      // Convert to service format
+      const servicePreferences: Partial<UserPreferences> = {};
+      if (preferences.notifications) {
+        servicePreferences.pushNotifications = preferences.notifications.push;
+        servicePreferences.emailNotifications = preferences.notifications.email;
+        servicePreferences.smsNotifications = preferences.notifications.sms;
+        servicePreferences.newDonations = preferences.notifications.newDonations;
+        servicePreferences.donationUpdates = preferences.notifications.pickupUpdates;
+        servicePreferences.ratingNotifications = preferences.notifications.ratings;
+        servicePreferences.achievementNotifications = preferences.notifications.verificationApproved;
+        servicePreferences.socialNotifications = preferences.notifications.verificationRejected;
+      }
+      
+      const updatedPreferences = await userService.updatePreferences(servicePreferences);
+      
+      // Convert back to our format
+      return {
+        notifications: {
+          push: updatedPreferences.pushNotifications,
+          email: updatedPreferences.emailNotifications,
+          sms: updatedPreferences.smsNotifications,
+          newDonations: updatedPreferences.newDonations,
+          pickupUpdates: updatedPreferences.donationUpdates,
+          ratings: updatedPreferences.ratingNotifications,
+          verificationApproved: updatedPreferences.achievementNotifications,
+          verificationRejected: updatedPreferences.socialNotifications,
+        },
+        serviceRadius: preferences.serviceRadius || 10,
+        foodCategories: preferences.foodCategories || ['fruits', 'vegetables', 'dairy', 'bread'],
+      };
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to update preferences');
     }
   }
 );
 
 export const updateNotificationPreferences = createAsyncThunk(
   'profile/updateNotificationPreferences',
-  async (notifications: NotificationPreferences, { rejectWithValue }) => {
+  async (notifications: Partial<NotificationPreferences>, { rejectWithValue }) => {
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 500));
-      return notifications;
-    } catch (error) {
-      return rejectWithValue('Failed to update notification preferences');
+      const updatedPreferences = await userService.updatePreferences({ 
+        pushNotifications: notifications.push,
+        emailNotifications: notifications.email,
+        smsNotifications: notifications.sms,
+        newDonations: notifications.newDonations,
+        donationUpdates: notifications.pickupUpdates,
+        claimUpdates: notifications.pickupUpdates,
+        pickupReminders: notifications.pickupUpdates,
+        ratingNotifications: notifications.ratings,
+        achievementNotifications: notifications.verificationApproved,
+        socialNotifications: notifications.verificationRejected,
+      });
+      return {
+        notifications: {
+          push: updatedPreferences.pushNotifications,
+          email: updatedPreferences.emailNotifications,
+          sms: updatedPreferences.smsNotifications,
+          newDonations: updatedPreferences.newDonations,
+          pickupUpdates: updatedPreferences.donationUpdates,
+          ratings: updatedPreferences.ratingNotifications,
+          verificationApproved: updatedPreferences.achievementNotifications,
+          verificationRejected: updatedPreferences.socialNotifications,
+        },
+        serviceRadius: 10,
+        foodCategories: ['fruits', 'vegetables', 'dairy', 'bread'],
+      };
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to update notification preferences');
     }
   }
 );
 
 export const verifyAccount = createAsyncThunk(
   'profile/verifyAccount',
-  async ({ userId, documents }: { userId: string; documents: string[] }, { rejectWithValue }) => {
+  async (documents: string[], { rejectWithValue }) => {
     try {
-      // Simulate API call for verification
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // In a real app, this would be handled by the server
-      const user = dummyUsers.find(u => u.id === userId);
-      if (!user) {
-        throw new Error('User not found');
-      }
-      
-      const verifiedUser = { ...user, isVerified: true, updatedAt: new Date().toISOString() };
-      return verifiedUser;
-    } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Failed to verify account');
+      // For now, we'll just update the profile to mark as verified
+      // In a real app, this would be handled by a verification service
+      const user = await userService.updateProfile({ 
+        // Add verification fields when available
+      });
+      return { ...user, isVerified: true };
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to verify account');
+    }
+  }
+);
+
+export const uploadAvatar = createAsyncThunk(
+  'profile/uploadAvatar',
+  async (imageUri: string, { rejectWithValue }) => {
+    try {
+      const response = await userService.uploadAvatar(imageUri);
+      return response.avatarUrl;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to upload avatar');
     }
   }
 );
@@ -135,7 +183,7 @@ const profileSlice = createSlice({
         state.profile = { ...state.profile, ...action.payload };
       }
     },
-    setPreferences: (state, action: PayloadAction<UserPreferences>) => {
+    setPreferences: (state, action: PayloadAction<{ notifications: NotificationPreferences; serviceRadius: number; foodCategories: string[] }>) => {
       state.preferences = action.payload;
     },
     updateServiceRadius: (state, action: PayloadAction<number>) => {
@@ -166,6 +214,9 @@ const profileSlice = createSlice({
         state.isLoading = false;
         state.profile = action.payload;
         state.isVerified = action.payload.isVerified;
+        if (action.payload.preferences) {
+          state.preferences = action.payload.preferences;
+        }
       })
       .addCase(fetchProfile.rejected, (state, action) => {
         state.isLoading = false;
@@ -211,7 +262,7 @@ const profileSlice = createSlice({
       })
       .addCase(updateNotificationPreferences.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.preferences.notifications = action.payload;
+        state.preferences = action.payload;
       })
       .addCase(updateNotificationPreferences.rejected, (state, action) => {
         state.isLoading = false;
@@ -230,6 +281,23 @@ const profileSlice = createSlice({
         state.isVerified = true;
       })
       .addCase(verifyAccount.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      });
+
+    // Upload avatar
+    builder
+      .addCase(uploadAvatar.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(uploadAvatar.fulfilled, (state, action) => {
+        state.isLoading = false;
+        if (state.profile) {
+          state.profile.profilePhoto = action.payload;
+        }
+      })
+      .addCase(uploadAvatar.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       });

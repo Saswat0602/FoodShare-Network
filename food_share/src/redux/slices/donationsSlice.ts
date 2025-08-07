@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Donation, DonationFilters, DonationStatus } from '../../types';
-import { dummyDonations, getAvailableDonations, getDonationById } from '../../data/donations';
+import donationsService, { DonationsResponse } from '../../services/donationsService';
 
 // State interface
 interface DonationsState {
@@ -10,6 +10,12 @@ interface DonationsState {
   filters: DonationFilters;
   isLoading: boolean;
   error: string | null;
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
 }
 
 // Initial state
@@ -20,18 +26,45 @@ const initialState: DonationsState = {
   filters: {},
   isLoading: false,
   error: null,
+  pagination: {
+    page: 1,
+    limit: 20,
+    total: 0,
+    totalPages: 0,
+  },
 };
 
 // Async thunks
 export const fetchDonations = createAsyncThunk(
   'donations/fetchDonations',
-  async (_, { rejectWithValue }) => {
+  async (filters: DonationFilters = {}, { rejectWithValue }) => {
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 800));
-      return dummyDonations;
-    } catch (error) {
-      return rejectWithValue('Failed to fetch donations');
+      const response: DonationsResponse = await donationsService.getDonations(filters);
+      return response;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch donations');
+    }
+  }
+);
+
+export const fetchNearbyDonations = createAsyncThunk(
+  'donations/fetchNearbyDonations',
+  async ({ latitude, longitude, radius, filters }: {
+    latitude: number;
+    longitude: number;
+    radius: number;
+    filters: DonationFilters;
+  }, { rejectWithValue }) => {
+    try {
+      const response: DonationsResponse = await donationsService.getNearbyDonations(
+        latitude,
+        longitude,
+        radius,
+        filters
+      );
+      return response;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch nearby donations');
     }
   }
 );
@@ -40,53 +73,51 @@ export const fetchDonationById = createAsyncThunk(
   'donations/fetchDonationById',
   async (id: string, { rejectWithValue }) => {
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 500));
-      const donation = getDonationById(id);
-      if (!donation) {
-        throw new Error('Donation not found');
-      }
-      return donation;
-    } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch donation');
+      const response = await donationsService.getDonationById(id);
+      return response.donation;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch donation');
     }
   }
 );
 
 export const createDonation = createAsyncThunk(
   'donations/createDonation',
-  async (donationData: Omit<Donation, 'id' | 'createdAt' | 'updatedAt'>, { rejectWithValue }) => {
+  async (donationData: any, { rejectWithValue }) => {
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      const newDonation: Donation = {
-        ...donationData,
-        id: `donation-${Date.now()}`,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      
-      return newDonation;
-    } catch (error) {
-      return rejectWithValue('Failed to create donation');
+      const response = await donationsService.createDonation(donationData);
+      return response.donation;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to create donation');
     }
   }
 );
 
-export const updateDonationStatus = createAsyncThunk(
-  'donations/updateStatus',
-  async ({ id, status, claimedBy }: { id: string; status: DonationStatus; claimedBy?: string }, { rejectWithValue }) => {
+export const updateDonation = createAsyncThunk(
+  'donations/updateDonation',
+  async ({ id, donationData }: { id: string; donationData: any }, { rejectWithValue }) => {
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 600));
-      
-      return { id, status, claimedBy, updatedAt: new Date().toISOString() };
-    } catch (error) {
-      return rejectWithValue('Failed to update donation status');
+      const response = await donationsService.updateDonation(id, donationData);
+      return response.donation;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to update donation');
     }
   }
 );
+
+export const deleteDonation = createAsyncThunk(
+  'donations/deleteDonation',
+  async (id: string, { rejectWithValue }) => {
+    try {
+      await donationsService.deleteDonation(id);
+      return id;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to delete donation');
+    }
+  }
+);
+
+
 
 // Donations slice
 const donationsSlice = createSlice({
@@ -112,7 +143,7 @@ const donationsSlice = createSlice({
       state.donations.unshift(action.payload);
       state.filteredDonations = applyFilters(state.donations, state.filters);
     },
-    updateDonation: (state, action: PayloadAction<Partial<Donation> & { id: string }>) => {
+    updateDonationInState: (state, action: PayloadAction<Partial<Donation> & { id: string }>) => {
       const index = state.donations.findIndex(d => d.id === action.payload.id);
       if (index !== -1) {
         state.donations[index] = { ...state.donations[index], ...action.payload };
@@ -141,10 +172,28 @@ const donationsSlice = createSlice({
       })
       .addCase(fetchDonations.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.donations = action.payload;
-        state.filteredDonations = applyFilters(action.payload, state.filters);
+        state.donations = action.payload.donations;
+        state.filteredDonations = applyFilters(action.payload.donations, state.filters);
+        state.pagination = action.payload.pagination;
       })
       .addCase(fetchDonations.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      });
+
+    // Fetch nearby donations
+    builder
+      .addCase(fetchNearbyDonations.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchNearbyDonations.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.donations = action.payload.donations;
+        state.filteredDonations = applyFilters(action.payload.donations, state.filters);
+        state.pagination = action.payload.pagination;
+      })
+      .addCase(fetchNearbyDonations.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       });
@@ -179,41 +228,51 @@ const donationsSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload as string;
       });
-    
-    // Update donation status
+
+    // Update donation
     builder
-      .addCase(updateDonationStatus.pending, (state) => {
+      .addCase(updateDonation.pending, (state) => {
         state.isLoading = true;
         state.error = null;
       })
-      .addCase(updateDonationStatus.fulfilled, (state, action) => {
+      .addCase(updateDonation.fulfilled, (state, action) => {
         state.isLoading = false;
-        const { id, status, claimedBy, updatedAt } = action.payload;
-        
-        const donationIndex = state.donations.findIndex(d => d.id === id);
-        if (donationIndex !== -1) {
-          state.donations[donationIndex] = {
-            ...state.donations[donationIndex],
-            status,
-            claimedBy,
-            updatedAt,
-          };
+        const index = state.donations.findIndex(d => d.id === action.payload.id);
+        if (index !== -1) {
+          state.donations[index] = action.payload;
           state.filteredDonations = applyFilters(state.donations, state.filters);
         }
         
-        if (state.selectedDonation?.id === id) {
-          state.selectedDonation = {
-            ...state.selectedDonation,
-            status,
-            claimedBy,
-            updatedAt,
-          };
+        if (state.selectedDonation?.id === action.payload.id) {
+          state.selectedDonation = action.payload;
         }
       })
-      .addCase(updateDonationStatus.rejected, (state, action) => {
+      .addCase(updateDonation.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       });
+
+    // Delete donation
+    builder
+      .addCase(deleteDonation.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(deleteDonation.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.donations = state.donations.filter(d => d.id !== action.payload);
+        state.filteredDonations = applyFilters(state.donations, state.filters);
+        
+        if (state.selectedDonation?.id === action.payload) {
+          state.selectedDonation = null;
+        }
+      })
+      .addCase(deleteDonation.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      });
+
+
   },
 });
 
@@ -295,7 +354,7 @@ export const {
   clearFilters,
   setSelectedDonation,
   addDonation,
-  updateDonation,
+  updateDonationInState,
   removeDonation,
 } = donationsSlice.actions;
 
