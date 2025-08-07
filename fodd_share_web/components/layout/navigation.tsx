@@ -5,13 +5,28 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
+import { 
+  Home, 
+  Package, 
+  Heart, 
+  User, 
+  Search, 
+  BarChart3, 
+  Calendar,
+  Users,
+  MessageSquare,
+  Settings
+} from "lucide-react"
 
 const navigation = [
-  { name: "Home", href: "/" },
-  { name: "Donations", href: "/donations" },
-  { name: "Claims", href: "/claims" },
-  { name: "Community", href: "/community" },
-  { name: "About", href: "/about" },
+  { name: "Home", href: "/", icon: Home },
+  { name: "Donations", href: "/donations", icon: Package },
+  { name: "Claims", href: "/claims", icon: Heart },
+  { name: "Search", href: "/search", icon: Search },
+  { name: "Community", href: "/community", icon: Users },
+  { name: "Analytics", href: "/analytics", icon: BarChart3 },
+  { name: "Schedule", href: "/schedule", icon: Calendar },
+  { name: "Social", href: "/social", icon: MessageSquare },
 ]
 
 export function Navigation() {
@@ -32,19 +47,20 @@ export function Navigation() {
           </div>
 
           {/* Navigation Links */}
-          <div className="hidden md:flex items-center space-x-6">
+          <div className="hidden md:flex items-center space-x-1">
             {navigation.map((item) => (
               <Link
                 key={item.name}
                 href={item.href}
                 className={cn(
-                  "text-sm font-medium transition-colors hover:text-primary",
+                  "flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors hover:text-primary",
                   pathname === item.href
-                    ? "text-primary"
-                    : "text-text-secondary"
+                    ? "text-primary bg-primary/10"
+                    : "text-text-secondary hover:bg-surface"
                 )}
               >
-                {item.name}
+                <item.icon className="h-4 w-4" />
+                <span>{item.name}</span>
               </Link>
             ))}
           </div>
@@ -52,12 +68,17 @@ export function Navigation() {
           {/* Actions */}
           <div className="flex items-center space-x-4">
             <ThemeToggle />
-            <Button variant="outline" size="sm">
-              Sign In
-            </Button>
-            <Button size="sm">
-              Get Started
-            </Button>
+            <Link href="/profile">
+              <Button variant="outline" size="sm">
+                <User className="mr-2 h-4 w-4" />
+                Profile
+              </Button>
+            </Link>
+            <Link href="/auth/login">
+              <Button size="sm">
+                Sign In
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
