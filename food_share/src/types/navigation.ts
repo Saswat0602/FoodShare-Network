@@ -29,6 +29,8 @@ export type MainTabParamList = {
   Ratings: undefined;
   Search: undefined;
   Social: undefined;
+  Analytics: undefined;
+  Matching: undefined;
   Schedule: undefined;
   Profile: undefined;
 };
@@ -92,6 +94,20 @@ export type SocialStackParamList = {
   ActivityDetails: { activityId: string };
   SocialSettings: undefined;
   DiscoverUsers: undefined;
+};
+
+export type AnalyticsStackParamList = {
+  EnhancedAnalytics: undefined;
+  AnalyticsSettings: undefined;
+  AnalyticsReport: { reportId: string };
+};
+
+export type MatchingStackParamList = {
+  SmartMatching: undefined;
+  MatchingSettings: undefined;
+  MatchingPreferences: undefined;
+  AvailabilityAlerts: undefined;
+  MatchingInsights: undefined;
 };
 
 export type ModalStackParamList = {

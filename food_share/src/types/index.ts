@@ -11,4 +11,6 @@ export * from './gamification';
 export * from './claims';
 export * from './ratings';
 export * from './search';
-export * from './social'; 
+export * from './social';
+export * from './analytics';
+export * from './matching'; 

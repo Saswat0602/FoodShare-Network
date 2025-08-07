@@ -11,6 +11,8 @@ import PickupNavigator from './PickupNavigator';
 import RatingsNavigator from './RatingsNavigator';
 import SearchNavigator from './SearchNavigator';
 import SocialNavigator from './SocialNavigator';
+import AnalyticsNavigator from './AnalyticsNavigator';
+import MatchingNavigator from './MatchingNavigator';
 import ScheduleNavigator from './ScheduleNavigator';
 import ProfileNavigator from './ProfileNavigator';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -112,6 +114,26 @@ const MainNavigator: React.FC = () => {
                       tabBarLabel: 'Social',
                       tabBarIcon: ({ color, size }) => (
                         <MaterialCommunityIcons name="account-group" size={size} color={color} />
+                      ),
+                    }}
+                  />
+                  <Tab.Screen
+                    name="Analytics"
+                    component={AnalyticsNavigator}
+                    options={{
+                      tabBarLabel: 'Analytics',
+                      tabBarIcon: ({ color, size }) => (
+                        <MaterialCommunityIcons name="chart-line" size={size} color={color} />
+                      ),
+                    }}
+                  />
+                  <Tab.Screen
+                    name="Matching"
+                    component={MatchingNavigator}
+                    options={{
+                      tabBarLabel: 'Matching',
+                      tabBarIcon: ({ color, size }) => (
+                        <MaterialCommunityIcons name="target" size={size} color={color} />
                       ),
                     }}
                   />

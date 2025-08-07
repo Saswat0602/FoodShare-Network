@@ -172,6 +172,72 @@ export const API_ENDPOINTS = {
     SAVED: '/search/saved',
     ANALYTICS: '/search/analytics',
   },
+  // Analytics
+  ANALYTICS: {
+    OVERVIEW: '/analytics/overview',
+    USERS: '/analytics/users',
+    DONATIONS: '/analytics/donations',
+    CLAIMS: '/analytics/claims',
+    RATINGS: '/analytics/ratings',
+    GEOGRAPHIC: '/analytics/geographic',
+    PERFORMANCE: '/analytics/performance',
+    REPORTS: '/analytics/reports',
+    // Personal Analytics
+    PERSONAL: '/analytics/personal',
+    PERSONAL_IMPACT: '/analytics/personal/impact',
+    PERSONAL_TRENDS: '/analytics/personal/trends',
+    PERSONAL_ACHIEVEMENTS: '/analytics/personal/achievements',
+    PERSONAL_STATS: '/analytics/personal/stats',
+    ACTIVITY_HISTORY: '/analytics/personal/activity-history',
+    MONTHLY_REPORTS: '/analytics/personal/monthly-reports',
+    // Community Analytics
+    COMMUNITY: '/analytics/community',
+    COMMUNITY_OVERVIEW: '/analytics/community/overview',
+    COMMUNITY_TRENDS: '/analytics/community/trends',
+    TOP_CONTRIBUTORS: '/analytics/community/top-contributors',
+    COMMUNITY_EVENTS: '/analytics/community/events',
+    // Reports
+    REPORT_HISTORY: '/analytics/reports/history',
+    DOWNLOAD_REPORT: '/analytics/reports/download',
+    // Real-time
+    REAL_TIME: '/analytics/real-time',
+    LIVE_ACTIVITY: '/analytics/live-activity',
+    // Settings
+    SETTINGS: '/analytics/settings',
+    // Export
+    EXPORT: '/analytics/export',
+  },
+  // Matching
+  MATCHING: {
+    SMART_MATCHES: '/matching/smart-matches',
+    PERSONALIZED_RECOMMENDATIONS: '/matching/personalized-recommendations',
+    SEARCH: '/matching/search',
+    INSIGHTS: '/matching/insights',
+    STATS: '/matching/stats',
+    HISTORY: '/matching/history',
+    // Availability Alerts
+    AVAILABILITY_ALERTS: '/matching/availability-alerts',
+    // Preferences
+    PREFERENCES: '/matching/preferences',
+    RESET_PREFERENCES: '/matching/preferences/reset',
+    // Settings
+    SETTINGS: '/matching/settings',
+    // Reports
+    GENERATE_REPORT: '/matching/reports/generate',
+    REPORTS: '/matching/reports',
+    DOWNLOAD_REPORT: '/matching/reports/download',
+    // Real-time
+    LIVE_MATCHES: '/matching/live-matches',
+    // Actions
+    LIKE_MATCH: '/matching/like',
+    SAVE_MATCH: '/matching/save',
+    SAVED_MATCHES: '/matching/saved-matches',
+    // Feedback
+    FEEDBACK: '/matching/feedback',
+    // Learning
+    IMPROVE: '/matching/improve',
+    SUGGESTIONS: '/matching/suggestions',
+  },
 };
 
 export default axiosInstance; 
