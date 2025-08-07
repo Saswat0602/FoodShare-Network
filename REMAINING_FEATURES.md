@@ -266,7 +266,7 @@
 |---------|--------|--------|----------|
 | Claims Management | High | Medium | ✅ Completed |
 | Pickup Management | High | High | ✅ Completed |
-| Ratings System | Medium | Medium | 🟡 High |
+| Ratings System | Medium | Medium | ✅ Completed |
 | Search & Discovery | Medium | Medium | 🟡 High |
 | Social Features | Medium | High | 🟢 Medium |
 | Maps & Location | High | High | 🟢 Medium |

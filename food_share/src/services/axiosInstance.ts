@@ -129,6 +129,17 @@ export const API_ENDPOINTS = {
     UPDATE: (id: string) => `/pickups/${id}`,
     COMPLETE: (id: string) => `/pickups/${id}/complete`,
   },
+  // Ratings
+  RATINGS: {
+    LIST: '/ratings',
+    CREATE: '/ratings',
+    DETAILS: (id: string) => `/ratings/${id}`,
+    UPDATE: (id: string) => `/ratings/${id}`,
+    DELETE: (id: string) => `/ratings/${id}`,
+    STATS: '/ratings/stats',
+    TOP_USERS: '/ratings/top-users',
+    DONATION_RATINGS: (donationId: string) => `/ratings/donation/${donationId}`,
+  },
   // Notifications
   NOTIFICATIONS: {
     LIST: '/notifications',

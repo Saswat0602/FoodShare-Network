@@ -26,6 +26,7 @@ export type MainTabParamList = {
   Donations: undefined;
   Claims: undefined;
   Pickups: undefined;
+  Ratings: undefined;
   Schedule: undefined;
   Profile: undefined;
 };
@@ -68,6 +69,13 @@ export type ClaimsStackParamList = {
 export type PickupStackParamList = {
   PickupList: undefined;
   PickupDetails: { pickupId: string };
+};
+
+export type RatingsStackParamList = {
+  RatingsList: undefined;
+  CreateRating: { toUserId?: string; donationId?: string; claimId?: string; type?: string };
+  RatingDetails: { ratingId: string };
+  FlagRating: { ratingId: string };
 };
 
 export type ModalStackParamList = {

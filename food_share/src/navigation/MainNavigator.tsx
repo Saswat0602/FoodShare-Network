@@ -8,6 +8,7 @@ import HomeNavigator from './HomeNavigator';
 import DonationsNavigator from './DonationsNavigator';
 import ClaimsNavigator from './ClaimsNavigator';
 import PickupNavigator from './PickupNavigator';
+import RatingsNavigator from './RatingsNavigator';
 import ScheduleNavigator from './ScheduleNavigator';
 import ProfileNavigator from './ProfileNavigator';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -79,6 +80,16 @@ const MainNavigator: React.FC = () => {
                       tabBarLabel: 'Pickups',
                       tabBarIcon: ({ color, size }) => (
                         <MaterialCommunityIcons name="truck-delivery" size={size} color={color} />
+                      ),
+                    }}
+                  />
+                  <Tab.Screen
+                    name="Ratings"
+                    component={RatingsNavigator}
+                    options={{
+                      tabBarLabel: 'Ratings',
+                      tabBarIcon: ({ color, size }) => (
+                        <MaterialCommunityIcons name="star" size={size} color={color} />
                       ),
                     }}
                   />

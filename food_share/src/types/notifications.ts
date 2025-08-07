@@ -23,8 +23,8 @@ export type NotificationType =
   | 'verification_rejected'
   | 'system_alert';
 
-// Rating & Review Types
-export interface Rating {
+// Rating & Review Types (Legacy - use ratings.ts instead)
+export interface NotificationRating {
   id: string;
   fromUserId: string;
   fromUser: User;
