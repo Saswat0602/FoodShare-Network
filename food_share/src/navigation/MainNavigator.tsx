@@ -6,6 +6,7 @@ import { MainTabParamList } from '../types';
 // Import screens (we'll create these later)
 import HomeNavigator from './HomeNavigator';
 import DonationsNavigator from './DonationsNavigator';
+import ClaimsNavigator from './ClaimsNavigator';
 import ScheduleNavigator from './ScheduleNavigator';
 import ProfileNavigator from './ProfileNavigator';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -57,6 +58,16 @@ const MainNavigator: React.FC = () => {
           tabBarLabel: 'Donations',
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="gift" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen 
+        name="Claims" 
+        component={ClaimsNavigator}
+        options={{
+          tabBarLabel: 'Claims',
+          tabBarIcon: ({ color, size }) => (
+            <MaterialCommunityIcons name="package-variant" size={size} color={color} />
           ),
         }}
       />

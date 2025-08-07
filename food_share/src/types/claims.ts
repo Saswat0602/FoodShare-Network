@@ -1,61 +1,64 @@
-import { User, Address } from './auth';
-import { Donation } from './donations';
+// Claims Types
+import { User, Donation } from './index';
 
-// Claim Types
+export type ClaimStatus = 
+  | 'pending'
+  | 'confirmed'
+  | 'in_progress'
+  | 'completed'
+  | 'cancelled'
+  | 'expired';
+
+export type ClaimType = 
+  | 'donation'
+  | 'pickup'
+  | 'delivery';
+
 export interface Claim {
   id: string;
   donationId: string;
   donation: Donation;
   claimantId: string;
   claimant: User;
+  donorId: string;
+  donor: User;
   status: ClaimStatus;
-  requestedQuantity: number;
-  confirmedQuantity?: number;
-  scheduledPickupTime?: string;
-  notes?: string;
+  type: ClaimType;
+  quantity: number;
+  unit: string;
+  pickupAddress: string;
+  pickupInstructions?: string;
+  pickupTime?: string;
+  completedAt?: string;
+  cancelledAt?: string;
+  cancellationReason?: string;
   createdAt: string;
   updatedAt: string;
-  confirmedAt?: string;
-  cancelledAt?: string;
-  completedAt?: string;
 }
-
-export type ClaimStatus = 
-  | 'pending'
-  | 'confirmed'
-  | 'cancelled'
-  | 'completed';
 
 export interface CreateClaimDto {
   donationId: string;
-  requestedQuantity: number;
-  scheduledPickupTime?: string;
-  notes?: string;
+  quantity: number;
+  unit: string;
+  pickupAddress: string;
+  pickupInstructions?: string;
+  pickupTime?: string;
 }
 
 export interface UpdateClaimDto {
-  confirmedQuantity?: number;
-  scheduledPickupTime?: string;
-  notes?: string;
   status?: ClaimStatus;
+  pickupInstructions?: string;
+  pickupTime?: string;
+  cancellationReason?: string;
 }
 
 export interface ClaimFilters {
   status?: ClaimStatus;
-  role?: 'claimant' | 'donor';
+  type?: ClaimType;
+  startDate?: string;
+  endDate?: string;
   page?: number;
   limit?: number;
-}
-
-export interface ClaimTimelineEvent {
-  event: string;
-  timestamp: string;
-  description: string;
-  actor?: {
-    id: string;
-    name: string;
-    role: 'claimant' | 'donor';
-  };
 }
 
 export interface ClaimStats {
@@ -64,7 +67,16 @@ export interface ClaimStats {
   confirmedClaims: number;
   completedClaims: number;
   cancelledClaims: number;
+  averageProcessingTime: number;
   successRate: number;
-  averageResponseTime: number;
-  totalValue: number;
+}
+
+export interface ClaimAction {
+  id: string;
+  type: 'confirm' | 'cancel' | 'complete' | 'start';
+  status: ClaimStatus;
+  timestamp: string;
+  userId: string;
+  userName: string;
+  notes?: string;
 } 

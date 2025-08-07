@@ -24,6 +24,7 @@ export type OnboardingStackParamList = {
 export type MainTabParamList = {
   Home: undefined;
   Donations: undefined;
+  Claims: undefined;
   Schedule: undefined;
   Profile: undefined;
 };
@@ -55,6 +56,12 @@ export type ProfileStackParamList = {
   EditProfile: undefined;
   Settings: undefined;
   Verification: undefined;
+};
+
+export type ClaimsStackParamList = {
+  ClaimsList: undefined;
+  ClaimDetails: { claimId: string };
+  CreateClaim: { donationId: string };
 };
 
 export type ModalStackParamList = {

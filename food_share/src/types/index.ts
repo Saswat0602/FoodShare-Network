@@ -7,4 +7,5 @@ export * from './navigation';
 export * from './ui';
 export * from './api';
 export * from './realTime';
-export * from './gamification'; 
+export * from './gamification';
+export * from './claims'; 
