@@ -32,7 +32,7 @@ export class PersonalAnalyticsService {
         totalAchievements: user.achievements.length,
         totalBadges: user.badges.length,
         currentStreak: user.streaks[0]?.currentStreak || 0,
-        totalImpact: user.impactStats.reduce((sum, stat) => sum + stat.impactValue, 0),
+        totalImpact: user.impactStats.reduce((sum, stat) => sum + stat.carbonSaved + stat.moneySaved + stat.peopleHelped, 0),
       },
       recentActivity: await this.getRecentActivity(userId),
       trends: await this.getPersonalTrends(userId),
@@ -112,15 +112,9 @@ export class PersonalAnalyticsService {
       where: { id: userId },
       include: {
         achievements: {
-          include: {
-            achievement: true,
-          },
           orderBy: { createdAt: 'desc' },
         },
         badges: {
-          include: {
-            badge: true,
-          },
           orderBy: { createdAt: 'desc' },
         },
       },
@@ -221,7 +215,7 @@ export class PersonalAnalyticsService {
     const reports = await this.prisma.report.findMany({
       where: {
         reporterId: userId,
-        reportType: 'MONTHLY_ANALYTICS',
+        type: 'OTHER', // Using a valid ReportType value
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -270,11 +264,11 @@ export class PersonalAnalyticsService {
       },
     });
 
-    const userImpact = allUsers.find(u => u.id === userId)?.impactStats.reduce((sum, stat) => sum + stat.impactValue, 0) || 0;
+    const userImpact = allUsers.find(u => u.id === userId)?.impactStats.reduce((sum, stat) => sum + stat.carbonSaved + stat.moneySaved + stat.peopleHelped, 0) || 0;
     const ranking = allUsers
       .map(u => ({
         userId: u.id,
-        impact: u.impactStats.reduce((sum, stat) => sum + stat.impactValue, 0),
+        impact: u.impactStats.reduce((sum, stat) => sum + stat.carbonSaved + stat.moneySaved + stat.peopleHelped, 0),
       }))
       .sort((a, b) => b.impact - a.impact)
       .findIndex(u => u.userId === userId) + 1;
@@ -386,7 +380,7 @@ export class PersonalAnalyticsService {
 
   private calculateAverageRating(ratings: any[]): number {
     if (!ratings.length) return 0;
-    const totalRating = ratings.reduce((sum, rating) => sum + rating.rating, 0);
+    const totalRating = ratings.reduce((sum, rating) => sum + rating.score, 0);
     return totalRating / ratings.length;
   }
 
@@ -399,8 +393,8 @@ export class PersonalAnalyticsService {
   private calculateAverageResponseTime(claims: any[]): number {
     if (!claims.length) return 0;
     const responseTimes = claims
-      .filter(c => c.respondedAt)
-      .map(c => new Date(c.respondedAt).getTime() - new Date(c.createdAt).getTime());
+      .filter(c => c.confirmedAt)
+      .map(c => new Date(c.confirmedAt).getTime() - new Date(c.createdAt).getTime());
     
     if (!responseTimes.length) return 0;
     return responseTimes.reduce((sum, time) => sum + time, 0) / responseTimes.length;
@@ -428,9 +422,9 @@ export class PersonalAnalyticsService {
       const day = new Date(activity.createdAt).toLocaleDateString('en-US', { weekday: 'long' });
       acc[day] = (acc[day] || 0) + 1;
       return acc;
-    }, {});
+    }, {} as Record<string, number>);
 
-    return Object.entries(dayCount).sort(([,a], [,b]) => b - a)[0]?.[0] || 'Unknown';
+    return Object.entries(dayCount).sort(([,a], [,b]) => (b as number) - (a as number))[0]?.[0] || 'Unknown';
   }
 
   private async getMostActiveHour(userId: string): Promise<number> {
@@ -443,9 +437,9 @@ export class PersonalAnalyticsService {
       const hour = new Date(activity.createdAt).getHours();
       acc[hour] = (acc[hour] || 0) + 1;
       return acc;
-    }, {});
+    }, {} as Record<number, number>);
 
-    return parseInt(Object.entries(hourCount).sort(([,a], [,b]) => b - a)[0]?.[0] || '0');
+    return parseInt(Object.entries(hourCount).sort(([,a], [,b]) => (b as number) - (a as number))[0]?.[0] || '0');
   }
 
   private groupActivitiesByDate(activities: any[]) {

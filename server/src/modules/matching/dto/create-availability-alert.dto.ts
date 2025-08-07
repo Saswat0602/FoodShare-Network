@@ -1,4 +1,4 @@
-import { IsString, IsEnum, IsOptional, IsBoolean } from 'class-validator';
+import { IsString, IsEnum, IsOptional, IsBoolean, IsNumber, IsArray } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export enum AlertType {
@@ -36,15 +36,59 @@ export class CreateAvailabilityAlertDto {
   @IsString()
   category?: string;
 
+  @ApiProperty({ description: 'Food subcategory', required: false })
+  @IsOptional()
+  @IsString()
+  subcategory?: string;
+
+  @ApiProperty({ description: 'Location coordinates', required: false })
+  @IsOptional()
+  location?: { latitude: number; longitude: number };
+
+  @ApiProperty({ description: 'Search radius in kilometers', required: false })
+  @IsOptional()
+  @IsNumber()
+  radius?: number;
+
+  @ApiProperty({ description: 'Urgency level', required: false })
+  @IsOptional()
+  @IsString()
+  urgency?: string;
+
+  @ApiProperty({ description: 'Quantity needed', required: false })
+  @IsOptional()
+  @IsNumber()
+  quantity?: number;
+
+  @ApiProperty({ description: 'Unit of measurement', required: false })
+  @IsOptional()
+  @IsString()
+  unit?: string;
+
+  @ApiProperty({ description: 'Dietary restrictions', required: false })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  dietaryRestrictions?: string[];
+
+  @ApiProperty({ description: 'Special requirements', required: false })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  specialRequirements?: string[];
+
+  @ApiProperty({ description: 'Notification preferences', required: false })
+  @IsOptional()
+  notificationPreferences?: {
+    email: boolean;
+    push: boolean;
+    sms: boolean;
+  };
+
   @ApiProperty({ description: 'Donor ID for donor alerts', required: false })
   @IsOptional()
   @IsString()
   donorId?: string;
-
-  @ApiProperty({ description: 'Location for location alerts', required: false })
-  @IsOptional()
-  @IsString()
-  location?: string;
 
   @ApiProperty({ description: 'Time for time alerts', required: false })
   @IsOptional()

@@ -229,19 +229,19 @@ export class MatchingPreferencesService {
       where: { userId },
       data: {
         algorithmSettings: {
-          ...currentPreferences.preferences.algorithmSettings,
+          ...(currentPreferences.preferences.algorithmSettings as any),
           ...settings.algorithm,
         },
         notificationSettings: {
-          ...currentPreferences.preferences.notificationSettings,
+          ...(currentPreferences.preferences.notificationSettings as any),
           ...settings.notifications,
         },
         timePreferences: {
-          ...currentPreferences.preferences.timePreferences,
+          ...(currentPreferences.preferences.timePreferences as any),
           ...settings.time,
         },
         quantityPreferences: {
-          ...currentPreferences.preferences.quantityPreferences,
+          ...(currentPreferences.preferences.quantityPreferences as any),
           ...settings.quantity,
         },
       },

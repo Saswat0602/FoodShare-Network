@@ -117,4 +117,51 @@ export class MatchingPreferencesDto {
   @IsOptional()
   @IsString()
   maxUrgency?: string;
+
+  // New properties for matching preferences
+  @ApiProperty({ description: 'Urgency preferences', type: [String], required: false })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  urgencyPreferences?: string[];
+
+  @ApiProperty({ description: 'Freshness preferences', type: [String], required: false })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  freshnessPreferences?: string[];
+
+  @ApiProperty({ description: 'Quantity preferences', required: false })
+  @IsOptional()
+  quantityPreferences?: {
+    min: number;
+    max: number;
+    unit: string;
+  };
+
+  @ApiProperty({ description: 'Time preferences', required: false })
+  @IsOptional()
+  timePreferences?: {
+    preferredHours: string[];
+    maxPickupDelay: number;
+  };
+
+  @ApiProperty({ description: 'Notification settings', required: false })
+  @IsOptional()
+  notificationSettings?: {
+    email: boolean;
+    push: boolean;
+    sms: boolean;
+    frequency: string;
+  };
+
+  @ApiProperty({ description: 'Algorithm settings', required: false })
+  @IsOptional()
+  algorithmSettings?: {
+    prioritizeDistance: boolean;
+    prioritizeUrgency: boolean;
+    prioritizeFreshness: boolean;
+    considerDonorRating: boolean;
+    considerUserRating: boolean;
+  };
 } 

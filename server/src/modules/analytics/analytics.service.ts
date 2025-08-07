@@ -1,640 +1,456 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
+import { PersonalAnalyticsService } from './services/personal-analytics.service';
+import { CommunityAnalyticsService } from './services/community-analytics.service';
+import { RealTimeAnalyticsService } from './services/real-time-analytics.service';
+import { ReportAnalyticsService } from './services/report-analytics.service';
 
 @Injectable()
 export class AnalyticsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private personalAnalyticsService: PersonalAnalyticsService,
+    private communityAnalyticsService: CommunityAnalyticsService,
+    private realTimeAnalyticsService: RealTimeAnalyticsService,
+    private reportAnalyticsService: ReportAnalyticsService,
+  ) {}
 
+  // Platform Overview Analytics
   async getPlatformOverview(days: number = 30) {
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - days);
+    const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
     const [
       totalUsers,
-      newUsers,
-      activeUsers,
       totalDonations,
-      newDonations,
       totalClaims,
-      newClaims,
       totalRatings,
+      newUsers,
+      newDonations,
+      newClaims,
       newRatings,
-      totalReports,
-      newReports,
-      impactMetrics,
     ] = await Promise.all([
       this.prisma.user.count(),
-      this.prisma.user.count({
-        where: { createdAt: { gte: startDate } },
-      }),
-      this.prisma.user.count({
-        where: { isActive: true },
-      }),
       this.prisma.donation.count(),
-      this.prisma.donation.count({
-        where: { createdAt: { gte: startDate } },
-      }),
       this.prisma.claim.count(),
-      this.prisma.claim.count({
-        where: { createdAt: { gte: startDate } },
-      }),
       this.prisma.rating.count(),
-      this.prisma.rating.count({
-        where: { createdAt: { gte: startDate } },
-      }),
-      this.prisma.report.count(),
-      this.prisma.report.count({
-        where: { createdAt: { gte: startDate } },
-      }),
-      this.getImpactMetrics(startDate),
+      this.prisma.user.count({ where: { createdAt: { gte: startDate } } }),
+      this.prisma.donation.count({ where: { createdAt: { gte: startDate } } }),
+      this.prisma.claim.count({ where: { createdAt: { gte: startDate } } }),
+      this.prisma.rating.count({ where: { createdAt: { gte: startDate } } }),
     ]);
 
     return {
-      overview: {
-        totalUsers,
-        newUsers,
-        activeUsers,
-        totalDonations,
-        newDonations,
-        totalClaims,
-        newClaims,
-        totalRatings,
-        newRatings,
-        totalReports,
-        newReports,
-      },
-      impactMetrics,
+      totalUsers,
+      totalDonations,
+      totalClaims,
+      totalRatings,
+      newUsers,
+      newDonations,
+      newClaims,
+      newRatings,
+      period: { days, startDate, endDate: new Date() },
     };
   }
 
   async getUserAnalytics(days: number = 30) {
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - days);
+    const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
     const [
-      userGrowth,
-      userRoles,
+      totalUsers,
+      activeUsers,
+      newUsers,
       userTypes,
       userActivity,
-      topUsers,
-      userRetention,
     ] = await Promise.all([
-      this.getUserGrowthTrends(startDate),
-      this.getUserRoleDistribution(),
-      this.getUserTypeDistribution(),
-      this.getUserActivityMetrics(startDate),
-      this.getTopUsers(),
-      this.getUserRetentionMetrics(startDate),
+      this.prisma.user.count(),
+      this.prisma.user.count({ where: { isActive: true } }),
+      this.prisma.user.count({ where: { createdAt: { gte: startDate } } }),
+      this.getUserTypeBreakdown(),
+      this.getUserActivityTrend(startDate),
     ]);
 
     return {
-      userGrowth,
-      userRoles,
+      totalUsers,
+      activeUsers,
+      newUsers,
       userTypes,
       userActivity,
-      topUsers,
-      userRetention,
+      period: { days, startDate, endDate: new Date() },
     };
   }
 
   async getDonationAnalytics(days: number = 30) {
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - days);
+    const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
     const [
-      donationTrends,
-      donationCategories,
-      donationUrgency,
-      donationStatus,
-      topDonors,
-      donationImpact,
+      totalDonations,
+      activeDonations,
+      newDonations,
+      categoryBreakdown,
+      donationTrend,
     ] = await Promise.all([
-      this.getDonationTrends(startDate),
-      this.getDonationCategoryDistribution(),
-      this.getDonationUrgencyDistribution(),
-      this.getDonationStatusDistribution(),
-      this.getTopDonors(),
-      this.getDonationImpactMetrics(startDate),
+      this.prisma.donation.count(),
+      this.prisma.donation.count({ where: { status: 'ACTIVE' } }),
+      this.prisma.donation.count({ where: { createdAt: { gte: startDate } } }),
+      this.getDonationCategoryBreakdown(),
+      this.getDonationTrend(startDate),
     ]);
 
     return {
-      donationTrends,
-      donationCategories,
-      donationUrgency,
-      donationStatus,
-      topDonors,
-      donationImpact,
+      totalDonations,
+      activeDonations,
+      newDonations,
+      categoryBreakdown,
+      donationTrend,
+      period: { days, startDate, endDate: new Date() },
     };
   }
 
   async getClaimAnalytics(days: number = 30) {
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - days);
+    const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
     const [
-      claimTrends,
-      claimStatus,
-      claimCompletion,
-      topClaimants,
-      claimEfficiency,
+      totalClaims,
+      successfulClaims,
+      newClaims,
+      statusBreakdown,
+      claimTrend,
     ] = await Promise.all([
-      this.getClaimTrends(startDate),
-      this.getClaimStatusDistribution(),
-      this.getClaimCompletionMetrics(startDate),
-      this.getTopClaimants(),
-      this.getClaimEfficiencyMetrics(startDate),
+      this.prisma.claim.count(),
+      this.prisma.claim.count({ where: { status: 'COMPLETED' } }),
+      this.prisma.claim.count({ where: { createdAt: { gte: startDate } } }),
+      this.getClaimStatusBreakdown(),
+      this.getClaimTrend(startDate),
     ]);
 
     return {
-      claimTrends,
-      claimStatus,
-      claimCompletion,
-      topClaimants,
-      claimEfficiency,
+      totalClaims,
+      successfulClaims,
+      newClaims,
+      statusBreakdown,
+      claimTrend,
+      successRate: totalClaims > 0 ? (successfulClaims / totalClaims) * 100 : 0,
+      period: { days, startDate, endDate: new Date() },
     };
   }
 
   async getRatingAnalytics(days: number = 30) {
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - days);
+    const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
     const [
-      ratingTrends,
+      totalRatings,
+      newRatings,
+      averageRating,
       ratingDistribution,
-      ratingTypes,
-      topRatedUsers,
-      ratingQuality,
+      ratingTrend,
     ] = await Promise.all([
-      this.getRatingTrends(startDate),
+      this.prisma.rating.count(),
+      this.prisma.rating.count({ where: { createdAt: { gte: startDate } } }),
+      this.getAverageRating(),
       this.getRatingDistribution(),
-      this.getRatingTypeDistribution(),
-      this.getTopRatedUsers(),
-      this.getRatingQualityMetrics(),
+      this.getRatingTrend(startDate),
     ]);
 
     return {
-      ratingTrends,
+      totalRatings,
+      newRatings,
+      averageRating,
       ratingDistribution,
-      ratingTypes,
-      topRatedUsers,
-      ratingQuality,
+      ratingTrend,
+      period: { days, startDate, endDate: new Date() },
     };
   }
 
   async getGeographicAnalytics() {
-    const [
-      userLocations,
-      donationLocations,
-      claimLocations,
-      geographicImpact,
-    ] = await Promise.all([
-      this.getUserGeographicDistribution(),
-      this.getDonationGeographicDistribution(),
-      this.getClaimGeographicDistribution(),
-      this.getGeographicImpactMetrics(),
-    ]);
+    const donations = await this.prisma.donation.findMany({
+      include: {
+        address: true,
+      },
+    });
+
+    const geographicData = donations.reduce((acc, donation) => {
+      const city = donation.address?.city || 'Unknown';
+      const state = donation.address?.state || 'Unknown';
+      const country = donation.address?.country || 'Unknown';
+
+      if (!acc[country]) acc[country] = {};
+      if (!acc[country][state]) acc[country][state] = {};
+      if (!acc[country][state][city]) acc[country][state][city] = 0;
+
+      acc[country][state][city]++;
+      return acc;
+    }, {});
 
     return {
-      userLocations,
-      donationLocations,
-      claimLocations,
-      geographicImpact,
+      geographicData,
+      totalLocations: Object.keys(geographicData).length,
     };
   }
 
   async getPerformanceMetrics(days: number = 30) {
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - days);
+    const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
     const [
-      responseTimes,
-      successRates,
-      errorRates,
-      systemPerformance,
+      responseTime,
+      successRate,
+      userSatisfaction,
+      systemUptime,
     ] = await Promise.all([
-      this.getResponseTimeMetrics(startDate),
-      this.getSuccessRateMetrics(startDate),
-      this.getErrorRateMetrics(startDate),
-      this.getSystemPerformanceMetrics(),
+      this.getAverageResponseTime(),
+      this.getSuccessRate(),
+      this.getUserSatisfaction(),
+      this.getSystemUptime(),
     ]);
 
     return {
-      responseTimes,
-      successRates,
-      errorRates,
-      systemPerformance,
+      responseTime,
+      successRate,
+      userSatisfaction,
+      systemUptime,
+      period: { days, startDate, endDate: new Date() },
     };
   }
 
-  // Helper methods for specific analytics
-  private async getImpactMetrics(startDate: Date) {
-    const totalDonations = await this.prisma.donation.count({
-      where: { createdAt: { gte: startDate } },
-    });
-
-    const completedClaims = await this.prisma.claim.count({
-      where: {
-        createdAt: { gte: startDate },
-        status: 'COMPLETED',
-      },
-    });
-
-    const totalUsersHelped = await this.prisma.claim.groupBy({
-      by: ['claimantId'],
-      where: {
-        createdAt: { gte: startDate },
-        status: 'COMPLETED',
-      },
-    });
-
-    return {
-      totalDonations,
-      completedClaims,
-      uniqueUsersHelped: totalUsersHelped.length,
-      averageDonationsPerUser: totalDonations / Math.max(totalUsersHelped.length, 1),
-    };
+  async generateReport(reportType: string, filters?: any) {
+    return this.reportAnalyticsService.generateReport(reportType, filters);
   }
 
-  private async getUserGrowthTrends(startDate: Date) {
-    const trends = await this.prisma.user.groupBy({
-      by: ['createdAt'],
-      where: { createdAt: { gte: startDate } },
-      _count: { createdAt: true },
+  // Personal Analytics - Delegated to PersonalAnalyticsService
+  async getPersonalAnalytics(userId: string) {
+    return this.personalAnalyticsService.getPersonalAnalytics(userId);
+  }
+
+  async getPersonalImpact(userId: string) {
+    return this.personalAnalyticsService.getPersonalImpact(userId);
+  }
+
+  async getPersonalTrends(userId: string) {
+    return this.personalAnalyticsService.getPersonalTrends(userId);
+  }
+
+  async getPersonalAchievements(userId: string) {
+    return this.personalAnalyticsService.getPersonalAchievements(userId);
+  }
+
+  async getPersonalStats(userId: string) {
+    return this.personalAnalyticsService.getPersonalStats(userId);
+  }
+
+  async getPersonalActivityHistory(userId: string) {
+    return this.personalAnalyticsService.getPersonalActivityHistory(userId);
+  }
+
+  async getPersonalMonthlyReports(userId: string) {
+    return this.personalAnalyticsService.getPersonalMonthlyReports(userId);
+  }
+
+  // Community Analytics - Delegated to CommunityAnalyticsService
+  async getCommunityAnalytics() {
+    return this.communityAnalyticsService.getCommunityAnalytics();
+  }
+
+  async getCommunityOverview() {
+    return this.communityAnalyticsService.getCommunityOverview();
+  }
+
+  async getCommunityTrends() {
+    return this.communityAnalyticsService.getCommunityTrends();
+  }
+
+  async getTopContributors() {
+    return this.communityAnalyticsService.getTopContributors();
+  }
+
+  async getCommunityEvents() {
+    return this.communityAnalyticsService.getCommunityEvents();
+  }
+
+  // Reports - Delegated to ReportAnalyticsService
+  async getReportHistory(userId: string) {
+    return this.reportAnalyticsService.getReportHistory(userId);
+  }
+
+  async downloadReport(userId: string, reportId: string) {
+    return this.reportAnalyticsService.downloadReport(userId, reportId);
+  }
+
+  // Real-time Analytics - Delegated to RealTimeAnalyticsService
+  async getRealTimeAnalytics() {
+    return this.realTimeAnalyticsService.getRealTimeAnalytics();
+  }
+
+  async getLiveActivity() {
+    return this.realTimeAnalyticsService.getLiveActivity();
+  }
+
+  // Settings - Delegated to ReportAnalyticsService
+  async getAnalyticsSettings(userId: string) {
+    return this.reportAnalyticsService.getAnalyticsSettings(userId);
+  }
+
+  async updateAnalyticsSettings(userId: string, settings: any) {
+    return this.reportAnalyticsService.updateAnalyticsSettings(userId, settings);
+  }
+
+  // Export - Delegated to ReportAnalyticsService
+  async exportAnalytics(userId: string, exportOptions: any) {
+    return this.reportAnalyticsService.exportAnalytics(userId, exportOptions);
+  }
+
+  // Helper methods
+  private async getUserTypeBreakdown() {
+    const users = await this.prisma.user.findMany({
+      select: { userType: true },
     });
 
-    return trends.map(trend => ({
-      date: trend.createdAt,
-      count: trend._count.createdAt,
+    const breakdown = users.reduce((acc, user) => {
+      acc[user.userType] = (acc[user.userType] || 0) + 1;
+      return acc;
+    }, {});
+
+    return Object.entries(breakdown).map(([userType, count]) => ({
+      userType,
+      count,
     }));
   }
 
-  private async getUserRoleDistribution() {
-    return this.prisma.user.groupBy({
-      by: ['role'],
-      _count: { role: true },
-    });
-  }
-
-  private async getUserTypeDistribution() {
-    return this.prisma.user.groupBy({
-      by: ['userType'],
-      _count: { userType: true },
-    });
-  }
-
-  private async getUserActivityMetrics(startDate: Date) {
-    const activeUsers = await this.prisma.user.count({
-      where: {
-        isActive: true,
-        lastLoginAt: { gte: startDate },
-      },
-    });
-
-    const totalUsers = await this.prisma.user.count();
-
-    return {
-      activeUsers,
-      totalUsers,
-      activityRate: (activeUsers / totalUsers) * 100,
-    };
-  }
-
-  private async getTopUsers() {
-    return this.prisma.user.findMany({
-      take: 10,
-      orderBy: {
-        profile: {
-          totalDonations: 'desc',
-        },
-      },
-      include: {
-        profile: {
-          select: {
-            firstName: true,
-            lastName: true,
-            displayName: true,
-            totalDonations: true,
-            totalClaims: true,
-            averageRating: true,
-          },
-        },
-      },
-    });
-  }
-
-  private async getUserRetentionMetrics(startDate: Date) {
-    // This would typically calculate user retention rates
-    // For now, returning mock data
-    return {
-      day1Retention: 85,
-      day7Retention: 65,
-      day30Retention: 45,
-    };
-  }
-
-  private async getDonationTrends(startDate: Date) {
-    const trends = await this.prisma.donation.groupBy({
-      by: ['createdAt'],
+  private async getUserActivityTrend(startDate: Date) {
+    const users = await this.prisma.user.findMany({
       where: { createdAt: { gte: startDate } },
-      _count: { createdAt: true },
+      select: { createdAt: true },
     });
 
-    return trends.map(trend => ({
-      date: trend.createdAt,
-      count: trend._count.createdAt,
+    return this.groupByDate(users, 'createdAt');
+  }
+
+  private async getDonationCategoryBreakdown() {
+    const donations = await this.prisma.donation.findMany({
+      select: { category: true },
+    });
+
+    const breakdown = donations.reduce((acc, donation) => {
+      acc[donation.category] = (acc[donation.category] || 0) + 1;
+      return acc;
+    }, {});
+
+    return Object.entries(breakdown).map(([category, count]) => ({
+      category,
+      count,
     }));
   }
 
-  private async getDonationCategoryDistribution() {
-    return this.prisma.donation.groupBy({
-      by: ['category'],
-      _count: { category: true },
-    });
-  }
-
-  private async getDonationUrgencyDistribution() {
-    return this.prisma.donation.groupBy({
-      by: ['urgency'],
-      _count: { urgency: true },
-    });
-  }
-
-  private async getDonationStatusDistribution() {
-    return this.prisma.donation.groupBy({
-      by: ['status'],
-      _count: { status: true },
-    });
-  }
-
-  private async getTopDonors() {
-    return this.prisma.user.findMany({
-      take: 10,
-      where: {
-        profile: {
-          totalDonations: { gt: 0 },
-        },
-      },
-      orderBy: {
-        profile: {
-          totalDonations: 'desc',
-        },
-      },
-      include: {
-        profile: {
-          select: {
-            firstName: true,
-            lastName: true,
-            displayName: true,
-            totalDonations: true,
-            averageRating: true,
-          },
-        },
-      },
-    });
-  }
-
-  private async getDonationImpactMetrics(startDate: Date) {
-    const totalDonations = await this.prisma.donation.count({
+  private async getDonationTrend(startDate: Date) {
+    const donations = await this.prisma.donation.findMany({
       where: { createdAt: { gte: startDate } },
+      select: { createdAt: true },
     });
 
-    const claimedDonations = await this.prisma.donation.count({
-      where: {
-        createdAt: { gte: startDate },
-        status: { in: ['CLAIMED', 'PICKED_UP', 'COMPLETED'] },
-      },
-    });
-
-    return {
-      totalDonations,
-      claimedDonations,
-      claimRate: (claimedDonations / totalDonations) * 100,
-    };
+    return this.groupByDate(donations, 'createdAt');
   }
 
-  private async getClaimTrends(startDate: Date) {
-    const trends = await this.prisma.claim.groupBy({
-      by: ['createdAt'],
-      where: { createdAt: { gte: startDate } },
-      _count: { createdAt: true },
+  private async getClaimStatusBreakdown() {
+    const claims = await this.prisma.claim.findMany({
+      select: { status: true },
     });
 
-    return trends.map(trend => ({
-      date: trend.createdAt,
-      count: trend._count.createdAt,
+    const breakdown = claims.reduce((acc, claim) => {
+      acc[claim.status] = (acc[claim.status] || 0) + 1;
+      return acc;
+    }, {});
+
+    return Object.entries(breakdown).map(([status, count]) => ({
+      status,
+      count,
     }));
   }
 
-  private async getClaimStatusDistribution() {
-    return this.prisma.claim.groupBy({
-      by: ['status'],
-      _count: { status: true },
-    });
-  }
-
-  private async getClaimCompletionMetrics(startDate: Date) {
-    const totalClaims = await this.prisma.claim.count({
+  private async getClaimTrend(startDate: Date) {
+    const claims = await this.prisma.claim.findMany({
       where: { createdAt: { gte: startDate } },
+      select: { createdAt: true },
     });
 
-    const completedClaims = await this.prisma.claim.count({
-      where: {
-        createdAt: { gte: startDate },
-        status: 'COMPLETED',
-      },
-    });
-
-    return {
-      totalClaims,
-      completedClaims,
-      completionRate: (completedClaims / totalClaims) * 100,
-    };
+    return this.groupByDate(claims, 'createdAt');
   }
 
-  private async getTopClaimants() {
-    return this.prisma.user.findMany({
-      take: 10,
-      where: {
-        profile: {
-          totalClaims: { gt: 0 },
-        },
-      },
-      orderBy: {
-        profile: {
-          totalClaims: 'desc',
-        },
-      },
-      include: {
-        profile: {
-          select: {
-            firstName: true,
-            lastName: true,
-            displayName: true,
-            totalClaims: true,
-            averageRating: true,
-          },
-        },
-      },
-    });
-  }
-
-  private async getClaimEfficiencyMetrics(startDate: Date) {
-    // This would calculate average time from claim to completion
-    return {
-      averageClaimToCompletionTime: 2.5, // hours
-      averagePickupTime: 1.2, // hours
-    };
-  }
-
-  private async getRatingTrends(startDate: Date) {
-    const trends = await this.prisma.rating.groupBy({
-      by: ['createdAt'],
-      where: { createdAt: { gte: startDate } },
-      _count: { createdAt: true },
+  private async getAverageRating(): Promise<number> {
+    const ratings = await this.prisma.rating.findMany({
+      select: { score: true },
     });
 
-    return trends.map(trend => ({
-      date: trend.createdAt,
-      count: trend._count.createdAt,
-    }));
+    if (ratings.length === 0) return 0;
+    return ratings.reduce((sum, rating) => sum + rating.score, 0) / ratings.length;
   }
 
   private async getRatingDistribution() {
-    return this.prisma.rating.groupBy({
-      by: ['score'],
-      _count: { score: true },
-    });
-  }
-
-  private async getRatingTypeDistribution() {
-    return this.prisma.rating.groupBy({
-      by: ['type'],
-      _count: { type: true },
-    });
-  }
-
-  private async getTopRatedUsers() {
-    return this.prisma.user.findMany({
-      take: 10,
-      where: {
-        profile: {
-          averageRating: { gt: 0 },
-        },
-      },
-      orderBy: {
-        profile: {
-          averageRating: 'desc',
-        },
-      },
-      include: {
-        profile: {
-          select: {
-            firstName: true,
-            lastName: true,
-            displayName: true,
-            averageRating: true,
-            totalRatings: true,
-          },
-        },
-      },
-    });
-  }
-
-  private async getRatingQualityMetrics() {
-    const averageRating = await this.prisma.rating.aggregate({
-      _avg: { score: true },
+    const ratings = await this.prisma.rating.findMany({
+      select: { score: true },
     });
 
-    const totalRatings = await this.prisma.rating.count();
+    const distribution = ratings.reduce((acc, rating) => {
+      acc[rating.score] = (acc[rating.score] || 0) + 1;
+      return acc;
+    }, {});
 
-    return {
-      averageRating: averageRating._avg.score || 0,
-      totalRatings,
-    };
+    return Object.entries(distribution).map(([score, count]) => ({
+      score: parseInt(score),
+      count,
+    }));
   }
 
-  private async getUserGeographicDistribution() {
-    // This would use geospatial queries to group users by location
-    return [];
+  private async getRatingTrend(startDate: Date) {
+    const ratings = await this.prisma.rating.findMany({
+      where: { createdAt: { gte: startDate } },
+      select: { createdAt: true },
+    });
+
+    return this.groupByDate(ratings, 'createdAt');
   }
 
-  private async getDonationGeographicDistribution() {
-    // This would use geospatial queries to group donations by location
-    return [];
+  private async getAverageResponseTime(): Promise<number> {
+    const claims = await this.prisma.claim.findMany({
+      where: { confirmedAt: { not: null } },
+      select: { createdAt: true, confirmedAt: true },
+    });
+
+    if (claims.length === 0) return 0;
+
+    const responseTimes = claims.map(claim => 
+      new Date(claim.confirmedAt!).getTime() - new Date(claim.createdAt).getTime()
+    );
+
+    return responseTimes.reduce((sum, time) => sum + time, 0) / responseTimes.length;
   }
 
-  private async getClaimGeographicDistribution() {
-    // This would use geospatial queries to group claims by location
-    return [];
+  private async getSuccessRate(): Promise<number> {
+    const [totalClaims, successfulClaims] = await Promise.all([
+      this.prisma.claim.count(),
+      this.prisma.claim.count({ where: { status: 'COMPLETED' } }),
+    ]);
+
+    if (totalClaims === 0) return 0;
+    return (successfulClaims / totalClaims) * 100;
   }
 
-  private async getGeographicImpactMetrics() {
-    // This would calculate impact metrics by geographic region
-    return {};
+  private async getUserSatisfaction(): Promise<number> {
+    return this.getAverageRating();
   }
 
-  private async getResponseTimeMetrics(startDate: Date) {
-    // This would typically come from application monitoring
-    return {
-      averageResponseTime: 150, // ms
-      p95ResponseTime: 300, // ms
-      p99ResponseTime: 500, // ms
-    };
+  private async getSystemUptime(): Promise<number> {
+    // Simulate system uptime calculation
+    return 99.9; // 99.9% uptime
   }
 
-  private async getSuccessRateMetrics(startDate: Date) {
-    // This would typically come from application monitoring
-    return {
-      overallSuccessRate: 99.5,
-      apiSuccessRate: 99.8,
-      databaseSuccessRate: 99.9,
-    };
-  }
+  private groupByDate(data: any[], dateField: string) {
+    const grouped = data.reduce((acc, item) => {
+      const date = new Date(item[dateField]).toDateString();
+      acc[date] = (acc[date] || 0) + 1;
+      return acc;
+    }, {});
 
-  private async getErrorRateMetrics(startDate: Date) {
-    // This would typically come from application monitoring
-    return {
-      errorRate: 0.5,
-      topErrors: [
-        { error: 'Validation Error', count: 150 },
-        { error: 'Authentication Error', count: 75 },
-        { error: 'Database Error', count: 25 },
-      ],
-    };
-  }
-
-  private async getSystemPerformanceMetrics() {
-    const memoryUsage = process.memoryUsage();
-    const uptime = process.uptime();
-
-    return {
-      memoryUsage: {
-        rss: memoryUsage.rss,
-        heapTotal: memoryUsage.heapTotal,
-        heapUsed: memoryUsage.heapUsed,
-        external: memoryUsage.external,
-      },
-      uptime,
-      cpuUsage: process.cpuUsage(),
-    };
-  }
-
-  async generateReport(reportType: string, filters: any = {}) {
-    switch (reportType) {
-      case 'user-growth':
-        return this.getUserAnalytics(filters.days || 30);
-      case 'donation-impact':
-        return this.getDonationAnalytics(filters.days || 30);
-      case 'claim-efficiency':
-        return this.getClaimAnalytics(filters.days || 30);
-      case 'rating-quality':
-        return this.getRatingAnalytics(filters.days || 30);
-      case 'geographic':
-        return this.getGeographicAnalytics();
-      case 'performance':
-        return this.getPerformanceMetrics(filters.days || 30);
-      default:
-        throw new Error('Invalid report type');
-    }
+    return Object.entries(grouped).map(([date, count]) => ({
+      date,
+      count,
+    }));
   }
 } 

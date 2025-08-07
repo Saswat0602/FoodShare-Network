@@ -272,5 +272,50 @@ export class UsersService {
     return this.impactService.getImpactStats(userId, days);
   }
 
+  // Social Feed methods
+  async getSocialFeed(userId: string, page: number = 1, limit: number = 20) {
+    return this.socialService.getSocialFeed(userId, page, limit);
+  }
+
+  async getSocialRecommendations(userId: string) {
+    return this.socialService.getSocialRecommendations(userId);
+  }
+
+  async getSocialNotifications(userId: string) {
+    return this.socialService.getSocialNotifications(userId);
+  }
+
+  async updateSocialSettings(userId: string, settings: any) {
+    return this.socialService.updateSocialSettings(userId, settings);
+  }
+
+  async getSocialStats(userId: string) {
+    return this.socialService.getSocialStats(userId);
+  }
+
+  async getSocialLeaderboard(userId: string) {
+    return this.socialService.getSocialLeaderboard(userId);
+  }
+
+  async getSocialChallenges(userId: string) {
+    return this.socialService.getSocialChallenges(userId);
+  }
+
+  async getSocialGroups(userId: string) {
+    return this.socialService.getSocialGroups(userId);
+  }
+
+  async getSocialEvents(userId: string) {
+    return this.socialService.getSocialEvents(userId);
+  }
+
+  async shareActivity(userId: string, activityData: any) {
+    return this.socialService.shareActivity(userId, activityData);
+  }
+
+  async getMutualFollowers(userId: string, targetUserId: string) {
+    return this.socialService.getMutualFollowers(userId, targetUserId);
+  }
+
 
 } 

@@ -148,4 +148,62 @@ export class UsersController {
   async addImpactStat(@Request() req, @Body() impactData: any) {
     return this.usersService.addImpactStat(req.user.id, impactData);
   }
+
+  // NEW: Social Feed endpoints
+  @Get('social-feed')
+  async getSocialFeed(@Request() req, @Query('page') page?: string, @Query('limit') limit?: string) {
+    const pageNum = page ? parseInt(page) : 1;
+    const limitNum = limit ? parseInt(limit) : 20;
+    return this.usersService.getSocialFeed(req.user.id, pageNum, limitNum);
+  }
+
+  @Get('social-recommendations')
+  async getSocialRecommendations(@Request() req) {
+    return this.usersService.getSocialRecommendations(req.user.id);
+  }
+
+  @Get('social-notifications')
+  async getSocialNotifications(@Request() req) {
+    return this.usersService.getSocialNotifications(req.user.id);
+  }
+
+  @Put('social-settings')
+  async updateSocialSettings(@Request() req, @Body() settings: any) {
+    return this.usersService.updateSocialSettings(req.user.id, settings);
+  }
+
+  @Get('social-stats')
+  async getSocialStats(@Request() req) {
+    return this.usersService.getSocialStats(req.user.id);
+  }
+
+  @Get('social-leaderboard')
+  async getSocialLeaderboard(@Request() req) {
+    return this.usersService.getSocialLeaderboard(req.user.id);
+  }
+
+  @Get('social-challenges')
+  async getSocialChallenges(@Request() req) {
+    return this.usersService.getSocialChallenges(req.user.id);
+  }
+
+  @Get('social-groups')
+  async getSocialGroups(@Request() req) {
+    return this.usersService.getSocialGroups(req.user.id);
+  }
+
+  @Get('social-events')
+  async getSocialEvents(@Request() req) {
+    return this.usersService.getSocialEvents(req.user.id);
+  }
+
+  @Post('share-activity')
+  async shareActivity(@Request() req, @Body() activityData: any) {
+    return this.usersService.shareActivity(req.user.id, activityData);
+  }
+
+  @Get('mutual-followers/:userId')
+  async getMutualFollowers(@Request() req, @Param('userId') userId: string) {
+    return this.usersService.getMutualFollowers(req.user.id, userId);
+  }
 } 

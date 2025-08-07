@@ -233,36 +233,36 @@ export class SmartMatchingService {
 
   private analyzeUserBehavior(claims: any[]) {
     const patterns = {
-      preferredCategories: [],
-      preferredDonors: [],
+      preferredCategories: [] as string[],
+      preferredDonors: [] as string[],
       averageQuantity: 0,
       claimFrequency: 0,
-      timePreferences: [],
+      timePreferences: [] as string[],
     };
 
     if (claims.length === 0) return patterns;
 
     // Analyze categories
-    const categoryCount = {};
+    const categoryCount = {} as Record<string, number>;
     claims.forEach(claim => {
       const category = claim.donation.category;
       categoryCount[category] = (categoryCount[category] || 0) + 1;
     });
 
     patterns.preferredCategories = Object.entries(categoryCount)
-      .sort(([,a], [,b]) => b - a)
+      .sort(([,a], [,b]) => (b as number) - (a as number))
       .slice(0, 3)
       .map(([category]) => category);
 
     // Analyze donors
-    const donorCount = {};
+    const donorCount = {} as Record<string, number>;
     claims.forEach(claim => {
       const donorId = claim.donation.donorId;
       donorCount[donorId] = (donorCount[donorId] || 0) + 1;
     });
 
     patterns.preferredDonors = Object.entries(donorCount)
-      .sort(([,a], [,b]) => b - a)
+      .sort(([,a], [,b]) => (b as number) - (a as number))
       .slice(0, 5)
       .map(([donorId]) => donorId);
 
