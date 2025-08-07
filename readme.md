@@ -52,22 +52,41 @@ A comprehensive food sharing platform connecting donors, recipients, and volunte
 - **Password**: `password123`
 - **Role**: Individual Donor
 - **Location**: Springfield, IL
-- **Stats**: 45 donations, 4.8 rating, 89 people helped
-- **Achievements**: First Donation, Generous Donor, Community Hero
-- **Badges**: First Donation, Donation Master, Verified Member
-- **Streak**: 5-day donation streak (longest: 12 days)
-- **Impact**: 67.5kg CO2 saved, 12.5 volunteer hours
+- **Stats**: 45 donations, 4.8 rating, 23 people helped
+- **Achievements**: 8 achievements including First Donation, Generous Donor, Donation Master, Community Helper, Volunteer Hero, Impact Maker, Verified Member, Carbon Savior
+- **Badges**: 5 badges including First Donation, Donation Master, Verified Member, Carbon Savior, Community Leader
+- **Streak**: 7-day donation streak (longest: 15 days)
+- **Impact**: 25.5kg CO2 saved, $127.50 saved, 15 people helped, 12.5 volunteer hours
 
 ### User 2: Community Food Bank (Active Recipient)
 - **Email**: `info@communityfoodbank.org`
 - **Password**: `password123`
 - **Role**: Food Bank Organization
 - **Location**: Springfield, IL
-- **Stats**: 38 claims, 4.9 rating, 456 people helped
-- **Achievements**: First Claim, Community Partner
-- **Badges**: Verified Organization, Community Leader
-- **Streak**: 3-day claim streak (longest: 8 days)
-- **Impact**: $2,850 saved, 45 volunteer hours
+- **Stats**: 38 claims, 4.9 rating, 67 people helped
+- **Achievements**: 7 achievements including First Claim, Active Recipient, Claim Champion, Community Partner, Volunteer Champion, High Impact, Verified Organization
+- **Badges**: 4 badges including Verified Organization, Community Leader, Claim Champion, Trusted Partner
+- **Streak**: 5-day claim streak (longest: 12 days)
+- **Impact**: 40kg CO2 saved, $200 saved, 32 people helped, 45 volunteer hours
+
+### User 3: Emma Rodriguez (Dedicated Volunteer)
+- **Email**: `volunteer@foodshare.app`
+- **Password**: `password123`
+- **Role**: Volunteer
+- **Location**: Springfield, IL
+- **Stats**: 0 donations, 0 claims, 4.9 rating, 34 people helped
+- **Achievements**: 5 achievements including Volunteer Champion, Bridge Builder, Community Impact, Verified Volunteer, Dedication Award
+- **Badges**: 4 badges including Volunteer Hero, Trusted Partner, Streak Keeper, Verified Volunteer
+- **Streak**: 10-day volunteer streak (longest: 20 days)
+- **Impact**: 15kg CO2 saved, $75 saved, 12 people helped, 67.5 volunteer hours
+
+### User 4: Admin User (System Administrator)
+- **Email**: `admin@foodshare.app`
+- **Password**: `password123`
+- **Role**: System Administrator
+- **Location**: Springfield, IL
+- **Stats**: Administrative access only
+- **Purpose**: Platform management and oversight
 
 ## 🛠️ **Setup Instructions**
 
