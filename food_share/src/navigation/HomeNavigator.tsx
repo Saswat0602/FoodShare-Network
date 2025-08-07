@@ -3,6 +3,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { HomeStackParamList } from '../types';
 import DashboardScreen from '../screens/home/DashboardScreen';
 import RecentActivityScreen from '../screens/home/RecentActivityScreen';
+import AnalyticsScreen from '../screens/analytics/AnalyticsScreen';
+import AchievementsScreen from '../screens/profile/AchievementsScreen';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
@@ -17,6 +19,16 @@ const HomeNavigator: React.FC = () => {
       <Stack.Screen 
         name="RecentActivity" 
         component={RecentActivityScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen 
+        name="Analytics" 
+        component={AnalyticsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen 
+        name="Achievements" 
+        component={AchievementsScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

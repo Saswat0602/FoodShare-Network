@@ -33,6 +33,7 @@ export type HomeStackParamList = {
   RecentActivity: undefined;
   Notifications: undefined;
   Analytics: undefined;
+  Achievements: undefined;
 };
 
 export type DonationsStackParamList = {

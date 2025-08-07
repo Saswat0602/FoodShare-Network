@@ -59,4 +59,6 @@ export interface DonationFilters {
   expiryTime?: 'today' | 'tomorrow' | 'week';
   donorRating?: number;
   sortBy?: 'nearest' | 'latest' | 'expiring_soon';
+  page?: number;
+  limit?: number;
 } 

@@ -6,17 +6,17 @@ import {
   TouchableOpacity,
   Dimensions,
   StatusBar,
-  FlatList
+  FlatList,
+  RefreshControl
 } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useProfile } from '../../hooks/useProfile';
-import { useDonations } from '../../hooks/useDonations';
-import { usePickups } from '../../hooks/usePickups';
+import { useRealTimeData } from '../../hooks/useRealTimeData';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { useNavigation } from '@react-navigation/native';
-import { getRecentActivities, getStatusColor, getStatusIcon } from '../../data/activities';
+import { getStatusColor, getStatusIcon } from '../../data/activities';
 
 const { width, height } = Dimensions.get('window');
 
@@ -25,33 +25,46 @@ const DashboardScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const profile = useProfile();
-  const { donations } = useDonations();
-  const { pickups } = usePickups();
+  const { 
+    activities, 
+    analytics, 
+    achievements, 
+    badges, 
+    streaks,
+    loading,
+    error,
+    refreshData 
+  } = useRealTimeData();
   const user = profile.user;
   const role = user?.role;
 
-  // Role-based stats
+  // Role-based stats with real-time data
   const getStats = () => {
-    if (role === 'donor') {
-      const myDonations = donations.filter(d => d.donorId === user?.id);
+    if (!analytics) {
       return [
-        { label: 'Active Donations', value: myDonations.length, icon: 'gift', color: '#4CAF50', bgColor: '#E8F5E8' },
-        { label: 'Total Impact', value: `${myDonations.length * 10}kg`, icon: 'leaf', color: '#8BC34A', bgColor: '#F1F8E9' },
-        { label: 'Rating', value: user?.rating?.toFixed(1) || '0.0', icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
+        { label: 'Loading...', value: '...', icon: 'spinner', color: '#757575', bgColor: '#F5F5F5' },
+        { label: 'Loading...', value: '...', icon: 'spinner', color: '#757575', bgColor: '#F5F5F5' },
+        { label: 'Loading...', value: '...', icon: 'spinner', color: '#757575', bgColor: '#F5F5F5' },
       ];
-    } else if (role === 'recipient' || role === 'organization') {
-      const myClaims = pickups.filter(p => p.charityId === user?.id);
+    }
+
+    if (role === 'donor') {
       return [
-        { label: 'Claimed Items', value: myClaims.length, icon: 'check-circle', color: '#2196F3', bgColor: '#E3F2FD' },
-        { label: 'Pending Pickups', value: myClaims.filter(p => p.status === 'scheduled').length, icon: 'clock-o', color: '#FF9800', bgColor: '#FFF3E0' },
-        { label: 'Impact Score', value: user?.rating?.toFixed(1) || '0.0', icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
+        { label: 'Total Donations', value: analytics.totalDonations.toString(), icon: 'gift', color: '#4CAF50', bgColor: '#E8F5E8' },
+        { label: 'Carbon Saved', value: `${analytics.totalCarbonSaved.toFixed(1)}kg`, icon: 'leaf', color: '#8BC34A', bgColor: '#F1F8E9' },
+        { label: 'Rating', value: analytics.averageRating.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
+      ];
+    } else if (role === 'charity') {
+      return [
+        { label: 'Total Claims', value: analytics.totalClaims.toString(), icon: 'check-circle', color: '#2196F3', bgColor: '#E3F2FD' },
+        { label: 'People Helped', value: analytics.totalPeopleHelped.toString(), icon: 'users', color: '#FF9800', bgColor: '#FFF3E0' },
+        { label: 'Impact Score', value: analytics.impactScore.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
       ];
     } else {
-      const myPickups = pickups.filter(p => p.volunteerId === user?.id);
       return [
-        { label: 'Available Pickups', value: pickups.filter(p => p.status === 'scheduled').length, icon: 'truck', color: '#9C27B0', bgColor: '#F3E5F5' },
-        { label: 'Completed', value: myPickups.filter(p => p.status === 'delivered').length, icon: 'check-circle', color: '#4CAF50', bgColor: '#E8F5E8' },
-        { label: 'Rating', value: user?.rating?.toFixed(1) || '0.0', icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
+        { label: 'Volunteer Hours', value: analytics.totalVolunteerHours.toFixed(1), icon: 'heart', color: '#9C27B0', bgColor: '#F3E5F5' },
+        { label: 'Total Points', value: analytics.totalPoints.toString(), icon: 'star', color: '#4CAF50', bgColor: '#E8F5E8' },
+        { label: 'Rating', value: analytics.averageRating.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
       ];
     }
   };
@@ -60,31 +73,43 @@ const DashboardScreen: React.FC = () => {
     if (role === 'donor') {
       return [
         { label: 'Create Donation', icon: 'plus', action: () => navigation.navigate('CreateDonation' as never), color: '#4CAF50' },
-        { label: 'View Analytics', icon: 'bar-chart', action: () => console.log('Analytics'), color: '#2196F3' },
-        { label: 'Donation History', icon: 'history', action: () => navigation.navigate('DonationsList' as never), color: '#FF9800' },
+        { label: 'View Analytics', icon: 'bar-chart', action: () => navigation.navigate('Analytics' as never), color: '#2196F3' },
+        { label: 'My Donations', icon: 'history', action: () => navigation.navigate('MyDonations' as never), color: '#FF9800' },
       ];
-    } else if (role === 'recipient' || role === 'organization') {
+    } else if (role === 'charity') {
       return [
         { label: 'Browse Donations', icon: 'gift', action: () => navigation.navigate('DonationsList' as never), color: '#4CAF50' },
         { label: 'Pickup Schedule', icon: 'calendar', action: () => navigation.navigate('ScheduleOverview' as never), color: '#2196F3' },
-        { label: 'Impact Report', icon: 'bar-chart', action: () => console.log('Impact Report'), color: '#FF9800' },
+        { label: 'My Claims', icon: 'check-circle', action: () => navigation.navigate('MyClaims' as never), color: '#FF9800' },
       ];
     } else {
       return [
-        { label: 'Accept Pickup', icon: 'truck', action: () => console.log('Accept Pickup'), color: '#9C27B0' },
-        { label: 'Route Planner', icon: 'map-marker', action: () => console.log('Route Planner'), color: '#2196F3' },
-        { label: 'Earnings', icon: 'dollar', action: () => console.log('Earnings'), color: '#4CAF50' },
+        { label: 'Available Pickups', icon: 'truck', action: () => navigation.navigate('Pickups' as never), color: '#9C27B0' },
+        { label: 'Route Planner', icon: 'map-marker', action: () => navigation.navigate('RoutePlanner' as never), color: '#2196F3' },
+        { label: 'Volunteer Hours', icon: 'heart', action: () => navigation.navigate('VolunteerHours' as never), color: '#4CAF50' },
       ];
     }
   };
 
-  // Use shared data for recent activity
-  const recentActivity = getRecentActivities().slice(0, 15);
-  console.log('Dashboard recentActivity:', recentActivity);
+  // Use real-time activities data
+  const recentActivity = activities.slice(0, 15);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <StatusBar barStyle="dark-content" backgroundColor={theme.colors.background} />
+
+      {/* Error Display */}
+      {error && (
+        <View style={[styles.errorContainer, { backgroundColor: theme.colors.error + '10' }]}>
+          <Icon name="exclamation-triangle" size={16} color={theme.colors.error} />
+          <Text style={[styles.errorText, { color: theme.colors.error }]}>
+            {error}
+          </Text>
+          <TouchableOpacity onPress={refreshData}>
+            <Icon name="refresh" size={16} color={theme.colors.error} />
+          </TouchableOpacity>
+        </View>
+      )}
 
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
@@ -177,6 +202,11 @@ const DashboardScreen: React.FC = () => {
                   <Text style={[styles.activityTime, { color: theme.colors.textSecondary }]}>
                     {item.time}
                   </Text>
+                  {item.description && (
+                    <Text style={[styles.activityDescription, { color: theme.colors.textSecondary }]}>
+                      {item.description}
+                    </Text>
+                  )}
                 </View>
                 <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '15' }]}>
                   <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>
@@ -188,10 +218,20 @@ const DashboardScreen: React.FC = () => {
             keyExtractor={item => item.id}
             estimatedItemSize={80}
             showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={loading}
+                onRefresh={refreshData}
+                colors={[theme.colors.primary]}
+                tintColor={theme.colors.primary}
+              />
+            }
             ListEmptyComponent={
               <View style={{ alignItems: 'center', padding: 32 }}>
                 <Icon name="inbox" size={40} color={theme.colors.textSecondary} />
-                <Text style={{ color: theme.colors.textSecondary, marginTop: 12 }}>No recent activity.</Text>
+                <Text style={{ color: theme.colors.textSecondary, marginTop: 12 }}>
+                  {loading ? 'Loading activities...' : 'No recent activity.'}
+                </Text>
               </View>
             }
             style={styles.activityFlashList}
@@ -206,6 +246,20 @@ const DashboardScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  errorContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    marginHorizontal: 20,
+    marginTop: 8,
+    borderRadius: 8,
+    gap: 8,
+  },
+  errorText: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: '500',
   },
   header: {
     paddingHorizontal: 20,
@@ -359,6 +413,11 @@ const styles = StyleSheet.create({
   },
   activityTime: {
     fontSize: 15,
+  },
+  activityDescription: {
+    fontSize: 13,
+    marginTop: 2,
+    fontStyle: 'italic',
   },
   statusBadge: {
     paddingHorizontal: 8,

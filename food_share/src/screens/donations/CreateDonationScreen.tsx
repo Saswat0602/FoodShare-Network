@@ -151,7 +151,7 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
                 icon="currency-usd"
                 iconColor={theme.colors.primary}
                 keyboardType="numeric"
-                editable={!formData.isFree}
+                disabled={formData.isFree}
               />
             </View>
             <View style={{ flex: 1, marginLeft: 8 }}>
@@ -161,7 +161,7 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
                 onChangeText={(text: string) => setFormData({...formData, currency: text})}
                 icon="currency-usd"
                 iconColor={theme.colors.primary}
-                editable={!formData.isFree}
+                disabled={formData.isFree}
               />
             </View>
           </View>

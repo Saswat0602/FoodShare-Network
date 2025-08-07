@@ -3,6 +3,7 @@ import { View, TouchableOpacity, Text, Alert, ScrollView, Image, ActivityIndicat
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useProfile } from '../../hooks/useProfile';
+import { useRealTimeData } from '../../hooks/useRealTimeData';
 import { useDispatch } from 'react-redux';
 import { logoutUser } from '../../redux/slices/authSlice';
 import { AppDispatch } from '../../redux/store';
@@ -10,6 +11,8 @@ import Header from '../../components/common/Header';
 import ProfileHeader from '../../components/profile/ProfileHeader';
 import ProfileStats from '../../components/profile/ProfileStats';
 import ProfileInfoSection from '../../components/profile/ProfileInfoSection';
+import AchievementsBadges from '../../components/gamification/AchievementsBadges';
+import AnalyticsDashboard from '../../components/analytics/AnalyticsDashboard';
 import styles from './ProfileScreenStyles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
@@ -20,8 +23,18 @@ import ProfileEditModal from '../../components/profile/ProfileEditModal';
 const ProfileScreen: React.FC<any> = ({ navigation }) => {
   const { theme } = useTheme();
   const dispatch = useDispatch<AppDispatch>();
-  const { user, analytics, loading, error, fetchAnalytics } = useProfile();
+  const { user, loading: profileLoading, error: profileError, fetchAnalytics } = useProfile();
+  const { 
+    analytics, 
+    achievements, 
+    badges, 
+    streaks,
+    loading: realTimeLoading, 
+    error: realTimeError,
+    refreshData 
+  } = useRealTimeData();
   const [editModalVisible, setEditModalVisible] = React.useState(false);
+  const [showAnalytics, setShowAnalytics] = React.useState(false);
 
   // Load analytics on mount
   useEffect(() => {
@@ -29,7 +42,7 @@ const ProfileScreen: React.FC<any> = ({ navigation }) => {
   }, [fetchAnalytics]);
 
   // Show loading state
-  if (loading) {
+  if (profileLoading || realTimeLoading) {
     return (
       <View style={[styles.container, { backgroundColor: theme.colors.background, justifyContent: 'center', alignItems: 'center' }]}>
         <ActivityIndicator size="large" color={theme.colors.primary} />
@@ -41,16 +54,19 @@ const ProfileScreen: React.FC<any> = ({ navigation }) => {
   }
 
   // Show error state
-  if (error) {
+  if (profileError || realTimeError) {
     return (
       <View style={[styles.container, { backgroundColor: theme.colors.background, justifyContent: 'center', alignItems: 'center' }]}>
         <MaterialIcons name="error" size={64} color={theme.colors.error} />
         <Text style={[styles.errorText, { color: theme.colors.error }]}>
-          {error}
+          {profileError || realTimeError}
         </Text>
         <TouchableOpacity
           style={[styles.retryButton, { backgroundColor: theme.colors.primary }]}
-          onPress={fetchAnalytics}
+          onPress={() => {
+            fetchAnalytics();
+            refreshData();
+          }}
         >
           <Text style={[styles.retryButtonText, { color: theme.colors.onPrimary }]}>
             Retry
@@ -110,8 +126,8 @@ const ProfileScreen: React.FC<any> = ({ navigation }) => {
     return (names[0].charAt(0) + names[names.length - 1].charAt(0)).toUpperCase();
   };
 
-  // Professional badges/achievements
-  const badges = [
+  // Use real-time badges data
+  const displayBadges = badges.length > 0 ? badges.slice(0, 4) : [
     { icon: 'trophy', label: 'Top Contributor', color: '#FFD700' },
     { icon: 'shield-checkmark', label: 'Verified Member', color: '#4CAF50' },
     { icon: 'heart', label: 'Community Hero', color: '#E91E63' },
@@ -145,7 +161,8 @@ const ProfileScreen: React.FC<any> = ({ navigation }) => {
     { icon: 'create-outline', label: 'Edit Profile', action: () => setEditModalVisible(true), color: theme.colors.primary },
     { icon: 'gift-outline', label: 'My Donations', action: () => navigation.navigate('MyDonations'), color: '#10b981' },
     { icon: 'handshake-outline', label: 'My Claims', action: () => navigation.navigate('MyClaims'), color: '#f59e0b' },
-    { icon: 'analytics-outline', label: 'Analytics', action: () => navigation.navigate('Analytics'), color: '#6366f1' },
+    { icon: 'analytics-outline', label: 'Analytics', action: () => setShowAnalytics(!showAnalytics), color: '#6366f1' },
+    { icon: 'trophy-outline', label: 'Achievements', action: () => navigation.navigate('Achievements'), color: '#FFD700' },
     { icon: 'settings-outline', label: 'Settings', action: () => navigation.navigate('Settings'), color: '#8b5cf6' },
   ];
 
@@ -295,6 +312,20 @@ const ProfileScreen: React.FC<any> = ({ navigation }) => {
         </View>
       </View>
 
+      {/* Analytics Dashboard */}
+      {showAnalytics && (
+        <View style={styles.card}>
+          <View style={styles.sectionHeader}>
+            <Ionicons name="analytics-outline" size={20} color={theme.colors.primary} />
+            <Text style={styles.sectionTitle}>Analytics Dashboard</Text>
+            <TouchableOpacity onPress={() => setShowAnalytics(false)}>
+              <Ionicons name="close" size={20} color={theme.colors.textSecondary} />
+            </TouchableOpacity>
+          </View>
+          <AnalyticsDashboard analytics={analytics} />
+        </View>
+      )}
+
       {/* Contact Information */}
       <View style={styles.card}>
         <View style={styles.sectionHeader}>
@@ -324,20 +355,24 @@ const ProfileScreen: React.FC<any> = ({ navigation }) => {
 
       {/* Achievements & Badges */}
       <View style={styles.card}>
-        <View style={styles.sectionHeader}>
-          <Ionicons name="trophy-outline" size={20} color={theme.colors.primary} />
-          <Text style={styles.sectionTitle}>Achievements</Text>
-        </View>
-        <View style={styles.badgesGrid}>
-          {badges.map((badge, index) => (
-            <View key={index} style={styles.badgeItem}>
-              <View style={[styles.badgeIcon, { backgroundColor: badge.color + '20' }]}>
-                <Ionicons name={badge.icon} size={20} color={badge.color} />
-              </View>
-              <Text style={styles.badgeLabel}>{badge.label}</Text>
-            </View>
-          ))}
-        </View>
+        <AchievementsBadges 
+          achievements={achievements}
+          badges={badges}
+          onAchievementPress={(achievement) => {
+            Alert.alert(
+              achievement.title,
+              achievement.description,
+              [{ text: 'OK' }]
+            );
+          }}
+          onBadgePress={(badge) => {
+            Alert.alert(
+              badge.title,
+              badge.description,
+              [{ text: 'OK' }]
+            );
+          }}
+        />
       </View>
 
       {/* Recent Activity */}
