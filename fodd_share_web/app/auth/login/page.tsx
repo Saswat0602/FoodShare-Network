@@ -1,46 +1,55 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Eye, EyeOff, Mail, Lock, ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useAuthWeb } from "@/hooks/useAuthWeb"
+import { useSelector } from "react-redux"
+import { RootState } from "@/redux/store"
 
 export default function LoginPage() {
   const router = useRouter()
+  const { user } = useSelector((state: RootState) => state.auth)
+  const { login, googleLogin, loading, error, clearError } = useAuthWeb()
   const [showPassword, setShowPassword] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   })
+
+  // Redirect if already logged in
+  useEffect(() => {
+    if (user) {
+      router.push("/dashboard")
+    }
+  }, [user, router])
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     })
+    if (error) clearError()
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setIsLoading(true)
     
-    // TODO: Implement login logic
-    console.log("Login attempt:", formData)
-    
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false)
+    const success = await login(formData)
+    if (success) {
       router.push("/dashboard")
-    }, 1000)
+    }
   }
 
-  const handleGoogleLogin = () => {
-    // TODO: Implement Google login
+  const handleGoogleLogin = async () => {
+    // For web, we'll need to implement Google OAuth
+    // This is a placeholder for now
     console.log("Google login clicked")
+    // You can integrate with Google OAuth here
   }
 
   return (
@@ -59,6 +68,12 @@ export default function LoginPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            {error && (
+              <div className="p-3 bg-error/10 border border-error/20 rounded-lg">
+                <p className="text-sm text-error">{error}</p>
+              </div>
+            )}
+
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <label htmlFor="email" className="text-sm font-medium text-text-primary">
@@ -75,6 +90,7 @@ export default function LoginPage() {
                     onChange={handleInputChange}
                     className="pl-10"
                     required
+                    disabled={loading}
                   />
                 </div>
               </div>
@@ -94,11 +110,13 @@ export default function LoginPage() {
                     onChange={handleInputChange}
                     className="pl-10 pr-10"
                     required
+                    disabled={loading}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-3 text-text-secondary hover:text-text-primary"
+                    disabled={loading}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -114,8 +132,8 @@ export default function LoginPage() {
                 </Link>
               </div>
 
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Signing in..." : "Sign in"}
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? "Signing in..." : "Sign in"}
               </Button>
             </form>
 
@@ -132,7 +150,7 @@ export default function LoginPage() {
               variant="outline"
               className="w-full"
               onClick={handleGoogleLogin}
-              disabled={isLoading}
+              disabled={loading}
             >
               <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
                 <path

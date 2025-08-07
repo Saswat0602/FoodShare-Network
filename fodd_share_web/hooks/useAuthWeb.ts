@@ -1,8 +1,5 @@
 import { useState, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
-import { Platform } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import DeviceInfo from 'react-native-device-info';
 import authService, {
   LoginCredentials,
   RegisterData,
@@ -11,11 +8,10 @@ import authService, {
   VerifyOTPData,
   GoogleLoginData,
 } from '../services/authService';
-import googleSignInService from '../services/googleSignInService';
 import { setUser, resetAuth } from '../redux/slices/authSlice';
 import { AppDispatch } from '../redux/store';
 
-export const useAuth = () => {
+export const useAuthWeb = () => {
   const dispatch = useDispatch<AppDispatch>();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,11 +22,12 @@ export const useAuth = () => {
     setError(null);
     try {
       const { user, accessToken, refreshToken } = await authService.login(credentials);
-      await AsyncStorage.multiSet([
-        ['accessToken', accessToken],
-        ['refreshToken', refreshToken],
-        ['user', JSON.stringify(user)],
-      ]);
+      
+      // Store tokens in localStorage for web
+      localStorage.setItem('accessToken', accessToken);
+      localStorage.setItem('refreshToken', refreshToken);
+      localStorage.setItem('user', JSON.stringify(user));
+      
       dispatch(setUser(user));
       return true;
     } catch (err: any) {
@@ -48,11 +45,12 @@ export const useAuth = () => {
     setError(null);
     try {
       const { user, accessToken, refreshToken } = await authService.register(userData);
-      await AsyncStorage.multiSet([
-        ['accessToken', accessToken],
-        ['refreshToken', refreshToken],
-        ['user', JSON.stringify(user)],
-      ]);
+      
+      // Store tokens in localStorage for web
+      localStorage.setItem('accessToken', accessToken);
+      localStorage.setItem('refreshToken', refreshToken);
+      localStorage.setItem('user', JSON.stringify(user));
+      
       dispatch(setUser(user));
       return true;
     } catch (err: any) {
@@ -71,20 +69,11 @@ export const useAuth = () => {
       await authService.logout();
     } catch (error) {
       console.error('Logout API error:', error);
-    }
-
-    try {
-      // Sign out from Google if signed in
-      const isGoogleSignedIn = await googleSignInService.isSignedIn();
-      if (isGoogleSignedIn) {
-        await googleSignInService.signOut();
-        console.log('✅ Signed out from Google');
-      }
-    } catch (error) {
-      console.error('Google sign out error:', error);
     } finally {
-      // Clear local storage and reset state
-      await AsyncStorage.multiRemove(['accessToken', 'refreshToken', 'user']);
+      // Clear localStorage and reset state
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('user');
       dispatch(resetAuth());
       console.log('✅ Logout completed');
     }
@@ -128,11 +117,12 @@ export const useAuth = () => {
     setError(null);
     try {
       const { user, accessToken, refreshToken } = await authService.verifyOTP({ email, otp });
-      await AsyncStorage.multiSet([
-        ['accessToken', accessToken],
-        ['refreshToken', refreshToken],
-        ['user', JSON.stringify(user)],
-      ]);
+      
+      // Store tokens in localStorage for web
+      localStorage.setItem('accessToken', accessToken);
+      localStorage.setItem('refreshToken', refreshToken);
+      localStorage.setItem('user', JSON.stringify(user));
+      
       dispatch(setUser(user));
       return true;
     } catch (err: any) {
@@ -145,37 +135,19 @@ export const useAuth = () => {
   }, [dispatch]);
 
   // Google Login
-  const googleLogin = useCallback(async (): Promise<boolean> => {
+  const googleLogin = useCallback(async (googleData: GoogleLoginData): Promise<boolean> => {
     setLoading(true);
     setError(null);
     try {
-      // First, get Google user info from Google Sign-In
-      const googleUser = await googleSignInService.signIn();
-      
-      // Prepare device info
-      const deviceInfo = {
-        deviceId: await DeviceInfo.getUniqueId(),
-        platform: Platform.OS,
-        version: DeviceInfo.getVersion(),
-      };
+      const { user, accessToken, refreshToken, isNewUser } = await authService.googleLogin(googleData);
 
-      // Send to backend
-      const { user, accessToken, refreshToken, isNewUser } = await authService.googleLogin({
-        idToken: googleUser.idToken,
-        accessToken: googleUser.accessToken,
-        deviceInfo,
-      });
-
-      // Store tokens and user data
-      await AsyncStorage.multiSet([
-        ['accessToken', accessToken],
-        ['refreshToken', refreshToken],
-        ['user', JSON.stringify(user)],
-      ]);
+      // Store tokens in localStorage for web
+      localStorage.setItem('accessToken', accessToken);
+      localStorage.setItem('refreshToken', refreshToken);
+      localStorage.setItem('user', JSON.stringify(user));
 
       dispatch(setUser(user));
       
-      // Log success with user status
       console.log('✅ Google login successful:', {
         email: user.email,
         isNewUser: isNewUser || false,
@@ -184,14 +156,6 @@ export const useAuth = () => {
       return true;
     } catch (err: any) {
       console.error('❌ Google login error:', err);
-      
-      // Try to sign out from Google on failure
-      try {
-        await googleSignInService.signOut();
-      } catch (signOutError) {
-        console.error('Error signing out from Google after failed login:', signOutError);
-      }
-
       const errorMessage = err.response?.data?.message || err.message || 'Google login failed.';
       setError(errorMessage);
       return false;
@@ -203,12 +167,11 @@ export const useAuth = () => {
   // Check if user is authenticated
   const checkAuthStatus = useCallback(async (): Promise<boolean> => {
     try {
-      const [accessToken, userString] = await AsyncStorage.multiGet([
-        'accessToken',
-        'user',
-      ]);
-      if (accessToken[1] && userString[1]) {
-        const user = JSON.parse(userString[1]);
+      const accessToken = localStorage.getItem('accessToken');
+      const userString = localStorage.getItem('user');
+      
+      if (accessToken && userString) {
+        const user = JSON.parse(userString);
         dispatch(setUser(user));
         return true;
       }
