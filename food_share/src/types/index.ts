@@ -9,4 +9,5 @@ export * from './api';
 export * from './realTime';
 export * from './gamification';
 export * from './claims';
-export * from './ratings'; 
+export * from './ratings';
+export * from './search'; 

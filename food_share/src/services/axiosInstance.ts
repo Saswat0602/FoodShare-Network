@@ -150,6 +150,12 @@ export const API_ENDPOINTS = {
   SEARCH: {
     DONATIONS: '/search/donations',
     USERS: '/search/users',
+    CLAIMS: '/search/claims',
+    SUGGESTIONS: '/search/suggestions',
+    POPULAR: '/search/popular',
+    SAVE: '/search/save',
+    SAVED: '/search/saved',
+    ANALYTICS: '/search/analytics',
   },
 };
 

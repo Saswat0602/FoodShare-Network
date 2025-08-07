@@ -27,6 +27,7 @@ export type MainTabParamList = {
   Claims: undefined;
   Pickups: undefined;
   Ratings: undefined;
+  Search: undefined;
   Schedule: undefined;
   Profile: undefined;
 };
@@ -76,6 +77,12 @@ export type RatingsStackParamList = {
   CreateRating: { toUserId?: string; donationId?: string; claimId?: string; type?: string };
   RatingDetails: { ratingId: string };
   FlagRating: { ratingId: string };
+};
+
+export type SearchStackParamList = {
+  Search: undefined;
+  SearchFilters: undefined;
+  SearchResults: { results: any };
 };
 
 export type ModalStackParamList = {

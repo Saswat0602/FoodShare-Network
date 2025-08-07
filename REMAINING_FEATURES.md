@@ -267,7 +267,7 @@
 | Claims Management | High | Medium | ✅ Completed |
 | Pickup Management | High | High | ✅ Completed |
 | Ratings System | Medium | Medium | ✅ Completed |
-| Search & Discovery | Medium | Medium | 🟡 High |
+| Search & Discovery | Medium | Medium | ✅ Completed |
 | Social Features | Medium | High | 🟢 Medium |
 | Maps & Location | High | High | 🟢 Medium |
 | AI Features | High | Very High | 🔵 Low |
