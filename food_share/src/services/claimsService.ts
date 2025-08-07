@@ -14,14 +14,11 @@ class ClaimsService {
     try {
       const params = new URLSearchParams();
       if (filters?.status) params.append('status', filters.status);
-      if (filters?.type) params.append('type', filters.type);
-      if (filters?.startDate) params.append('startDate', filters.startDate);
-      if (filters?.endDate) params.append('endDate', filters.endDate);
       if (filters?.page) params.append('page', filters.page.toString());
       if (filters?.limit) params.append('limit', filters.limit.toString());
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.CLAIMS}?${params}`);
-      return response.data;
+      const response = await axiosInstance.get(`${API_ENDPOINTS.CLAIMS.LIST}?${params}`);
+      return response.data.claims || response.data;
     } catch (error) {
       console.error('Error fetching user claims:', error);
       throw error;
@@ -97,7 +94,7 @@ class ClaimsService {
   // Get claim statistics
   async getClaimStats(): Promise<ClaimStats> {
     try {
-      const response = await axiosInstance.get(`${API_ENDPOINTS.CLAIMS}/stats`);
+      const response = await axiosInstance.get(`${API_ENDPOINTS.CLAIMS.STATS}`);
       return response.data;
     } catch (error) {
       console.error('Error fetching claim stats:', error);
@@ -108,7 +105,7 @@ class ClaimsService {
   // Get claim actions/history
   async getClaimActions(id: string): Promise<ClaimAction[]> {
     try {
-      const response = await axiosInstance.get(`${API_ENDPOINTS.CLAIMS}/${id}/actions`);
+      const response = await axiosInstance.get(`${API_ENDPOINTS.CLAIMS.TIMELINE(id)}`);
       return response.data;
     } catch (error) {
       console.error('Error fetching claim actions:', error);
@@ -122,12 +119,11 @@ class ClaimsService {
       const params = new URLSearchParams();
       params.append('query', query);
       if (filters?.status) params.append('status', filters.status);
-      if (filters?.type) params.append('type', filters.type);
       if (filters?.page) params.append('page', filters.page.toString());
       if (filters?.limit) params.append('limit', filters.limit.toString());
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.CLAIMS}/search?${params}`);
-      return response.data;
+      const response = await axiosInstance.get(`${API_ENDPOINTS.CLAIMS.LIST}?${params}`);
+      return response.data.claims || response.data;
     } catch (error) {
       console.error('Error searching claims:', error);
       throw error;

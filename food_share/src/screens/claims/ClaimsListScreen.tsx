@@ -31,17 +31,21 @@ const ClaimsListScreen: React.FC = () => {
 
   const getStatusColor = (status: ClaimStatus) => {
     switch (status) {
-      case 'pending':
+      case 'PENDING':
         return '#FF9800';
-      case 'confirmed':
+      case 'CONFIRMED':
         return '#2196F3';
-      case 'in_progress':
+      case 'SCHEDULED':
         return '#9C27B0';
-      case 'completed':
+      case 'IN_TRANSIT':
+        return '#FF5722';
+      case 'DELIVERED':
         return '#4CAF50';
-      case 'cancelled':
+      case 'COMPLETED':
+        return '#4CAF50';
+      case 'CANCELLED':
         return '#F44336';
-      case 'expired':
+      case 'EXPIRED':
         return '#757575';
       default:
         return theme.colors.textSecondary;
@@ -50,17 +54,21 @@ const ClaimsListScreen: React.FC = () => {
 
   const getStatusIcon = (status: ClaimStatus) => {
     switch (status) {
-      case 'pending':
+      case 'PENDING':
         return 'clock-outline';
-      case 'confirmed':
+      case 'CONFIRMED':
         return 'check-circle-outline';
-      case 'in_progress':
-        return 'progress-clock';
-      case 'completed':
+      case 'SCHEDULED':
+        return 'calendar-clock';
+      case 'IN_TRANSIT':
+        return 'truck-delivery';
+      case 'DELIVERED':
+        return 'package-variant-check';
+      case 'COMPLETED':
         return 'check-circle';
-      case 'cancelled':
+      case 'CANCELLED':
         return 'close-circle';
-      case 'expired':
+      case 'EXPIRED':
         return 'alert-circle';
       default:
         return 'help-circle';
@@ -87,7 +95,7 @@ const ClaimsListScreen: React.FC = () => {
             {item.donation.title}
           </Text>
           <Text style={[styles.claimSubtitle, { color: theme.colors.textSecondary }]}>
-            {item.quantity} {item.unit}
+            {item.confirmedQuantity || item.requestedQuantity} {item.donation.unit}
           </Text>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '20' }]}>
@@ -106,7 +114,7 @@ const ClaimsListScreen: React.FC = () => {
         <View style={styles.detailRow}>
           <Icon name="map-marker" size={16} color={theme.colors.textSecondary} />
           <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
-            {item.pickupAddress}
+            {item.donation.pickupAddress.street}, {item.donation.pickupAddress.city}
           </Text>
         </View>
         
@@ -117,11 +125,11 @@ const ClaimsListScreen: React.FC = () => {
           </Text>
         </View>
 
-        {item.pickupTime && (
+        {item.scheduledPickupTime && (
           <View style={styles.detailRow}>
             <Icon name="clock" size={16} color={theme.colors.textSecondary} />
             <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
-              Pickup: {formatDate(item.pickupTime)}
+              Pickup: {formatDate(item.scheduledPickupTime)}
             </Text>
           </View>
         )}

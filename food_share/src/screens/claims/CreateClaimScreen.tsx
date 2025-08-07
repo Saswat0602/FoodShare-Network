@@ -27,13 +27,12 @@ const CreateClaimScreen: React.FC = () => {
   
   const [donation, setDonation] = useState<Donation | null>(null);
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState<Omit<CreateClaimDto, 'quantity'> & { quantity: string }>({
+  const [formData, setFormData] = useState<CreateClaimDto>({
     donationId: donationId,
-    quantity: '',
-    unit: '',
-    pickupAddress: '',
-    pickupInstructions: '',
-    pickupTime: '',
+    requestedQuantity: undefined,
+    preferredPickupTime: '',
+    requirements: '',
+    notes: '',
   });
 
   useEffect(() => {
@@ -76,8 +75,7 @@ const CreateClaimScreen: React.FC = () => {
       // Pre-fill form with donation data
       setFormData(prev => ({
         ...prev,
-        unit: mockDonation.unit,
-        pickupAddress: `${mockDonation.pickupAddress.street}, ${mockDonation.pickupAddress.city}, ${mockDonation.pickupAddress.state} ${mockDonation.pickupAddress.zipCode}`,
+        requestedQuantity: mockDonation.quantity,
       }));
     } catch (error) {
       console.error('Error loading donation details:', error);
@@ -86,28 +84,12 @@ const CreateClaimScreen: React.FC = () => {
   };
 
   const validateForm = (): boolean => {
-    if (!formData.quantity.trim()) {
-      Alert.alert('Error', 'Please enter the quantity');
-      return false;
-    }
-    
-    if (!formData.unit.trim()) {
-      Alert.alert('Error', 'Please enter the unit');
-      return false;
-    }
-    
-    if (!formData.pickupAddress.trim()) {
-      Alert.alert('Error', 'Please enter the pickup address');
-      return false;
-    }
-    
-    const quantity = parseFloat(formData.quantity);
-    if (isNaN(quantity) || quantity <= 0) {
+    if (!formData.requestedQuantity || formData.requestedQuantity <= 0) {
       Alert.alert('Error', 'Please enter a valid quantity');
       return false;
     }
     
-    if (donation && quantity > donation.quantity) {
+    if (donation && formData.requestedQuantity > donation.quantity) {
       Alert.alert('Error', `Quantity cannot exceed available amount (${donation.quantity} ${donation.unit})`);
       return false;
     }
@@ -120,10 +102,7 @@ const CreateClaimScreen: React.FC = () => {
 
     setLoading(true);
     try {
-      const newClaim = await createClaim({
-        ...formData,
-        quantity: parseFloat(formData.quantity),
-      });
+      const newClaim = await createClaim(formData);
       
       if (newClaim) {
         Alert.alert(
@@ -210,40 +189,19 @@ const CreateClaimScreen: React.FC = () => {
             Claim Information
           </Text>
 
-          <View style={styles.formRow}>
-            <View style={styles.quantityContainer}>
-              <FormInput
-                placeholder="Quantity"
-                value={formData.quantity}
-                onChangeText={(text) => setFormData({ ...formData, quantity: text })}
-                icon="scale"
-                iconColor={theme.colors.primary}
-                keyboardType="numeric"
-              />
-            </View>
-            <View style={styles.unitContainer}>
-              <FormInput
-                placeholder="Unit"
-                value={formData.unit}
-                onChangeText={(text) => setFormData({ ...formData, unit: text })}
-                icon="tag"
-                iconColor={theme.colors.primary}
-              />
-            </View>
-          </View>
-
           <FormInput
-            placeholder="Pickup Address"
-            value={formData.pickupAddress}
-            onChangeText={(text) => setFormData({ ...formData, pickupAddress: text })}
-            icon="map-marker"
+            placeholder="Quantity"
+            value={formData.requestedQuantity?.toString() || ''}
+            onChangeText={(text) => setFormData({ ...formData, requestedQuantity: parseFloat(text) || undefined })}
+            icon="scale"
             iconColor={theme.colors.primary}
+            keyboardType="numeric"
           />
 
           <FormInput
-            placeholder="Pickup Instructions (Optional)"
-            value={formData.pickupInstructions || ''}
-            onChangeText={(text) => setFormData({ ...formData, pickupInstructions: text })}
+            placeholder="Requirements (Optional)"
+            value={formData.requirements || ''}
+            onChangeText={(text) => setFormData({ ...formData, requirements: text })}
             icon="information"
             iconColor={theme.colors.primary}
             multiline
@@ -252,10 +210,20 @@ const CreateClaimScreen: React.FC = () => {
 
           <FormInput
             placeholder="Preferred Pickup Time (Optional)"
-            value={formData.pickupTime || ''}
-            onChangeText={(text) => setFormData({ ...formData, pickupTime: text })}
+            value={formData.preferredPickupTime || ''}
+            onChangeText={(text) => setFormData({ ...formData, preferredPickupTime: text })}
             icon="clock"
             iconColor={theme.colors.primary}
+          />
+
+          <FormInput
+            placeholder="Additional Notes (Optional)"
+            value={formData.notes || ''}
+            onChangeText={(text) => setFormData({ ...formData, notes: text })}
+            icon="note-text"
+            iconColor={theme.colors.primary}
+            multiline
+            numberOfLines={2}
           />
         </View>
 

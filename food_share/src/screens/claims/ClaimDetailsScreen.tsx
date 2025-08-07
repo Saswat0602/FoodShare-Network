@@ -43,41 +43,39 @@ const ClaimDetailsScreen: React.FC = () => {
       setLoading(true);
       // In a real app, you'd fetch the claim details here
       // For now, we'll use mock data
-      const mockClaim: Claim = {
-        id: claimId,
-        donationId: '1',
-        donation: {
-          id: '1',
-          title: 'Fresh Vegetables',
-          description: 'Fresh organic vegetables from local garden',
-          category: 'vegetables',
-          quantity: 10,
-          unit: 'lbs',
-          expiryDate: '2024-01-15',
-          allergens: [],
-          photos: [],
-          pickupAddress: { street: '123 Main St', city: 'Springfield', state: 'IL', zipCode: '62701', country: 'USA', latitude: 39.7817, longitude: -89.6501 },
-          availableTimeSlots: [],
-          status: 'available',
-          createdAt: '2024-01-10',
-          updatedAt: '2024-01-10',
-          donorId: '1',
-          donor: {} as any,
-        },
-        claimantId: '2',
-        claimant: {} as any,
-        donorId: '1',
-        donor: {} as any,
-        status: 'pending',
-        type: 'donation',
-        quantity: 5,
-        unit: 'lbs',
-        pickupAddress: '123 Main St, Springfield, IL 62701',
-        pickupInstructions: 'Ring doorbell and leave on porch',
-        pickupTime: '2024-01-12T14:00:00Z',
-        createdAt: '2024-01-10T10:00:00Z',
-        updatedAt: '2024-01-10T10:00:00Z',
-      };
+             const mockClaim: Claim = {
+         id: claimId,
+         donationId: '1',
+         donation: {
+           id: '1',
+           title: 'Fresh Vegetables',
+           description: 'Fresh organic vegetables from local garden',
+           category: 'vegetables',
+           quantity: 10,
+           unit: 'lbs',
+           expiryDate: '2024-01-15',
+           allergens: [],
+           photos: [],
+           pickupAddress: { street: '123 Main St', city: 'Springfield', state: 'IL', zipCode: '62701', country: 'USA', latitude: 39.7817, longitude: -89.6501 },
+           availableTimeSlots: [],
+           status: 'available',
+           createdAt: '2024-01-10',
+           updatedAt: '2024-01-10',
+           donorId: '1',
+           donor: {} as any,
+         },
+         claimantId: '2',
+         claimant: {} as any,
+         status: 'PENDING',
+         requestedQuantity: 5,
+         confirmedQuantity: 5,
+         preferredPickupTime: '2024-01-12T14:00:00Z',
+         scheduledPickupTime: '2024-01-12T14:00:00Z',
+         requirements: 'Ring doorbell and leave on porch',
+         notes: 'Please call when arriving',
+         createdAt: '2024-01-10T10:00:00Z',
+         updatedAt: '2024-01-10T10:00:00Z',
+       };
       
       setClaim(mockClaim);
       
@@ -93,17 +91,21 @@ const ClaimDetailsScreen: React.FC = () => {
 
   const getStatusColor = (status: ClaimStatus) => {
     switch (status) {
-      case 'pending':
+      case 'PENDING':
         return '#FF9800';
-      case 'confirmed':
+      case 'CONFIRMED':
         return '#2196F3';
-      case 'in_progress':
+      case 'SCHEDULED':
         return '#9C27B0';
-      case 'completed':
+      case 'IN_TRANSIT':
+        return '#FF5722';
+      case 'DELIVERED':
         return '#4CAF50';
-      case 'cancelled':
+      case 'COMPLETED':
+        return '#4CAF50';
+      case 'CANCELLED':
         return '#F44336';
-      case 'expired':
+      case 'EXPIRED':
         return '#757575';
       default:
         return theme.colors.textSecondary;
@@ -112,17 +114,21 @@ const ClaimDetailsScreen: React.FC = () => {
 
   const getStatusIcon = (status: ClaimStatus) => {
     switch (status) {
-      case 'pending':
+      case 'PENDING':
         return 'clock-outline';
-      case 'confirmed':
+      case 'CONFIRMED':
         return 'check-circle-outline';
-      case 'in_progress':
-        return 'progress-clock';
-      case 'completed':
+      case 'SCHEDULED':
+        return 'calendar-clock';
+      case 'IN_TRANSIT':
+        return 'truck-delivery';
+      case 'DELIVERED':
+        return 'package-variant-check';
+      case 'COMPLETED':
         return 'check-circle';
-      case 'cancelled':
+      case 'CANCELLED':
         return 'close-circle';
-      case 'expired':
+      case 'EXPIRED':
         return 'alert-circle';
       default:
         return 'help-circle';
@@ -146,9 +152,9 @@ const ClaimDetailsScreen: React.FC = () => {
     setActionLoading(true);
     try {
       const updatedClaim = await confirmClaim(claim.id, {
-        status: 'confirmed',
-        pickupInstructions: claim.pickupInstructions,
-        pickupTime: claim.pickupTime,
+        confirmedQuantity: claim.confirmedQuantity || claim.requestedQuantity,
+        scheduledPickupTime: claim.scheduledPickupTime,
+        notes: claim.notes,
       });
       
       if (updatedClaim) {
@@ -204,7 +210,7 @@ const ClaimDetailsScreen: React.FC = () => {
     if (!claim) return null;
 
     switch (claim.status) {
-      case 'pending':
+      case 'PENDING':
         return (
           <View style={styles.actionButtons}>
             <ActionButton
@@ -223,7 +229,7 @@ const ClaimDetailsScreen: React.FC = () => {
           </View>
         );
       
-      case 'confirmed':
+      case 'CONFIRMED':
         return (
           <View style={styles.actionButtons}>
             <ActionButton
@@ -241,7 +247,7 @@ const ClaimDetailsScreen: React.FC = () => {
           </View>
         );
       
-      case 'in_progress':
+      case 'SCHEDULED':
         return (
           <View style={styles.actionButtons}>
             <ActionButton
@@ -335,7 +341,7 @@ const ClaimDetailsScreen: React.FC = () => {
             <View style={styles.infoRow}>
               <Icon name="scale" size={16} color={theme.colors.textSecondary} />
               <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-                {claim.quantity} {claim.unit}
+                {claim.confirmedQuantity || claim.requestedQuantity} {claim.donation.unit}
               </Text>
             </View>
             <View style={styles.infoRow}>
@@ -356,22 +362,22 @@ const ClaimDetailsScreen: React.FC = () => {
             <View style={styles.infoRow}>
               <Icon name="map-marker" size={16} color={theme.colors.textSecondary} />
               <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-                {claim.pickupAddress}
+                {claim.donation.pickupAddress.street}, {claim.donation.pickupAddress.city}
               </Text>
             </View>
-            {claim.pickupTime && (
+            {claim.scheduledPickupTime && (
               <View style={styles.infoRow}>
                 <Icon name="clock" size={16} color={theme.colors.textSecondary} />
                 <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-                  {formatDate(claim.pickupTime)}
+                  {formatDate(claim.scheduledPickupTime)}
                 </Text>
               </View>
             )}
-            {claim.pickupInstructions && (
+            {claim.requirements && (
               <View style={styles.infoRow}>
                 <Icon name="information" size={16} color={theme.colors.textSecondary} />
                 <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-                  {claim.pickupInstructions}
+                  {claim.requirements}
                 </Text>
               </View>
             )}
@@ -388,21 +394,19 @@ const ClaimDetailsScreen: React.FC = () => {
               Action History
             </Text>
             {actions.map((action, index) => (
-              <View key={action.id} style={styles.actionItem}>
+              <View key={index} style={styles.actionItem}>
                 <View style={styles.actionHeader}>
                   <Icon name="history" size={16} color={theme.colors.textSecondary} />
                   <Text style={[styles.actionType, { color: theme.colors.textPrimary }]}>
-                    {action.type.toUpperCase()}
+                    {action.event}
                   </Text>
                   <Text style={[styles.actionTime, { color: theme.colors.textSecondary }]}>
-                    {formatDate(action.timestamp)}
+                    {formatDate(action.timestamp.toISOString())}
                   </Text>
                 </View>
-                {action.notes && (
-                  <Text style={[styles.actionNotes, { color: theme.colors.textSecondary }]}>
-                    {action.notes}
-                  </Text>
-                )}
+                <Text style={[styles.actionNotes, { color: theme.colors.textSecondary }]}>
+                  {action.description}
+                </Text>
               </View>
             ))}
           </View>
