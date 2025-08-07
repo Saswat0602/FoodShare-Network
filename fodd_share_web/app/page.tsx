@@ -1,103 +1,127 @@
-import Image from "next/image";
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Navigation } from "@/components/layout/navigation"
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="min-h-screen bg-background">
+      <Navigation />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
+      {/* Main Content */}
+      <main className="container mx-auto px-4 py-8">
+        {/* Hero Section */}
+        <section className="text-center mb-12">
+          <h2 className="text-4xl font-bold text-text-primary mb-4">
+            Welcome to FoodShare Network
+          </h2>
+          <p className="text-xl text-text-secondary mb-8 max-w-2xl mx-auto">
+            Connect with your community to share surplus food, reduce waste, and build meaningful relationships.
+          </p>
+          <div className="flex gap-4 justify-center">
+            <Button size="lg">Get Started</Button>
+            <Button variant="outline" size="lg">Learn More</Button>
+          </div>
+        </section>
+
+        {/* Features Grid */}
+        <section className="grid md:grid-cols-3 gap-6 mb-12">
+          <Card className="card-hover">
+            <CardHeader>
+              <CardTitle>Share Surplus Food</CardTitle>
+              <CardDescription>
+                Easily list and share your surplus food items with the community.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-text-secondary">
+                Reduce food waste by connecting with people who can use your surplus items.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="card-hover">
+            <CardHeader>
+              <CardTitle>Find Food Near You</CardTitle>
+              <CardDescription>
+                Discover available food items in your local area.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-text-secondary">
+                Browse through listings and find food items that match your needs.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="card-hover">
+            <CardHeader>
+              <CardTitle>Build Community</CardTitle>
+              <CardDescription>
+                Connect with neighbors and build lasting relationships.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-text-secondary">
+                Join a community of people committed to reducing waste and helping others.
+              </p>
+            </CardContent>
+          </Card>
+        </section>
+
+        {/* Quick Actions */}
+        <section className="bg-surface rounded-lg p-6 mb-8">
+          <h3 className="text-2xl font-semibold text-text-primary mb-4">Quick Actions</h3>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="space-y-4">
+              <Input placeholder="Search for food items..." />
+              <Button className="w-full">Search</Button>
+            </div>
+            <div className="space-y-4">
+              <Input placeholder="Enter your location..." />
+              <Button className="w-full">Find Nearby</Button>
+            </div>
+          </div>
+        </section>
+
+        {/* Stats */}
+        <section className="grid md:grid-cols-4 gap-4 mb-8">
+          <Card>
+            <CardContent className="text-center py-6">
+              <div className="text-3xl font-bold text-primary mb-2">1,234</div>
+              <div className="text-text-secondary">Active Users</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="text-center py-6">
+              <div className="text-3xl font-bold text-success mb-2">5,678</div>
+              <div className="text-text-secondary">Items Shared</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="text-center py-6">
+              <div className="text-3xl font-bold text-info mb-2">890</div>
+              <div className="text-text-secondary">Communities</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="text-center py-6">
+              <div className="text-3xl font-bold text-warning mb-2">12.5k</div>
+              <div className="text-text-secondary">Lbs Saved</div>
+            </CardContent>
+          </Card>
+        </section>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+      {/* Footer */}
+      <footer className="border-t border-border bg-surface">
+        <div className="container mx-auto px-4 py-8">
+          <div className="text-center text-text-secondary">
+            <p>&copy; 2024 FoodShare Network. All rights reserved.</p>
+            <p className="mt-2">Building a more sustainable and connected world, one meal at a time.</p>
+          </div>
+        </div>
       </footer>
     </div>
-  );
+  )
 }
