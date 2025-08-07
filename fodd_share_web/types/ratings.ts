@@ -1,0 +1,92 @@
+// Rating Types
+import { User, Donation, Claim } from './index';
+
+export type RatingType = 
+  | 'DONATION_QUALITY'
+  | 'PICKUP_SERVICE'
+  | 'OVERALL_EXPERIENCE'
+  | 'VOLUNTEER_PERFORMANCE';
+
+export interface Rating {
+  id: string;
+  fromUserId: string;
+  fromUser: User;
+  toUserId: string;
+  toUser: User;
+  donationId?: string;
+  donation?: Donation;
+  claimId?: string;
+  claim?: Claim;
+  type: RatingType;
+  score: number; // 1-5 scale
+  review?: string;
+  criteria?: Record<string, number>; // { punctuality: 5, quality: 4, communication: 5 }
+  isPublic: boolean;
+  isFlagged: boolean;
+  moderatedBy?: string;
+  moderatedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateRatingDto {
+  toUserId: string;
+  donationId?: string;
+  claimId?: string;
+  type: RatingType;
+  score: number;
+  review?: string;
+  criteria?: Record<string, number>;
+}
+
+export interface UpdateRatingDto {
+  score?: number;
+  review?: string;
+  criteria?: Record<string, number>;
+}
+
+export interface RatingFilters {
+  page?: number;
+  limit?: number;
+  type?: RatingType;
+  received?: boolean; // true for received ratings, false for given ratings
+}
+
+export interface RatingStats {
+  totalRatings: number;
+  averageRating: number;
+  byType: Record<string, { count: number; average: number }>;
+  distribution: Record<number, number>; // score -> count
+}
+
+export interface RatingResponse {
+  ratings: Rating[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface TopRatedUser {
+  id: string;
+  email: string;
+  profile: {
+    firstName: string;
+    lastName: string;
+    displayName?: string;
+    avatar?: string;
+    averageRating: number;
+    totalRatings: number;
+  };
+}
+
+export interface RatingCriteria {
+  punctuality?: number;
+  quality?: number;
+  communication?: number;
+  professionalism?: number;
+  helpfulness?: number;
+  [key: string]: number | undefined;
+} 
