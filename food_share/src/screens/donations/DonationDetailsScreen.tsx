@@ -1,37 +1,103 @@
-import React from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, ScrollView, ActivityIndicator, Alert } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useDonations } from '../../hooks/useDonations';
 import DonationItem from '../../components/donations/DonationItem';
 import Header from '../../components/common/Header';
-import { Donation } from '../../types';
+import ActionButton from '../../components/common/ActionButton';
+import { Donation } from '../../types/donations';
 
 const DonationDetailsScreen: React.FC<any> = ({ route, navigation }) => {
   const { theme } = useTheme();
   const { getDonationById } = useDonations();
   const donationId = route.params?.donationId;
-  const donation: Donation | undefined = getDonationById(donationId);
+  const [donation, setDonation] = useState<Donation | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  if (!donation) {
-    return (
-      <View style={{ backgroundColor: theme.colors.background, justifyContent: 'center', alignItems: 'center', flex: 1 }}>  
-        <Header 
-          title="Donation Details"
-          showBackButton
-          onBackPress={() => navigation.goBack()}
-        />
-        <Text style={{ color: theme.colors.error }}>Donation not found.</Text>
-      </View>
+  useEffect(() => {
+    const fetchDonation = async () => {
+      if (!donationId) {
+        setError('No donation ID provided');
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        const fetchedDonation = await getDonationById(donationId);
+        if (fetchedDonation) {
+          setDonation(fetchedDonation);
+        } else {
+          setError('Donation not found');
+        }
+      } catch (err: any) {
+        setError(err.message || 'Failed to load donation');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDonation();
+  }, [donationId, getDonationById]);
+
+  const handleClaimDonation = () => {
+    Alert.alert(
+      'Claim Donation',
+      'Are you sure you want to claim this donation?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { 
+          text: 'Claim', 
+          onPress: () => {
+            // Navigate to claim creation screen
+            navigation.navigate('CreateClaim', { donationId });
+          }
+        }
+      ]
     );
-  }
+  };
 
-  return (
-    <View style={{ backgroundColor: theme.colors.background, flex: 1 }}>  
-      <Header 
-        title="Donation Details"
-        showBackButton
-        onBackPress={() => navigation.goBack()}
-      />
+  const renderContent = () => {
+    if (loading) {
+      return (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color={theme.colors.primary} />
+          <Text style={{ color: theme.colors.textSecondary, marginTop: 16 }}>
+            Loading donation...
+          </Text>
+        </View>
+      );
+    }
+
+    if (error || !donation) {
+      return (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ color: theme.colors.error, textAlign: 'center', marginBottom: 16 }}>
+            {error || 'Donation not found'}
+          </Text>
+          <ActionButton
+            title="Try Again"
+            onPress={() => {
+              setError(null);
+              setLoading(true);
+              // Refetch the donation
+              getDonationById(donationId).then(fetchedDonation => {
+                setDonation(fetchedDonation);
+                setLoading(false);
+              }).catch(err => {
+                setError(err.message || 'Failed to load donation');
+                setLoading(false);
+              });
+            }}
+            variant="secondary"
+            size="medium"
+          />
+        </View>
+      );
+    }
+
+    return (
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
         <DonationItem
           donation={{
@@ -42,15 +108,40 @@ const DonationDetailsScreen: React.FC<any> = ({ route, navigation }) => {
             quantity: donation.quantity,
             unit: donation.unit,
             expiryDate: donation.expiryDate,
-            photos: donation.photos,
+            photos: donation.photos || [],
             category: donation.category,
-            donor: donation.donor.fullName,
-            location: `${donation.pickupAddress.street}, ${donation.pickupAddress.city}`,
+            donor: donation.donor?.fullName || 'Unknown',
+            location: donation.pickupAddress ? 
+              `${donation.pickupAddress.street}, ${donation.pickupAddress.city}` : 
+              'Location not specified',
           }}
           variant="detailed"
           showActions={true}
         />
+        
+        {donation.status === 'available' && (
+          <View style={{ marginTop: 20 }}>
+            <ActionButton
+              title="Claim This Donation"
+              onPress={handleClaimDonation}
+              icon="hand-heart"
+              variant="primary"
+              size="large"
+            />
+          </View>
+        )}
       </ScrollView>
+    );
+  };
+
+  return (
+    <View style={{ backgroundColor: theme.colors.background, flex: 1 }}>  
+      <Header 
+        title="Donation Details"
+        showBackButton
+        onBackPress={() => navigation.goBack()}
+      />
+      {renderContent()}
     </View>
   );
 };

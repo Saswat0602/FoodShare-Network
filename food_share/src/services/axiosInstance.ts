@@ -105,6 +105,21 @@ export const API_ENDPOINTS = {
     CLAIM: (id: string) => `/donations/${id}/claim`,
     MY_DONATIONS: '/donations/my-donations',
     NEARBY: '/donations/nearby',
+    SMART_MATCHES: '/donations/smart-matches',
+    TRENDS: '/donations/trends',
+    UPLOAD_IMAGES: (id: string) => `/donations/${id}/images`,
+  },
+  // Claims
+  CLAIMS: {
+    LIST: '/claims',
+    CREATE: '/claims',
+    DETAILS: (id: string) => `/claims/${id}`,
+    CONFIRM: (id: string) => `/claims/${id}/confirm`,
+    CANCEL: (id: string) => `/claims/${id}/cancel`,
+    COMPLETE: (id: string) => `/claims/${id}/complete`,
+    TIMELINE: (id: string) => `/claims/${id}/timeline`,
+    STATS: '/claims/stats',
+    TRENDS: '/claims/trends',
   },
   // Pickups
   PICKUPS: {
