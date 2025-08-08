@@ -3,11 +3,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../redux/store';
 import { AppDispatch } from '../redux/store';
 import donationsService from '../services/donationsService';
-import { setDonations, addDonation, updateDonation, removeDonation } from '../redux/slices/donationsSlice';
+import { addDonation, updateDonationInState, removeDonation } from '../redux/slices/donationsSlice';
 
 export const useDonationsWeb = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { donations, loading: storeLoading } = useSelector((state: RootState) => state.donations);
+  const { donations, isLoading: storeLoading } = useSelector((state: RootState) => state.donations);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -17,7 +17,7 @@ export const useDonationsWeb = () => {
     setError(null);
     try {
       const response = await donationsService.getDonations(filters);
-      dispatch(setDonations(response));
+      // Redux store will be updated by the async thunk
       return response;
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Failed to fetch donations.';
@@ -34,7 +34,7 @@ export const useDonationsWeb = () => {
     setError(null);
     try {
       const response = await donationsService.createDonation(donationData);
-      dispatch(addDonation(response));
+      dispatch(addDonation(response.donation));
       return response;
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Failed to create donation.';
@@ -67,7 +67,7 @@ export const useDonationsWeb = () => {
     setError(null);
     try {
       const response = await donationsService.updateDonation(id, updateData);
-      dispatch(updateDonation({ id, updates: response }));
+      dispatch(updateDonationInState({ ...response.donation, id }));
       return response;
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Failed to update donation.';
@@ -112,11 +112,15 @@ export const useDonationsWeb = () => {
   }, []);
 
   // Get user's donations
-  const getUserDonations = useCallback(async (userId: string) => {
+  const getUserDonations = useCallback(async (filters: {
+    page?: number;
+    limit?: number;
+    status?: string;
+  } = {}) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await donationsService.getUserDonations(userId);
+      const response = await donationsService.getMyDonations(filters);
       return response;
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Failed to fetch user donations.';
@@ -128,11 +132,11 @@ export const useDonationsWeb = () => {
   }, []);
 
   // Upload donation images
-  const uploadDonationImages = useCallback(async (donationId: string, images: File[]) => {
+  const uploadDonationImages = useCallback(async (donationId: string, images: string[]) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await donationsService.uploadImages(donationId, images);
+      const response = await donationsService.uploadDonationImages(donationId, images);
       return response;
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Failed to upload images.';

@@ -1,6 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { UIState } from '../../types';
-import { ThemeMode } from '../../styles/theme';
 
 // Initial state
 const initialState: UIState = {
@@ -22,7 +21,7 @@ const uiSlice = createSlice({
   name: 'ui',
   initialState,
   reducers: {
-    setTheme: (state, action: PayloadAction<ThemeMode>) => {
+    setTheme: (state, action: PayloadAction<'light' | 'dark'>) => {
       state.theme = action.payload;
     },
     setLoading: (state, action: PayloadAction<boolean>) => {

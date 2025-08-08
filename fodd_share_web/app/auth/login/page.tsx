@@ -10,11 +10,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useAuthWeb } from "@/hooks/useAuthWeb"
 import { useSelector } from "react-redux"
 import { RootState } from "@/redux/store"
+import { useToast } from "@/hooks/useToast"
 
 export default function LoginPage() {
   const router = useRouter()
   const { user } = useSelector((state: RootState) => state.auth)
-  const { login, googleLogin, loading, error, clearError } = useAuthWeb()
+  const { login, loading, error, clearError } = useAuthWeb()
+  const { success, error: showError } = useToast()
   const [showPassword, setShowPassword] = useState(false)
   const [formData, setFormData] = useState({
     email: "",
@@ -39,9 +41,20 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     
-    const success = await login(formData)
-    if (success) {
-      router.push("/dashboard")
+    if (!formData.email || !formData.password) {
+      showError("Please fill in all fields")
+      return
+    }
+
+    try {
+      const loginSuccess = await login(formData)
+      if (loginSuccess) {
+        success("Welcome back! You've been successfully logged in.")
+        router.push("/dashboard")
+      }
+    } catch (error) {
+      console.error("Login failed:", error)
+      showError("Login failed. Please check your credentials and try again.")
     }
   }
 
@@ -174,7 +187,7 @@ export default function LoginPage() {
             </Button>
 
             <div className="text-center text-sm text-text-secondary">
-              Don't have an account?{" "}
+                                  Don&apos;t have an account?{" "}
               <Link href="/auth/register" className="text-primary hover:underline">
                 Sign up
               </Link>

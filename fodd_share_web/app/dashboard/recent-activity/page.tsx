@@ -17,7 +17,7 @@ import Card from '../../../components/common/Card';
 import ActionButton from '../../../components/common/ActionButton';
 import LoadingState from '../../../components/common/LoadingState';
 import StatusBadge from '../../../components/common/StatusBadge';
-import { cn } from '../../../lib/utils';
+
 
 interface ActivityItem {
   id: string;

@@ -23,6 +23,42 @@ export type NotificationType =
   | 'verification_rejected'
   | 'system_alert';
 
+// Notification Filters
+export interface NotificationFilters {
+  type?: NotificationType;
+  isRead?: boolean;
+  dateFrom?: string;
+  dateTo?: string;
+  page?: number;
+  limit?: number;
+}
+
+// Notification Stats
+export interface NotificationStats {
+  totalNotifications: number;
+  unreadCount: number;
+  readCount: number;
+  notificationsByType: Record<NotificationType, number>;
+  recentActivity: Notification[];
+}
+
+// Notification Preferences
+export interface NotificationPreferences {
+  pushNotifications: boolean;
+  emailNotifications: boolean;
+  smsNotifications: boolean;
+  newDonations: boolean;
+  donationUpdates: boolean;
+  claimUpdates: boolean;
+  pickupReminders: boolean;
+  ratingNotifications: boolean;
+  achievementNotifications: boolean;
+  socialNotifications: boolean;
+  quietHoursEnabled: boolean;
+  quietHoursStart?: string;
+  quietHoursEnd?: string;
+}
+
 // Rating & Review Types (Legacy - use ratings.ts instead)
 export interface NotificationRating {
   id: string;

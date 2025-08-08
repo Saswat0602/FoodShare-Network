@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { useTheme } from 'next-themes';
 import { 
   Settings, 
@@ -13,34 +13,28 @@ import {
   Eye, 
   Moon, 
   Sun, 
-  Smartphone,
-  Mail,
-  MessageSquare,
-  Phone,
-  MapPin,
-  Camera,
-  Lock,
-  Key,
+    
   Trash2,
   Download,
   Upload,
   HelpCircle,
   LogOut,
   ChevronRight,
-  Switch,
+    
   Monitor
 } from 'lucide-react';
-import { RootState, AppDispatch } from '../../redux/store';
+import { RootState } from '../../redux/store';
 import Card from '../../components/common/Card';
 import ActionButton from '../../components/common/ActionButton';
 import FormInput from '../../components/common/FormInput';
 import Modal from '../../components/common/Modal';
 import { cn } from '../../lib/utils';
+import { useToast } from '@/hooks/useToast';
 
 interface SettingsSection {
   id: string;
   title: string;
-  icon: any;
+  icon: React.ComponentType<{ className?: string }>; // Allow React component types with className prop
   items: SettingItem[];
 }
 
@@ -49,20 +43,21 @@ interface SettingItem {
   title: string;
   description: string;
   type: 'toggle' | 'select' | 'input' | 'button' | 'navigation';
-  value?: any;
+  value?: boolean | string | number;
   options?: { label: string; value: string }[];
   action?: () => void;
   danger?: boolean;
 }
 
 export default function SettingsPage() {
-  const dispatch = useDispatch<AppDispatch>();
+  // const dispatch = useDispatch<AppDispatch>();
   const { user } = useSelector((state: RootState) => state.auth);
   const { theme, setTheme } = useTheme();
   
   const [mounted, setMounted] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
+  const { success, info } = useToast();
   const [settings, setSettings] = useState({
     // Appearance
     theme: 'system',
@@ -100,18 +95,21 @@ export default function SettingsPage() {
     // Load settings from localStorage or API
     const savedSettings = localStorage.getItem('userSettings');
     if (savedSettings) {
-      setSettings({ ...settings, ...JSON.parse(savedSettings) });
+      setSettings(prevSettings => ({ ...prevSettings, ...JSON.parse(savedSettings) }));
     }
   }, []);
 
-  const updateSetting = (key: string, value: any) => {
+  const updateSetting = (key: string, value: boolean | string | number) => {
     const newSettings = { ...settings, [key]: value };
     setSettings(newSettings);
     localStorage.setItem('userSettings', JSON.stringify(newSettings));
     
     // Handle theme changes
     if (key === 'theme') {
-      setTheme(value);
+      setTheme(value as 'light' | 'dark' | 'system');
+      success('Theme updated successfully!');
+    } else {
+      info('Setting updated successfully!');
     }
   };
 
@@ -418,7 +416,7 @@ export default function SettingsPage() {
             <div className="font-medium">{item.title}</div>
             <div className="text-sm text-muted-foreground">{item.description}</div>
             <select
-              value={item.value}
+              value={String(item.value || '')}
               onChange={(e) => updateSetting(item.id, e.target.value)}
               className="w-full border border-input bg-background px-3 py-2 rounded-md text-sm"
             >

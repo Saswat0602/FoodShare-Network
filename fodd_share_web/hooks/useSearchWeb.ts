@@ -1,12 +1,13 @@
 import { useState, useCallback } from 'react';
 import searchService from '../services/searchService';
+import { SearchFilters, UserSearchFilters, ClaimSearchFilters } from '../types';
 
 export const useSearchWeb = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Search donations
-  const searchDonations = useCallback(async (searchParams: any) => {
+  const searchDonations = useCallback(async (searchParams: SearchFilters) => {
     setLoading(true);
     setError(null);
     try {
@@ -22,7 +23,7 @@ export const useSearchWeb = () => {
   }, []);
 
   // Search users
-  const searchUsers = useCallback(async (searchParams: any) => {
+  const searchUsers = useCallback(async (searchParams: UserSearchFilters) => {
     setLoading(true);
     setError(null);
     try {
@@ -37,12 +38,28 @@ export const useSearchWeb = () => {
     }
   }, []);
 
-  // Get search suggestions
-  const getSearchSuggestions = useCallback(async (query: string) => {
+  // Search claims
+  const searchClaims = useCallback(async (searchParams: ClaimSearchFilters) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await searchService.getSuggestions(query);
+      const response = await searchService.searchClaims(searchParams);
+      return response;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to search claims.';
+      setError(errorMessage);
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Get search suggestions
+  const getSearchSuggestions = useCallback(async (query: string, type: 'donations' | 'users' = 'donations') => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await searchService.getSearchSuggestions(query, type);
       return response;
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Failed to get suggestions.';
@@ -53,15 +70,47 @@ export const useSearchWeb = () => {
     }
   }, []);
 
-  // Get trending searches
-  const getTrendingSearches = useCallback(async () => {
+  // Get popular searches
+  const getPopularSearches = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await searchService.getTrendingSearches();
+      const response = await searchService.getPopularSearches();
       return response;
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get trending searches.';
+      const errorMessage = err.response?.data?.message || 'Failed to get popular searches.';
+      setError(errorMessage);
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Save search query
+  const saveSearch = useCallback(async (searchQuery: any) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await searchService.saveSearch(searchQuery);
+      return response;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to save search.';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Get saved searches
+  const getSavedSearches = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await searchService.getSavedSearches();
+      return response;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get saved searches.';
       setError(errorMessage);
       return [];
     } finally {
@@ -74,8 +123,11 @@ export const useSearchWeb = () => {
     error,
     searchDonations,
     searchUsers,
+    searchClaims,
     getSearchSuggestions,
-    getTrendingSearches,
+    getPopularSearches,
+    saveSearch,
+    getSavedSearches,
     clearError: () => setError(null),
   };
 }; 

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ReduxProvider } from "@/components/providers/redux-provider";
+import { ToastProvider } from "@/components/providers/toast-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,7 +20,6 @@ export const metadata: Metadata = {
   description: "A platform for sharing surplus food, reducing waste, and building community connections.",
   keywords: ["food sharing", "community", "sustainability", "reduce waste", "donations"],
   authors: [{ name: "FoodShare Network Team" }],
-  viewport: "width=device-width, initial-scale=1",
   robots: "index, follow",
   openGraph: {
     title: "FoodShare Network",
@@ -32,6 +32,11 @@ export const metadata: Metadata = {
     title: "FoodShare Network",
     description: "Connect, Share, Reduce Waste",
   },
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -51,7 +56,9 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            {children}
+            <ToastProvider>
+              {children}
+            </ToastProvider>
           </ThemeProvider>
         </ReduxProvider>
       </body>

@@ -91,6 +91,49 @@ class ClaimsService {
     }
   }
 
+  // Delete claim
+  async deleteClaim(id: string): Promise<void> {
+    try {
+      await axiosInstance.delete(`${API_ENDPOINTS.CLAIMS}/${id}`);
+    } catch (error) {
+      console.error('Error deleting claim:', error);
+      throw error;
+    }
+  }
+
+  // Get claims for a specific donation
+  async getDonationClaims(donationId: string): Promise<Claim[]> {
+    try {
+      const response = await axiosInstance.get(`${API_ENDPOINTS.CLAIMS}/donation/${donationId}`);
+      return response.data.claims || response.data;
+    } catch (error) {
+      console.error('Error fetching donation claims:', error);
+      throw error;
+    }
+  }
+
+  // Accept claim (donor action)
+  async acceptClaim(claimId: string): Promise<Claim> {
+    try {
+      const response = await axiosInstance.put(`${API_ENDPOINTS.CLAIMS}/${claimId}/accept`);
+      return response.data;
+    } catch (error) {
+      console.error('Error accepting claim:', error);
+      throw error;
+    }
+  }
+
+  // Reject claim (donor action)
+  async rejectClaim(claimId: string, reason: string): Promise<Claim> {
+    try {
+      const response = await axiosInstance.put(`${API_ENDPOINTS.CLAIMS}/${claimId}/reject`, { reason });
+      return response.data;
+    } catch (error) {
+      console.error('Error rejecting claim:', error);
+      throw error;
+    }
+  }
+
   // Get claim statistics
   async getClaimStats(): Promise<ClaimStats> {
     try {

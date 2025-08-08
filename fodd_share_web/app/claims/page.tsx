@@ -16,7 +16,7 @@ import {
   AlertCircle
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Navigation } from "@/components/layout/navigation"
 
@@ -219,9 +219,10 @@ export default function ClaimsPage() {
                           <span className={`text-xs px-2 py-1 rounded-full ${getStatusColor(claim.status)}`}>
                             {getStatusText(claim.status)}
                           </span>
-                          {getStatusIcon(claim.status) && (
-                            <getStatusIcon(claim.status) className="h-4 w-4 text-text-secondary" />
-                          )}
+                          {getStatusIcon(claim.status) && (() => {
+                            const StatusIcon = getStatusIcon(claim.status);
+                            return StatusIcon ? <StatusIcon className="h-4 w-4 text-text-secondary" /> : null;
+                          })()}
                         </div>
                       </div>
 

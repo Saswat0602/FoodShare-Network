@@ -40,7 +40,7 @@ export const fetchRatings = createAsyncThunk(
   'ratings/fetchRatings',
   async (filters: any = {}, { rejectWithValue }) => {
     try {
-      const response = await ratingsService.getRatings(filters);
+      const response = await ratingsService.getUserRatings(filters);
       return response;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch ratings');
@@ -100,7 +100,7 @@ export const fetchRatingStats = createAsyncThunk(
   'ratings/fetchStats',
   async (_, { rejectWithValue }) => {
     try {
-      const response = await ratingsService.getRatingStats();
+      const response = await ratingsService.getUserRatingStats();
       return response;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch rating stats');
@@ -110,9 +110,9 @@ export const fetchRatingStats = createAsyncThunk(
 
 export const fetchUserRatings = createAsyncThunk(
   'ratings/fetchUserRatings',
-  async (userId: string, { rejectWithValue }) => {
+  async (filters: any = {}, { rejectWithValue }) => {
     try {
-      const response = await ratingsService.getUserRatings(userId);
+      const response = await ratingsService.getUserRatings(filters);
       return response;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch user ratings');
@@ -189,7 +189,7 @@ const ratingsSlice = createSlice({
       })
       .addCase(fetchRatings.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.ratings = action.payload.data || action.payload;
+        state.ratings = action.payload.ratings;
         state.filteredRatings = applyFilters(state.ratings, state.filters);
         if (action.payload.pagination) {
           state.pagination = action.payload.pagination;
@@ -244,13 +244,13 @@ const ratingsSlice = createSlice({
       
       // Fetch User Ratings
       .addCase(fetchUserRatings.fulfilled, (state, action) => {
-        state.ratings = action.payload.data || action.payload;
+        state.ratings = action.payload.ratings;
         state.filteredRatings = applyFilters(state.ratings, state.filters);
       })
       
       // Fetch Donation Ratings
       .addCase(fetchDonationRatings.fulfilled, (state, action) => {
-        state.ratings = action.payload.data || action.payload;
+        state.ratings = action.payload.ratings;
         state.filteredRatings = applyFilters(state.ratings, state.filters);
       });
   },

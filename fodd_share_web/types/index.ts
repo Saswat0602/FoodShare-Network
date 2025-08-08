@@ -13,4 +13,7 @@ export * from './ratings';
 export * from './search';
 export * from './social';
 export * from './analytics';
-export * from './matching'; 
+export * from './matching';
+export * from './forms';
+export * from './schedule';
+export * from './settings'; 

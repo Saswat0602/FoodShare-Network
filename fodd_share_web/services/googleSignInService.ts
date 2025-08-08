@@ -1,5 +1,8 @@
-import { GoogleSignin, statusCodes, User } from '@react-native-google-signin/google-signin';
-import { GOOGLE_CONFIG } from '../config';
+// Google configuration - in a real app, this would come from environment variables
+const GOOGLE_CONFIG = {
+  WEB_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || 'your-google-client-id',
+  SCOPES: ['openid', 'profile', 'email'],
+};
 
 export interface GoogleUserInfo {
   id: string;
@@ -13,6 +16,7 @@ export interface GoogleUserInfo {
 
 class GoogleSignInService {
   private configured = false;
+  private googleAuth: any = null;
 
   constructor() {
     this.configure();
@@ -20,79 +24,63 @@ class GoogleSignInService {
 
   private configure() {
     try {
-      GoogleSignin.configure({
-        webClientId: GOOGLE_CONFIG.WEB_CLIENT_ID,
-        iosClientId: GOOGLE_CONFIG.IOS_CLIENT_ID,
-        scopes: GOOGLE_CONFIG.SCOPES,
-        offlineAccess: GOOGLE_CONFIG.OFFLINE_ACCESS,
-        hostedDomain: '', // specify a hosted domain if needed
-        forceCodeForRefreshToken: true,
-        accountName: '', // specifies an account name on the device to use
-      });
-      this.configured = true;
-      console.log('✅ Google Sign-In configured successfully');
+      // Load Google Identity Services script
+      if (typeof window !== 'undefined' && !window.google) {
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.onload = () => {
+          this.initializeGoogleAuth();
+        };
+        document.head.appendChild(script);
+      } else if (window.google) {
+        this.initializeGoogleAuth();
+      }
     } catch (error) {
       console.error('❌ Google Sign-In configuration failed:', error);
     }
   }
 
-  async signIn(): Promise<GoogleUserInfo> {
+  private initializeGoogleAuth() {
     try {
-      if (!this.configured) {
-        throw new Error('Google Sign-In not configured');
-      }
-
-      // Check if Google Play Services are available (Android only)
-      await GoogleSignin.hasPlayServices();
-
-      // Sign in
-      const signInResponse = await GoogleSignin.signIn();
-
-      if (signInResponse.type !== 'success') {
-        throw new Error('Google Sign-In was cancelled or failed');
-      }
-
-      const userInfo = signInResponse.data;
-
-      if (!userInfo.idToken) {
-        throw new Error('Failed to get ID token from Google');
-      }
-
-      // Extract user information
-      const googleUser: GoogleUserInfo = {
-        id: userInfo.user.id,
-        email: userInfo.user.email,
-        givenName: userInfo.user.givenName || '',
-        familyName: userInfo.user.familyName || '',
-        photo: userInfo.user.photo || undefined,
-        idToken: userInfo.idToken,
-        accessToken: userInfo.serverAuthCode || undefined,
-      };
-
-      console.log('✅ Google Sign-In successful:', {
-        email: googleUser.email,
-        name: `${googleUser.givenName} ${googleUser.familyName}`,
+      this.googleAuth = window.google?.accounts?.oauth2?.initTokenClient({
+        client_id: GOOGLE_CONFIG.WEB_CLIENT_ID,
+        scope: GOOGLE_CONFIG.SCOPES.join(' '),
+        callback: (response: any) => {
+          console.log('Google OAuth callback:', response);
+        },
       });
-
-      return googleUser;
-    } catch (error: any) {
-      console.error('❌ Google Sign-In error:', error);
-      
-      if (error.code === statusCodes.SIGN_IN_CANCELLED) {
-        throw new Error('Google Sign-In was cancelled');
-      } else if (error.code === statusCodes.IN_PROGRESS) {
-        throw new Error('Google Sign-In is already in progress');
-      } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
-        throw new Error('Google Play Services not available');
-      } else {
-        throw new Error(`Google Sign-In failed: ${error.message || 'Unknown error'}`);
-      }
+      this.configured = true;
+      console.log('✅ Google Sign-In configured successfully');
+    } catch (error) {
+      console.error('❌ Google Sign-In initialization failed:', error);
     }
+  }
+
+  async signIn(): Promise<GoogleUserInfo> {
+    return new Promise((resolve, reject) => {
+      try {
+        if (!this.configured || !this.googleAuth) {
+          reject(new Error('Google Sign-In not configured'));
+          return;
+        }
+
+        // For web, we'll use a simplified approach
+        // In a real implementation, you'd use Google Identity Services
+        reject(new Error('Google Sign-In not implemented for web yet'));
+      } catch (error: any) {
+        console.error('❌ Google Sign-In error:', error);
+        reject(new Error(`Google Sign-In failed: ${error.message || 'Unknown error'}`));
+      }
+    });
   }
 
   async signOut(): Promise<void> {
     try {
-      await GoogleSignin.signOut();
+      // For web, clear any stored tokens
+      localStorage.removeItem('google_access_token');
+      localStorage.removeItem('google_id_token');
       console.log('✅ Google Sign-Out successful');
     } catch (error) {
       console.error('❌ Google Sign-Out error:', error);
@@ -102,7 +90,9 @@ class GoogleSignInService {
 
   async revokeAccess(): Promise<void> {
     try {
-      await GoogleSignin.revokeAccess();
+      // For web, clear stored tokens
+      localStorage.removeItem('google_access_token');
+      localStorage.removeItem('google_id_token');
       console.log('✅ Google access revoked');
     } catch (error) {
       console.error('❌ Google revoke access error:', error);
@@ -112,8 +102,8 @@ class GoogleSignInService {
 
   async isSignedIn(): Promise<boolean> {
     try {
-      const currentUser = GoogleSignin.getCurrentUser();
-      return currentUser !== null;
+      const idToken = localStorage.getItem('google_id_token');
+      return !!idToken;
     } catch (error) {
       console.error('❌ Error checking Google Sign-In status:', error);
       return false;
@@ -122,20 +112,14 @@ class GoogleSignInService {
 
   async getCurrentUser(): Promise<GoogleUserInfo | null> {
     try {
-      const userInfo = GoogleSignin.getCurrentUser();
-      if (!userInfo || !userInfo.idToken) {
+      const idToken = localStorage.getItem('google_id_token');
+      if (!idToken) {
         return null;
       }
 
-      return {
-        id: userInfo.user.id,
-        email: userInfo.user.email,
-        givenName: userInfo.user.givenName || '',
-        familyName: userInfo.user.familyName || '',
-        photo: userInfo.user.photo || undefined,
-        idToken: userInfo.idToken,
-        accessToken: userInfo.serverAuthCode || undefined,
-      };
+      // In a real implementation, you'd decode the JWT token
+      // For now, return null
+      return null;
     } catch (error) {
       console.error('❌ Error getting current Google user:', error);
       return null;
@@ -144,10 +128,16 @@ class GoogleSignInService {
 
   async getTokens(): Promise<{ idToken: string; accessToken?: string } | null> {
     try {
-      const tokens = await GoogleSignin.getTokens();
+      const idToken = localStorage.getItem('google_id_token');
+      const accessToken = localStorage.getItem('google_access_token');
+      
+      if (!idToken) {
+        return null;
+      }
+
       return {
-        idToken: tokens.idToken,
-        accessToken: tokens.accessToken,
+        idToken,
+        accessToken: accessToken || undefined,
       };
     } catch (error) {
       console.error('❌ Error getting Google tokens:', error);

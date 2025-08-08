@@ -17,6 +17,7 @@ interface CardProps {
   onClick?: () => void;
   padding?: 'none' | 'sm' | 'md' | 'lg';
   shadow?: 'none' | 'sm' | 'md' | 'lg';
+  style?: React.CSSProperties;
 }
 
 const Card = ({
@@ -31,6 +32,7 @@ const Card = ({
   onClick,
   padding = 'md',
   shadow = 'md',
+  style,
 }: CardProps) => {
   const paddingClasses = {
     none: '',
@@ -62,6 +64,7 @@ const Card = ({
           className
         )}
         onClick={onClick}
+        style={style}
       >
         {(header || title || description) && (
           <CardHeader className={cn(paddingClasses[padding])}>

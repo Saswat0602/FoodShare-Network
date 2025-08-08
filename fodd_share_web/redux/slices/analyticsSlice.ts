@@ -52,7 +52,7 @@ const initialState: AnalyticsState = {
 // Async thunks
 export const fetchAnalyticsOverview = createAsyncThunk(
   'analytics/fetchOverview',
-  async (days?: number, { rejectWithValue }) => {
+  async (days: number | undefined, { rejectWithValue }) => {
     try {
       const response = await analyticsService.getPlatformOverview(days);
       return response;
@@ -88,7 +88,7 @@ export const fetchCommunityAnalytics = createAsyncThunk(
 
 export const fetchUserAnalytics = createAsyncThunk(
   'analytics/fetchUserAnalytics',
-  async (days?: number, { rejectWithValue }) => {
+  async (days: number | undefined, { rejectWithValue }) => {
     try {
       const response = await analyticsService.getUserAnalytics(days);
       return response;
@@ -100,7 +100,7 @@ export const fetchUserAnalytics = createAsyncThunk(
 
 export const fetchDonationAnalytics = createAsyncThunk(
   'analytics/fetchDonationAnalytics',
-  async (days?: number, { rejectWithValue }) => {
+  async (days: number | undefined, { rejectWithValue }) => {
     try {
       const response = await analyticsService.getDonationAnalytics(days);
       return response;
@@ -112,7 +112,7 @@ export const fetchDonationAnalytics = createAsyncThunk(
 
 export const fetchClaimAnalytics = createAsyncThunk(
   'analytics/fetchClaimAnalytics',
-  async (days?: number, { rejectWithValue }) => {
+  async (days: number | undefined, { rejectWithValue }) => {
     try {
       const response = await analyticsService.getClaimAnalytics(days);
       return response;
@@ -124,7 +124,7 @@ export const fetchClaimAnalytics = createAsyncThunk(
 
 export const fetchRatingAnalytics = createAsyncThunk(
   'analytics/fetchRatingAnalytics',
-  async (days?: number, { rejectWithValue }) => {
+  async (days: number | undefined, { rejectWithValue }) => {
     try {
       const response = await analyticsService.getRatingAnalytics(days);
       return response;
@@ -148,7 +148,7 @@ export const fetchGeographicAnalytics = createAsyncThunk(
 
 export const fetchPerformanceMetrics = createAsyncThunk(
   'analytics/fetchPerformanceMetrics',
-  async (days?: number, { rejectWithValue }) => {
+  async (days: number | undefined, { rejectWithValue }) => {
     try {
       const response = await analyticsService.getPerformanceMetrics(days);
       return response;
@@ -172,7 +172,7 @@ export const generateReport = createAsyncThunk(
 
 export const exportAnalyticsData = createAsyncThunk(
   'analytics/exportData',
-  async (filters?: AnalyticsFilters, { rejectWithValue }) => {
+  async (filters: AnalyticsFilters | undefined, { rejectWithValue }) => {
     try {
       const response = await analyticsService.exportAnalyticsData(filters);
       return response;

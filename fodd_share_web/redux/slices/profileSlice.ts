@@ -1,12 +1,12 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { User, NotificationPreferences } from '../../types';
+import { User, UserNotificationPreferences } from '../../types';
 import userService, { UserPreferences } from '../../services/userService';
 
 // State interface
 interface ProfileState {
   profile: User | null;
   preferences: {
-    notifications: NotificationPreferences;
+    notifications: UserNotificationPreferences;
     serviceRadius: number;
     foodCategories: string[];
   };
@@ -64,7 +64,7 @@ export const updateProfile = createAsyncThunk(
 
 export const updatePreferences = createAsyncThunk(
   'profile/updatePreferences',
-  async (preferences: { notifications?: NotificationPreferences; serviceRadius?: number; foodCategories?: string[] }, { rejectWithValue }) => {
+  async (preferences: { notifications?: UserNotificationPreferences; serviceRadius?: number; foodCategories?: string[] }, { rejectWithValue }) => {
     try {
       // Convert to service format
       const servicePreferences: Partial<UserPreferences> = {};
@@ -104,7 +104,7 @@ export const updatePreferences = createAsyncThunk(
 
 export const updateNotificationPreferences = createAsyncThunk(
   'profile/updateNotificationPreferences',
-  async (notifications: Partial<NotificationPreferences>, { rejectWithValue }) => {
+  async (notifications: Partial<UserNotificationPreferences>, { rejectWithValue }) => {
     try {
       const updatedPreferences = await userService.updatePreferences({ 
         pushNotifications: notifications.push,
@@ -183,7 +183,7 @@ const profileSlice = createSlice({
         state.profile = { ...state.profile, ...action.payload };
       }
     },
-    setPreferences: (state, action: PayloadAction<{ notifications: NotificationPreferences; serviceRadius: number; foodCategories: string[] }>) => {
+    setPreferences: (state, action: PayloadAction<{ notifications: UserNotificationPreferences; serviceRadius: number; foodCategories: string[] }>) => {
       state.preferences = action.payload;
     },
     updateServiceRadius: (state, action: PayloadAction<number>) => {
@@ -192,7 +192,7 @@ const profileSlice = createSlice({
     updateFoodCategories: (state, action: PayloadAction<string[]>) => {
       state.preferences.foodCategories = action.payload;
     },
-    toggleNotification: (state, action: PayloadAction<keyof NotificationPreferences>) => {
+    toggleNotification: (state, action: PayloadAction<keyof UserNotificationPreferences>) => {
       const key = action.payload;
       state.preferences.notifications[key] = !state.preferences.notifications[key];
     },

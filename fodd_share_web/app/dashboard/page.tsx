@@ -11,8 +11,6 @@ import {
   Plus, 
   Search,
   Bell,
-  Calendar,
-  MapPin,
   Clock
 } from 'lucide-react';
 import { RootState, AppDispatch } from '../../redux/store';
@@ -23,7 +21,7 @@ import StatsCard from '../../components/dashboard/StatsCard';
 import DonationCard from '../../components/donations/DonationCard';
 import Card from '../../components/common/Card';
 import ActionButton from '../../components/common/ActionButton';
-import LoadingState from '../../components/common/LoadingState';
+
 import { cn } from '../../lib/utils';
 
 const DashboardPage = () => {
@@ -80,7 +78,7 @@ const DashboardPage = () => {
           Welcome back, {user?.fullName || user?.profile?.displayName || 'Friend'}! 👋
         </h1>
         <p className="text-muted-foreground">
-          Here's what's happening in your food sharing community today.
+          Here&apos;s what&apos;s happening in your food sharing community today.
         </p>
       </motion.div>
 

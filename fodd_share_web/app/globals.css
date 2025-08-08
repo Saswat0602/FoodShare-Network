@@ -98,11 +98,12 @@
 
 @layer base {
   * {
-    @apply border-border;
+    border-color: hsl(var(--color-border));
   }
   
   body {
-    @apply bg-background text-foreground;
+    background-color: hsl(var(--color-background));
+    color: hsl(var(--color-foreground));
     font-family: ui-sans-serif, system-ui, sans-serif;
   }
 
@@ -112,64 +113,140 @@
   }
 
   ::-webkit-scrollbar-track {
-    @apply bg-muted;
+    background-color: hsl(var(--color-muted));
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-border rounded-full;
+    background-color: hsl(var(--color-border));
+    border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-muted-foreground;
+    background-color: hsl(var(--color-muted-foreground));
   }
 }
 
 @layer components {
   /* Button variants */
   .btn-primary {
-    @apply bg-primary text-primary-foreground hover:bg-primary/90 transition-colors;
+    background-color: hsl(var(--color-primary));
+    color: hsl(var(--color-primary-foreground));
+    transition: background-color 0.2s ease-in-out;
+  }
+
+  .btn-primary:hover {
+    background-color: hsl(var(--color-primary) / 0.9);
   }
 
   .btn-secondary {
-    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors;
+    background-color: hsl(var(--color-secondary));
+    color: hsl(var(--color-secondary-foreground));
+    transition: background-color 0.2s ease-in-out;
+  }
+
+  .btn-secondary:hover {
+    background-color: hsl(var(--color-secondary) / 0.8);
   }
 
   .btn-outline {
-    @apply border border-border text-foreground hover:bg-accent hover:text-accent-foreground transition-colors;
+    border: 1px solid hsl(var(--color-border));
+    color: hsl(var(--color-foreground));
+    transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+  }
+
+  .btn-outline:hover {
+    background-color: hsl(var(--color-accent));
+    color: hsl(var(--color-accent-foreground));
   }
 
   .btn-ghost {
-    @apply text-foreground hover:bg-accent hover:text-accent-foreground transition-colors;
+    color: hsl(var(--color-foreground));
+    transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+  }
+
+  .btn-ghost:hover {
+    background-color: hsl(var(--color-accent));
+    color: hsl(var(--color-accent-foreground));
   }
 
   /* Card variants */
   .card {
-    @apply bg-card text-card-foreground rounded-lg p-4 shadow-md border border-border;
+    background-color: hsl(var(--color-card));
+    color: hsl(var(--color-card-foreground));
+    border-radius: 0.5rem;
+    padding: 1rem;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    border: 1px solid hsl(var(--color-border));
   }
 
   .card-hover {
-    @apply card hover:shadow-lg transition-shadow cursor-pointer;
+    background-color: hsl(var(--color-card));
+    color: hsl(var(--color-card-foreground));
+    border-radius: 0.5rem;
+    padding: 1rem;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    border: 1px solid hsl(var(--color-border));
+    transition: box-shadow 0.2s ease-in-out;
+    cursor: pointer;
+  }
+
+  .card-hover:hover {
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   }
 
   /* Input variants */
   .input {
-    @apply bg-input border border-border rounded-lg px-4 py-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent;
+    background-color: hsl(var(--color-input));
+    border: 1px solid hsl(var(--color-border));
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    color: hsl(var(--color-foreground));
+    outline: none;
+  }
+
+  .input::placeholder {
+    color: hsl(var(--color-muted-foreground));
+  }
+
+  .input:focus {
+    border-color: transparent;
+    box-shadow: 0 0 0 2px hsl(var(--color-ring));
   }
 
   /* Status badges */
   .badge-success {
-    @apply bg-green-600 text-white px-2 py-1 rounded-full text-xs font-medium;
+    background-color: rgb(34 197 94);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
   }
 
   .badge-warning {
-    @apply bg-yellow-600 text-white px-2 py-1 rounded-full text-xs font-medium;
+    background-color: rgb(234 179 8);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
   }
 
   .badge-error {
-    @apply bg-destructive text-destructive-foreground px-2 py-1 rounded-full text-xs font-medium;
+    background-color: hsl(var(--color-destructive));
+    color: hsl(var(--color-destructive-foreground));
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
   }
 
   .badge-info {
-    @apply bg-blue-600 text-white px-2 py-1 rounded-full text-xs font-medium;
+    background-color: rgb(37 99 235);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
   }
 }

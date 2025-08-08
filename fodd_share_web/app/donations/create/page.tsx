@@ -3,21 +3,21 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useDispatch } from 'react-redux';
+
 import { 
   ArrowLeft, 
   Package, 
   Calendar, 
-  MapPin, 
+  
   Camera, 
   Clock,
-  Users,
+    
   AlertTriangle,
   CheckCircle,
   Plus,
   X
 } from 'lucide-react';
-import { AppDispatch } from '../../../redux/store';
+
 import Card from '../../../components/common/Card';
 import ActionButton from '../../../components/common/ActionButton';
 import FormInput from '../../../components/common/FormInput';
@@ -73,7 +73,7 @@ const units = [
 
 export default function CreateDonationPage() {
   const router = useRouter();
-  const dispatch = useDispatch<AppDispatch>();
+
   const { success, error } = useToast();
   
   const [formData, setFormData] = useState<DonationFormData>({
@@ -107,7 +107,7 @@ export default function CreateDonationPage() {
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = 4;
 
-  const updateFormData = (field: keyof DonationFormData, value: any) => {
+  const updateFormData = (field: keyof DonationFormData, value: unknown) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
@@ -162,8 +162,8 @@ export default function CreateDonationPage() {
       
       success('Donation created successfully!');
       router.push('/donations');
-    } catch (err: any) {
-      error(err.message || 'Failed to create donation');
+    } catch (err: unknown) {
+      error(err instanceof Error ? err.message : 'Failed to create donation');
     } finally {
       setIsSubmitting(false);
     }
@@ -280,7 +280,7 @@ export default function CreateDonationPage() {
           type="date"
           value={formData.expiryDate}
           onChange={(value) => updateFormData('expiryDate', value)}
-          min={new Date().toISOString().split('T')[0]}
+          // min={new Date().toISOString().split('T')[0]}
           required
         />
 
@@ -403,7 +403,7 @@ export default function CreateDonationPage() {
                       type="date"
                       value={slot.date}
                       onChange={(value) => updateTimeSlot(index, 'date', value)}
-                      min={new Date().toISOString().split('T')[0]}
+                      // min={new Date().toISOString().split('T')[0]}
                     />
                     <FormInput
                       label="Start Time"
@@ -459,7 +459,7 @@ export default function CreateDonationPage() {
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
             <Camera className="h-8 w-8 mx-auto text-gray-400 mb-2" />
             <p className="text-sm text-gray-500 mb-2">
-              Upload photos to help recipients see what you're offering
+              Upload photos to help recipients see what you&apos;re offering
             </p>
             <ActionButton variant="outline" size="sm">
               Choose Photos

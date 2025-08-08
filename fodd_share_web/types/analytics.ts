@@ -310,3 +310,18 @@ export interface AnalyticsReport {
   generatedAt: string;
   filters: AnalyticsFilters;
 } 
+
+export interface AnalyticsActivity {
+  id: string;
+  type: 'donation' | 'claim' | 'rating' | 'achievement';
+  title: string;
+  description: string;
+  createdAt: string;
+}
+
+export interface AnalyticsContributor {
+  id: string;
+  name: string;
+  donationsCount: number;
+  rating: number;
+} 

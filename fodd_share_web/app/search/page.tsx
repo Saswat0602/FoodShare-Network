@@ -4,7 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { 
   Search, 
-  Filter, 
+  
   MapPin, 
   Clock, 
   Package,
@@ -14,7 +14,7 @@ import {
   X
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Navigation } from "@/components/layout/navigation"
 

@@ -23,7 +23,7 @@ export const useSocialWeb = () => {
       setIsLoading(true);
       setError(null);
       const response = await socialService.getSocialFeed(filters || {});
-      setFeed(response.data);
+      setFeed(response.activities);
       if (response.pagination) {
         setPagination(response.pagination);
       }
@@ -37,16 +37,15 @@ export const useSocialWeb = () => {
     }
   }, []);
 
-  // Get user posts
-  const getUserPosts = useCallback(async (userId: string) => {
+  // Get social recommendations
+  const getSocialRecommendations = useCallback(async (limit?: number) => {
     try {
       setIsLoading(true);
       setError(null);
-      const response = await socialService.getUserPosts(userId);
-      setPosts(response.data);
+      const response = await socialService.getSocialRecommendations(limit);
       return response;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch user posts';
+      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch social recommendations';
       setError(errorMessage);
       throw err;
     } finally {
@@ -54,20 +53,15 @@ export const useSocialWeb = () => {
     }
   }, []);
 
-  // Create new post
-  const createPost = useCallback(async (postData: any) => {
+  // Get social notifications
+  const getSocialNotifications = useCallback(async (page?: number, limit?: number) => {
     try {
       setIsLoading(true);
       setError(null);
-      const response = await socialService.createPost(postData);
-      
-      // Add the new post to the feed
-      setFeed(prev => [response.data, ...prev]);
-      setPosts(prev => [response.data, ...prev]);
-      
+      const response = await socialService.getSocialNotifications(page, limit);
       return response;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to create post';
+      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch social notifications';
       setError(errorMessage);
       throw err;
     } finally {
@@ -75,23 +69,28 @@ export const useSocialWeb = () => {
     }
   }, []);
 
-  // Update existing post
-  const updatePost = useCallback(async (id: string, updateData: any) => {
+  // Mark notification as read
+  const markNotificationAsRead = useCallback(async (notificationId: string) => {
+    try {
+      setError(null);
+      const response = await socialService.markNotificationAsRead(notificationId);
+      return response;
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to mark notification as read';
+      setError(errorMessage);
+      throw err;
+    }
+  }, []);
+
+  // Get social settings
+  const getSocialSettings = useCallback(async () => {
     try {
       setIsLoading(true);
       setError(null);
-      const response = await socialService.updatePost(id, updateData);
-      
-      // Update post in feed and posts
-      const updatePostInArray = (posts: any[]) => 
-        posts.map(post => post.id === id ? { ...post, ...response.data } : post);
-      
-      setFeed(updatePostInArray);
-      setPosts(updatePostInArray);
-      
+      const response = await socialService.getSocialSettings();
       return response;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to update post';
+      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch social settings';
       setError(errorMessage);
       throw err;
     } finally {
@@ -99,99 +98,19 @@ export const useSocialWeb = () => {
     }
   }, []);
 
-  // Delete post
-  const deletePost = useCallback(async (id: string) => {
+  // Update social settings
+  const updateSocialSettings = useCallback(async (settings: any) => {
     try {
       setIsLoading(true);
       setError(null);
-      await socialService.deletePost(id);
-      
-      // Remove post from feed and posts
-      setFeed(prev => prev.filter(post => post.id !== id));
-      setPosts(prev => prev.filter(post => post.id !== id));
-      
-      return { success: true };
+      const response = await socialService.updateSocialSettings(settings);
+      return response;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to delete post';
+      const errorMessage = err instanceof Error ? err.message : 'Failed to update social settings';
       setError(errorMessage);
       throw err;
     } finally {
       setIsLoading(false);
-    }
-  }, []);
-
-  // Like a post
-  const likePostAction = useCallback(async (postId: string) => {
-    try {
-      setError(null);
-      const response = await socialService.likePost(postId);
-      
-      // Update post like status in feed and posts
-      const updateLike = (posts: any[]) => 
-        posts.map(post => 
-          post.id === postId 
-            ? { ...post, isLiked: true, likesCount: (post.likesCount || 0) + 1 }
-            : post
-        );
-      
-      setFeed(updateLike);
-      setPosts(updateLike);
-      
-      return response;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to like post';
-      setError(errorMessage);
-      throw err;
-    }
-  }, []);
-
-  // Unlike a post
-  const unlikePostAction = useCallback(async (postId: string) => {
-    try {
-      setError(null);
-      const response = await socialService.unlikePost(postId);
-      
-      // Update post like status in feed and posts
-      const updateUnlike = (posts: any[]) => 
-        posts.map(post => 
-          post.id === postId 
-            ? { ...post, isLiked: false, likesCount: Math.max(0, (post.likesCount || 0) - 1) }
-            : post
-        );
-      
-      setFeed(updateUnlike);
-      setPosts(updateUnlike);
-      
-      return response;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to unlike post';
-      setError(errorMessage);
-      throw err;
-    }
-  }, []);
-
-  // Comment on post
-  const addComment = useCallback(async (postId: string, comment: string) => {
-    try {
-      setError(null);
-      const response = await socialService.commentOnPost(postId, comment);
-      
-      // Update post comment count in feed and posts
-      const updateComment = (posts: any[]) => 
-        posts.map(post => 
-          post.id === postId 
-            ? { ...post, commentsCount: (post.commentsCount || 0) + 1 }
-            : post
-        );
-      
-      setFeed(updateComment);
-      setPosts(updateComment);
-      
-      return response;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to add comment';
-      setError(errorMessage);
-      throw err;
     }
   }, []);
 
@@ -230,12 +149,12 @@ export const useSocialWeb = () => {
   }, []);
 
   // Get followers
-  const getFollowers = useCallback(async (userId: string) => {
+  const getFollowers = useCallback(async (userId?: string) => {
     try {
       setIsLoading(true);
       setError(null);
       const response = await socialService.getFollowers(userId);
-      setFollowers(response.data);
+      setFollowers(response);
       return response;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch followers';
@@ -247,12 +166,12 @@ export const useSocialWeb = () => {
   }, []);
 
   // Get following
-  const getFollowing = useCallback(async (userId: string) => {
+  const getFollowing = useCallback(async (userId?: string) => {
     try {
       setIsLoading(true);
       setError(null);
       const response = await socialService.getFollowing(userId);
-      setFollowing(response.data);
+      setFollowing(response);
       return response;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch following';
@@ -269,7 +188,7 @@ export const useSocialWeb = () => {
       setIsLoading(true);
       setError(null);
       const response = await socialService.getSocialStats();
-      setStats(response.data);
+      setStats(response);
       return response;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch social stats';
@@ -287,7 +206,7 @@ export const useSocialWeb = () => {
       const response = await socialService.shareActivity(activityData);
       
       // Add shared activity to feed
-      setFeed(prev => [response.data, ...prev]);
+      setFeed(prev => [response, ...prev]);
       
       return response;
     } catch (err) {
@@ -396,13 +315,11 @@ export const useSocialWeb = () => {
 
     // Actions
     getSocialFeed,
-    getUserPosts,
-    createPost,
-    updatePost,
-    deletePost,
-    likePostAction,
-    unlikePostAction,
-    addComment,
+    getSocialRecommendations,
+    getSocialNotifications,
+    markNotificationAsRead,
+    getSocialSettings,
+    updateSocialSettings,
     followUserAction,
     unfollowUserAction,
     getFollowers,

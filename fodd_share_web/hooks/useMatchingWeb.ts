@@ -1,19 +1,20 @@
 import { useState, useCallback } from 'react';
 import matchingService from '../services/matchingService';
+import { MatchingPreferences, MatchingFilters } from '../types';
 
 export const useMatchingWeb = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Get matches for a donation
-  const getDonationMatches = useCallback(async (donationId: string) => {
+  // Get smart matches
+  const getSmartMatches = useCallback(async (preferences: MatchingPreferences) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await matchingService.getDonationMatches(donationId);
+      const response = await matchingService.getSmartMatches(preferences);
       return response;
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to fetch matches.';
+      const errorMessage = err.response?.data?.message || 'Failed to fetch smart matches.';
       setError(errorMessage);
       return [];
     } finally {
@@ -21,15 +22,15 @@ export const useMatchingWeb = () => {
     }
   }, []);
 
-  // Get matches for a user
-  const getUserMatches = useCallback(async (userId: string) => {
+  // Search matches
+  const searchMatches = useCallback(async (filters: MatchingFilters) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await matchingService.getUserMatches(userId);
+      const response = await matchingService.searchMatches(filters);
       return response;
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to fetch user matches.';
+      const errorMessage = err.response?.data?.message || 'Failed to search matches.';
       setError(errorMessage);
       return [];
     } finally {
@@ -37,63 +38,63 @@ export const useMatchingWeb = () => {
     }
   }, []);
 
-  // Create match
-  const createMatch = useCallback(async (matchData: any) => {
+  // Get personalized recommendations
+  const getPersonalizedRecommendations = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await matchingService.createMatch(matchData);
+      const response = await matchingService.getPersonalizedRecommendations();
       return response;
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to create match.';
+      const errorMessage = err.response?.data?.message || 'Failed to fetch personalized recommendations.';
       setError(errorMessage);
-      throw err;
+      return [];
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Accept match
-  const acceptMatch = useCallback(async (matchId: string) => {
+  // Get live matches
+  const getLiveMatches = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await matchingService.acceptMatch(matchId);
+      const response = await matchingService.getLiveMatches();
       return response;
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to accept match.';
+      const errorMessage = err.response?.data?.message || 'Failed to fetch live matches.';
       setError(errorMessage);
-      throw err;
+      return [];
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Reject match
-  const rejectMatch = useCallback(async (matchId: string) => {
+  // Get saved matches
+  const getSavedMatches = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await matchingService.rejectMatch(matchId);
+      const response = await matchingService.getSavedMatches();
       return response;
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to reject match.';
+      const errorMessage = err.response?.data?.message || 'Failed to fetch saved matches.';
       setError(errorMessage);
-      throw err;
+      return [];
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Get match suggestions
-  const getMatchSuggestions = useCallback(async (userId: string) => {
+  // Get matching suggestions
+  const getMatchingSuggestions = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await matchingService.getSuggestions(userId);
+      const response = await matchingService.getMatchingSuggestions();
       return response;
     } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to fetch suggestions.';
+      const errorMessage = err.response?.data?.message || 'Failed to fetch matching suggestions.';
       setError(errorMessage);
       return [];
     } finally {
@@ -104,12 +105,12 @@ export const useMatchingWeb = () => {
   return {
     loading,
     error,
-    getDonationMatches,
-    getUserMatches,
-    createMatch,
-    acceptMatch,
-    rejectMatch,
-    getMatchSuggestions,
+    getSmartMatches,
+    searchMatches,
+    getPersonalizedRecommendations,
+    getLiveMatches,
+    getSavedMatches,
+    getMatchingSuggestions,
     clearError: () => setError(null),
   };
 }; 

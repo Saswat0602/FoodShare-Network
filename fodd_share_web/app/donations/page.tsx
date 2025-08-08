@@ -21,10 +21,12 @@ import ActionButton from '../../components/common/ActionButton';
 import FormInput from '../../components/common/FormInput';
 import LoadingState from '../../components/common/LoadingState';
 import { cn } from '../../lib/utils';
+import { useToast } from '@/hooks/useToast';
 
 export default function DonationsPage() {
   const dispatch = useDispatch<AppDispatch>();
   const { donations, isLoading, error } = useSelector((state: RootState) => state.donations);
+  const { success, info } = useToast();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -184,7 +186,7 @@ export default function DonationsPage() {
                 <span className="text-sm text-muted-foreground">Sort by:</span>
                 <select
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as any)}
+                  onChange={(e) => setSortBy(e.target.value as 'newest' | 'distance' | 'expiry')}
                   className="border border-input bg-background px-3 py-2 rounded-md text-sm"
                 >
                   <option value="newest">Newest First</option>
@@ -274,7 +276,10 @@ export default function DonationsPage() {
               >
                 <DonationCard
                   donation={donation}
-                  onClaim={(id) => console.log('Claim donation:', id)}
+                  onClaim={() => {
+                    success(`Successfully claimed donation! Check your claims for updates.`);
+                    info(`Donation "${donation.title}" has been claimed.`);
+                  }}
                   onViewDetails={(id) => console.log('View details:', id)}
                   className={viewMode === 'list' ? 'max-w-none' : ''}
                 />

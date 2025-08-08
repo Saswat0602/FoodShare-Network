@@ -1,12 +1,13 @@
 import { useState, useCallback } from 'react';
 import ratingsService from '../services/ratingsService';
+import { RatingFilters, CreateRatingDto, UpdateRatingDto } from '../types';
 
 export const useRatingsWeb = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Create rating
-  const createRating = useCallback(async (ratingData: any) => {
+  const createRating = useCallback(async (ratingData: CreateRatingDto) => {
     setLoading(true);
     setError(null);
     try {
@@ -38,7 +39,7 @@ export const useRatingsWeb = () => {
   }, []);
 
   // Update rating
-  const updateRating = useCallback(async (id: string, updateData: any) => {
+  const updateRating = useCallback(async (id: string, updateData: UpdateRatingDto) => {
     setLoading(true);
     setError(null);
     try {
@@ -70,11 +71,11 @@ export const useRatingsWeb = () => {
   }, []);
 
   // Get user ratings
-  const getUserRatings = useCallback(async (userId: string) => {
+  const getUserRatings = useCallback(async (filters?: RatingFilters) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await ratingsService.getUserRatings(userId);
+      const response = await ratingsService.getUserRatings(filters);
       return response;
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Failed to fetch user ratings.';
@@ -86,14 +87,46 @@ export const useRatingsWeb = () => {
   }, []);
 
   // Get ratings for a donation
-  const getDonationRatings = useCallback(async (donationId: string) => {
+  const getDonationRatings = useCallback(async (donationId: string, filters?: { page?: number; limit?: number }) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await ratingsService.getDonationRatings(donationId);
+      const response = await ratingsService.getDonationRatings(donationId, filters);
       return response;
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Failed to fetch donation ratings.';
+      setError(errorMessage);
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Get user rating statistics
+  const getUserRatingStats = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await ratingsService.getUserRatingStats();
+      return response;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to fetch rating stats.';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Get top rated users
+  const getTopRatedUsers = useCallback(async (limit?: number) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await ratingsService.getTopRatedUsers(limit);
+      return response;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to fetch top rated users.';
       setError(errorMessage);
       return [];
     } finally {
@@ -110,6 +143,8 @@ export const useRatingsWeb = () => {
     deleteRating,
     getUserRatings,
     getDonationRatings,
+    getUserRatingStats,
+    getTopRatedUsers,
     clearError: () => setError(null),
   };
 }; 

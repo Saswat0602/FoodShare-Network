@@ -9,9 +9,9 @@ import {
   Filter, 
   Search, 
   User,
-  Calendar,
+    
   MessageSquare,
-  TrendingUp,
+    
   Award
 } from 'lucide-react';
 import { RootState, AppDispatch } from '../../redux/store';
@@ -136,7 +136,7 @@ const getMockRatings = (): Rating[] => [
 
 export default function RatingsPage() {
   const dispatch = useDispatch<AppDispatch>();
-  const { ratings, isLoading, error } = useSelector((state: RootState) => state.ratings);
+  const { isLoading } = useSelector((state: RootState) => state.ratings);
   
   const [mockRatings] = useState<Rating[]>(getMockRatings());
   const [searchQuery, setSearchQuery] = useState('');
@@ -425,7 +425,7 @@ export default function RatingsPage() {
                 <span className="text-sm text-muted-foreground">Sort by:</span>
                 <select
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as any)}
+                  onChange={(e) => setSortBy(e.target.value as 'newest' | 'highest' | 'lowest')}
                   className="border border-input bg-background px-3 py-2 rounded-md text-sm"
                 >
                   <option value="newest">Newest First</option>

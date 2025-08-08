@@ -40,7 +40,7 @@ export const fetchClaims = createAsyncThunk(
   'claims/fetchClaims',
   async (filters: any = {}, { rejectWithValue }) => {
     try {
-      const response = await claimsService.getClaims(filters);
+      const response = await claimsService.getUserClaims(filters);
       return response;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch claims');
@@ -100,7 +100,7 @@ export const approveClaim = createAsyncThunk(
   'claims/approveClaim',
   async (claimId: string, { rejectWithValue }) => {
     try {
-      const response = await claimsService.approveClaim(claimId);
+      const response = await claimsService.confirmClaim(claimId, {});
       return response;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to approve claim');
@@ -122,9 +122,9 @@ export const rejectClaim = createAsyncThunk(
 
 export const cancelClaim = createAsyncThunk(
   'claims/cancelClaim',
-  async (claimId: string, { rejectWithValue }) => {
+  async ({ claimId, reason }: { claimId: string; reason: string }, { rejectWithValue }) => {
     try {
-      const response = await claimsService.cancelClaim(claimId);
+      const response = await claimsService.cancelClaim(claimId, reason);
       return response;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to cancel claim');
@@ -134,9 +134,9 @@ export const cancelClaim = createAsyncThunk(
 
 export const fetchUserClaims = createAsyncThunk(
   'claims/fetchUserClaims',
-  async (userId: string, { rejectWithValue }) => {
+  async (filters: any = {}, { rejectWithValue }) => {
     try {
-      const response = await claimsService.getUserClaims(userId);
+      const response = await claimsService.getUserClaims(filters);
       return response;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch user claims');
@@ -160,7 +160,7 @@ export const fetchClaimsStats = createAsyncThunk(
   'claims/fetchStats',
   async (_, { rejectWithValue }) => {
     try {
-      const response = await claimsService.getClaimsStats();
+      const response = await claimsService.getClaimStats();
       return response;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch claims stats');
@@ -237,11 +237,8 @@ const claimsSlice = createSlice({
       })
       .addCase(fetchClaims.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.claims = action.payload.data || action.payload;
+        state.claims = action.payload;
         state.filteredClaims = applyFilters(state.claims, state.filters);
-        if (action.payload.pagination) {
-          state.pagination = action.payload.pagination;
-        }
       })
       .addCase(fetchClaims.rejected, (state, action) => {
         state.isLoading = false;
@@ -329,13 +326,13 @@ const claimsSlice = createSlice({
       
       // Fetch User Claims
       .addCase(fetchUserClaims.fulfilled, (state, action) => {
-        state.claims = action.payload.data || action.payload;
+        state.claims = action.payload;
         state.filteredClaims = applyFilters(state.claims, state.filters);
       })
       
       // Fetch Donation Claims
       .addCase(fetchDonationClaims.fulfilled, (state, action) => {
-        state.claims = action.payload.data || action.payload;
+        state.claims = action.payload;
         state.filteredClaims = applyFilters(state.claims, state.filters);
       })
       

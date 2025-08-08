@@ -50,86 +50,62 @@ export const fetchSocialFeed = createAsyncThunk(
   }
 );
 
-export const fetchUserPosts = createAsyncThunk(
-  'social/fetchUserPosts',
-  async (userId: string, { rejectWithValue }) => {
+export const fetchSocialRecommendations = createAsyncThunk(
+  'social/fetchRecommendations',
+  async (limit: number | undefined, { rejectWithValue }) => {
     try {
-      const response = await socialService.getUserPosts(userId);
+      const response = await socialService.getSocialRecommendations(limit);
       return response;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch user posts');
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch social recommendations');
     }
   }
 );
 
-export const createSocialPost = createAsyncThunk(
-  'social/createPost',
-  async (postData: any, { rejectWithValue }) => {
+export const fetchSocialNotifications = createAsyncThunk(
+  'social/fetchNotifications',
+  async ({ page, limit }: { page?: number; limit?: number } = {}, { rejectWithValue }) => {
     try {
-      const response = await socialService.createPost(postData);
+      const response = await socialService.getSocialNotifications(page, limit);
       return response;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to create post');
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch social notifications');
     }
   }
 );
 
-export const updateSocialPost = createAsyncThunk(
-  'social/updatePost',
-  async ({ id, updateData }: { id: string; updateData: any }, { rejectWithValue }) => {
+export const markNotificationAsRead = createAsyncThunk(
+  'social/markNotificationAsRead',
+  async (notificationId: string, { rejectWithValue }) => {
     try {
-      const response = await socialService.updatePost(id, updateData);
+      const response = await socialService.markNotificationAsRead(notificationId);
+      return { notificationId, ...response };
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || 'Failed to mark notification as read');
+    }
+  }
+);
+
+export const fetchSocialSettings = createAsyncThunk(
+  'social/fetchSettings',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await socialService.getSocialSettings();
       return response;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to update post');
+      return rejectWithValue(error.response?.data?.message || 'Failed to fetch social settings');
     }
   }
 );
 
-export const deleteSocialPost = createAsyncThunk(
-  'social/deletePost',
-  async (id: string, { rejectWithValue }) => {
+export const updateSocialSettings = createAsyncThunk(
+  'social/updateSettings',
+  async (settings: any, { rejectWithValue }) => {
     try {
-      await socialService.deletePost(id);
-      return id;
+      const response = await socialService.updateSocialSettings(settings);
+      return response;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to delete post');
-    }
-  }
-);
-
-export const likePost = createAsyncThunk(
-  'social/likePost',
-  async (postId: string, { rejectWithValue }) => {
-    try {
-      const response = await socialService.likePost(postId);
-      return { postId, ...response };
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to like post');
-    }
-  }
-);
-
-export const unlikePost = createAsyncThunk(
-  'social/unlikePost',
-  async (postId: string, { rejectWithValue }) => {
-    try {
-      const response = await socialService.unlikePost(postId);
-      return { postId, ...response };
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to unlike post');
-    }
-  }
-);
-
-export const commentOnPost = createAsyncThunk(
-  'social/commentOnPost',
-  async ({ postId, comment }: { postId: string; comment: string }, { rejectWithValue }) => {
-    try {
-      const response = await socialService.commentOnPost(postId, comment);
-      return { postId, comment: response };
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to comment on post');
+      return rejectWithValue(error.response?.data?.message || 'Failed to update social settings');
     }
   }
 );
@@ -277,7 +253,7 @@ const socialSlice = createSlice({
       })
       .addCase(fetchSocialFeed.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.feed = action.payload.data || action.payload;
+        state.feed = action.payload.activities;
         if (action.payload.pagination) {
           state.pagination = action.payload.pagination;
         }
@@ -287,71 +263,29 @@ const socialSlice = createSlice({
         state.error = action.payload as string;
       })
       
-      // Fetch User Posts
-      .addCase(fetchUserPosts.fulfilled, (state, action) => {
-        state.posts = action.payload.data || action.payload;
+      // Fetch Social Recommendations
+      .addCase(fetchSocialRecommendations.fulfilled, (state, action) => {
+        state.connections = action.payload;
       })
       
-      // Create Post
-      .addCase(createSocialPost.fulfilled, (state, action) => {
-        const newPost = action.payload.data || action.payload;
-        state.feed.unshift(newPost);
-        state.posts.unshift(newPost);
+      // Fetch Social Notifications
+      .addCase(fetchSocialNotifications.fulfilled, (state, action) => {
+        // Handle notifications if needed
       })
       
-      // Update Post
-      .addCase(updateSocialPost.fulfilled, (state, action) => {
-        const updatedPost = action.payload.data || action.payload;
-        const updatePostInArray = (posts: any[]) => 
-          posts.map(post => post.id === updatedPost.id ? { ...post, ...updatedPost } : post);
-        
-        state.feed = updatePostInArray(state.feed);
-        state.posts = updatePostInArray(state.posts);
+      // Mark Notification as Read
+      .addCase(markNotificationAsRead.fulfilled, (state, action) => {
+        // Handle notification read status if needed
       })
       
-      // Delete Post
-      .addCase(deleteSocialPost.fulfilled, (state, action) => {
-        const postId = action.payload;
-        state.feed = state.feed.filter(post => post.id !== postId);
-        state.posts = state.posts.filter(post => post.id !== postId);
+      // Fetch Social Settings
+      .addCase(fetchSocialSettings.fulfilled, (state, action) => {
+        // Handle settings if needed
       })
       
-      // Like Post
-      .addCase(likePost.fulfilled, (state, action) => {
-        const { postId } = action.payload;
-        const updatePost = (post: any) => {
-          if (post.id === postId) {
-            post.isLiked = true;
-            post.likesCount = (post.likesCount || 0) + 1;
-          }
-        };
-        state.feed.forEach(updatePost);
-        state.posts.forEach(updatePost);
-      })
-      
-      // Unlike Post
-      .addCase(unlikePost.fulfilled, (state, action) => {
-        const { postId } = action.payload;
-        const updatePost = (post: any) => {
-          if (post.id === postId) {
-            post.isLiked = false;
-            post.likesCount = Math.max(0, (post.likesCount || 0) - 1);
-          }
-        };
-        state.feed.forEach(updatePost);
-        state.posts.forEach(updatePost);
-      })
-      
-      // Comment on Post
-      .addCase(commentOnPost.fulfilled, (state, action) => {
-        const { postId } = action.payload;
-        const updatePost = (post: any) => {
-          if (post.id === postId) {
-            post.commentsCount = (post.commentsCount || 0) + 1;
-          }
-        };
-        state.feed.forEach(updatePost);
-        state.posts.forEach(updatePost);
+      // Update Social Settings
+      .addCase(updateSocialSettings.fulfilled, (state, action) => {
+        // Handle settings update if needed
       })
       
       // Follow User
@@ -368,22 +302,22 @@ const socialSlice = createSlice({
       
       // Fetch Followers
       .addCase(fetchFollowers.fulfilled, (state, action) => {
-        state.followers = action.payload.data || action.payload;
+        state.followers = action.payload;
       })
       
       // Fetch Following
       .addCase(fetchFollowing.fulfilled, (state, action) => {
-        state.following = action.payload.data || action.payload;
+        state.following = action.payload;
       })
       
       // Fetch Social Stats
       .addCase(fetchSocialStats.fulfilled, (state, action) => {
-        state.stats = action.payload.data || action.payload;
+        state.stats = action.payload;
       })
       
       // Share Activity
       .addCase(shareActivity.fulfilled, (state, action) => {
-        const newPost = action.payload.data || action.payload;
+        const newPost = action.payload;
         state.feed.unshift(newPost);
       });
   },

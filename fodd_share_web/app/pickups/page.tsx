@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+// import { useDispatch } from 'react-redux';
 import { 
   Truck, 
   Calendar, 
@@ -15,13 +15,13 @@ import {
   Search,
   Navigation
 } from 'lucide-react';
-import { RootState, AppDispatch } from '../../redux/store';
+// import { AppDispatch } from '../../redux/store';
 import Card from '../../components/common/Card';
 import ActionButton from '../../components/common/ActionButton';
 import FormInput from '../../components/common/FormInput';
 import StatusBadge from '../../components/common/StatusBadge';
 import LoadingState from '../../components/common/LoadingState';
-import { cn } from '../../lib/utils';
+
 
 interface Pickup {
   id: string;
@@ -127,7 +127,7 @@ const getMockPickups = (): Pickup[] => [
 ];
 
 export default function PickupsPage() {
-  const dispatch = useDispatch<AppDispatch>();
+  // const dispatch = useDispatch<AppDispatch>();
   const [pickups] = useState<Pickup[]>(getMockPickups());
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -407,7 +407,7 @@ export default function PickupsPage() {
                 <span className="text-sm text-muted-foreground">Sort by:</span>
                 <select
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as any)}
+                  onChange={(e) => setSortBy(e.target.value as 'date' | 'status' | 'location')}
                   className="border border-input bg-background px-3 py-2 rounded-md text-sm"
                 >
                   <option value="date">Date & Time</option>

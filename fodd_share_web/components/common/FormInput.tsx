@@ -24,6 +24,8 @@ interface FormInputProps {
   autoFocus?: boolean;
   maxLength?: number;
   minLength?: number;
+  min?: number;
+  max?: number;
   pattern?: string;
   id?: string;
   name?: string;
@@ -48,6 +50,8 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
     autoFocus,
     maxLength,
     minLength,
+    min,
+    max,
     pattern,
     id,
     name,
@@ -129,6 +133,8 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
               autoFocus={autoFocus}
               maxLength={maxLength}
               minLength={minLength}
+              min={min}
+              max={max}
               pattern={pattern}
               className={cn(
                 'transition-all duration-200',

@@ -101,12 +101,12 @@ export interface Address {
 }
 
 export interface UserPreferences {
-  notifications: NotificationPreferences;
+  notifications: UserNotificationPreferences;
   serviceRadius: number;
   foodCategories: string[];
 }
 
-export interface NotificationPreferences {
+export interface UserNotificationPreferences {
   push: boolean;
   email: boolean;
   sms: boolean;

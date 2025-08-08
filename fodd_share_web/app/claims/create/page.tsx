@@ -12,7 +12,6 @@ import {
   Clock, 
   MessageSquare,
   CheckCircle,
-  AlertCircle,
   Calendar
 } from 'lucide-react';
 import { AppDispatch } from '../../../redux/store';
@@ -82,11 +81,11 @@ export default function CreateClaimPage() {
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = 3;
 
-  const updateFormData = (field: keyof ClaimFormData, value: any) => {
+  const updateFormData = (field: keyof ClaimFormData, value: unknown) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const formatTimeSlot = (slot: any) => {
+  const formatTimeSlot = (slot: { date: string; startTime: string; endTime: string }) => {
     const date = new Date(slot.date);
     return {
       label: `${date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} ${slot.startTime} - ${slot.endTime}`,
@@ -107,8 +106,8 @@ export default function CreateClaimPage() {
       
       success('Claim submitted successfully!');
       router.push('/claims');
-    } catch (err: any) {
-      error(err.message || 'Failed to submit claim');
+    } catch (err: unknown) {
+      error(err instanceof Error ? err.message : 'Failed to submit claim');
     } finally {
       setIsSubmitting(false);
     }
@@ -229,7 +228,7 @@ export default function CreateClaimPage() {
       <div className="text-center space-y-2">
         <Calendar className="h-12 w-12 mx-auto text-green-600" />
         <h2 className="text-2xl font-bold">Pickup Schedule</h2>
-        <p className="text-muted-foreground">Choose when you'd like to collect the donation</p>
+        <p className="text-muted-foreground">Choose when you&apos;d like to collect the donation</p>
       </div>
 
       {/* Location Info */}
