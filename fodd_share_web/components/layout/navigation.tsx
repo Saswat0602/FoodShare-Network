@@ -7,6 +7,7 @@ import { RootState } from "../../redux/store"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
+import { RealTimeIndicator } from "@/components/RealTimeIndicator"
 import { 
   Home, 
   Package, 
@@ -72,6 +73,7 @@ export function Navigation() {
 
           {/* Actions */}
           <div className="flex items-center space-x-4">
+            {isAuthenticated && <RealTimeIndicator />}
             <ThemeToggle />
             {isAuthenticated ? (
               <>

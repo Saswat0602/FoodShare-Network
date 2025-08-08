@@ -25,6 +25,7 @@ import { AppDispatch } from "@/redux/store"
 import { fetchClaims, setFilters, clearFilters } from "@/redux/slices/claimsSlice"
 import { useToast } from "@/hooks/useToast"
 import { ClaimsPageSkeleton } from "@/components/loader"
+import { DonationImage } from "@/components/ui/SmartImage"
 
 const statusFilters = [
   { value: 'all', label: 'All Claims' },
@@ -232,15 +233,17 @@ export default function ClaimsPage() {
               <CardContent className="p-6">
                 <div className="flex flex-col lg:flex-row gap-4">
                   {/* Image */}
-                  <div className="w-24 h-24 bg-gray-200 rounded-lg flex-shrink-0 flex items-center justify-center">
+                  <div className="w-24 h-24 flex-shrink-0">
                     {claim.donation?.image ? (
-                      <img 
+                      <DonationImage 
                         src={claim.donation.image} 
                         alt={claim.donationTitle}
-                        className="w-full h-full object-cover rounded-lg"
+                        className="w-full h-full"
                       />
                     ) : (
-                      <Package className="w-8 h-8 text-gray-400" />
+                      <div className="w-full h-full bg-gray-200 rounded-lg flex items-center justify-center">
+                        <Package className="w-8 h-8 text-gray-400" />
+                      </div>
                     )}
                   </div>
 
