@@ -14,7 +14,7 @@ import {
   AnalyticsReport
 } from '../types';
 
-export const useAnalytics = () => {
+export const useAnalyticsWeb = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [overview, setOverview] = useState<AnalyticsOverview | null>(null);
@@ -510,4 +510,4 @@ export const useAnalytics = () => {
     // Utilities
     clearError,
   };
-}; 
+};
