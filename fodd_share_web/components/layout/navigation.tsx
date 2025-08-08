@@ -19,11 +19,11 @@ import {
 } from "lucide-react"
 
 const navigation = [
-  { name: "Home", href: "/", icon: Home },
+  { name: "Home", href: "/dashboard", icon: Home },
   { name: "Donations", href: "/donations", icon: Package },
   { name: "Claims", href: "/claims", icon: Heart },
-  { name: "Search", href: "/search", icon: Search },
-  { name: "Community", href: "/community", icon: Users },
+  { name: "Pickups", href: "/pickups", icon: Search },
+  { name: "Ratings", href: "/ratings", icon: Users },
   { name: "Analytics", href: "/analytics", icon: BarChart3 },
   { name: "Schedule", href: "/schedule", icon: Calendar },
   { name: "Social", href: "/social", icon: MessageSquare },
@@ -68,6 +68,11 @@ export function Navigation() {
           {/* Actions */}
           <div className="flex items-center space-x-4">
             <ThemeToggle />
+            <Link href="/settings">
+              <Button variant="ghost" size="sm">
+                <Settings className="h-4 w-4" />
+              </Button>
+            </Link>
             <Link href="/profile">
               <Button variant="outline" size="sm">
                 <User className="mr-2 h-4 w-4" />
