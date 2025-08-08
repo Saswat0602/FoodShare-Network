@@ -1,53 +1,25 @@
-'use client';
+"use client"
 
-import { motion } from 'framer-motion';
-import { useState, useEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useState, useEffect } from "react"
+import { useDispatch, useSelector } from "react-redux"
 import { 
-  Star, 
-  Plus, 
-  Filter, 
   Search, 
-  User,
-    
+  Filter, 
+  Star,
   MessageSquare,
-    
-  Award
-} from 'lucide-react';
-import { RootState, AppDispatch } from '../../redux/store';
-import { fetchRatings } from '../../redux/slices/ratingsSlice';
-import Card from '../../components/common/Card';
-import ActionButton from '../../components/common/ActionButton';
-import FormInput from '../../components/common/FormInput';
-import LoadingState from '../../components/common/LoadingState';
-import { cn } from '../../lib/utils';
-
-interface Rating {
-  id: string;
-  donationId: string;
-  donationTitle: string;
-  rater: {
-    id: string;
-    name: string;
-    avatar?: string;
-  };
-  ratee: {
-    id: string;
-    name: string;
-    avatar?: string;
-  };
-  rating: number;
-  comment: string;
-  aspects: {
-    communication: number;
-    timeliness: number;
-    quality: number;
-    overall: number;
-  };
-  type: 'donor_to_recipient' | 'recipient_to_donor';
-  createdAt: string;
-  isVerified: boolean;
-}
+  User,
+  Package,
+  Loader2,
+  ThumbsUp,
+  ThumbsDown
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { RootState } from "@/redux/store"
+import { AppDispatch } from "@/redux/store"
+import { fetchRatings, setFilters, clearFilters } from "@/redux/slices/ratingsSlice"
+import { useToast } from "@/hooks/useToastWeb"
 
 const ratingFilters = [
   { value: 'all', label: 'All Ratings' },
@@ -58,114 +30,54 @@ const ratingFilters = [
   { value: '3', label: '3+ Stars' },
 ];
 
-// Mock data - replace with actual API call
-const getMockRatings = (): Rating[] => [
-  {
-    id: '1',
-    donationId: 'don-1',
-    donationTitle: 'Fresh Vegetables & Fruits',
-    rater: {
-      id: 'user-2',
-      name: 'Mike Chen',
-    },
-    ratee: {
-      id: 'user-1',
-      name: 'Sarah Johnson',
-    },
-    rating: 5,
-    comment: 'Amazing donation! The vegetables were incredibly fresh and well-packaged. Sarah was very communicative and flexible with pickup times. Would definitely recommend!',
-    aspects: {
-      communication: 5,
-      timeliness: 5,
-      quality: 5,
-      overall: 5,
-    },
-    type: 'recipient_to_donor',
-    createdAt: '2024-01-19T14:30:00Z',
-    isVerified: true,
-  },
-  {
-    id: '2',
-    donationId: 'don-2',
-    donationTitle: 'Bread & Pastries',
-    rater: {
-      id: 'user-3',
-      name: 'Emily Davis',
-    },
-    ratee: {
-      id: 'user-4',
-      name: 'John Smith',
-    },
-    rating: 4,
-    comment: 'John was punctual and respectful during pickup. Great communication throughout the process. The food went to a good cause!',
-    aspects: {
-      communication: 5,
-      timeliness: 4,
-      quality: 4,
-      overall: 4,
-    },
-    type: 'donor_to_recipient',
-    createdAt: '2024-01-18T16:45:00Z',
-    isVerified: true,
-  },
-  {
-    id: '3',
-    donationId: 'don-3',
-    donationTitle: 'Canned Goods & Pantry Items',
-    rater: {
-      id: 'user-5',
-      name: 'Alex Wilson',
-    },
-    ratee: {
-      id: 'user-6',
-      name: 'Lisa Brown',
-    },
-    rating: 5,
-    comment: 'Lisa provided excellent quality items that were well within expiration dates. Very organized and helpful throughout the process.',
-    aspects: {
-      communication: 4,
-      timeliness: 5,
-      quality: 5,
-      overall: 5,
-    },
-    type: 'recipient_to_donor',
-    createdAt: '2024-01-17T10:20:00Z',
-    isVerified: false,
-  },
-];
-
 export default function RatingsPage() {
   const dispatch = useDispatch<AppDispatch>();
-  const { isLoading } = useSelector((state: RootState) => state.ratings);
+  const { ratings, filteredRatings, isLoading, error } = useSelector((state: RootState) => state.ratings);
+  const { showToast } = useToast();
   
-  const [mockRatings] = useState<Rating[]>(getMockRatings());
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [sortBy, setSortBy] = useState<'newest' | 'highest' | 'lowest'>('newest');
 
+  // Fetch ratings on component mount
   useEffect(() => {
     dispatch(fetchRatings({}));
   }, [dispatch]);
 
-  // Use mock data for now
-  const allRatings = mockRatings;
-
-  const filteredRatings = allRatings.filter(rating => {
-    const matchesSearch = rating.donationTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         rating.rater.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         rating.ratee.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         rating.comment.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    let matchesFilter = true;
-    if (selectedFilter === 'donor_to_recipient' || selectedFilter === 'recipient_to_donor') {
-      matchesFilter = rating.type === selectedFilter;
-    } else if (['5', '4', '3'].includes(selectedFilter)) {
-      const minRating = parseInt(selectedFilter);
-      matchesFilter = rating.rating >= minRating;
+  // Handle search and filtering
+  useEffect(() => {
+    const filters: any = {};
+    if (selectedFilter !== 'all') {
+      if (['donor_to_recipient', 'recipient_to_donor'].includes(selectedFilter)) {
+        filters.type = selectedFilter;
+      } else if (['5', '4', '3'].includes(selectedFilter)) {
+        filters.minRating = parseInt(selectedFilter);
+      }
     }
-    
-    return matchesSearch && matchesFilter;
-  });
+    if (searchQuery) {
+      filters.search = searchQuery;
+    }
+    dispatch(setFilters(filters));
+  }, [searchQuery, selectedFilter, dispatch]);
+
+  // Handle errors
+  useEffect(() => {
+    if (error) {
+      showToast('error', error);
+    }
+  }, [error, showToast]);
+
+  const handleFilterChange = (newFilter: string) => {
+    setSelectedFilter(newFilter);
+  };
+
+  const handleSearchChange = (query: string) => {
+    setSearchQuery(query);
+  };
+
+  const handleSortChange = (newSort: 'newest' | 'highest' | 'lowest') => {
+    setSortBy(newSort);
+  };
 
   const sortedRatings = [...filteredRatings].sort((a, b) => {
     switch (sortBy) {
@@ -180,312 +92,248 @@ export default function RatingsPage() {
     }
   });
 
-  const averageRating = allRatings.length > 0 
-    ? allRatings.reduce((sum, rating) => sum + rating.rating, 0) / allRatings.length 
+  const averageRating = ratings.length > 0 
+    ? ratings.reduce((sum, rating) => sum + rating.rating, 0) / ratings.length 
     : 0;
 
-  const ratingDistribution = {
-    5: allRatings.filter(r => r.rating === 5).length,
-    4: allRatings.filter(r => r.rating === 4).length,
-    3: allRatings.filter(r => r.rating === 3).length,
-    2: allRatings.filter(r => r.rating === 2).length,
-    1: allRatings.filter(r => r.rating === 1).length,
+  const renderStars = (rating: number) => {
+    return Array.from({ length: 5 }, (_, i) => (
+      <Star
+        key={i}
+        className={`w-4 h-4 ${
+          i < rating 
+            ? 'text-yellow-400 fill-current' 
+            : 'text-gray-300'
+        }`}
+      />
+    ));
   };
 
-  const StarRating = ({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'md' | 'lg' }) => {
-    const starSize = size === 'sm' ? 'h-4 w-4' : size === 'md' ? 'h-5 w-5' : 'h-6 w-6';
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
     
-    return (
-      <div className="flex items-center gap-1">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <Star
-            key={star}
-            className={cn(
-              starSize,
-              star <= rating 
-                ? 'text-yellow-400 fill-yellow-400' 
-                : 'text-gray-300'
-            )}
-          />
-        ))}
-      </div>
-    );
-  };
-
-  const RatingCard = ({ rating, index }: { rating: Rating; index: number }) => {
-    const timeAgo = new Date(rating.createdAt).toLocaleDateString('en-US', {
-      month: 'short',
+    if (diffInHours < 1) return 'Just now';
+    if (diffInHours < 24) return `${diffInHours} hours ago`;
+    if (diffInHours < 48) return 'Yesterday';
+    return date.toLocaleDateString('en-US', { 
+      month: 'short', 
       day: 'numeric',
       year: 'numeric'
     });
+  };
 
+  if (isLoading && ratings.length === 0) {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: index * 0.1 }}
-      >
-        <Card hover className="transition-all duration-200 hover:shadow-md">
-          <div className="space-y-4">
-            {/* Header */}
-            <div className="flex items-start justify-between">
-              <div className="flex-1">
-                <h3 className="font-semibold">{rating.donationTitle}</h3>
-                <div className="flex items-center gap-2 mt-1">
-                  <StarRating rating={rating.rating} />
-                  <span className="text-sm text-muted-foreground">
-                    ({rating.rating}/5)
-                  </span>
-                  {rating.isVerified && (
-                    <div className="flex items-center gap-1 text-green-600">
-                      <Award className="h-3 w-3" />
-                      <span className="text-xs">Verified</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-              <div className="text-sm text-muted-foreground">
-                {timeAgo}
-              </div>
-            </div>
-
-            {/* Participants */}
-            <div className="flex items-center gap-4 p-3 bg-muted/30 rounded-lg">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                  <User className="h-4 w-4 text-blue-600" />
-                </div>
-                <div>
-                  <div className="text-sm font-medium">{rating.rater.name}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {rating.type === 'donor_to_recipient' ? 'Donor' : 'Recipient'}
-                  </div>
-                </div>
-              </div>
-              <div className="text-muted-foreground">→</div>
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                  <User className="h-4 w-4 text-green-600" />
-                </div>
-                <div>
-                  <div className="text-sm font-medium">{rating.ratee.name}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {rating.type === 'donor_to_recipient' ? 'Recipient' : 'Donor'}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Aspects Breakdown */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {Object.entries(rating.aspects).map(([aspect, value]) => (
-                <div key={aspect} className="text-center">
-                  <div className="text-lg font-semibold">{value}/5</div>
-                  <div className="text-xs text-muted-foreground capitalize">
-                    {aspect}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Comment */}
-            <div className="p-3 bg-gray-50 rounded-lg">
-              <div className="flex items-center gap-2 mb-2">
-                <MessageSquare className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-medium">Review</span>
-              </div>
-              <p className="text-sm text-gray-700">{rating.comment}</p>
-            </div>
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="flex items-center space-x-2">
+            <Loader2 className="w-6 h-6 animate-spin" />
+            <span>Loading ratings...</span>
           </div>
-        </Card>
-      </motion.div>
+        </div>
+      </div>
     );
-  };
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 }
-  };
+  }
 
   return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className="container mx-auto px-4 py-8 space-y-6"
-    >
+    <div className="container mx-auto px-4 py-8">
       {/* Header */}
-      <motion.div variants={itemVariants} className="space-y-4">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-yellow-100">
-              <Star className="h-6 w-6 text-yellow-600" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold">Community Ratings</h1>
-              <p className="text-muted-foreground">
-                Reviews and feedback from the community
-              </p>
-            </div>
-          </div>
-          
-          <ActionButton className="bg-yellow-600 hover:bg-yellow-700">
-            <Plus className="h-4 w-4 mr-2" />
-            Write Review
-          </ActionButton>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Ratings & Reviews</h1>
+          <p className="text-gray-600 mt-2">Community feedback and ratings</p>
         </div>
+      </div>
 
-        {/* Rating Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Overall Rating */}
-          <Card>
-            <div className="text-center space-y-2">
-              <div className="text-4xl font-bold">{averageRating.toFixed(1)}</div>
-              <StarRating rating={Math.round(averageRating)} size="lg" />
-              <div className="text-sm text-muted-foreground">
-                Based on {allRatings.length} reviews
-              </div>
-            </div>
-          </Card>
-
-          {/* Rating Distribution */}
-          <Card className="md:col-span-2">
-            <h3 className="font-semibold mb-4">Rating Distribution</h3>
-            <div className="space-y-2">
-              {[5, 4, 3, 2, 1].map((stars) => {
-                const count = ratingDistribution[stars as keyof typeof ratingDistribution];
-                const percentage = allRatings.length > 0 ? (count / allRatings.length) * 100 : 0;
-                
-                return (
-                  <div key={stars} className="flex items-center gap-3">
-                    <div className="flex items-center gap-1 w-16">
-                      <span className="text-sm">{stars}</span>
-                      <Star className="h-3 w-3 text-yellow-400 fill-yellow-400" />
-                    </div>
-                    <div className="flex-1 bg-gray-200 rounded-full h-2">
-                      <div 
-                        className="bg-yellow-400 h-2 rounded-full transition-all duration-300"
-                        style={{ width: `${percentage}%` }}
-                      />
-                    </div>
-                    <span className="text-sm text-muted-foreground w-8">
-                      {count}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
-        </div>
-      </motion.div>
-
-      {/* Filters and Search */}
-      <motion.div variants={itemVariants}>
+      {/* Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
         <Card>
-          <div className="space-y-4">
-            {/* Search */}
-            <FormInput
-              placeholder="Search reviews..."
-              value={searchQuery}
-              onChange={setSearchQuery}
-              icon={<Search className="h-4 w-4" />}
-              className="max-w-md"
-            />
-
-            {/* Filters */}
-            <div className="flex flex-wrap items-center gap-4">
-              {/* Filter */}
-              <div className="flex items-center gap-2">
-                <Filter className="h-4 w-4 text-muted-foreground" />
-                <select
-                  value={selectedFilter}
-                  onChange={(e) => setSelectedFilter(e.target.value)}
-                  className="border border-input bg-background px-3 py-2 rounded-md text-sm"
-                >
-                  {ratingFilters.map(filter => (
-                    <option key={filter.value} value={filter.value}>
-                      {filter.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Sort */}
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">Sort by:</span>
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as 'newest' | 'highest' | 'lowest')}
-                  className="border border-input bg-background px-3 py-2 rounded-md text-sm"
-                >
-                  <option value="newest">Newest First</option>
-                  <option value="highest">Highest Rating</option>
-                  <option value="lowest">Lowest Rating</option>
-                </select>
-              </div>
-            </div>
-          </div>
+          <CardContent className="p-6 text-center">
+            <div className="text-3xl font-bold text-gray-900">{ratings.length}</div>
+            <div className="text-sm text-gray-600">Total Reviews</div>
+          </CardContent>
         </Card>
-      </motion.div>
-
-      {/* Ratings List */}
-      <motion.div variants={itemVariants}>
-        {isLoading ? (
-          <div className="text-center py-12">
-            <LoadingState text="Loading ratings..." />
-          </div>
-        ) : sortedRatings.length === 0 ? (
-          <Card className="text-center py-12">
-            <div className="space-y-4">
-              <Star className="h-12 w-12 mx-auto text-muted-foreground" />
-              <div>
-                <h3 className="font-semibold">No Ratings Found</h3>
-                <p className="text-sm text-muted-foreground">
-                  {searchQuery || selectedFilter !== 'all' 
-                    ? 'Try adjusting your search or filters'
-                    : 'Be the first to write a review!'
-                  }
-                </p>
-              </div>
-              {!searchQuery && selectedFilter === 'all' && (
-                <ActionButton className="bg-yellow-600 hover:bg-yellow-700">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Write Review
-                </ActionButton>
-              )}
+        <Card>
+          <CardContent className="p-6 text-center">
+            <div className="flex items-center justify-center gap-1 mb-2">
+              {renderStars(Math.round(averageRating))}
             </div>
-          </Card>
-        ) : (
-          <div className="space-y-6">
-            {sortedRatings.map((rating, index) => (
-              <RatingCard 
-                key={rating.id} 
-                rating={rating} 
-                index={index}
+            <div className="text-2xl font-bold text-gray-900">{averageRating.toFixed(1)}</div>
+            <div className="text-sm text-gray-600">Average Rating</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-6 text-center">
+            <div className="text-3xl font-bold text-green-600">
+              {ratings.filter(r => r.rating >= 4).length}
+            </div>
+            <div className="text-sm text-gray-600">Positive Reviews</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-6 text-center">
+            <div className="text-3xl font-bold text-blue-600">
+              {ratings.filter(r => r.type === 'recipient_to_donor').length}
+            </div>
+            <div className="text-sm text-gray-600">Donor Reviews</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Search and Filters */}
+      <div className="bg-white rounded-lg shadow-sm border p-6 mb-6">
+        <div className="flex flex-col lg:flex-row gap-4">
+          {/* Search */}
+          <div className="flex-1">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Input
+                placeholder="Search ratings..."
+                value={searchQuery}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                className="pl-10"
               />
+            </div>
+          </div>
+
+          {/* Rating Filter */}
+          <div className="flex gap-2 flex-wrap">
+            {ratingFilters.map((filter) => (
+              <Button
+                key={filter.value}
+                variant={selectedFilter === filter.value ? "default" : "outline"}
+                size="sm"
+                onClick={() => handleFilterChange(filter.value)}
+              >
+                {filter.label}
+              </Button>
             ))}
           </div>
-        )}
-      </motion.div>
 
-      {/* Load More */}
-      {sortedRatings.length > 0 && (
-        <motion.div variants={itemVariants} className="text-center">
-          <ActionButton variant="outline">
-            Load More Reviews
-          </ActionButton>
-        </motion.div>
+          {/* Sort */}
+          <select
+            value={sortBy}
+            onChange={(e) => handleSortChange(e.target.value as 'newest' | 'highest' | 'lowest')}
+            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="newest">Sort by Newest</option>
+            <option value="highest">Sort by Highest</option>
+            <option value="lowest">Sort by Lowest</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Ratings List */}
+      <div className="space-y-4">
+        {sortedRatings.length === 0 ? (
+          <Card>
+            <CardContent className="flex flex-col items-center justify-center py-12">
+              <MessageSquare className="w-12 h-12 text-gray-400 mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No ratings found</h3>
+              <p className="text-gray-600 text-center mb-4">
+                {searchQuery || selectedFilter !== 'all' 
+                  ? "Try adjusting your search or filters"
+                  : "No ratings have been submitted yet. Be the first to leave a review!"
+                }
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          sortedRatings.map((rating) => (
+            <Card key={rating.id} className="hover:shadow-md transition-shadow">
+              <CardContent className="p-6">
+                <div className="flex flex-col lg:flex-row gap-4">
+                  {/* User Info */}
+                  <div className="flex items-start gap-3 flex-shrink-0">
+                    <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center">
+                      <User className="w-6 h-6 text-gray-400" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-medium text-gray-900">
+                        {rating.rater?.name || 'Anonymous'}
+                      </div>
+                      <div className="text-sm text-gray-500">
+                        {rating.type === 'recipient_to_donor' ? 'Recipient' : 'Donor'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Rating Content */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        {/* Donation Info */}
+                        <div className="flex items-center gap-2 mb-2">
+                          <Package className="w-4 h-4 text-gray-400" />
+                          <h3 className="font-medium text-gray-900 truncate">
+                            {rating.donationTitle}
+                          </h3>
+                        </div>
+
+                        {/* Rating Stars */}
+                        <div className="flex items-center gap-2 mb-2">
+                          <div className="flex items-center gap-1">
+                            {renderStars(rating.rating)}
+                          </div>
+                          <span className="text-sm text-gray-600">
+                            {rating.rating}/5
+                          </span>
+                          {rating.isVerified && (
+                            <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">
+                              Verified
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Rating Aspects */}
+                        {rating.aspects && (
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+                            {Object.entries(rating.aspects).map(([aspect, score]) => (
+                              <div key={aspect} className="text-xs">
+                                <div className="text-gray-600 capitalize">{aspect}</div>
+                                <div className="flex items-center gap-1">
+                                  {renderStars(score)}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Comment */}
+                        <p className="text-gray-700 text-sm leading-relaxed mb-3">
+                          {rating.comment}
+                        </p>
+
+                        {/* Ratee Info */}
+                        <div className="flex items-center gap-2 text-sm text-gray-500">
+                          <span>Reviewing:</span>
+                          <span className="font-medium text-gray-900">
+                            {rating.ratee?.name || 'Unknown'}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Date */}
+                      <div className="text-sm text-gray-500 flex-shrink-0">
+                        {formatDate(rating.createdAt)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+
+      {/* Loading indicator for subsequent loads */}
+      {isLoading && ratings.length > 0 && (
+        <div className="flex items-center justify-center py-4">
+          <Loader2 className="w-6 h-6 animate-spin" />
+        </div>
       )}
-    </motion.div>
-  );
+    </div>
+  )
 }

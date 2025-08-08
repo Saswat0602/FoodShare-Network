@@ -1,424 +1,355 @@
-'use client';
+"use client"
 
-import { motion } from 'framer-motion';
-import { useState, useEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useState, useEffect } from "react"
+import { useDispatch, useSelector } from "react-redux"
 import { 
-  Users, 
   Heart, 
   MessageCircle, 
   Share2, 
-  Plus,
   MoreHorizontal,
-  Image,
-    
-  MapPin,
-  Award
-} from 'lucide-react';
-import { RootState, AppDispatch } from '../../redux/store';
-import { 
-  fetchSocialFeed
-} from '../../redux/slices/socialSlice';
-import Card from '../../components/common/Card';
-import ActionButton from '../../components/common/ActionButton';
-import LoadingState from '../../components/common/LoadingState';
-import Modal from '../../components/common/Modal';
-import FormInput from '../../components/common/FormInput';
-import { cn } from '../../lib/utils';
-
-interface SocialPost {
-  id: string;
-  author: {
-    id: string;
-    name: string;
-    avatar?: string;
-    isVerified?: boolean;
-  };
-  content: string;
-  type: 'donation' | 'achievement' | 'text' | 'image';
-  images?: string[];
-  metadata?: {
-    donationId?: string;
-    achievementId?: string;
-    location?: string;
-  };
-  engagement: {
-    likes: number;
-    comments: number;
-    shares: number;
-  };
-  isLiked: boolean;
-  createdAt: string;
-}
+  User,
+  Package,
+  Award,
+  Loader2,
+  Plus,
+  Send
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { RootState } from "@/redux/store"
+import { AppDispatch } from "@/redux/store"
+import { fetchSocialPosts, createPost, likePost, commentOnPost } from "@/redux/slices/socialSlice"
+import { useToast } from "@/hooks/useToastWeb"
 
 export default function SocialPage() {
   const dispatch = useDispatch<AppDispatch>();
-  const { feed, isLoading, error } = useSelector((state: RootState) => state.social);
+  const { posts, isLoading, error } = useSelector((state: RootState) => state.social);
   const { user } = useSelector((state: RootState) => state.auth);
-
-  const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
+  const { showToast } = useToast();
+  
   const [newPostContent, setNewPostContent] = useState('');
-  const [activeTab, setActiveTab] = useState<'feed' | 'trending' | 'following'>('feed');
+  const [isCreatingPost, setIsCreatingPost] = useState(false);
 
+  // Fetch social posts on component mount
   useEffect(() => {
-    dispatch(fetchSocialFeed({}));
+    dispatch(fetchSocialPosts({}));
   }, [dispatch]);
 
-  const handleLikePost = () => {
-    // TODO: Implement like/unlike functionality when available
-    console.log('Like/Unlike functionality not yet implemented');
-  };
+  // Handle errors
+  useEffect(() => {
+    if (error) {
+      showToast('error', error);
+    }
+  }, [error, showToast]);
 
   const handleCreatePost = async () => {
-    // TODO: Implement create post functionality when available
-    console.log('Create post functionality not yet implemented');
-  };
+    if (!newPostContent.trim()) {
+      showToast('error', 'Please enter some content for your post');
+      return;
+    }
 
-  const formatTimeAgo = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMs / 3600000);
-    const diffDays = Math.floor(diffMs / 86400000);
-
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    return `${diffDays}d ago`;
-  };
-
-  const PostCard = ({ post }: { post: SocialPost }) => (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-    >
-      <Card className="hover:shadow-md transition-shadow">
-        <div className="space-y-4">
-          {/* Post Header */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                <span className="text-sm font-semibold text-primary">
-                  {post.author.name.charAt(0).toUpperCase()}
-                </span>
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-medium">{post.author.name}</span>
-                  {post.author.isVerified && (
-                    <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
-                      <span className="text-white text-xs">✓</span>
-                    </div>
-                  )}
-                </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <span>{formatTimeAgo(post.createdAt)}</span>
-                  {post.type === 'donation' && (
-                    <>
-                      <span>•</span>
-                      <MapPin className="h-3 w-3" />
-                      <span>Shared food</span>
-                    </>
-                  )}
-                  {post.type === 'achievement' && (
-                    <>
-                      <span>•</span>
-                      <Award className="h-3 w-3" />
-                      <span>Achievement unlocked</span>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-            
-            <ActionButton variant="ghost" size="icon">
-              <MoreHorizontal className="h-4 w-4" />
-            </ActionButton>
-          </div>
-
-          {/* Post Content */}
-          <div className="space-y-3">
-            <p className="text-foreground">{post.content}</p>
-            
-            {post.images && post.images.length > 0 && (
-              <div className={cn(
-                "grid gap-2 rounded-lg overflow-hidden",
-                post.images.length === 1 ? "grid-cols-1" : "grid-cols-2"
-              )}>
-                {post.images.map((image, index) => (
-                  <div key={index} className="aspect-video bg-muted flex items-center justify-center">
-                    <Image className="h-8 w-8 text-muted-foreground" aria-label="Post image" />
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {post.type === 'donation' && (
-              <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                <div className="flex items-center gap-2 text-green-700">
-                  <MapPin className="h-4 w-4" />
-                  <span className="font-medium">Food donation available</span>
-                </div>
-                <p className="text-sm text-green-600 mt-1">
-                  Fresh vegetables available for pickup in downtown area
-                </p>
-              </div>
-            )}
-
-            {post.type === 'achievement' && (
-              <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <div className="flex items-center gap-2 text-yellow-700">
-                  <Award className="h-4 w-4" />
-                  <span className="font-medium">Community Hero Badge Earned!</span>
-                </div>
-                <p className="text-sm text-yellow-600 mt-1">
-                  Completed 50 successful food donations
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Post Actions */}
-          <div className="flex items-center justify-between pt-2 border-t">
-            <div className="flex items-center gap-6">
-              <ActionButton
-                variant="ghost"
-                size="sm"
-                onClick={handleLikePost}
-                className={cn(
-                  "gap-2 hover:text-red-500",
-                  post.isLiked && "text-red-500"
-                )}
-              >
-                <Heart className={cn("h-4 w-4", post.isLiked && "fill-current")} />
-                <span>{post.engagement.likes}</span>
-              </ActionButton>
-              
-              <ActionButton variant="ghost" size="sm" className="gap-2 hover:text-blue-500">
-                <MessageCircle className="h-4 w-4" />
-                <span>{post.engagement.comments}</span>
-              </ActionButton>
-              
-              <ActionButton variant="ghost" size="sm" className="gap-2 hover:text-green-500">
-                <Share2 className="h-4 w-4" />
-                <span>{post.engagement.shares}</span>
-              </ActionButton>
-            </div>
-          </div>
-        </div>
-      </Card>
-    </motion.div>
-  );
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
+    setIsCreatingPost(true);
+    try {
+      await dispatch(createPost({ content: newPostContent })).unwrap();
+      setNewPostContent('');
+      showToast('success', 'Post created successfully!');
+    } catch (error: any) {
+      showToast('error', error.message || 'Failed to create post');
+    } finally {
+      setIsCreatingPost(false);
     }
   };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 }
+  const handleLikePost = async (postId: string) => {
+    try {
+      await dispatch(likePost(postId)).unwrap();
+    } catch (error: any) {
+      showToast('error', error.message || 'Failed to like post');
+    }
   };
 
-  return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className="container mx-auto px-4 py-8 max-w-2xl space-y-6"
-    >
-      {/* Header */}
-      <motion.div variants={itemVariants} className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-blue-100">
-              <Users className="h-6 w-6 text-blue-600" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold">Community Feed</h1>
-              <p className="text-muted-foreground">
-                See what&apos;s happening in your food sharing community
-              </p>
-            </div>
-          </div>
-        </div>
+  const handleComment = async (postId: string, comment: string) => {
+    if (!comment.trim()) return;
+    
+    try {
+      await dispatch(commentOnPost({ postId, content: comment })).unwrap();
+    } catch (error: any) {
+      showToast('error', error.message || 'Failed to add comment');
+    }
+  };
 
-        {/* Tab Navigation */}
-        <div className="flex rounded-lg border">
-          {[
-            { id: 'feed' as const, label: 'Feed' },
-            { id: 'trending' as const, label: 'Trending' },
-            { id: 'following' as const, label: 'Following' }
-          ].map((tab) => (
-            <ActionButton
-              key={tab.id}
-              variant={activeTab === tab.id ? 'default' : 'ghost'}
-              onClick={() => setActiveTab(tab.id)}
-              className="rounded-none first:rounded-l-lg last:rounded-r-lg flex-1"
-            >
-              {tab.label}
-            </ActionButton>
-          ))}
-        </div>
-      </motion.div>
+  const formatTime = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60));
+    
+    if (diffInMinutes < 1) return 'Just now';
+    if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+    if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)}h ago`;
+    return date.toLocaleDateString('en-US', { 
+      month: 'short', 
+      day: 'numeric'
+    });
+  };
 
-      {/* Create Post */}
-      <motion.div variants={itemVariants}>
-        <Card>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-              <span className="text-sm font-semibold text-primary">
-                {user?.fullName?.charAt(0).toUpperCase() || 'U'}
-              </span>
-            </div>
-            <ActionButton
-              variant="outline"
-              onClick={() => setIsCreatePostOpen(true)}
-              className="flex-1 justify-start text-muted-foreground"
-            >
-              What&apos;s happening in your community?
-            </ActionButton>
-            <ActionButton>
-              <Plus className="h-4 w-4" />
-            </ActionButton>
-          </div>
-        </Card>
-      </motion.div>
+  const getPostIcon = (type: string) => {
+    switch (type) {
+      case 'donation':
+        return <Package className="w-4 h-4 text-green-500" />;
+      case 'achievement':
+        return <Award className="w-4 h-4 text-yellow-500" />;
+      default:
+        return <User className="w-4 h-4 text-blue-500" />;
+    }
+  };
 
-      {/* Feed Content */}
-      <motion.div variants={itemVariants}>
-        {isLoading ? (
-          <div className="text-center py-12">
-            <LoadingState text="Loading social feed..." />
-          </div>
-        ) : error ? (
-          <Card className="text-center py-12">
-            <div className="space-y-4">
-              <Users className="h-12 w-12 mx-auto text-red-500" />
-              <div>
-                <h3 className="font-semibold text-red-600">Failed to Load Feed</h3>
-                <p className="text-sm text-muted-foreground">{error}</p>
+  const PostCard = ({ post }: { post: any }) => {
+    const [showComments, setShowComments] = useState(false);
+    const [newComment, setNewComment] = useState('');
+
+    return (
+      <Card className="hover:shadow-md transition-shadow">
+        <CardContent className="p-6">
+          {/* Post Header */}
+          <div className="flex items-start justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center">
+                <User className="w-5 h-5 text-gray-400" />
               </div>
-              <ActionButton
-                onClick={() => dispatch(fetchSocialFeed({}))}
-                variant="outline"
-              >
-                Try Again
-              </ActionButton>
-            </div>
-          </Card>
-        ) : feed?.length === 0 ? (
-          <Card className="text-center py-12">
-            <div className="space-y-4">
-              <Users className="h-12 w-12 mx-auto text-muted-foreground" />
               <div>
-                <h3 className="font-semibold">No Posts Yet</h3>
-                <p className="text-sm text-muted-foreground">
-                  Be the first to share something with your community!
-                </p>
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-gray-900">
+                    {post.author?.name || 'Anonymous'}
+                  </span>
+                  {post.author?.isVerified && (
+                    <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
+                      Verified
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 text-sm text-gray-500">
+                  {getPostIcon(post.type)}
+                  <span className="capitalize">{post.type}</span>
+                  <span>•</span>
+                  <span>{formatTime(post.createdAt)}</span>
+                </div>
               </div>
-              <ActionButton onClick={() => setIsCreatePostOpen(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Create Post
-              </ActionButton>
             </div>
-          </Card>
-        ) : (
-          <div className="space-y-6">
-            {feed?.map((post: SocialPost, index: number) => (
-              <motion.div
-                key={post.id}
-                variants={itemVariants}
-                transition={{ delay: index * 0.1 }}
-              >
-                <PostCard post={post} />
-              </motion.div>
-            )) || (
-              // Mock posts for demonstration
-              [...Array(3)].map((_, index) => (
-                <motion.div
-                  key={index}
-                  variants={itemVariants}
-                  transition={{ delay: index * 0.1 }}
+            <Button variant="ghost" size="sm">
+              <MoreHorizontal className="w-4 h-4" />
+            </Button>
+          </div>
+
+          {/* Post Content */}
+          <div className="mb-4">
+            <p className="text-gray-900 leading-relaxed">{post.content}</p>
+          </div>
+
+          {/* Engagement Stats */}
+          <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
+            <div className="flex items-center gap-4">
+              <span>{post.engagement?.likes || 0} likes</span>
+              <span>{post.engagement?.comments || 0} comments</span>
+              <span>{post.engagement?.shares || 0} shares</span>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex items-center gap-4 pt-4 border-t border-gray-100">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleLikePost(post.id)}
+              className={`flex items-center gap-2 ${
+                post.isLiked ? 'text-red-500' : 'text-gray-500'
+              }`}
+            >
+              <Heart className={`w-4 h-4 ${post.isLiked ? 'fill-current' : ''}`} />
+              Like
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowComments(!showComments)}
+              className="flex items-center gap-2 text-gray-500"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Comment
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="flex items-center gap-2 text-gray-500"
+            >
+              <Share2 className="w-4 h-4" />
+              Share
+            </Button>
+          </div>
+
+          {/* Comments Section */}
+          {showComments && (
+            <div className="mt-4 pt-4 border-t border-gray-100">
+              {/* Add Comment */}
+              <div className="flex gap-2 mb-4">
+                <Input
+                  placeholder="Write a comment..."
+                  value={newComment}
+                  onChange={(e) => setNewComment(e.target.value)}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter') {
+                      handleComment(post.id, newComment);
+                      setNewComment('');
+                    }
+                  }}
+                />
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    handleComment(post.id, newComment);
+                    setNewComment('');
+                  }}
+                  disabled={!newComment.trim()}
                 >
-                  <PostCard post={{
-                    id: `mock-${index}`,
-                    author: {
-                      id: `user-${index}`,
-                      name: ['Sarah Johnson', 'Mike Chen', 'Emily Davis'][index],
-                      isVerified: index === 0
-                    },
-                    content: [
-                      'Just shared fresh vegetables from my garden! Available for pickup until 6 PM today 🥕🥬',
-                      'Earned my Community Hero badge! Thanks to everyone who made this possible 🏆',
-                      'Looking for families who could use some extra groceries this week. Please reach out! 💚'
-                    ][index],
-                    type: ['donation', 'achievement', 'text'][index] as 'donation' | 'achievement' | 'text',
-                    engagement: {
-                      likes: [23, 45, 12][index],
-                      comments: [5, 8, 3][index],
-                      shares: [2, 12, 1][index]
-                    },
-                    isLiked: index === 1,
-                    createdAt: new Date(Date.now() - index * 60 * 60 * 1000).toISOString()
-                  }} />
-                </motion.div>
-              ))
-            )}
+                  <Send className="w-4 h-4" />
+                </Button>
+              </div>
+
+              {/* Comments List */}
+              <div className="space-y-3">
+                {post.comments?.map((comment: any) => (
+                  <div key={comment.id} className="flex gap-3">
+                    <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center flex-shrink-0">
+                      <User className="w-4 h-4 text-gray-400" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="bg-gray-50 rounded-lg p-3">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="font-medium text-sm text-gray-900">
+                            {comment.author?.name || 'Anonymous'}
+                          </span>
+                          <span className="text-xs text-gray-500">
+                            {formatTime(comment.createdAt)}
+                          </span>
+                        </div>
+                        <p className="text-sm text-gray-700">{comment.content}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    );
+  };
+
+  if (isLoading && posts.length === 0) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="flex items-center space-x-2">
+            <Loader2 className="w-6 h-6 animate-spin" />
+            <span>Loading social feed...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Social Feed</h1>
+          <p className="text-gray-600 mt-2">Connect with the food sharing community</p>
+        </div>
+      </div>
+
+      <div className="max-w-2xl mx-auto space-y-6">
+        {/* Create Post */}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex gap-3">
+              <div className="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center flex-shrink-0">
+                <User className="w-5 h-5 text-gray-400" />
+              </div>
+              <div className="flex-1">
+                <Input
+                  placeholder="What's happening in your food sharing journey?"
+                  value={newPostContent}
+                  onChange={(e) => setNewPostContent(e.target.value)}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter') {
+                      handleCreatePost();
+                    }
+                  }}
+                  className="mb-3"
+                />
+                <div className="flex justify-between items-center">
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm">
+                      <Package className="w-4 h-4 mr-2" />
+                      Donation
+                    </Button>
+                    <Button variant="outline" size="sm">
+                      <Award className="w-4 h-4 mr-2" />
+                      Achievement
+                    </Button>
+                  </div>
+                  <Button
+                    onClick={handleCreatePost}
+                    disabled={!newPostContent.trim() || isCreatingPost}
+                  >
+                    {isCreatingPost ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Posting...
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Post
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Posts Feed */}
+        <div className="space-y-6">
+          {posts.length === 0 ? (
+            <Card>
+              <CardContent className="flex flex-col items-center justify-center py-12">
+                <User className="w-12 h-12 text-gray-400 mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No posts yet</h3>
+                <p className="text-gray-600 text-center mb-4">
+                  Be the first to share your food sharing experience with the community!
+                </p>
+                <Button onClick={() => setNewPostContent('Hello community! 👋')}>
+                  Create First Post
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            posts.map((post) => (
+              <PostCard key={post.id} post={post} />
+            ))
+          )}
+        </div>
+
+        {/* Loading indicator for subsequent loads */}
+        {isLoading && posts.length > 0 && (
+          <div className="flex items-center justify-center py-4">
+            <Loader2 className="w-6 h-6 animate-spin" />
           </div>
         )}
-      </motion.div>
-
-      {/* Create Post Modal */}
-      <Modal
-        isOpen={isCreatePostOpen}
-        onClose={() => setIsCreatePostOpen(false)}
-        title="Create Post"
-        description="Share something with your community"
-      >
-        <div className="space-y-4">
-          <FormInput
-            placeholder="What's happening in your community?"
-            value={newPostContent}
-            onChange={setNewPostContent}
-            type="textarea"
-            rows={4}
-          />
-          
-          <div className="flex items-center gap-2">
-            <ActionButton variant="outline" size="sm">
-              <Image className="h-4 w-4 mr-2" aria-label="Add photo" />
-              Add Photo
-            </ActionButton>
-            <ActionButton variant="outline" size="sm">
-              <MapPin className="h-4 w-4 mr-2" />
-              Add Location
-            </ActionButton>
-          </div>
-          
-          <div className="flex justify-end gap-2 pt-4">
-            <ActionButton 
-              variant="outline" 
-              onClick={() => setIsCreatePostOpen(false)}
-            >
-              Cancel
-            </ActionButton>
-            <ActionButton 
-              onClick={handleCreatePost}
-              disabled={!newPostContent.trim()}
-            >
-              Post
-            </ActionButton>
-          </div>
-        </div>
-      </Modal>
-    </motion.div>
-  );
+      </div>
+    </div>
+  )
 }

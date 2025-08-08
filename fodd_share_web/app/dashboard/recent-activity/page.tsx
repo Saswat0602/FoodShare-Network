@@ -1,321 +1,287 @@
-'use client';
+"use client"
 
-import { motion } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react"
+import { useDispatch, useSelector } from "react-redux"
 import { 
-  Activity, 
   Package, 
-  Truck, 
-  CheckCircle, 
-  ShoppingCart,
-  ArrowLeft,
-  Filter,
-  Inbox
-} from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import Card from '../../../components/common/Card';
-import ActionButton from '../../../components/common/ActionButton';
-import LoadingState from '../../../components/common/LoadingState';
-import StatusBadge from '../../../components/common/StatusBadge';
+  Clock, 
+  MapPin, 
+  User,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  Loader2,
+  Filter
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { RootState } from "@/redux/store"
+import { AppDispatch } from "@/redux/store"
+import { fetchRecentActivity, setFilters, clearFilters } from "@/redux/slices/activitySlice"
+import { useToast } from "@/hooks/useToastWeb"
 
-
-interface ActivityItem {
-  id: string;
-  type: 'donation' | 'pickup' | 'claim' | 'delivery';
-  title: string;
-  description: string;
-  status: 'pending' | 'completed' | 'in_progress' | 'cancelled';
-  time: string;
-  timestamp: string;
-}
-
-const filters = [
-  { key: 'all', label: 'All', icon: Activity },
-  { key: 'donation', label: 'Donations', icon: Package },
-  { key: 'pickup', label: 'Pickups', icon: Truck },
-  { key: 'claim', label: 'Claims', icon: CheckCircle },
-  { key: 'delivery', label: 'Deliveries', icon: ShoppingCart },
-];
-
-const getStatusColor = (status: string): string => {
-  switch (status) {
-    case 'completed': return '#10B981';
-    case 'in_progress': return '#F59E0B';
-    case 'pending': return '#6B7280';
-    case 'cancelled': return '#EF4444';
-    default: return '#6B7280';
-  }
-};
-
-const getActivityIcon = (type: string) => {
-  switch (type) {
-    case 'donation': return Package;
-    case 'pickup': return Truck;
-    case 'claim': return CheckCircle;
-    case 'delivery': return ShoppingCart;
-    default: return Activity;
-  }
-};
-
-// Mock data - replace with actual API call
-const getMockActivities = (): ActivityItem[] => [
-  {
-    id: '1',
-    type: 'donation',
-    title: 'Food Donation Created',
-    description: 'Fresh vegetables donated',
-    status: 'completed',
-    time: '2 hours ago',
-    timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: '2',
-    type: 'claim',
-    title: 'Food Claimed',
-    description: 'Bread and pastries claimed by John D.',
-    status: 'in_progress',
-    time: '4 hours ago',
-    timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: '3',
-    type: 'pickup',
-    title: 'Pickup Scheduled',
-    description: 'Pickup scheduled for tomorrow 3 PM',
-    status: 'pending',
-    time: '6 hours ago',
-    timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: '4',
-    type: 'delivery',
-    title: 'Food Delivered',
-    description: 'Delivered to Community Center',
-    status: 'completed',
-    time: '1 day ago',
-    timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    id: '5',
-    type: 'donation',
-    title: 'Donation Expired',
-    description: 'Canned goods donation expired',
-    status: 'cancelled',
-    time: '2 days ago',
-    timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-  },
+const activityFilters = [
+  { value: 'all', label: 'All Activities' },
+  { value: 'donation', label: 'Donations' },
+  { value: 'claim', label: 'Claims' },
+  { value: 'pickup', label: 'Pickups' },
+  { value: 'delivery', label: 'Deliveries' },
+  { value: 'rating', label: 'Ratings' },
+  { value: 'achievement', label: 'Achievements' },
 ];
 
 export default function RecentActivityPage() {
-  const router = useRouter();
-  const [activities] = useState<ActivityItem[]>(getMockActivities());
+  const dispatch = useDispatch<AppDispatch>();
+  const { activities, filteredActivities, isLoading, error } = useSelector((state: RootState) => state.activity);
+  const { showToast } = useToast();
+  
   const [selectedFilter, setSelectedFilter] = useState('all');
-  const [isLoading, setIsLoading] = useState(true);
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
 
+  // Fetch recent activity on component mount
   useEffect(() => {
-    // Simulate loading
-    const timer = setTimeout(() => setIsLoading(false), 1000);
-    return () => clearTimeout(timer);
-  }, []);
+    dispatch(fetchRecentActivity({}));
+  }, [dispatch]);
 
-  const filteredActivities = selectedFilter === 'all' 
-    ? activities 
-    : activities.filter(activity => activity.type === selectedFilter);
+  // Handle filtering
+  useEffect(() => {
+    const filters: any = {};
+    if (selectedFilter !== 'all') {
+      filters.type = selectedFilter;
+    }
+    dispatch(setFilters(filters));
+  }, [selectedFilter, dispatch]);
 
-  const ActivityItemCard = ({ item, index }: { item: ActivityItem; index: number }) => {
-    const Icon = getActivityIcon(item.type);
-    
-    return (
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: index * 0.1 }}
-      >
-        <Card 
-          hover 
-          className="transition-all duration-200 hover:shadow-md border-l-4"
-          style={{ borderLeftColor: getStatusColor(item.status) }}
-        >
-          <div className="flex items-center gap-4">
-            <div 
-              className="p-3 rounded-full"
-              style={{ backgroundColor: getStatusColor(item.status) + '15' }}
-            >
-              <Icon 
-                className="h-6 w-6" 
-                style={{ color: getStatusColor(item.status) }}
-              />
-            </div>
-            
-            <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-foreground">{item.title}</h3>
-              <p className="text-sm text-muted-foreground mt-1">{item.description}</p>
-              <p className="text-xs text-muted-foreground mt-2">{item.time}</p>
-            </div>
-            
-            <StatusBadge 
-              status={item.status} 
-              variant={
-                item.status === 'completed' ? 'success' :
-                item.status === 'in_progress' ? 'warning' :
-                item.status === 'cancelled' ? 'error' : 'info'
-              }
-            />
-          </div>
-        </Card>
-      </motion.div>
-    );
+  // Handle errors
+  useEffect(() => {
+    if (error) {
+      showToast('error', error);
+    }
+  }, [error, showToast]);
+
+  const handleFilterChange = (newFilter: string) => {
+    setSelectedFilter(newFilter);
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
+  const handleSortChange = (newSort: 'newest' | 'oldest') => {
+    setSortBy(newSort);
+  };
+
+  const sortedActivities = [...filteredActivities].sort((a, b) => {
+    const dateA = new Date(a.timestamp).getTime();
+    const dateB = new Date(b.timestamp).getTime();
+    return sortBy === 'newest' ? dateB - dateA : dateA - dateB;
+  });
+
+  const getActivityIcon = (type: string) => {
+    switch (type) {
+      case 'donation':
+        return <Package className="w-4 h-4 text-green-500" />;
+      case 'claim':
+        return <User className="w-4 h-4 text-blue-500" />;
+      case 'pickup':
+        return <MapPin className="w-4 h-4 text-orange-500" />;
+      case 'delivery':
+        return <Package className="w-4 h-4 text-purple-500" />;
+      case 'rating':
+        return <CheckCircle className="w-4 h-4 text-yellow-500" />;
+      case 'achievement':
+        return <CheckCircle className="w-4 h-4 text-yellow-500" />;
+      default:
+        return <AlertCircle className="w-4 h-4 text-gray-500" />;
     }
   };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 }
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return <CheckCircle className="w-4 h-4 text-green-500" />;
+      case 'in_progress':
+        return <Clock className="w-4 h-4 text-yellow-500" />;
+      case 'pending':
+        return <Clock className="w-4 h-4 text-blue-500" />;
+      case 'cancelled':
+        return <XCircle className="w-4 h-4 text-red-500" />;
+      default:
+        return <AlertCircle className="w-4 h-4 text-gray-500" />;
+    }
   };
 
-  return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className="container mx-auto px-4 py-8 space-y-6"
-    >
-      {/* Header */}
-      <motion.div variants={itemVariants} className="space-y-4">
-        <div className="flex items-center gap-4">
-          <ActionButton
-            variant="outline"
-            size="icon"
-            onClick={() => router.push('/dashboard')}
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </ActionButton>
-          
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-blue-100">
-              <Activity className="h-6 w-6 text-blue-600" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold">Recent Activity</h1>
-              <p className="text-muted-foreground">
-                Track your recent food sharing activities
-              </p>
-            </div>
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return 'bg-green-100 text-green-800';
+      case 'in_progress':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'pending':
+        return 'bg-blue-100 text-blue-800';
+      case 'cancelled':
+        return 'bg-red-100 text-red-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const formatTime = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60));
+    
+    if (diffInMinutes < 1) return 'Just now';
+    if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+    if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)}h ago`;
+    if (diffInMinutes < 2880) return 'Yesterday';
+    return date.toLocaleDateString('en-US', { 
+      month: 'short', 
+      day: 'numeric'
+    });
+  };
+
+  if (isLoading && activities.length === 0) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="flex items-center space-x-2">
+            <Loader2 className="w-6 h-6 animate-spin" />
+            <span>Loading recent activity...</span>
           </div>
         </div>
+      </div>
+    );
+  }
 
-        {/* Activity Summary */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {filters.slice(1).map((filter) => {
-            const count = activities.filter(a => a.type === filter.key).length;
-            const Icon = filter.icon;
-            
-            return (
-              <Card key={filter.key} className="text-center">
-                <div className="space-y-2">
-                  <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                    <Icon className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <div className="text-2xl font-bold">{count}</div>
-                    <div className="text-sm text-muted-foreground">{filter.label}</div>
-                  </div>
-                </div>
-              </Card>
-            );
-          })}
+  return (
+    <div className="container mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Recent Activity</h1>
+          <p className="text-gray-600 mt-2">Track your food sharing activities</p>
         </div>
-      </motion.div>
+      </div>
 
       {/* Filters */}
-      <motion.div variants={itemVariants}>
-        <Card>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <Filter className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm font-medium">Filter by:</span>
-            </div>
-            
-            <div className="flex flex-wrap gap-2">
-              {filters.map((filter) => {
-                const Icon = filter.icon;
-                return (
-                  <ActionButton
-                    key={filter.key}
-                    variant={selectedFilter === filter.key ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => setSelectedFilter(filter.key)}
-                    className="flex items-center gap-2"
-                  >
-                    <Icon className="h-4 w-4" />
-                    {filter.label}
-                  </ActionButton>
-                );
-              })}
-            </div>
-          </div>
-        </Card>
-      </motion.div>
-
-      {/* Activity List */}
-      <motion.div variants={itemVariants}>
-        {isLoading ? (
-          <div className="text-center py-12">
-            <LoadingState text="Loading activities..." />
-          </div>
-        ) : filteredActivities.length === 0 ? (
-          <Card className="text-center py-12">
-            <div className="space-y-4">
-              <Inbox className="h-12 w-12 mx-auto text-muted-foreground" />
-              <div>
-                <h3 className="font-semibold">No Activities Found</h3>
-                <p className="text-sm text-muted-foreground">
-                  {selectedFilter === 'all' 
-                    ? 'No recent activities to show'
-                    : `No ${selectedFilter} activities found`
-                  }
-                </p>
-              </div>
-              {selectedFilter !== 'all' && (
-                <ActionButton
-                  onClick={() => setSelectedFilter('all')}
-                  variant="outline"
-                >
-                  Show All Activities
-                </ActionButton>
-              )}
-            </div>
-          </Card>
-        ) : (
-          <div className="space-y-4">
-            {filteredActivities.map((activity, index) => (
-              <ActivityItemCard 
-                key={activity.id} 
-                item={activity} 
-                index={index}
-              />
+      <div className="bg-white rounded-lg shadow-sm border p-6 mb-6">
+        <div className="flex flex-col lg:flex-row gap-4">
+          {/* Activity Type Filter */}
+          <div className="flex gap-2 flex-wrap">
+            {activityFilters.map((filter) => (
+              <Button
+                key={filter.value}
+                variant={selectedFilter === filter.value ? "default" : "outline"}
+                size="sm"
+                onClick={() => handleFilterChange(filter.value)}
+              >
+                {filter.label}
+              </Button>
             ))}
           </div>
-        )}
-      </motion.div>
 
-      {/* Load More */}
-      {filteredActivities.length > 0 && (
-        <motion.div variants={itemVariants} className="text-center">
-          <ActionButton variant="outline">
-            Load More Activities
-          </ActionButton>
-        </motion.div>
+          {/* Sort */}
+          <select
+            value={sortBy}
+            onChange={(e) => handleSortChange(e.target.value as 'newest' | 'oldest')}
+            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="newest">Sort by Newest</option>
+            <option value="oldest">Sort by Oldest</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Activity List */}
+      <div className="space-y-4">
+        {sortedActivities.length === 0 ? (
+          <Card>
+            <CardContent className="flex flex-col items-center justify-center py-12">
+              <Clock className="w-12 h-12 text-gray-400 mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No activity found</h3>
+              <p className="text-gray-600 text-center mb-4">
+                {selectedFilter !== 'all' 
+                  ? "No activities of this type found"
+                  : "You haven't performed any activities yet. Start by creating a donation or claiming food!"
+                }
+              </p>
+              {selectedFilter === 'all' && (
+                <div className="flex gap-2">
+                  <Button onClick={() => window.location.href = '/donations/create'}>
+                    Create Donation
+                  </Button>
+                  <Button variant="outline" onClick={() => window.location.href = '/donations'}>
+                    Browse Donations
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ) : (
+          sortedActivities.map((activity) => (
+            <Card key={activity.id} className="hover:shadow-md transition-shadow">
+              <CardContent className="p-6">
+                <div className="flex items-start gap-4">
+                  {/* Activity Icon */}
+                  <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    {getActivityIcon(activity.type)}
+                  </div>
+
+                  {/* Activity Content */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-lg font-semibold text-gray-900 truncate">
+                          {activity.title}
+                        </h3>
+                        <p className="text-gray-600 text-sm mt-1 line-clamp-2">
+                          {activity.description}
+                        </p>
+                        
+                        {/* Activity Details */}
+                        <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                          <div className="flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            <span>{formatTime(activity.timestamp)}</span>
+                          </div>
+                          {activity.location && (
+                            <div className="flex items-center gap-1">
+                              <MapPin className="w-3 h-3" />
+                              <span>{activity.location}</span>
+                            </div>
+                          )}
+                          {activity.user && (
+                            <div className="flex items-center gap-1">
+                              <User className="w-3 h-3" />
+                              <span>{activity.user}</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Status */}
+                      <div className="flex flex-col items-end gap-2">
+                        <div className={`px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${getStatusColor(activity.status)}`}>
+                          {getStatusIcon(activity.status)}
+                          {activity.status.charAt(0).toUpperCase() + activity.status.slice(1)}
+                        </div>
+                        
+                        <Button variant="outline" size="sm">
+                          View Details
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+
+      {/* Loading indicator for subsequent loads */}
+      {isLoading && activities.length > 0 && (
+        <div className="flex items-center justify-center py-4">
+          <Loader2 className="w-6 h-6 animate-spin" />
+        </div>
       )}
-    </motion.div>
-  );
+    </div>
+  )
 }

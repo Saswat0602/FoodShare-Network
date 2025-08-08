@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
+import { useDispatch, useSelector } from "react-redux"
 import { 
   Plus, 
   Search, 
@@ -13,310 +14,314 @@ import {
   Star,
   CheckCircle,
   XCircle,
-  AlertCircle
+  AlertCircle,
+  Loader2
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-
-// Mock data
-const claims = [
-  {
-    id: 1,
-    donationTitle: "Fresh Vegetables",
-    description: "Organic carrots, tomatoes, lettuce, and cucumbers",
-    status: "pending",
-    requestedAt: "2 hours ago",
-    pickupTime: "Today, 3:00 PM",
-    location: "Downtown Market",
-    donor: {
-      name: "Sarah Johnson",
-      rating: 4.8,
-      avatar: "/api/placeholder/40/40"
-    },
-    image: "/api/placeholder/120/120"
-  },
-  {
-    id: 2,
-    donationTitle: "Bread & Pastries",
-    description: "Freshly baked bread, croissants, and muffins",
-    status: "approved",
-    requestedAt: "4 hours ago",
-    pickupTime: "Tomorrow, 10:00 AM",
-    location: "Central Bakery",
-    donor: {
-      name: "Mike Chen",
-      rating: 4.9,
-      avatar: "/api/placeholder/40/40"
-    },
-    image: "/api/placeholder/120/120"
-  },
-  {
-    id: 3,
-    donationTitle: "Canned Goods",
-    description: "Various canned vegetables, fruits, and beans",
-    status: "completed",
-    requestedAt: "1 day ago",
-    pickupTime: "Yesterday, 2:00 PM",
-    location: "Community Center",
-    donor: {
-      name: "Emma Davis",
-      rating: 4.7,
-      avatar: "/api/placeholder/40/40"
-    },
-    image: "/api/placeholder/120/120"
-  },
-  {
-    id: 4,
-    donationTitle: "Dairy Products",
-    description: "Milk, cheese, and yogurt",
-    status: "rejected",
-    requestedAt: "3 hours ago",
-    pickupTime: "Today, 5:00 PM",
-    location: "Grocery Store",
-    donor: {
-      name: "John Smith",
-      rating: 4.6,
-      avatar: "/api/placeholder/40/40"
-    },
-    image: "/api/placeholder/120/120"
-  }
-]
+import { RootState } from "@/redux/store"
+import { AppDispatch } from "@/redux/store"
+import { fetchClaims, setFilters, clearFilters } from "@/redux/slices/claimsSlice"
+import { useToast } from "@/hooks/useToastWeb"
 
 const statusFilters = [
-  { id: "all", name: "All Claims", icon: Package },
-  { id: "pending", name: "Pending", icon: Clock },
-  { id: "approved", name: "Approved", icon: CheckCircle },
-  { id: "completed", name: "Completed", icon: CheckCircle },
-  { id: "rejected", name: "Rejected", icon: XCircle },
-]
+  { value: 'all', label: 'All Claims' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+  { value: 'completed', label: 'Completed' },
+  { value: 'cancelled', label: 'Cancelled' },
+];
 
 export default function ClaimsPage() {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [selectedStatus, setSelectedStatus] = useState("all")
+  const dispatch = useDispatch<AppDispatch>();
+  const { claims, filteredClaims, isLoading, error } = useSelector((state: RootState) => state.claims);
+  const { showToast } = useToast();
+  
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [sortBy, setSortBy] = useState<'date' | 'status' | 'donation'>('date');
 
-  const filteredClaims = claims.filter(claim => {
-    const matchesSearch = claim.donationTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         claim.description.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesStatus = selectedStatus === "all" || claim.status === selectedStatus
-    return matchesSearch && matchesStatus
-  })
+  // Fetch claims on component mount
+  useEffect(() => {
+    dispatch(fetchClaims({}));
+  }, [dispatch]);
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "pending": return "badge-warning"
-      case "approved": return "badge-info"
-      case "completed": return "badge-success"
-      case "rejected": return "badge-error"
-      default: return "badge-error"
+  // Handle search and filtering
+  useEffect(() => {
+    const filters: any = {};
+    if (statusFilter !== 'all') {
+      filters.status = statusFilter;
     }
-  }
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case "pending": return "Pending"
-      case "approved": return "Approved"
-      case "completed": return "Completed"
-      case "rejected": return "Rejected"
-      default: return "Unknown"
+    if (searchQuery) {
+      filters.search = searchQuery;
     }
-  }
+    dispatch(setFilters(filters));
+  }, [searchQuery, statusFilter, dispatch]);
+
+  // Handle errors
+  useEffect(() => {
+    if (error) {
+      showToast('error', error);
+    }
+  }, [error, showToast]);
+
+  const handleStatusFilterChange = (newStatus: string) => {
+    setStatusFilter(newStatus);
+  };
+
+  const handleSearchChange = (query: string) => {
+    setSearchQuery(query);
+  };
+
+  const handleSortChange = (newSort: 'date' | 'status' | 'donation') => {
+    setSortBy(newSort);
+  };
+
+  const sortedClaims = [...filteredClaims].sort((a, b) => {
+    switch (sortBy) {
+      case 'date':
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      case 'status':
+        return a.status.localeCompare(b.status);
+      case 'donation':
+        return a.donationTitle.localeCompare(b.donationTitle);
+      default:
+        return 0;
+    }
+  });
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case "pending": return Clock
-      case "approved": return CheckCircle
-      case "completed": return CheckCircle
-      case "rejected": return XCircle
-      default: return AlertCircle
+      case 'pending':
+        return <Clock className="w-4 h-4 text-yellow-500" />;
+      case 'approved':
+        return <CheckCircle className="w-4 h-4 text-green-500" />;
+      case 'rejected':
+        return <XCircle className="w-4 h-4 text-red-500" />;
+      case 'completed':
+        return <CheckCircle className="w-4 h-4 text-blue-500" />;
+      case 'cancelled':
+        return <XCircle className="w-4 h-4 text-gray-500" />;
+      default:
+        return <AlertCircle className="w-4 h-4 text-gray-500" />;
     }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'approved':
+        return 'bg-green-100 text-green-800';
+      case 'rejected':
+        return 'bg-red-100 text-red-800';
+      case 'completed':
+        return 'bg-blue-100 text-blue-800';
+      case 'cancelled':
+        return 'bg-gray-100 text-gray-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const formatDateTime = (dateString: string) => {
+    const date = new Date(dateString);
+    return {
+      date: date.toLocaleDateString('en-US', { 
+        weekday: 'short', 
+        month: 'short', 
+        day: 'numeric' 
+      }),
+      time: date.toLocaleTimeString('en-US', { 
+        hour: 'numeric', 
+        minute: '2-digit',
+        hour12: true 
+      }),
+    };
+  };
+
+  if (isLoading && claims.length === 0) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="flex items-center space-x-2">
+            <Loader2 className="w-6 h-6 animate-spin" />
+            <span>Loading claims...</span>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <main className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-text-primary mb-2">My Claims</h1>
-            <p className="text-text-secondary">Track your food requests and pickups</p>
-          </div>
-          <Link href="/claims/create">
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Find Food
-            </Button>
-          </Link>
+    <div className="container mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">My Claims</h1>
+          <p className="text-gray-600 mt-2">Manage your food donation claims</p>
         </div>
+        <Link href="/claims/create">
+          <Button className="flex items-center gap-2">
+            <Plus className="w-4 h-4" />
+            Create Claim
+          </Button>
+        </Link>
+      </div>
 
-        {/* Search and Filters */}
-        <div className="mb-8 space-y-4">
-          <div className="flex gap-4">
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-text-secondary" />
+      {/* Search and Filters */}
+      <div className="bg-white rounded-lg shadow-sm border p-6 mb-6">
+        <div className="flex flex-col lg:flex-row gap-4">
+          {/* Search */}
+          <div className="flex-1">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
                 placeholder="Search claims..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 className="pl-10"
               />
             </div>
-            <Button variant="outline">
-              <Filter className="mr-2 h-4 w-4" />
-              Filters
-            </Button>
           </div>
 
-          {/* Status Filters */}
-          <div className="flex gap-2 overflow-x-auto pb-2">
+          {/* Status Filter */}
+          <div className="flex gap-2 flex-wrap">
             {statusFilters.map((filter) => (
-              <button
-                key={filter.id}
-                onClick={() => setSelectedStatus(filter.id)}
-                className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                  selectedStatus === filter.id
-                    ? "bg-primary text-on-primary"
-                    : "bg-surface text-text-secondary hover:text-text-primary"
-                }`}
+              <Button
+                key={filter.value}
+                variant={statusFilter === filter.value ? "default" : "outline"}
+                size="sm"
+                onClick={() => handleStatusFilterChange(filter.value)}
               >
-                <filter.icon className="h-4 w-4" />
-                <span>{filter.name}</span>
-              </button>
+                {filter.label}
+              </Button>
             ))}
           </div>
+
+          {/* Sort */}
+          <select
+            value={sortBy}
+            onChange={(e) => handleSortChange(e.target.value as 'date' | 'status' | 'donation')}
+            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="date">Sort by Date</option>
+            <option value="status">Sort by Status</option>
+            <option value="donation">Sort by Donation</option>
+          </select>
         </div>
+      </div>
 
-        {/* Results Count */}
-        <div className="mb-6">
-          <p className="text-text-secondary">
-            Showing {filteredClaims.length} of {claims.length} claims
-          </p>
-        </div>
-
-        {/* Claims List */}
-        <div className="space-y-6">
-          {filteredClaims.map((claim) => (
-            <Link key={claim.id} href={`/claims/${claim.id}`}>
-              <Card className="card-hover">
-                <CardContent className="p-6">
-                  <div className="flex items-start space-x-4">
-                    {/* Image */}
-                    <div className="w-20 h-20 bg-divider rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Package className="h-8 w-8 text-text-secondary" />
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex-1 space-y-3">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <h3 className="font-semibold text-text-primary text-lg">{claim.donationTitle}</h3>
-                          <p className="text-sm text-text-secondary">{claim.description}</p>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <span className={`text-xs px-2 py-1 rounded-full ${getStatusColor(claim.status)}`}>
-                            {getStatusText(claim.status)}
-                          </span>
-                          {getStatusIcon(claim.status) && (() => {
-                            const StatusIcon = getStatusIcon(claim.status);
-                            return StatusIcon ? <StatusIcon className="h-4 w-4 text-text-secondary" /> : null;
-                          })()}
-                        </div>
-                      </div>
-
-                      {/* Details */}
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                        <div className="flex items-center space-x-2 text-text-secondary">
-                          <Clock className="h-4 w-4" />
-                          <span>Requested {claim.requestedAt}</span>
-                        </div>
-                        <div className="flex items-center space-x-2 text-text-secondary">
-                          <MapPin className="h-4 w-4" />
-                          <span>{claim.location}</span>
-                        </div>
-                        <div className="flex items-center space-x-2 text-text-secondary">
-                          <Clock className="h-4 w-4" />
-                          <span>Pickup: {claim.pickupTime}</span>
-                        </div>
-                      </div>
-
-                      {/* Donor Info */}
-                      <div className="flex items-center justify-between pt-2 border-t border-border">
-                        <div className="flex items-center space-x-2">
-                          <div className="w-8 h-8 bg-divider rounded-full flex items-center justify-center">
-                            <span className="text-xs font-medium text-text-secondary">
-                              {claim.donor.name.split(' ').map(n => n[0]).join('')}
-                            </span>
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium text-text-primary">{claim.donor.name}</p>
-                            <div className="flex items-center space-x-1">
-                              <Star className="h-3 w-3 text-warning fill-current" />
-                              <span className="text-xs text-text-secondary">{claim.donor.rating}</span>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex space-x-2">
-                          {claim.status === "pending" && (
-                            <>
-                              <Button size="sm" variant="outline">
-                                Cancel
-                              </Button>
-                              <Button size="sm">
-                                Contact Donor
-                              </Button>
-                            </>
-                          )}
-                          {claim.status === "approved" && (
-                            <Button size="sm">
-                              View Details
-                            </Button>
-                          )}
-                          {claim.status === "completed" && (
-                            <Button size="sm" variant="outline">
-                              Rate Donor
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
-        </div>
-
-        {/* Empty State */}
-        {filteredClaims.length === 0 && (
-          <Card className="text-center py-12">
-            <CardContent>
-              <Heart className="h-12 w-12 text-text-secondary mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-text-primary mb-2">No claims found</h3>
-              <p className="text-text-secondary mb-4">
-                {searchQuery || selectedStatus !== "all" 
-                  ? "Try adjusting your search or filters to find more claims."
-                  : "You haven't made any claims yet. Start by finding food in your community."
+      {/* Claims List */}
+      <div className="space-y-4">
+        {sortedClaims.length === 0 ? (
+          <Card>
+            <CardContent className="flex flex-col items-center justify-center py-12">
+              <Package className="w-12 h-12 text-gray-400 mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No claims found</h3>
+              <p className="text-gray-600 text-center mb-4">
+                {searchQuery || statusFilter !== 'all' 
+                  ? "Try adjusting your search or filters"
+                  : "You haven't made any claims yet. Start by browsing available donations!"
                 }
               </p>
-              {searchQuery || selectedStatus !== "all" ? (
-                <Button onClick={() => {
-                  setSearchQuery("")
-                  setSelectedStatus("all")
-                }}>
-                  Clear Filters
-                </Button>
-              ) : (
-                <Link href="/claims/create">
-                  <Button>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Find Food
-                  </Button>
+              {!searchQuery && statusFilter === 'all' && (
+                <Link href="/donations">
+                  <Button>Browse Donations</Button>
                 </Link>
               )}
             </CardContent>
           </Card>
+        ) : (
+          sortedClaims.map((claim) => (
+            <Card key={claim.id} className="hover:shadow-md transition-shadow">
+              <CardContent className="p-6">
+                <div className="flex flex-col lg:flex-row gap-4">
+                  {/* Image */}
+                  <div className="w-24 h-24 bg-gray-200 rounded-lg flex-shrink-0 flex items-center justify-center">
+                    {claim.donation?.image ? (
+                      <img 
+                        src={claim.donation.image} 
+                        alt={claim.donationTitle}
+                        className="w-full h-full object-cover rounded-lg"
+                      />
+                    ) : (
+                      <Package className="w-8 h-8 text-gray-400" />
+                    )}
+                  </div>
+
+                  {/* Content */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-lg font-semibold text-gray-900 truncate">
+                          {claim.donationTitle}
+                        </h3>
+                        <p className="text-gray-600 text-sm mt-1 line-clamp-2">
+                          {claim.donation?.description || 'No description available'}
+                        </p>
+                        
+                        {/* Donor Info */}
+                        <div className="flex items-center gap-2 mt-2">
+                          <span className="text-sm text-gray-500">Donor:</span>
+                          <span className="text-sm font-medium text-gray-900">
+                            {claim.donor?.name || 'Unknown'}
+                          </span>
+                          {claim.donor?.rating && (
+                            <div className="flex items-center gap-1">
+                              <Star className="w-3 h-3 text-yellow-400 fill-current" />
+                              <span className="text-xs text-gray-600">
+                                {claim.donor.rating}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Location and Time */}
+                        <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                          <div className="flex items-center gap-1">
+                            <MapPin className="w-3 h-3" />
+                            <span>{claim.pickupAddress?.city || 'Location not specified'}</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            <span>{formatDateTime(claim.createdAt).date}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Status and Actions */}
+                      <div className="flex flex-col items-end gap-2">
+                        <div className={`px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${getStatusColor(claim.status)}`}>
+                          {getStatusIcon(claim.status)}
+                          {claim.status.charAt(0).toUpperCase() + claim.status.slice(1)}
+                        </div>
+                        
+                        <div className="flex gap-2">
+                          <Link href={`/claims/${claim.id}`}>
+                            <Button variant="outline" size="sm">
+                              View Details
+                            </Button>
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))
         )}
-      </main>
+      </div>
+
+      {/* Loading indicator for subsequent loads */}
+      {isLoading && claims.length > 0 && (
+        <div className="flex items-center justify-center py-4">
+          <Loader2 className="w-6 h-6 animate-spin" />
+        </div>
+      )}
     </div>
   )
 } 

@@ -1,58 +1,27 @@
-'use client';
+"use client"
 
-import { motion } from 'framer-motion';
-import { useState, useEffect } from 'react';
-// import { useDispatch } from 'react-redux';
+import { useState, useEffect } from "react"
+import { useDispatch, useSelector } from "react-redux"
 import { 
-  Truck, 
-  Calendar, 
+  Search, 
+  Filter, 
   MapPin, 
   Clock, 
-  User, 
-  Phone,
-  Plus,
-  Filter,
-  Search,
-  Navigation
-} from 'lucide-react';
-// import { AppDispatch } from '../../redux/store';
-import Card from '../../components/common/Card';
-import ActionButton from '../../components/common/ActionButton';
-import FormInput from '../../components/common/FormInput';
-import StatusBadge from '../../components/common/StatusBadge';
-import LoadingState from '../../components/common/LoadingState';
-
-
-interface Pickup {
-  id: string;
-  donationId: string;
-  donationTitle: string;
-  donor: {
-    id: string;
-    name: string;
-    phone: string;
-    rating: number;
-  };
-  recipient: {
-    id: string;
-    name: string;
-    phone: string;
-  };
-  pickupAddress: {
-    street: string;
-    city: string;
-    state: string;
-    zipCode: string;
-    latitude: number;
-    longitude: number;
-  };
-  scheduledDate: string;
-  scheduledTime: string;
-  status: 'scheduled' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
-  notes?: string;
-  createdAt: string;
-  estimatedDuration: number; // in minutes
-}
+  Package,
+  Star,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
+  Loader2,
+  Calendar
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { RootState } from "@/redux/store"
+import { AppDispatch } from "@/redux/store"
+import { fetchPickups, setFilters, clearFilters } from "@/redux/slices/pickupsSlice"
+import { useToast } from "@/hooks/useToastWeb"
 
 const statusFilters = [
   { value: 'all', label: 'All Pickups' },
@@ -63,90 +32,50 @@ const statusFilters = [
   { value: 'cancelled', label: 'Cancelled' },
 ];
 
-// Mock data - replace with actual API call
-const getMockPickups = (): Pickup[] => [
-  {
-    id: '1',
-    donationId: 'don-1',
-    donationTitle: 'Fresh Vegetables & Fruits',
-    donor: {
-      id: 'user-1',
-      name: 'Sarah Johnson',
-      phone: '+1 (555) 123-4567',
-      rating: 4.8,
-    },
-    recipient: {
-      id: 'user-2',
-      name: 'Mike Chen',
-      phone: '+1 (555) 987-6543',
-    },
-    pickupAddress: {
-      street: '123 Main St',
-      city: 'Downtown',
-      state: 'CA',
-      zipCode: '90210',
-      latitude: 34.0522,
-      longitude: -118.2437,
-    },
-    scheduledDate: '2024-01-20',
-    scheduledTime: '14:00',
-    status: 'confirmed',
-    notes: 'Use side entrance, ring doorbell twice',
-    createdAt: '2024-01-19T10:00:00Z',
-    estimatedDuration: 15,
-  },
-  {
-    id: '2',
-    donationId: 'don-2',
-    donationTitle: 'Bread & Pastries',
-    donor: {
-      id: 'user-3',
-      name: 'Emily Davis',
-      phone: '+1 (555) 456-7890',
-      rating: 4.9,
-    },
-    recipient: {
-      id: 'user-4',
-      name: 'John Smith',
-      phone: '+1 (555) 321-0987',
-    },
-    pickupAddress: {
-      street: '456 Oak Ave',
-      city: 'Midtown',
-      state: 'CA',
-      zipCode: '90211',
-      latitude: 34.0622,
-      longitude: -118.2537,
-    },
-    scheduledDate: '2024-01-21',
-    scheduledTime: '16:30',
-    status: 'scheduled',
-    createdAt: '2024-01-19T11:30:00Z',
-    estimatedDuration: 20,
-  },
-];
-
 export default function PickupsPage() {
-  // const dispatch = useDispatch<AppDispatch>();
-  const [pickups] = useState<Pickup[]>(getMockPickups());
-  const [isLoading, setIsLoading] = useState(true);
+  const dispatch = useDispatch<AppDispatch>();
+  const { pickups, filteredPickups, isLoading, error } = useSelector((state: RootState) => state.pickups);
+  const { showToast } = useToast();
+  
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [sortBy, setSortBy] = useState<'date' | 'status' | 'location'>('date');
 
+  // Fetch pickups on component mount
   useEffect(() => {
-    // Simulate loading
-    const timer = setTimeout(() => setIsLoading(false), 1000);
-    return () => clearTimeout(timer);
-  }, []);
+    dispatch(fetchPickups({}));
+  }, [dispatch]);
 
-  const filteredPickups = pickups.filter(pickup => {
-    const matchesSearch = pickup.donationTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         pickup.donor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         pickup.recipient.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || pickup.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  // Handle search and filtering
+  useEffect(() => {
+    const filters: any = {};
+    if (statusFilter !== 'all') {
+      filters.status = statusFilter;
+    }
+    if (searchQuery) {
+      filters.search = searchQuery;
+    }
+    dispatch(setFilters(filters));
+  }, [searchQuery, statusFilter, dispatch]);
+
+  // Handle errors
+  useEffect(() => {
+    if (error) {
+      showToast('error', error);
+    }
+  }, [error, showToast]);
+
+  const handleStatusFilterChange = (newStatus: string) => {
+    setStatusFilter(newStatus);
+  };
+
+  const handleSearchChange = (query: string) => {
+    setSearchQuery(query);
+  };
+
+  const handleSortChange = (newSort: 'date' | 'status' | 'location') => {
+    setSortBy(newSort);
+  };
 
   const sortedPickups = [...filteredPickups].sort((a, b) => {
     switch (sortBy) {
@@ -161,6 +90,40 @@ export default function PickupsPage() {
         return 0;
     }
   });
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'scheduled':
+        return <Calendar className="w-4 h-4 text-blue-500" />;
+      case 'confirmed':
+        return <CheckCircle className="w-4 h-4 text-green-500" />;
+      case 'in_progress':
+        return <Clock className="w-4 h-4 text-yellow-500" />;
+      case 'completed':
+        return <CheckCircle className="w-4 h-4 text-blue-500" />;
+      case 'cancelled':
+        return <XCircle className="w-4 h-4 text-red-500" />;
+      default:
+        return <AlertCircle className="w-4 h-4 text-gray-500" />;
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'scheduled':
+        return 'bg-blue-100 text-blue-800';
+      case 'confirmed':
+        return 'bg-green-100 text-green-800';
+      case 'in_progress':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'completed':
+        return 'bg-blue-100 text-blue-800';
+      case 'cancelled':
+        return 'bg-red-100 text-red-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  };
 
   const formatDateTime = (date: string, time: string) => {
     const dateObj = new Date(date + 'T' + time);
@@ -178,287 +141,197 @@ export default function PickupsPage() {
     };
   };
 
-  const PickupCard = ({ pickup, index }: { pickup: Pickup; index: number }) => {
-    const dateTime = formatDateTime(pickup.scheduledDate, pickup.scheduledTime);
-    
+  if (isLoading && pickups.length === 0) {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: index * 0.1 }}
-      >
-        <Card hover className="transition-all duration-200 hover:shadow-md">
-          <div className="space-y-4">
-            {/* Header */}
-            <div className="flex items-start justify-between">
-              <div className="flex-1">
-                <h3 className="font-semibold text-lg">{pickup.donationTitle}</h3>
-                <p className="text-sm text-muted-foreground">
-                  Pickup ID: #{pickup.id}
-                </p>
-              </div>
-              <StatusBadge 
-                status={pickup.status}
-                variant={
-                  pickup.status === 'completed' ? 'success' :
-                  pickup.status === 'confirmed' || pickup.status === 'in_progress' ? 'info' :
-                  pickup.status === 'cancelled' ? 'error' : 'warning'
-                }
-              />
-            </div>
-
-            {/* Date & Time */}
-            <div className="flex items-center gap-4 p-3 bg-blue-50 rounded-lg">
-              <Calendar className="h-5 w-5 text-blue-600" />
-              <div>
-                <div className="font-medium text-blue-900">{dateTime.date}</div>
-                <div className="text-sm text-blue-700">{dateTime.time}</div>
-              </div>
-              <div className="ml-auto">
-                <Clock className="h-4 w-4 text-blue-600 inline mr-1" />
-                <span className="text-sm text-blue-700">{pickup.estimatedDuration} min</span>
-              </div>
-            </div>
-
-            {/* Location */}
-            <div className="flex items-start gap-3">
-              <MapPin className="h-5 w-5 text-gray-500 mt-0.5" />
-              <div className="flex-1">
-                <div className="font-medium">{pickup.pickupAddress.street}</div>
-                <div className="text-sm text-muted-foreground">
-                  {pickup.pickupAddress.city}, {pickup.pickupAddress.state} {pickup.pickupAddress.zipCode}
-                </div>
-              </div>
-              <ActionButton variant="outline" size="sm">
-                <Navigation className="h-4 w-4 mr-2" />
-                Directions
-              </ActionButton>
-            </div>
-
-            {/* People */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Donor */}
-              <div className="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
-                <div className="w-10 h-10 bg-green-200 rounded-full flex items-center justify-center">
-                  <User className="h-5 w-5 text-green-700" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium text-green-900">Donor</div>
-                  <div className="text-sm text-green-700 truncate">{pickup.donor.name}</div>
-                  <div className="text-xs text-green-600">★ {pickup.donor.rating}</div>
-                </div>
-                <ActionButton variant="outline" size="sm">
-                  <Phone className="h-4 w-4" />
-                </ActionButton>
-              </div>
-
-              {/* Recipient */}
-              <div className="flex items-center gap-3 p-3 bg-purple-50 rounded-lg">
-                <div className="w-10 h-10 bg-purple-200 rounded-full flex items-center justify-center">
-                  <User className="h-5 w-5 text-purple-700" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium text-purple-900">Recipient</div>
-                  <div className="text-sm text-purple-700 truncate">{pickup.recipient.name}</div>
-                </div>
-                <ActionButton variant="outline" size="sm">
-                  <Phone className="h-4 w-4" />
-                </ActionButton>
-              </div>
-            </div>
-
-            {/* Notes */}
-            {pickup.notes && (
-              <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <div className="font-medium text-yellow-900 mb-1">Special Instructions</div>
-                <div className="text-sm text-yellow-700">{pickup.notes}</div>
-              </div>
-            )}
-
-            {/* Actions */}
-            <div className="flex gap-2 pt-2 border-t">
-              {pickup.status === 'scheduled' && (
-                <>
-                  <ActionButton size="sm" className="flex-1">
-                    Confirm Pickup
-                  </ActionButton>
-                  <ActionButton variant="outline" size="sm">
-                    Reschedule
-                  </ActionButton>
-                </>
-              )}
-              {pickup.status === 'confirmed' && (
-                <>
-                  <ActionButton size="sm" className="flex-1">
-                    Start Pickup
-                  </ActionButton>
-                  <ActionButton variant="outline" size="sm">
-                    Contact Donor
-                  </ActionButton>
-                </>
-              )}
-              {pickup.status === 'in_progress' && (
-                <ActionButton size="sm" className="flex-1">
-                  Mark as Completed
-                </ActionButton>
-              )}
-              <ActionButton variant="ghost" size="sm">
-                View Details
-              </ActionButton>
-            </div>
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="flex items-center space-x-2">
+            <Loader2 className="w-6 h-6 animate-spin" />
+            <span>Loading pickups...</span>
           </div>
-        </Card>
-      </motion.div>
+        </div>
+      </div>
     );
-  };
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 }
-  };
+  }
 
   return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className="container mx-auto px-4 py-8 space-y-6"
-    >
+    <div className="container mx-auto px-4 py-8">
       {/* Header */}
-      <motion.div variants={itemVariants} className="space-y-4">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-orange-100">
-              <Truck className="h-6 w-6 text-orange-600" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold">Pickups</h1>
-              <p className="text-muted-foreground">
-                Manage and track your food pickup schedule
-              </p>
-            </div>
-          </div>
-          
-          <ActionButton className="bg-orange-600 hover:bg-orange-700">
-            <Plus className="h-4 w-4 mr-2" />
-            Schedule Pickup
-          </ActionButton>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Pickups</h1>
+          <p className="text-gray-600 mt-2">Manage your scheduled food pickups</p>
         </div>
+      </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {statusFilters.slice(1, 5).map((filter) => {
-            const count = pickups.filter(p => p.status === filter.value).length;
-            return (
-              <Card key={filter.value} className="text-center">
-                <div className="space-y-1">
-                  <div className="text-2xl font-bold">{count}</div>
-                  <div className="text-sm text-muted-foreground">{filter.label}</div>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      </motion.div>
-
-      {/* Filters and Search */}
-      <motion.div variants={itemVariants}>
-        <Card>
-          <div className="space-y-4">
-            {/* Search */}
-            <FormInput
-              placeholder="Search pickups..."
-              value={searchQuery}
-              onChange={setSearchQuery}
-              icon={<Search className="h-4 w-4" />}
-              className="max-w-md"
-            />
-
-            {/* Filters */}
-            <div className="flex flex-wrap items-center gap-4">
-              {/* Status Filter */}
-              <div className="flex items-center gap-2">
-                <Filter className="h-4 w-4 text-muted-foreground" />
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="border border-input bg-background px-3 py-2 rounded-md text-sm"
-                >
-                  {statusFilters.map(filter => (
-                    <option key={filter.value} value={filter.value}>
-                      {filter.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Sort By */}
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">Sort by:</span>
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as 'date' | 'status' | 'location')}
-                  className="border border-input bg-background px-3 py-2 rounded-md text-sm"
-                >
-                  <option value="date">Date & Time</option>
-                  <option value="status">Status</option>
-                  <option value="location">Location</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </Card>
-      </motion.div>
-
-      {/* Pickups List */}
-      <motion.div variants={itemVariants}>
-        {isLoading ? (
-          <div className="text-center py-12">
-            <LoadingState text="Loading pickups..." />
-          </div>
-        ) : sortedPickups.length === 0 ? (
-          <Card className="text-center py-12">
-            <div className="space-y-4">
-              <Truck className="h-12 w-12 mx-auto text-muted-foreground" />
-              <div>
-                <h3 className="font-semibold">No Pickups Found</h3>
-                <p className="text-sm text-muted-foreground">
-                  {searchQuery || statusFilter !== 'all' 
-                    ? 'Try adjusting your search or filters'
-                    : 'Schedule your first pickup to get started!'
-                  }
-                </p>
-              </div>
-              {!searchQuery && statusFilter === 'all' && (
-                <ActionButton className="bg-orange-600 hover:bg-orange-700">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Schedule Pickup
-                </ActionButton>
-              )}
-            </div>
-          </Card>
-        ) : (
-          <div className="space-y-6">
-            {sortedPickups.map((pickup, index) => (
-              <PickupCard 
-                key={pickup.id} 
-                pickup={pickup} 
-                index={index}
+      {/* Search and Filters */}
+      <div className="bg-white rounded-lg shadow-sm border p-6 mb-6">
+        <div className="flex flex-col lg:flex-row gap-4">
+          {/* Search */}
+          <div className="flex-1">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Input
+                placeholder="Search pickups..."
+                value={searchQuery}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                className="pl-10"
               />
+            </div>
+          </div>
+
+          {/* Status Filter */}
+          <div className="flex gap-2 flex-wrap">
+            {statusFilters.map((filter) => (
+              <Button
+                key={filter.value}
+                variant={statusFilter === filter.value ? "default" : "outline"}
+                size="sm"
+                onClick={() => handleStatusFilterChange(filter.value)}
+              >
+                {filter.label}
+              </Button>
             ))}
           </div>
+
+          {/* Sort */}
+          <select
+            value={sortBy}
+            onChange={(e) => handleSortChange(e.target.value as 'date' | 'status' | 'location')}
+            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="date">Sort by Date</option>
+            <option value="status">Sort by Status</option>
+            <option value="location">Sort by Location</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Pickups List */}
+      <div className="space-y-4">
+        {sortedPickups.length === 0 ? (
+          <Card>
+            <CardContent className="flex flex-col items-center justify-center py-12">
+              <Package className="w-12 h-12 text-gray-400 mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No pickups found</h3>
+              <p className="text-gray-600 text-center mb-4">
+                {searchQuery || statusFilter !== 'all' 
+                  ? "Try adjusting your search or filters"
+                  : "You don't have any scheduled pickups yet. Start by claiming a donation!"
+                }
+              </p>
+              {!searchQuery && statusFilter === 'all' && (
+                <Button onClick={() => window.location.href = '/donations'}>
+                  Browse Donations
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        ) : (
+          sortedPickups.map((pickup) => (
+            <Card key={pickup.id} className="hover:shadow-md transition-shadow">
+              <CardContent className="p-6">
+                <div className="flex flex-col lg:flex-row gap-4">
+                  {/* Image */}
+                  <div className="w-24 h-24 bg-gray-200 rounded-lg flex-shrink-0 flex items-center justify-center">
+                    {pickup.donation?.image ? (
+                      <img 
+                        src={pickup.donation.image} 
+                        alt={pickup.donationTitle}
+                        className="w-full h-full object-cover rounded-lg"
+                      />
+                    ) : (
+                      <Package className="w-8 h-8 text-gray-400" />
+                    )}
+                  </div>
+
+                  {/* Content */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-lg font-semibold text-gray-900 truncate">
+                          {pickup.donationTitle}
+                        </h3>
+                        <p className="text-gray-600 text-sm mt-1 line-clamp-2">
+                          {pickup.donation?.description || 'No description available'}
+                        </p>
+                        
+                        {/* Donor Info */}
+                        <div className="flex items-center gap-2 mt-2">
+                          <span className="text-sm text-gray-500">Donor:</span>
+                          <span className="text-sm font-medium text-gray-900">
+                            {pickup.donor?.name || 'Unknown'}
+                          </span>
+                          {pickup.donor?.rating && (
+                            <div className="flex items-center gap-1">
+                              <Star className="w-3 h-3 text-yellow-400 fill-current" />
+                              <span className="text-xs text-gray-600">
+                                {pickup.donor.rating}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Recipient Info */}
+                        <div className="flex items-center gap-2 mt-1">
+                          <span className="text-sm text-gray-500">Recipient:</span>
+                          <span className="text-sm font-medium text-gray-900">
+                            {pickup.recipient?.name || 'Unknown'}
+                          </span>
+                        </div>
+
+                        {/* Location and Time */}
+                        <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                          <div className="flex items-center gap-1">
+                            <MapPin className="w-3 h-3" />
+                            <span>{pickup.pickupAddress?.city || 'Location not specified'}</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            <span>{formatDateTime(pickup.scheduledDate, pickup.scheduledTime).date}</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span>•</span>
+                            <span>{formatDateTime(pickup.scheduledDate, pickup.scheduledTime).time}</span>
+                          </div>
+                        </div>
+
+                        {/* Notes */}
+                        {pickup.notes && (
+                          <div className="mt-2 p-2 bg-gray-50 rounded text-sm text-gray-600">
+                            <span className="font-medium">Notes:</span> {pickup.notes}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Status and Actions */}
+                      <div className="flex flex-col items-end gap-2">
+                        <div className={`px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${getStatusColor(pickup.status)}`}>
+                          {getStatusIcon(pickup.status)}
+                          {pickup.status.replace('_', ' ').charAt(0).toUpperCase() + pickup.status.replace('_', ' ').slice(1)}
+                        </div>
+                        
+                        <div className="flex gap-2">
+                          <Button variant="outline" size="sm">
+                            View Details
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))
         )}
-      </motion.div>
-    </motion.div>
-  );
+      </div>
+
+      {/* Loading indicator for subsequent loads */}
+      {isLoading && pickups.length > 0 && (
+        <div className="flex items-center justify-center py-4">
+          <Loader2 className="w-6 h-6 animate-spin" />
+        </div>
+      )}
+    </div>
+  )
 }

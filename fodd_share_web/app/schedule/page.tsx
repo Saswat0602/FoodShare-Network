@@ -1,315 +1,396 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useDispatch, useSelector } from "react-redux"
 import { 
   Calendar, 
   Clock, 
   MapPin, 
-  Package, 
-  Plus,
-  Filter,
+  Package,
+  CheckCircle,
+  XCircle,
+  AlertCircle,
   Loader2,
-  ChevronRight
+  Plus
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-// import { useSelector } from "react-redux"
-// import { RootState } from "@/redux/store"
-import type { Schedule, ScheduleStats } from "@/types"
+import { RootState } from "@/redux/store"
+import { AppDispatch } from "@/redux/store"
+import { fetchSchedules, setFilters, clearFilters } from "@/redux/slices/scheduleSlice"
+import { useToast } from "@/hooks/useToastWeb"
 
-// Modular Components
-const ScheduleCard = ({ schedule }: { schedule: Schedule }) => {
-  const formatTime = (dateString: string) => {
-    const date = new Date(dateString)
-    return date.toLocaleTimeString('en-US', { 
-      hour: '2-digit', 
-      minute: '2-digit' 
-    })
-  }
+const scheduleFilters = [
+  { value: 'all', label: 'All Events' },
+  { value: 'pickup', label: 'Pickups' },
+  { value: 'delivery', label: 'Deliveries' },
+  { value: 'donation', label: 'Donations' },
+  { value: 'scheduled', label: 'Scheduled' },
+  { value: 'in-progress', label: 'In Progress' },
+  { value: 'completed', label: 'Completed' },
+  { value: 'cancelled', label: 'Cancelled' },
+];
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', { 
-      weekday: 'short', 
-      month: 'short', 
-      day: 'numeric' 
-    })
-  }
+export default function SchedulePage() {
+  const dispatch = useDispatch<AppDispatch>();
+  const { schedules, filteredSchedules, isLoading, error } = useSelector((state: RootState) => state.schedule);
+  const { showToast } = useToast();
+  
+  const [selectedFilter, setSelectedFilter] = useState('all');
+  const [sortBy, setSortBy] = useState<'date' | 'type' | 'status'>('date');
+
+  // Fetch schedules on component mount
+  useEffect(() => {
+    dispatch(fetchSchedules({}));
+  }, [dispatch]);
+
+  // Handle filtering
+  useEffect(() => {
+    const filters: any = {};
+    if (selectedFilter !== 'all') {
+      if (['pickup', 'delivery', 'donation'].includes(selectedFilter)) {
+        filters.type = selectedFilter;
+      } else {
+        filters.status = selectedFilter;
+      }
+    }
+    dispatch(setFilters(filters));
+  }, [selectedFilter, dispatch]);
+
+  // Handle errors
+  useEffect(() => {
+    if (error) {
+      showToast('error', error);
+    }
+  }, [error, showToast]);
+
+  const handleFilterChange = (newFilter: string) => {
+    setSelectedFilter(newFilter);
+  };
+
+  const handleSortChange = (newSort: 'date' | 'type' | 'status') => {
+    setSortBy(newSort);
+  };
+
+  const sortedSchedules = [...filteredSchedules].sort((a, b) => {
+    switch (sortBy) {
+      case 'date':
+        return new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime();
+      case 'type':
+        return a.type.localeCompare(b.type);
+      case 'status':
+        return a.status.localeCompare(b.status);
+      default:
+        return 0;
+    }
+  });
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'scheduled':
+        return <Calendar className="w-4 h-4 text-blue-500" />;
+      case 'in-progress':
+        return <Clock className="w-4 h-4 text-yellow-500" />;
+      case 'completed':
+        return <CheckCircle className="w-4 h-4 text-green-500" />;
+      case 'cancelled':
+        return <XCircle className="w-4 h-4 text-red-500" />;
+      default:
+        return <AlertCircle className="w-4 h-4 text-gray-500" />;
+    }
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "upcoming": return "text-info"
-      case "in-progress": return "text-warning"
-      case "completed": return "text-success"
-      case "cancelled": return "text-error"
-      default: return "text-text-secondary"
+      case 'scheduled':
+        return 'bg-blue-100 text-blue-800';
+      case 'in-progress':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'completed':
+        return 'bg-green-100 text-green-800';
+      case 'cancelled':
+        return 'bg-red-100 text-red-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
     }
+  };
+
+  const getTypeIcon = (type: string) => {
+    switch (type) {
+      case 'pickup':
+        return <Package className="w-4 h-4 text-orange-500" />;
+      case 'delivery':
+        return <Package className="w-4 h-4 text-green-500" />;
+      case 'donation':
+        return <Package className="w-4 h-4 text-blue-500" />;
+      default:
+        return <Package className="w-4 h-4 text-gray-500" />;
+    }
+  };
+
+  const formatDateTime = (dateString: string) => {
+    const date = new Date(dateString);
+    return {
+      date: date.toLocaleDateString('en-US', { 
+        weekday: 'short', 
+        month: 'short', 
+        day: 'numeric' 
+      }),
+      time: date.toLocaleTimeString('en-US', { 
+        hour: 'numeric', 
+        minute: '2-digit',
+        hour12: true 
+      }),
+    };
+  };
+
+  const getUpcomingSchedules = () => {
+    const now = new Date();
+    return sortedSchedules.filter(schedule => new Date(schedule.dateTime) > now);
+  };
+
+  const getPastSchedules = () => {
+    const now = new Date();
+    return sortedSchedules.filter(schedule => new Date(schedule.dateTime) <= now);
+  };
+
+  if (isLoading && schedules.length === 0) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="flex items-center space-x-2">
+            <Loader2 className="w-6 h-6 animate-spin" />
+            <span>Loading schedule...</span>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <Card className="card-hover">
-      <CardContent className="p-4">
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <div className="flex items-center space-x-2 mb-2">
-              <Package className="h-4 w-4 text-primary" />
-              <h3 className="font-medium text-text-primary">{schedule.title}</h3>
-            </div>
-            
-            <div className="space-y-1 text-sm">
-              <div className="flex items-center space-x-2 text-text-secondary">
-                <Calendar className="h-3 w-3" />
-                <span>{formatDate(schedule.dateTime)}</span>
-              </div>
-              <div className="flex items-center space-x-2 text-text-secondary">
-                <Clock className="h-3 w-3" />
-                <span>{formatTime(schedule.dateTime)}</span>
-              </div>
-              <div className="flex items-center space-x-2 text-text-secondary">
-                <MapPin className="h-3 w-3" />
-                <span>{schedule.location.address}</span>
-              </div>
-            </div>
-          </div>
-          
-          <div className="flex flex-col items-end space-y-2">
-            <span className={`text-xs px-2 py-1 rounded-full ${getStatusColor(schedule.status)}`}>
-              {schedule.status}
-            </span>
-            <ChevronRight className="h-4 w-4 text-text-secondary" />
-          </div>
+    <div className="container mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Schedule</h1>
+          <p className="text-gray-600 mt-2">Manage your food sharing schedule</p>
         </div>
-      </CardContent>
-    </Card>
-  )
-}
+        <Button className="flex items-center gap-2">
+          <Plus className="w-4 h-4" />
+          Add Event
+        </Button>
+      </div>
 
-const ScheduleFilter = ({ 
-  selectedFilter, 
-  onFilterChange 
-}: { 
-  selectedFilter: string
-  onFilterChange: (filter: string) => void 
-}) => {
-  const filters = [
-    { id: "all", label: "All" },
-    { id: "upcoming", label: "Upcoming" },
-    { id: "in-progress", label: "In Progress" },
-    { id: "completed", label: "Completed" },
-  ]
-
-  return (
-    <div className="flex gap-2 overflow-x-auto pb-2">
-      {filters.map((filter) => (
-        <button
-          key={filter.id}
-          onClick={() => onFilterChange(filter.id)}
-          className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-            selectedFilter === filter.id
-              ? "bg-primary text-on-primary"
-              : "bg-surface text-text-secondary hover:text-text-primary"
-          }`}
-        >
-          <Filter className="h-4 w-4" />
-          <span>{filter.label}</span>
-        </button>
-      ))}
-    </div>
-  )
-}
-
-const ScheduleStats = ({ stats }: { stats: ScheduleStats }) => {
-  const statItems = [
-    {
-      title: "Upcoming",
-      value: stats.upcoming || 0,
-      icon: Clock,
-      color: "text-info",
-    },
-    {
-      title: "In Progress",
-      value: 0, // inProgress not available in ScheduleStats
-      icon: Clock,
-      color: "text-warning",
-    },
-    {
-      title: "Completed",
-      value: stats.completed || 0,
-      icon: Calendar,
-      color: "text-success",
-    },
-  ]
-
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-      {statItems.map((stat, index) => (
-        <Card key={index} className="card-hover">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-text-secondary">{stat.title}</p>
-                <p className="text-2xl font-bold text-text-primary">{stat.value}</p>
-              </div>
-              <div className={`p-2 rounded-lg bg-surface ${stat.color}`}>
-                <stat.icon className="h-6 w-6" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
-  )
-}
-
-export default function SchedulePage() {
-  // const { user } = useSelector((state: RootState) => state.auth)
-  const [schedules, setSchedules] = useState<Schedule[]>([])
-  const [loading, setLoading] = useState(false)
-  const [selectedFilter, setSelectedFilter] = useState("all")
-  const [stats, setStats] = useState<ScheduleStats>({
-    total: 0,
-    upcoming: 0,
-    completed: 0,
-    cancelled: 0,
-    thisWeek: 0,
-    thisMonth: 0,
-  })
-
-  // Mock data - replace with real API call
-  useEffect(() => {
-    setLoading(true)
-    // Simulate API call
-    setTimeout(() => {
-      const mockSchedules: Schedule[] = [
-        {
-          id: "1",
-          title: "Pickup from Downtown Market",
-          dateTime: "2024-01-15T10:00:00Z",
-          location: {
-            address: "Downtown Market, 123 Main St"
-          },
-          status: "scheduled",
-          type: "pickup",
-          createdAt: "2024-01-10T10:00:00Z",
-          updatedAt: "2024-01-10T10:00:00Z"
-        },
-        {
-          id: "2",
-          title: "Delivery to Community Center",
-          dateTime: "2024-01-15T14:00:00Z",
-          location: {
-            address: "Community Center, 456 Oak Ave"
-          },
-          status: "in-progress",
-          type: "delivery",
-          createdAt: "2024-01-10T10:00:00Z",
-          updatedAt: "2024-01-10T10:00:00Z"
-        },
-        {
-          id: "3",
-          title: "Food Bank Drop-off",
-          dateTime: "2024-01-14T16:00:00Z",
-          location: {
-            address: "Local Food Bank, 789 Pine Rd"
-          },
-          status: "completed",
-          type: "donation",
-          createdAt: "2024-01-10T10:00:00Z",
-          updatedAt: "2024-01-10T10:00:00Z"
-        },
-      ]
-      setSchedules(mockSchedules)
-      
-      // Calculate stats
-      setStats({
-        total: mockSchedules.length,
-        upcoming: mockSchedules.filter(s => s.status === "scheduled").length,
-        completed: mockSchedules.filter(s => s.status === "completed").length,
-        cancelled: mockSchedules.filter(s => s.status === "cancelled").length,
-        thisWeek: mockSchedules.filter(s => {
-          const date = new Date(s.dateTime);
-          const now = new Date();
-          const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-          return date >= weekAgo && date <= now;
-        }).length,
-        thisMonth: mockSchedules.filter(s => {
-          const date = new Date(s.dateTime);
-          const now = new Date();
-          const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-          return date >= monthAgo && date <= now;
-        }).length,
-      })
-      setLoading(false)
-    }, 1000)
-  }, [])
-
-  const filteredSchedules = schedules.filter(schedule => {
-    if (selectedFilter === "all") return true
-    return schedule.status === selectedFilter
-  })
-
-  return (
-    <div className="min-h-screen bg-background">
-      <main className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-text-primary mb-2">Schedule</h1>
-            <p className="text-text-secondary">Manage your food sharing schedule</p>
-          </div>
-          <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            Add Schedule
-          </Button>
-        </div>
-
-        {/* Stats */}
-        <ScheduleStats stats={stats} />
-
-        {/* Filters */}
-        <div className="mb-6">
-          <ScheduleFilter 
-            selectedFilter={selectedFilter}
-            onFilterChange={setSelectedFilter}
-          />
-        </div>
-
-        {/* Loading State */}
-        {loading && (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        )}
-
-        {/* Schedule List */}
-        {!loading && (
-          <div className="space-y-4">
-            {filteredSchedules.map((schedule) => (
-              <ScheduleCard key={schedule.id} schedule={schedule} />
+      {/* Filters */}
+      <div className="bg-white rounded-lg shadow-sm border p-6 mb-6">
+        <div className="flex flex-col lg:flex-row gap-4">
+          {/* Type/Status Filter */}
+          <div className="flex gap-2 flex-wrap">
+            {scheduleFilters.map((filter) => (
+              <Button
+                key={filter.value}
+                variant={selectedFilter === filter.value ? "default" : "outline"}
+                size="sm"
+                onClick={() => handleFilterChange(filter.value)}
+              >
+                {filter.label}
+              </Button>
             ))}
           </div>
-        )}
 
-        {/* Empty State */}
-        {!loading && filteredSchedules.length === 0 && (
-          <Card className="text-center py-12">
-            <CardContent>
-              <Calendar className="h-12 w-12 text-text-secondary mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-text-primary mb-2">No schedules found</h3>
-              <p className="text-text-secondary mb-4">
-                {selectedFilter !== "all" 
-                  ? `No ${selectedFilter} schedules available.`
-                  : "You don't have any scheduled activities yet."
-                }
-              </p>
-              <Button>
-                <Plus className="mr-2 h-4 w-4" />
-                Create Schedule
-              </Button>
-            </CardContent>
-          </Card>
-        )}
-      </main>
+          {/* Sort */}
+          <select
+            value={sortBy}
+            onChange={(e) => handleSortChange(e.target.value as 'date' | 'type' | 'status')}
+            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="date">Sort by Date</option>
+            <option value="type">Sort by Type</option>
+            <option value="status">Sort by Status</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Schedule Content */}
+      <div className="space-y-8">
+        {/* Upcoming Events */}
+        <div>
+          <h2 className="text-xl font-semibold text-gray-900 mb-4">Upcoming Events</h2>
+          <div className="space-y-4">
+            {getUpcomingSchedules().length === 0 ? (
+              <Card>
+                <CardContent className="flex flex-col items-center justify-center py-8">
+                  <Calendar className="w-12 h-12 text-gray-400 mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No upcoming events</h3>
+                  <p className="text-gray-600 text-center">
+                    You don't have any scheduled events coming up.
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              getUpcomingSchedules().map((schedule) => (
+                <Card key={schedule.id} className="hover:shadow-md transition-shadow">
+                  <CardContent className="p-6">
+                    <div className="flex flex-col lg:flex-row gap-4">
+                      {/* Icon and Type */}
+                      <div className="flex items-start gap-3 flex-shrink-0">
+                        <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                          {getTypeIcon(schedule.type)}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-medium text-gray-900 capitalize">
+                            {schedule.type}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {schedule.title}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Content */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-lg font-semibold text-gray-900 truncate">
+                              {schedule.title}
+                            </h3>
+                            
+                            {/* Location */}
+                            <div className="flex items-center gap-2 mt-2 text-sm text-gray-500">
+                              <MapPin className="w-3 h-3" />
+                              <span>{schedule.location?.address || 'Location not specified'}</span>
+                            </div>
+
+                            {/* Date and Time */}
+                            <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                              <div className="flex items-center gap-1">
+                                <Calendar className="w-3 h-3" />
+                                <span>{formatDateTime(schedule.dateTime).date}</span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <Clock className="w-3 h-3" />
+                                <span>{formatDateTime(schedule.dateTime).time}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Status and Actions */}
+                          <div className="flex flex-col items-end gap-2">
+                            <div className={`px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${getStatusColor(schedule.status)}`}>
+                              {getStatusIcon(schedule.status)}
+                              {schedule.status.charAt(0).toUpperCase() + schedule.status.slice(1)}
+                            </div>
+                            
+                            <div className="flex gap-2">
+                              <Button variant="outline" size="sm">
+                                View Details
+                              </Button>
+                              {schedule.status === 'scheduled' && (
+                                <Button size="sm">
+                                  Start
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* Past Events */}
+        <div>
+          <h2 className="text-xl font-semibold text-gray-900 mb-4">Past Events</h2>
+          <div className="space-y-4">
+            {getPastSchedules().length === 0 ? (
+              <Card>
+                <CardContent className="flex flex-col items-center justify-center py-8">
+                  <Calendar className="w-12 h-12 text-gray-400 mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No past events</h3>
+                  <p className="text-gray-600 text-center">
+                    You haven't completed any events yet.
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              getPastSchedules().map((schedule) => (
+                <Card key={schedule.id} className="hover:shadow-md transition-shadow opacity-75">
+                  <CardContent className="p-6">
+                    <div className="flex flex-col lg:flex-row gap-4">
+                      {/* Icon and Type */}
+                      <div className="flex items-start gap-3 flex-shrink-0">
+                        <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                          {getTypeIcon(schedule.type)}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-medium text-gray-900 capitalize">
+                            {schedule.type}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {schedule.title}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Content */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-lg font-semibold text-gray-900 truncate">
+                              {schedule.title}
+                            </h3>
+                            
+                            {/* Location */}
+                            <div className="flex items-center gap-2 mt-2 text-sm text-gray-500">
+                              <MapPin className="w-3 h-3" />
+                              <span>{schedule.location?.address || 'Location not specified'}</span>
+                            </div>
+
+                            {/* Date and Time */}
+                            <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                              <div className="flex items-center gap-1">
+                                <Calendar className="w-3 h-3" />
+                                <span>{formatDateTime(schedule.dateTime).date}</span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <Clock className="w-3 h-3" />
+                                <span>{formatDateTime(schedule.dateTime).time}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Status */}
+                          <div className="flex flex-col items-end gap-2">
+                            <div className={`px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${getStatusColor(schedule.status)}`}>
+                              {getStatusIcon(schedule.status)}
+                              {schedule.status.charAt(0).toUpperCase() + schedule.status.slice(1)}
+                            </div>
+                            
+                            <Button variant="outline" size="sm">
+                              View Details
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Loading indicator for subsequent loads */}
+      {isLoading && schedules.length > 0 && (
+        <div className="flex items-center justify-center py-4">
+          <Loader2 className="w-6 h-6 animate-spin" />
+        </div>
+      )}
     </div>
   )
 } 

@@ -1,26 +1,28 @@
-'use client';
+"use client"
 
-import { motion } from 'framer-motion';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useDispatch } from 'react-redux';
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { useDispatch, useSelector } from "react-redux"
 import { 
   ArrowLeft, 
-  User, 
   Package, 
-  MapPin, 
+  Calendar, 
   Clock, 
-  MessageSquare,
-  CheckCircle,
-  Calendar
-} from 'lucide-react';
-import { AppDispatch } from '../../../redux/store';
-import { createClaim } from '../../../redux/slices/claimsSlice';
-import Card from '../../../components/common/Card';
-import ActionButton from '../../../components/common/ActionButton';
-import FormInput from '../../../components/common/FormInput';
-import { useToast } from '../../../hooks/useToast';
-import { cn } from '../../../lib/utils';
+  MapPin, 
+  Star,
+  Loader2,
+  AlertCircle
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { RootState } from "@/redux/store"
+import { AppDispatch } from "@/redux/store"
+import { createClaim } from "@/redux/slices/claimsSlice"
+import { fetchDonations } from "@/redux/slices/donationsSlice"
+import { useToast } from "@/hooks/useToastWeb"
 
 interface ClaimFormData {
   donationId: string;
@@ -33,41 +35,16 @@ interface ClaimFormData {
   recipientCount: number;
 }
 
-// Mock donation data - replace with actual API call
-const mockDonation = {
-  id: 'don-123',
-  title: 'Fresh Vegetables & Fruits',
-  description: 'Organic vegetables and seasonal fruits from local farm',
-  quantity: 50,
-  unit: 'lbs',
-  availableQuantity: 35,
-  category: 'vegetables',
-  expiryDate: '2024-01-25',
-  donor: {
-    name: 'Green Valley Farm',
-    rating: 4.8,
-    location: '123 Farm Road, Countryside',
-  },
-  pickupAddress: {
-    street: '123 Farm Road',
-    city: 'Countryside',
-    state: 'CA',
-    zipCode: '90210',
-  },
-  availableTimeSlots: [
-    { id: '1', date: '2024-01-22', startTime: '09:00', endTime: '12:00' },
-    { id: '2', date: '2024-01-22', startTime: '14:00', endTime: '17:00' },
-    { id: '3', date: '2024-01-23', startTime: '10:00', endTime: '15:00' },
-  ],
-};
-
 export default function CreateClaimPage() {
   const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
-  const { success, error } = useToast();
+  const { showToast } = useToast();
+  
+  const { donations, isLoading: donationsLoading } = useSelector((state: RootState) => state.donations);
+  const { isLoading: claimLoading, error } = useSelector((state: RootState) => state.claims);
   
   const [formData, setFormData] = useState<ClaimFormData>({
-    donationId: mockDonation.id,
+    donationId: '',
     requestedQuantity: 1,
     pickupDate: '',
     pickupTime: '',
@@ -77,13 +54,26 @@ export default function CreateClaimPage() {
     recipientCount: 1,
   });
   
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = 3;
+
+  // Fetch available donations on component mount
+  useEffect(() => {
+    dispatch(fetchDonations({ status: 'available' }));
+  }, [dispatch]);
+
+  // Handle errors
+  useEffect(() => {
+    if (error) {
+      showToast('error', error);
+    }
+  }, [error, showToast]);
 
   const updateFormData = (field: keyof ClaimFormData, value: unknown) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
+
+  const selectedDonation = donations.find(d => d.id === formData.donationId);
 
   const formatTimeSlot = (slot: { date: string; startTime: string; endTime: string }) => {
     const date = new Date(slot.date);
@@ -96,351 +86,456 @@ export default function CreateClaimPage() {
   };
 
   const handleSubmit = async () => {
-    setIsSubmitting(true);
-    
+    if (!selectedDonation) {
+      showToast('error', 'Please select a donation');
+      return;
+    }
+
     try {
-      await dispatch(createClaim({
-        ...formData,
-        pickupDateTime: `${formData.pickupDate}T${formData.pickupTime}`,
-      })).unwrap();
-      
-      success('Claim submitted successfully!');
+      const claimData = {
+        donationId: formData.donationId,
+        requestedQuantity: formData.requestedQuantity,
+        pickupDate: formData.pickupDate,
+        pickupTime: formData.pickupTime,
+        notes: formData.notes,
+        urgencyLevel: formData.urgencyLevel,
+        intendedUse: formData.intendedUse,
+        recipientCount: formData.recipientCount,
+      };
+
+      await dispatch(createClaim(claimData)).unwrap();
+      showToast('success', 'Claim created successfully!');
       router.push('/claims');
-    } catch (err: unknown) {
-      error(err instanceof Error ? err.message : 'Failed to submit claim');
-    } finally {
-      setIsSubmitting(false);
+    } catch (error: any) {
+      showToast('error', error.message || 'Failed to create claim');
     }
   };
 
-  const canProceedToNext = () => {
+  const nextStep = () => {
+    if (currentStep < totalSteps) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const isStepValid = () => {
     switch (currentStep) {
       case 1:
-        return formData.requestedQuantity > 0 && formData.requestedQuantity <= mockDonation.availableQuantity;
+        return formData.donationId && formData.requestedQuantity > 0;
       case 2:
         return formData.pickupDate && formData.pickupTime;
       case 3:
-        return formData.intendedUse.trim().length > 0;
+        return formData.intendedUse && formData.recipientCount > 0;
       default:
         return false;
     }
   };
 
-  const renderStep1 = () => (
-    <div className="space-y-6">
-      <div className="text-center space-y-2">
-        <Package className="h-12 w-12 mx-auto text-blue-600" />
-        <h2 className="text-2xl font-bold">Donation Details</h2>
-        <p className="text-muted-foreground">Review the donation and specify your claim</p>
-      </div>
-
-      {/* Donation Info */}
-      <Card className="bg-blue-50 border-blue-200">
-        <div className="space-y-4">
-          <div className="flex items-start gap-4">
-            <div className="w-16 h-16 bg-blue-200 rounded-lg flex items-center justify-center">
-              <Package className="h-8 w-8 text-blue-600" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-lg">{mockDonation.title}</h3>
-              <p className="text-muted-foreground">{mockDonation.description}</p>
-              <div className="flex items-center gap-4 mt-2 text-sm text-blue-700">
-                <span>Available: {mockDonation.availableQuantity} {mockDonation.unit}</span>
-                <span>•</span>
-                <span>Expires: {new Date(mockDonation.expiryDate).toLocaleDateString()}</span>
-              </div>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-3 p-3 bg-white rounded-lg">
-            <User className="h-5 w-5 text-blue-600" />
-            <div>
-              <div className="font-medium">{mockDonation.donor.name}</div>
-              <div className="text-sm text-muted-foreground">
-                ⭐ {mockDonation.donor.rating} • {mockDonation.donor.location}
-              </div>
-            </div>
+  if (donationsLoading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="flex items-center space-x-2">
+            <Loader2 className="w-6 h-6 animate-spin" />
+            <span>Loading available donations...</span>
           </div>
         </div>
-      </Card>
-
-      {/* Claim Details */}
-      <div className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium mb-2">
-            Quantity Requested ({mockDonation.unit})
-          </label>
-          <div className="relative">
-            <FormInput
-              type="number"
-              value={formData.requestedQuantity.toString()}
-              onChange={(value) => updateFormData('requestedQuantity', parseInt(value) || 0)}
-              placeholder={`1 - ${mockDonation.availableQuantity}`}
-              min={1}
-              max={mockDonation.availableQuantity}
-            />
-            <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-muted-foreground">
-              / {mockDonation.availableQuantity} available
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium mb-2">Urgency Level</label>
-          <div className="grid grid-cols-3 gap-2">
-            {[
-              { value: 'low', label: 'Low', color: 'border-green-500 bg-green-50 text-green-700' },
-              { value: 'medium', label: 'Medium', color: 'border-yellow-500 bg-yellow-50 text-yellow-700' },
-              { value: 'high', label: 'High', color: 'border-red-500 bg-red-50 text-red-700' },
-            ].map((urgency) => (
-              <button
-                key={urgency.value}
-                onClick={() => updateFormData('urgencyLevel', urgency.value)}
-                className={cn(
-                  'p-3 border-2 rounded-lg text-center font-medium transition-all',
-                  formData.urgencyLevel === urgency.value
-                    ? urgency.color
-                    : 'border-gray-200 bg-gray-50 text-gray-600 hover:border-gray-300'
-                )}
-              >
-                {urgency.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium mb-2">Number of Recipients</label>
-          <FormInput
-            type="number"
-            value={formData.recipientCount.toString()}
-            onChange={(value) => updateFormData('recipientCount', parseInt(value) || 1)}
-            placeholder="How many people will this feed?"
-            min={1}
-          />
-        </div>
       </div>
-    </div>
-  );
-
-  const renderStep2 = () => (
-    <div className="space-y-6">
-      <div className="text-center space-y-2">
-        <Calendar className="h-12 w-12 mx-auto text-green-600" />
-        <h2 className="text-2xl font-bold">Pickup Schedule</h2>
-        <p className="text-muted-foreground">Choose when you&apos;d like to collect the donation</p>
-      </div>
-
-      {/* Location Info */}
-      <Card className="bg-green-50 border-green-200">
-        <div className="flex items-center gap-3">
-          <MapPin className="h-6 w-6 text-green-600" />
-          <div>
-            <div className="font-medium">Pickup Location</div>
-            <div className="text-sm text-muted-foreground">
-              {mockDonation.pickupAddress.street}, {mockDonation.pickupAddress.city}, {mockDonation.pickupAddress.state}
-            </div>
-          </div>
-        </div>
-      </Card>
-
-      {/* Time Slots */}
-      <div>
-        <label className="block text-sm font-medium mb-3">Available Time Slots</label>
-        <div className="space-y-2">
-          {mockDonation.availableTimeSlots.map((slot) => {
-            const formatted = formatTimeSlot(slot);
-            const isSelected = formData.pickupDate === formatted.date && formData.pickupTime === formatted.time;
-            
-            return (
-              <button
-                key={slot.id}
-                onClick={() => {
-                  updateFormData('pickupDate', formatted.date);
-                  updateFormData('pickupTime', formatted.time);
-                }}
-                className={cn(
-                  'w-full p-4 border-2 rounded-lg text-left transition-all',
-                  isSelected
-                    ? 'border-green-500 bg-green-50 text-green-700'
-                    : 'border-gray-200 bg-white hover:border-gray-300'
-                )}
-              >
-                <div className="flex items-center gap-3">
-                  <Clock className="h-5 w-5" />
-                  <div>
-                    <div className="font-medium">{formatted.label}</div>
-                    <div className="text-sm text-muted-foreground">
-                      Estimated pickup duration: 15-30 minutes
-                    </div>
-                  </div>
-                  {isSelected && <CheckCircle className="h-5 w-5 text-green-600 ml-auto" />}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderStep3 = () => (
-    <div className="space-y-6">
-      <div className="text-center space-y-2">
-        <MessageSquare className="h-12 w-12 mx-auto text-purple-600" />
-        <h2 className="text-2xl font-bold">Additional Information</h2>
-        <p className="text-muted-foreground">Help us understand your needs better</p>
-      </div>
-
-      <div className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium mb-2">
-            Intended Use <span className="text-red-500">*</span>
-          </label>
-          <FormInput
-            type="textarea"
-            value={formData.intendedUse}
-            onChange={(value) => updateFormData('intendedUse', value)}
-            placeholder="How will you use this donation? (e.g., family meals, community kitchen, food pantry)"
-            rows={3}
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium mb-2">Special Notes</label>
-          <FormInput
-            type="textarea"
-            value={formData.notes}
-            onChange={(value) => updateFormData('notes', value)}
-            placeholder="Any special requirements, dietary restrictions, or additional information..."
-            rows={3}
-          />
-        </div>
-      </div>
-
-      {/* Summary */}
-      <Card className="bg-purple-50 border-purple-200">
-        <div className="space-y-3">
-          <h3 className="font-semibold text-purple-900">Claim Summary</h3>
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between">
-              <span className="text-purple-700">Quantity:</span>
-              <span className="text-purple-900 font-medium">
-                {formData.requestedQuantity} {mockDonation.unit}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-purple-700">Pickup:</span>
-              <span className="text-purple-900 font-medium">
-                {formData.pickupDate && new Date(formData.pickupDate).toLocaleDateString()} at {formData.pickupTime}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-purple-700">Recipients:</span>
-              <span className="text-purple-900 font-medium">{formData.recipientCount} people</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-purple-700">Priority:</span>
-              <span className={cn(
-                'font-medium capitalize',
-                formData.urgencyLevel === 'high' ? 'text-red-600' :
-                formData.urgencyLevel === 'medium' ? 'text-yellow-600' : 'text-green-600'
-              )}>
-                {formData.urgencyLevel}
-              </span>
-            </div>
-          </div>
-        </div>
-      </Card>
-    </div>
-  );
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex items-center gap-4 mb-8">
-          <ActionButton
-            variant="outline"
-            size="icon"
-            onClick={() => router.back()}
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </ActionButton>
-          
-          <div>
-            <h1 className="text-3xl font-bold">Create Claim</h1>
-            <p className="text-muted-foreground">
-              Request food donation from the community
-            </p>
-          </div>
+    <div className="container mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="flex items-center gap-4 mb-8">
+        <Button variant="outline" onClick={() => router.back()}>
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back
+        </Button>
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Create Claim</h1>
+          <p className="text-gray-600 mt-2">Request food from available donations</p>
         </div>
+      </div>
 
-        {/* Progress */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-muted-foreground">
-              Step {currentStep} of {totalSteps}
-            </span>
-            <span className="text-sm text-muted-foreground">
-              {Math.round((currentStep / totalSteps) * 100)}% Complete
-            </span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
-            <motion.div
-              className="bg-blue-600 h-2 rounded-full"
-              initial={{ width: 0 }}
-              animate={{ width: `${(currentStep / totalSteps) * 100}%` }}
-              transition={{ duration: 0.3 }}
-            />
-          </div>
+      {/* Progress Steps */}
+      <div className="mb-8">
+        <div className="flex items-center justify-between">
+          {[1, 2, 3].map((step) => (
+            <div key={step} className="flex items-center">
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                step <= currentStep 
+                  ? 'bg-blue-600 text-white' 
+                  : 'bg-gray-200 text-gray-600'
+              }`}>
+                {step}
+              </div>
+              {step < 3 && (
+                <div className={`w-16 h-1 mx-2 ${
+                  step < currentStep ? 'bg-blue-600' : 'bg-gray-200'
+                }`} />
+              )}
+            </div>
+          ))}
         </div>
+        <div className="flex justify-between mt-2 text-sm text-gray-600">
+          <span>Select Donation</span>
+          <span>Pickup Details</span>
+          <span>Additional Info</span>
+        </div>
+      </div>
 
-        {/* Content */}
-        <div className="max-w-2xl mx-auto">
-          <Card className="p-8">
-            <motion.div
-              key={currentStep}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
-            >
-              {currentStep === 1 && renderStep1()}
-              {currentStep === 2 && renderStep2()}
-              {currentStep === 3 && renderStep3()}
-            </motion.div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Form */}
+        <div className="lg:col-span-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                {currentStep === 1 && "Step 1: Select Donation"}
+                {currentStep === 2 && "Step 2: Pickup Details"}
+                {currentStep === 3 && "Step 3: Additional Information"}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Step 1: Select Donation */}
+              {currentStep === 1 && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Available Donations
+                    </label>
+                    {donations.length === 0 ? (
+                      <div className="text-center py-8">
+                        <Package className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                        <p className="text-gray-600">No available donations found</p>
+                        <Button 
+                          variant="outline" 
+                          className="mt-4"
+                          onClick={() => router.push('/donations')}
+                        >
+                          Browse All Donations
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-3 max-h-96 overflow-y-auto">
+                        {donations.map((donation) => (
+                          <div
+                            key={donation.id}
+                            className={`p-4 border rounded-lg cursor-pointer transition-colors ${
+                              formData.donationId === donation.id
+                                ? 'border-blue-500 bg-blue-50'
+                                : 'border-gray-200 hover:border-gray-300'
+                            }`}
+                            onClick={() => updateFormData('donationId', donation.id)}
+                          >
+                            <div className="flex items-start gap-3">
+                              <div className="w-16 h-16 bg-gray-200 rounded-lg flex-shrink-0 flex items-center justify-center">
+                                {donation.image ? (
+                                  <img 
+                                    src={donation.image} 
+                                    alt={donation.title}
+                                    className="w-full h-full object-cover rounded-lg"
+                                  />
+                                ) : (
+                                  <Package className="w-6 h-6 text-gray-400" />
+                                )}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <h3 className="font-medium text-gray-900 truncate">
+                                  {donation.title}
+                                </h3>
+                                <p className="text-sm text-gray-600 mt-1 line-clamp-2">
+                                  {donation.description}
+                                </p>
+                                <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                                  <span>{donation.quantity} {donation.unit}</span>
+                                  <span>•</span>
+                                  <span>{donation.category}</span>
+                                  <span>•</span>
+                                  <span>Expires: {new Date(donation.expiryDate).toLocaleDateString()}</span>
+                                </div>
+                                {donation.donor && (
+                                  <div className="flex items-center gap-2 mt-2">
+                                    <span className="text-sm text-gray-500">Donor:</span>
+                                    <span className="text-sm font-medium text-gray-900">
+                                      {donation.donor.name}
+                                    </span>
+                                    {donation.donor.rating && (
+                                      <div className="flex items-center gap-1">
+                                        <Star className="w-3 h-3 text-yellow-400 fill-current" />
+                                        <span className="text-xs text-gray-600">
+                                          {donation.donor.rating}
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {selectedDonation && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Requested Quantity
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          min="1"
+                          max={selectedDonation.availableQuantity || selectedDonation.quantity}
+                          value={formData.requestedQuantity}
+                          onChange={(e) => updateFormData('requestedQuantity', parseInt(e.target.value) || 1)}
+                          className="w-24"
+                        />
+                        <span className="text-sm text-gray-600">
+                          of {selectedDonation.availableQuantity || selectedDonation.quantity} {selectedDonation.unit}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Step 2: Pickup Details */}
+              {currentStep === 2 && selectedDonation && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Pickup Date
+                      </label>
+                      <Input
+                        type="date"
+                        value={formData.pickupDate}
+                        onChange={(e) => updateFormData('pickupDate', e.target.value)}
+                        min={new Date().toISOString().split('T')[0]}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Pickup Time
+                      </label>
+                      <Input
+                        type="time"
+                        value={formData.pickupTime}
+                        onChange={(e) => updateFormData('pickupTime', e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Pickup Location
+                    </label>
+                    <div className="p-3 bg-gray-50 rounded-lg">
+                      <div className="flex items-center gap-2 text-sm text-gray-600">
+                        <MapPin className="w-4 h-4" />
+                        <span>
+                          {selectedDonation.pickupAddress?.street}, {selectedDonation.pickupAddress?.city}, {selectedDonation.pickupAddress?.state} {selectedDonation.pickupAddress?.zipCode}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Available Time Slots
+                    </label>
+                    {selectedDonation.availableTimeSlots && selectedDonation.availableTimeSlots.length > 0 ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {selectedDonation.availableTimeSlots.map((slot) => {
+                          const formattedSlot = formatTimeSlot(slot);
+                          return (
+                            <div
+                              key={slot.id}
+                              className={`p-3 border rounded-lg cursor-pointer transition-colors ${
+                                formData.pickupDate === slot.date && formData.pickupTime === slot.startTime
+                                  ? 'border-blue-500 bg-blue-50'
+                                  : 'border-gray-200 hover:border-gray-300'
+                              }`}
+                              onClick={() => {
+                                updateFormData('pickupDate', slot.date);
+                                updateFormData('pickupTime', slot.startTime);
+                              }}
+                            >
+                              <div className="flex items-center gap-2">
+                                <Calendar className="w-4 h-4 text-gray-400" />
+                                <span className="text-sm">{formattedSlot.label}</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-500">No specific time slots available</p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Step 3: Additional Information */}
+              {currentStep === 3 && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Urgency Level
+                    </label>
+                    <Select
+                      value={formData.urgencyLevel}
+                      onValueChange={(value: 'low' | 'medium' | 'high') => updateFormData('urgencyLevel', value)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="low">Low - Can wait a few days</SelectItem>
+                        <SelectItem value="medium">Medium - Need within 1-2 days</SelectItem>
+                        <SelectItem value="high">High - Need immediately</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Intended Use
+                    </label>
+                    <Textarea
+                      placeholder="Describe how you plan to use this food..."
+                      value={formData.intendedUse}
+                      onChange={(e) => updateFormData('intendedUse', e.target.value)}
+                      rows={3}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Number of Recipients
+                    </label>
+                    <Input
+                      type="number"
+                      min="1"
+                      value={formData.recipientCount}
+                      onChange={(e) => updateFormData('recipientCount', parseInt(e.target.value) || 1)}
+                      className="w-32"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Additional Notes
+                    </label>
+                    <Textarea
+                      placeholder="Any special requirements or notes for the donor..."
+                      value={formData.notes}
+                      onChange={(e) => updateFormData('notes', e.target.value)}
+                      rows={3}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Navigation Buttons */}
+              <div className="flex justify-between pt-6">
+                <Button
+                  variant="outline"
+                  onClick={prevStep}
+                  disabled={currentStep === 1}
+                >
+                  Previous
+                </Button>
+                
+                {currentStep < totalSteps ? (
+                  <Button
+                    onClick={nextStep}
+                    disabled={!isStepValid()}
+                  >
+                    Next
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={handleSubmit}
+                    disabled={!isStepValid() || claimLoading}
+                  >
+                    {claimLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Creating Claim...
+                      </>
+                    ) : (
+                      'Create Claim'
+                    )}
+                  </Button>
+                )}
+              </div>
+            </CardContent>
           </Card>
+        </div>
 
-          {/* Navigation */}
-          <div className="flex justify-between mt-6">
-            <ActionButton
-              variant="outline"
-              onClick={() => setCurrentStep(Math.max(1, currentStep - 1))}
-              disabled={currentStep === 1}
-            >
-              Previous
-            </ActionButton>
-
-            {currentStep < totalSteps ? (
-              <ActionButton
-                onClick={() => setCurrentStep(currentStep + 1)}
-                disabled={!canProceedToNext()}
-              >
-                Next Step
-              </ActionButton>
-            ) : (
-              <ActionButton
-                onClick={handleSubmit}
-                disabled={!canProceedToNext() || isSubmitting}
-                loading={isSubmitting}
-              >
-                Submit Claim
-              </ActionButton>
-            )}
-          </div>
+        {/* Summary */}
+        <div className="lg:col-span-1">
+          <Card>
+            <CardHeader>
+              <CardTitle>Claim Summary</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {selectedDonation ? (
+                <>
+                  <div>
+                    <h4 className="font-medium text-gray-900">{selectedDonation.title}</h4>
+                    <p className="text-sm text-gray-600 mt-1">{selectedDonation.description}</p>
+                  </div>
+                  
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Quantity:</span>
+                      <span className="font-medium">{formData.requestedQuantity} {selectedDonation.unit}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Category:</span>
+                      <span className="font-medium">{selectedDonation.category}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Expires:</span>
+                      <span className="font-medium">{new Date(selectedDonation.expiryDate).toLocaleDateString()}</span>
+                    </div>
+                    {formData.pickupDate && (
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Pickup:</span>
+                        <span className="font-medium">
+                          {new Date(formData.pickupDate).toLocaleDateString()} at {formData.pickupTime}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Urgency:</span>
+                      <span className="font-medium capitalize">{formData.urgencyLevel}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Recipients:</span>
+                      <span className="font-medium">{formData.recipientCount}</span>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="text-center py-8">
+                  <Package className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                  <p className="text-gray-600">Select a donation to see summary</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
-  );
+  )
 }
