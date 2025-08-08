@@ -6,6 +6,15 @@ import { setTheme } from '../redux/slices/uiSlice';
 import { ThemeMode, getTheme, lightTheme, darkTheme } from '../styles/theme';
 import { Theme } from '../types';
 
+// Helper function to validate theme structure
+const validateTheme = (theme: any): Theme => {
+  if (!theme || !theme.colors || !theme.colors.background) {
+    console.warn('Invalid theme structure, using light theme as fallback');
+    return getTheme('light');
+  }
+  return theme;
+};
+
 interface ThemeContextType {
   theme: Theme;
   themeMode: ThemeMode;
@@ -19,7 +28,15 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
+    // Provide a default theme to prevent crashes
+    console.warn('useTheme must be used within a ThemeProvider, using default theme');
+    return {
+      theme: validateTheme(getTheme('light')),
+      themeMode: 'light' as ThemeMode,
+      isDark: false,
+      toggleTheme: () => {},
+      setThemeMode: () => {},
+    };
   }
   return context;
 };
@@ -31,23 +48,50 @@ interface ThemeProviderProps {
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   const dispatch = useDispatch();
   const systemColorScheme = useColorScheme();
-  const storedThemeMode = useSelector((state: RootState) => (state as any).ui?.theme || 'light');
+  const storedThemeMode = useSelector((state: RootState) => {
+    try {
+      return (state as any).ui?.theme || 'light';
+    } catch (error) {
+      console.warn('Error accessing Redux store, using light theme as fallback:', error);
+      return 'light';
+    }
+  });
   
   const [themeMode, setThemeModeState] = useState<ThemeMode>(storedThemeMode);
-  const [theme, setThemeState] = useState<Theme>(getTheme(storedThemeMode));
+  const [theme, setThemeState] = useState<Theme>(() => {
+    try {
+      return validateTheme(getTheme(storedThemeMode));
+    } catch (error) {
+      console.warn('Error initializing theme, using light theme as fallback:', error);
+      return validateTheme(getTheme('light'));
+    }
+  });
 
   // Update theme when theme mode changes
   useEffect(() => {
-    const newTheme = getTheme(themeMode);
-    setThemeState(newTheme);
-    dispatch(setTheme(themeMode));
+    try {
+      const newTheme = validateTheme(getTheme(themeMode));
+      setThemeState(newTheme);
+      try {
+        dispatch(setTheme(themeMode));
+      } catch (dispatchError) {
+        console.warn('Error dispatching theme change:', dispatchError);
+      }
+    } catch (error) {
+      console.warn('Error updating theme, using light theme as fallback:', error);
+      setThemeState(validateTheme(getTheme('light')));
+    }
   }, [themeMode, dispatch]);
 
   // Handle system theme changes
   useEffect(() => {
-    if (storedThemeMode === 'system' && systemColorScheme) {
-      const systemTheme = systemColorScheme === 'dark' ? darkTheme : lightTheme;
-      setThemeState(systemTheme);
+    try {
+      if (storedThemeMode === 'system' && systemColorScheme) {
+        const systemTheme = validateTheme(systemColorScheme === 'dark' ? darkTheme : lightTheme);
+        setThemeState(systemTheme);
+      }
+    } catch (error) {
+      console.warn('Error handling system theme change:', error);
     }
   }, [systemColorScheme, storedThemeMode]);
 
@@ -62,8 +106,11 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
 
   const isDark = themeMode === 'dark' || (themeMode === 'system' && systemColorScheme === 'dark');
 
+  // Ensure theme is always valid
+  const safeTheme = validateTheme(theme);
+  
   const value: ThemeContextType = {
-    theme,
+    theme: safeTheme,
     themeMode,
     isDark,
     toggleTheme,

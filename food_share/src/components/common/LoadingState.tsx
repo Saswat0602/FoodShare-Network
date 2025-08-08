@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
-import { colors } from '../../styles/colors';
+import { lightColors } from '../../styles/colors';
 
 interface LoadingStateProps {
   message?: string;
@@ -13,7 +13,7 @@ interface LoadingStateProps {
 const LoadingState: React.FC<LoadingStateProps> = ({
   message = 'Loading...',
   size = 'large',
-  color = colors.primary,
+  color = lightColors.primary,
   fullScreen = false,
   overlay = false,
 }) => {
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.background,
+    backgroundColor: lightColors.background,
   },
   fullScreen: {
     position: 'absolute',
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
   message: {
     marginTop: 12,
     fontSize: 16,
-    color: colors.textSecondary,
+    color: lightColors.textSecondary,
     textAlign: 'center',
   },
 });

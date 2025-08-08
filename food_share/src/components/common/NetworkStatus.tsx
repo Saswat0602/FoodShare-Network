@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
-import { colors } from '../../styles/colors';
+import { lightColors } from '../../styles/colors';
 
 interface NetworkStatusProps {
   showOfflineBanner?: boolean;
@@ -59,18 +59,18 @@ const styles = StyleSheet.create({
     zIndex: 1000,
   },
   banner: {
-    backgroundColor: colors.error,
+    backgroundColor: lightColors.error,
     paddingVertical: 8,
     paddingHorizontal: 16,
     alignItems: 'center',
   },
   text: {
-    color: colors.white,
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '600',
   },
   subtext: {
-    color: colors.white,
+    color: '#FFFFFF',
     fontSize: 12,
     opacity: 0.8,
     marginTop: 2,

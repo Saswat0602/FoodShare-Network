@@ -5,7 +5,7 @@ import { usePickups } from '../../hooks/usePickups';
 import Header from '../../components/common/Header';
 import ScheduleStatCard from '../../components/schedule/ScheduleStatCard';
 import ScheduleCategoryCard from '../../components/schedule/ScheduleCategoryCard';
-import { dummyPickups } from '../../data/pickups';
+// Removed dummy data import - using real API data
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -46,10 +46,10 @@ const ScheduleOverviewScreen: React.FC = () => {
   const { pickups } = usePickups();
   const navigation = useNavigation<NativeStackNavigationProp<ScheduleStackParamList>>();
 
-  // Use real pickup data from the data folder
-  const scheduled = dummyPickups.filter(p => p.status === 'ASSIGNED');
-  const inProgress = dummyPickups.filter(p => p.status === 'EN_ROUTE' || p.status === 'PICKED_UP' || p.status === 'ARRIVED');
-  const completed = dummyPickups.filter(p => p.status === 'COMPLETED');
+  // Use real pickup data from the API
+  const scheduled = pickups.filter(p => p.status === 'ASSIGNED');
+  const inProgress = pickups.filter(p => p.status === 'EN_ROUTE' || p.status === 'PICKED_UP' || p.status === 'ARRIVED');
+  const completed = pickups.filter(p => p.status === 'COMPLETED');
 
   // Transform pickup data to match the expected format
   const scheduledData = scheduled.map(pickup => ({

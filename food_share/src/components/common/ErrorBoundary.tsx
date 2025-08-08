@@ -1,6 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import { colors } from '../../styles/colors';
+import { lightColors } from '../../styles/colors';
 
 interface Props {
   children: ReactNode;
@@ -114,17 +114,17 @@ class ErrorBoundary extends Component<Props, State> {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: lightColors.background,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
   },
   errorContainer: {
-    backgroundColor: colors.surface,
+    backgroundColor: lightColors.surface,
     borderRadius: 12,
     padding: 24,
     alignItems: 'center',
-    shadowColor: colors.shadow,
+    shadowColor: lightColors.shadow,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -138,19 +138,19 @@ const styles = StyleSheet.create({
   errorTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: colors.error,
+    color: lightColors.error,
     marginBottom: 12,
     textAlign: 'center',
   },
   errorMessage: {
     fontSize: 16,
-    color: colors.textSecondary,
+    color: lightColors.textSecondary,
     textAlign: 'center',
     lineHeight: 24,
     marginBottom: 24,
   },
   devInfo: {
-    backgroundColor: colors.errorLight,
+    backgroundColor: lightColors.error + '20',
     borderRadius: 8,
     padding: 16,
     marginBottom: 24,
@@ -159,17 +159,17 @@ const styles = StyleSheet.create({
   devTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: colors.error,
+    color: lightColors.error,
     marginBottom: 8,
   },
   devError: {
     fontSize: 12,
-    color: colors.error,
+    color: lightColors.error,
     marginBottom: 8,
   },
   devStack: {
     fontSize: 10,
-    color: colors.textSecondary,
+    color: lightColors.textSecondary,
     fontFamily: 'monospace',
   },
   buttonContainer: {
@@ -177,29 +177,29 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   button: {
-    backgroundColor: colors.primary,
+    backgroundColor: lightColors.primary,
     borderRadius: 8,
     paddingVertical: 12,
     paddingHorizontal: 24,
     minWidth: 120,
   },
   buttonText: {
-    color: colors.white,
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '600',
     textAlign: 'center',
   },
   reportButton: {
-    backgroundColor: colors.surface,
+    backgroundColor: lightColors.surface,
     borderWidth: 1,
-    borderColor: colors.primary,
+    borderColor: lightColors.primary,
     borderRadius: 8,
     paddingVertical: 12,
     paddingHorizontal: 24,
     minWidth: 120,
   },
   reportButtonText: {
-    color: colors.primary,
+    color: lightColors.primary,
     fontSize: 16,
     fontWeight: '600',
     textAlign: 'center',

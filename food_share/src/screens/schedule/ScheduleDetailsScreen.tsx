@@ -8,7 +8,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import LinearGradient from 'react-native-linear-gradient';
 import ScheduleItem from '../../components/schedule/ScheduleItem';
 import { getScheduleStatusGradient } from '../../components/schedule/ScheduleUtils';
-import { dummyPickups } from '../../data/pickups';
+// Removed dummy data import - using real API data
 import styles from './ScheduleDetailsScreenStyles';
 
 interface RouteParams {

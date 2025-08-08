@@ -7,13 +7,21 @@ import { useTheme } from '../../contexts/ThemeContext';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
 import styles from './SettingsScreenStyles';
-import { dummyUsers } from '../../data/users';
+import { useProfile } from '../../hooks/useProfile';
 
 const SettingsScreen: React.FC<any> = ({ navigation }) => {
   const { theme, themeMode, setThemeMode } = useTheme();
-  // Use dummy user for now
+  const { user } = useProfile();
+  
+  // Use real user preferences or default values
   const [notifications, setNotifications] = useState({
-    ...dummyUsers[0].preferences?.notifications
+    push: true,
+    email: true,
+    sms: false,
+    newDonations: true,
+    pickupUpdates: true,
+    ratings: true,
+    ...user?.preferences?.notifications
   });
 
   return (

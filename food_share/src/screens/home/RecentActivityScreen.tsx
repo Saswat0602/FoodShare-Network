@@ -13,7 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { useNavigation } from '@react-navigation/native';
-import { getRecentActivities, getStatusColor, getStatusIcon } from '../../data/activities';
+import { getStatusColor, getStatusIcon } from '../../data/activities';
+import { useRealTimeData } from '../../hooks/useRealTimeData';
 
 const { height } = Dimensions.get('window');
 
@@ -30,8 +31,8 @@ const RecentActivityScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const [selectedFilter, setSelectedFilter] = useState('all');
+  const { activities, loading, error, refreshData } = useRealTimeData();
 
-  const activities = getRecentActivities();
   const filteredActivities = selectedFilter === 'all' 
     ? activities 
     : activities.filter(activity => activity.type === selectedFilter);
