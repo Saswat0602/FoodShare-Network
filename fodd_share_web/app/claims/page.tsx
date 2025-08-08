@@ -26,6 +26,7 @@ import { fetchClaims, setFilters, clearFilters } from "@/redux/slices/claimsSlic
 import { useToast } from "@/hooks/useToast"
 import { ClaimsPageSkeleton } from "@/components/loader"
 import { DonationImage } from "@/components/ui/SmartImage"
+import { DeliveryMapView } from "@/components/ui/MapView"
 
 const statusFilters = [
   { value: 'all', label: 'All Claims' },
@@ -315,6 +316,25 @@ export default function ClaimsPage() {
       {isLoading && claims.length > 0 && (
         <div className="flex items-center justify-center py-4">
           <Loader2 className="w-6 h-6 animate-spin" />
+        </div>
+      )}
+
+      {/* Map View */}
+      {sortedClaims.length > 0 && (
+        <div className="mt-8">
+          <DeliveryMapView
+            locations={sortedClaims.map(claim => ({
+              id: claim.id,
+              name: claim.donationTitle,
+              address: claim.pickupAddress?.street || 'Address not specified',
+              city: claim.pickupAddress?.city || 'City not specified',
+              state: claim.pickupAddress?.state || 'State not specified',
+              zipCode: claim.pickupAddress?.zipCode || 'ZIP not specified',
+              country: claim.pickupAddress?.country || 'Country not specified',
+              type: 'delivery' as const,
+            }))}
+            className="mt-6"
+          />
         </div>
       )}
     </div>

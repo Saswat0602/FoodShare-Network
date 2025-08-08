@@ -23,6 +23,7 @@ import { AppDispatch } from "@/redux/store"
 import { fetchPickups, setFilters, clearFilters } from "@/redux/slices/pickupsSlice"
 import { useToast } from "@/hooks/useToast"
 import { PickupsPageSkeleton } from "@/components/loader"
+import { PickupMapView } from "@/components/ui/MapView"
 
 const statusFilters = [
   { value: 'all', label: 'All Pickups' },
@@ -322,6 +323,25 @@ export default function PickupsPage() {
       {isLoading && pickups.length > 0 && (
         <div className="flex items-center justify-center py-4">
           <Loader2 className="w-6 h-6 animate-spin" />
+        </div>
+      )}
+
+      {/* Map View */}
+      {sortedPickups.length > 0 && (
+        <div className="mt-8">
+          <PickupMapView
+            locations={sortedPickups.map(pickup => ({
+              id: pickup.id,
+              name: pickup.donation.title,
+              address: pickup.pickupAddress.street,
+              city: pickup.pickupAddress.city,
+              state: pickup.pickupAddress.state,
+              zipCode: pickup.pickupAddress.zipCode,
+              country: pickup.pickupAddress.country,
+              type: 'pickup' as const,
+            }))}
+            className="mt-6"
+          />
         </div>
       )}
     </div>

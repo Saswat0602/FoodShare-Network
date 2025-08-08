@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ReduxProvider } from "@/components/providers/redux-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import { RealTimeProvider } from "@/components/RealTimeProvider";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ConditionalLayout } from "@/components/layout/conditional-layout";
 import { AuthWrapper } from "@/components/auth/AuthWrapper";
 
@@ -60,13 +61,15 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <ToastProvider>
-              <RealTimeProvider>
-                <AuthWrapper>
-                  <ConditionalLayout>
-                    {children}
-                  </ConditionalLayout>
-                </AuthWrapper>
-              </RealTimeProvider>
+              <ErrorBoundary>
+                <RealTimeProvider>
+                  <AuthWrapper>
+                    <ConditionalLayout>
+                      {children}
+                    </ConditionalLayout>
+                  </AuthWrapper>
+                </RealTimeProvider>
+              </ErrorBoundary>
             </ToastProvider>
           </ThemeProvider>
         </ReduxProvider>
