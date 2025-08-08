@@ -21,7 +21,8 @@ import { Input } from "@/components/ui/input"
 import { RootState } from "@/redux/store"
 import { AppDispatch } from "@/redux/store"
 import { fetchPickups, setFilters, clearFilters } from "@/redux/slices/pickupsSlice"
-import { useToast } from "@/hooks/useToastWeb"
+import { useToast } from "@/hooks/useToast"
+import { PickupsPageSkeleton } from "@/components/loader"
 
 const statusFilters = [
   { value: 'all', label: 'All Pickups' },
@@ -61,7 +62,7 @@ export default function PickupsPage() {
   // Handle errors
   useEffect(() => {
     if (error) {
-      showToast('error', error);
+      showToast({ message: error, type: 'destructive' });
     }
   }, [error, showToast]);
 
@@ -142,16 +143,7 @@ export default function PickupsPage() {
   };
 
   if (isLoading && pickups.length === 0) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="flex items-center space-x-2">
-            <Loader2 className="w-6 h-6 animate-spin" />
-            <span>Loading pickups...</span>
-          </div>
-        </div>
-      </div>
-    );
+    return <PickupsPageSkeleton />;
   }
 
   return (
@@ -237,7 +229,7 @@ export default function PickupsPage() {
                     {pickup.donation?.image ? (
                       <img 
                         src={pickup.donation.image} 
-                        alt={pickup.donationTitle}
+                        alt={pickup.donation.title}
                         className="w-full h-full object-cover rounded-lg"
                       />
                     ) : (
@@ -250,7 +242,7 @@ export default function PickupsPage() {
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <h3 className="text-lg font-semibold text-gray-900 truncate">
-                          {pickup.donationTitle}
+                          {pickup.donation.title}
                         </h3>
                         <p className="text-gray-600 text-sm mt-1 line-clamp-2">
                           {pickup.donation?.description || 'No description available'}

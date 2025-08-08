@@ -20,7 +20,8 @@ import { Input } from "@/components/ui/input"
 import { RootState } from "@/redux/store"
 import { AppDispatch } from "@/redux/store"
 import { fetchSocialPosts, createPost, likePost, commentOnPost } from "@/redux/slices/socialSlice"
-import { useToast } from "@/hooks/useToastWeb"
+import { useToast } from "@/hooks/useToast"
+import { SocialPageSkeleton } from "@/components/loader"
 
 export default function SocialPage() {
   const dispatch = useDispatch<AppDispatch>();
@@ -39,13 +40,13 @@ export default function SocialPage() {
   // Handle errors
   useEffect(() => {
     if (error) {
-      showToast('error', error);
+      showToast({ message: error, type: 'destructive' });
     }
   }, [error, showToast]);
 
   const handleCreatePost = async () => {
     if (!newPostContent.trim()) {
-      showToast('error', 'Please enter some content for your post');
+      showToast({ message: 'Please enter some content for your post', type: 'destructive' });
       return;
     }
 
@@ -53,9 +54,9 @@ export default function SocialPage() {
     try {
       await dispatch(createPost({ content: newPostContent })).unwrap();
       setNewPostContent('');
-      showToast('success', 'Post created successfully!');
+              showToast({ message: 'Post created successfully!', type: 'success' });
     } catch (error: any) {
-      showToast('error', error.message || 'Failed to create post');
+              showToast({ message: error.message || 'Failed to create post', type: 'destructive' });
     } finally {
       setIsCreatingPost(false);
     }
@@ -65,7 +66,7 @@ export default function SocialPage() {
     try {
       await dispatch(likePost(postId)).unwrap();
     } catch (error: any) {
-      showToast('error', error.message || 'Failed to like post');
+              showToast({ message: error.message || 'Failed to like post', type: 'destructive' });
     }
   };
 
@@ -75,7 +76,7 @@ export default function SocialPage() {
     try {
       await dispatch(commentOnPost({ postId, content: comment })).unwrap();
     } catch (error: any) {
-      showToast('error', error.message || 'Failed to add comment');
+              showToast({ message: error.message || 'Failed to add comment', type: 'destructive' });
     }
   };
 
@@ -246,16 +247,7 @@ export default function SocialPage() {
   };
 
   if (isLoading && posts.length === 0) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="flex items-center space-x-2">
-            <Loader2 className="w-6 h-6 animate-spin" />
-            <span>Loading social feed...</span>
-          </div>
-        </div>
-      </div>
-    );
+    return <SocialPageSkeleton />;
   }
 
   return (

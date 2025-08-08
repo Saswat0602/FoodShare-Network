@@ -22,7 +22,8 @@ import { RootState } from "@/redux/store"
 import { AppDispatch } from "@/redux/store"
 import { createClaim } from "@/redux/slices/claimsSlice"
 import { fetchDonations } from "@/redux/slices/donationsSlice"
-import { useToast } from "@/hooks/useToastWeb"
+import { useToast } from "@/hooks/useToast"
+import { CreateClaimSkeleton } from "@/components/loader"
 
 interface ClaimFormData {
   donationId: string;
@@ -65,7 +66,7 @@ export default function CreateClaimPage() {
   // Handle errors
   useEffect(() => {
     if (error) {
-      showToast('error', error);
+      showToast({ message: error, type: 'destructive' });
     }
   }, [error, showToast]);
 
@@ -87,7 +88,7 @@ export default function CreateClaimPage() {
 
   const handleSubmit = async () => {
     if (!selectedDonation) {
-      showToast('error', 'Please select a donation');
+      showToast({ message: 'Please select a donation', type: 'destructive' });
       return;
     }
 
@@ -104,10 +105,10 @@ export default function CreateClaimPage() {
       };
 
       await dispatch(createClaim(claimData)).unwrap();
-      showToast('success', 'Claim created successfully!');
+      showToast({ message: 'Claim created successfully!', type: 'success' });
       router.push('/claims');
     } catch (error: any) {
-      showToast('error', error.message || 'Failed to create claim');
+              showToast({ message: error.message || 'Failed to create claim', type: 'destructive' });
     }
   };
 
@@ -137,16 +138,7 @@ export default function CreateClaimPage() {
   };
 
   if (donationsLoading) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="flex items-center space-x-2">
-            <Loader2 className="w-6 h-6 animate-spin" />
-            <span>Loading available donations...</span>
-          </div>
-        </div>
-      </div>
-    );
+    return <CreateClaimSkeleton />;
   }
 
   return (

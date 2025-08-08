@@ -20,7 +20,8 @@ import { Input } from "@/components/ui/input"
 import { RootState } from "@/redux/store"
 import { AppDispatch } from "@/redux/store"
 import { searchDonations, setFilters, clearFilters } from "@/redux/slices/donationsSlice"
-import { useToast } from "@/hooks/useToastWeb"
+import { useToast } from "@/hooks/useToast"
+import { SearchPageSkeleton } from "@/components/loader"
 
 const categoryFilters = [
   { value: 'all', label: 'All Categories' },
@@ -75,7 +76,7 @@ export default function SearchPage() {
   // Handle errors
   useEffect(() => {
     if (error) {
-      showToast('error', error);
+      showToast({ message: error, type: 'destructive' });
     }
   }, [error, showToast]);
 
@@ -150,16 +151,7 @@ export default function SearchPage() {
   };
 
   if (isLoading && donations.length === 0) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="flex items-center space-x-2">
-            <Loader2 className="w-6 h-6 animate-spin" />
-            <span>Searching donations...</span>
-          </div>
-        </div>
-      </div>
-    );
+    return <SearchPageSkeleton />;
   }
 
   return (

@@ -23,7 +23,8 @@ import { Input } from "@/components/ui/input"
 import { RootState } from "@/redux/store"
 import { AppDispatch } from "@/redux/store"
 import { fetchClaims, setFilters, clearFilters } from "@/redux/slices/claimsSlice"
-import { useToast } from "@/hooks/useToastWeb"
+import { useToast } from "@/hooks/useToast"
+import { ClaimsPageSkeleton } from "@/components/loader"
 
 const statusFilters = [
   { value: 'all', label: 'All Claims' },
@@ -63,7 +64,7 @@ export default function ClaimsPage() {
   // Handle errors
   useEffect(() => {
     if (error) {
-      showToast('error', error);
+      showToast({ message: error, type: 'destructive' });
     }
   }, [error, showToast]);
 
@@ -143,16 +144,7 @@ export default function ClaimsPage() {
   };
 
   if (isLoading && claims.length === 0) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="flex items-center space-x-2">
-            <Loader2 className="w-6 h-6 animate-spin" />
-            <span>Loading claims...</span>
-          </div>
-        </div>
-      </div>
-    );
+    return <ClaimsPageSkeleton />;
   }
 
   return (

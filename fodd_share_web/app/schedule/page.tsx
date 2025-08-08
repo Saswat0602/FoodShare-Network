@@ -18,7 +18,8 @@ import { Card, CardContent } from "@/components/ui/card"
 import { RootState } from "@/redux/store"
 import { AppDispatch } from "@/redux/store"
 import { fetchSchedules, setFilters, clearFilters } from "@/redux/slices/scheduleSlice"
-import { useToast } from "@/hooks/useToastWeb"
+import { useToast } from "@/hooks/useToast"
+import { SchedulePageSkeleton } from "@/components/loader"
 
 const scheduleFilters = [
   { value: 'all', label: 'All Events' },
@@ -60,7 +61,7 @@ export default function SchedulePage() {
   // Handle errors
   useEffect(() => {
     if (error) {
-      showToast('error', error);
+      showToast({ message: error, type: 'destructive' });
     }
   }, [error, showToast]);
 
@@ -155,16 +156,7 @@ export default function SchedulePage() {
   };
 
   if (isLoading && schedules.length === 0) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="flex items-center space-x-2">
-            <Loader2 className="w-6 h-6 animate-spin" />
-            <span>Loading schedule...</span>
-          </div>
-        </div>
-      </div>
-    );
+    return <SchedulePageSkeleton />;
   }
 
   return (
