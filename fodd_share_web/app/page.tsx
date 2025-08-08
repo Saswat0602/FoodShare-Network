@@ -1,13 +1,10 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Navigation } from "@/components/layout/navigation"
 
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-background">
-      <Navigation />
-
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
         {/* Hero Section */}

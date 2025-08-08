@@ -13,7 +13,6 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Navigation } from "@/components/layout/navigation"
 // import { useSelector } from "react-redux"
 // import { RootState } from "@/redux/store"
 import type { Schedule, ScheduleStats } from "@/types"
@@ -251,8 +250,6 @@ export default function SchedulePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navigation />
-      
       <main className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">

@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ReduxProvider } from "@/components/providers/redux-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
+import { MainLayout } from "@/components/layout/main-layout";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -57,7 +58,9 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <ToastProvider>
-              {children}
+              <MainLayout>
+                {children}
+              </MainLayout>
             </ToastProvider>
           </ThemeProvider>
         </ReduxProvider>
