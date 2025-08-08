@@ -8,6 +8,11 @@ import authSlice from './slices/authSlice';
 import donationsSlice from './slices/donationsSlice';
 import scheduleSlice from './slices/scheduleSlice';
 import profileSlice from './slices/profileSlice';
+import claimsSlice from './slices/claimsSlice';
+import ratingsSlice from './slices/ratingsSlice';
+import analyticsSlice from './slices/analyticsSlice';
+import socialSlice from './slices/socialSlice';
+import notificationsSlice from './slices/notificationsSlice';
 import uiSlice from './slices/uiSlice';
 
 // Root reducer
@@ -16,6 +21,11 @@ const rootReducer = combineReducers({
   donations: donationsSlice,
   schedule: scheduleSlice,
   profile: profileSlice,
+  claims: claimsSlice,
+  ratings: ratingsSlice,
+  analytics: analyticsSlice,
+  social: socialSlice,
+  notifications: notificationsSlice,
   ui: uiSlice,
 });
 
@@ -23,12 +33,36 @@ const rootReducer = combineReducers({
 const persistConfig = {
   key: 'root',
   storage: AsyncStorage,
-  whitelist: ['ui'], // Only persist UI state, not auth
-  blacklist: ['auth', 'donations', 'schedule', 'profile'], // Don't persist these
+  whitelist: ['ui', 'profile'], // Only persist UI and profile state, not auth
+  blacklist: ['auth', 'donations', 'schedule', 'claims', 'ratings', 'analytics', 'social', 'notifications'], // Don't persist these
 };
 
 // Persisted reducer
 const persistedReducer = persistReducer(persistConfig, rootReducer);
+
+// Global error handling middleware
+const errorHandlingMiddleware = (store: any) => (next: any) => (action: any) => {
+  // Handle network errors globally
+  if (action.type && action.type.endsWith('/rejected')) {
+    const error = action.payload || action.error?.message || 'An error occurred';
+    
+    // Log error for debugging
+    if (__DEV__) {
+      console.error('Redux Error:', {
+        action: action.type,
+        error: error,
+        payload: action.payload,
+      });
+    }
+    
+    // You can add global error handling here, such as:
+    // - Showing a global error toast
+    // - Logging to analytics service
+    // - Handling specific error types differently
+  }
+  
+  return next(action);
+};
 
 // Store configuration
 export const store = configureStore({
@@ -38,7 +72,7 @@ export const store = configureStore({
       serializableCheck: {
         ignoredActions: ['persist/PERSIST', 'persist/REHYDRATE'],
       },
-    }).concat(logger),
+    }).concat(logger, errorHandlingMiddleware),
   devTools: __DEV__,
 });
 

@@ -19,20 +19,27 @@ import { ThemeProvider } from './src/contexts/ThemeContext';
 // Navigation
 import RootNavigator from './src/navigation/RootNavigator';
 
+// Global components
+import ErrorBoundary from './src/components/common/ErrorBoundary';
+import NetworkStatus from './src/components/common/NetworkStatus';
+
 const App: React.FC = () => {
   return (
-    <Provider store={store}>
-      <PersistGate loading={null} persistor={persistor}>
-        <ThemeProvider>
-          <SafeAreaProvider>
-            <NavigationContainer>
-              <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
-              <RootNavigator />
-            </NavigationContainer>
-          </SafeAreaProvider>
-        </ThemeProvider>
-      </PersistGate>
-    </Provider>
+    <ErrorBoundary>
+      <Provider store={store}>
+        <PersistGate loading={null} persistor={persistor}>
+          <ThemeProvider>
+            <SafeAreaProvider>
+              <NavigationContainer>
+                <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+                <NetworkStatus />
+                <RootNavigator />
+              </NavigationContainer>
+            </SafeAreaProvider>
+          </ThemeProvider>
+        </PersistGate>
+      </Provider>
+    </ErrorBoundary>
   );
 };
 

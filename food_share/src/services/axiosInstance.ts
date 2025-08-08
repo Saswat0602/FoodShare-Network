@@ -1,6 +1,7 @@
 import axios, { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse } from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_CONFIG } from '../config';
+import { ApiValidator } from '../utils/apiValidator';
 
 // API Configuration
 const API_BASE_URL = API_CONFIG.BASE_URL;
@@ -32,9 +33,18 @@ axiosInstance.interceptors.request.use(
   }
 );
 
-// Response interceptor to handle token refresh
+// Response interceptor to handle token refresh and validate responses
 axiosInstance.interceptors.response.use(
   (response: AxiosResponse) => {
+    // Validate API response format
+    try {
+      if (response.data) {
+        ApiValidator.validateResponse(response.data);
+      }
+    } catch (validationError) {
+      console.warn('API Response validation failed:', validationError);
+      // Don't block the request, just log the warning
+    }
     return response;
   },
   async (error) => {
