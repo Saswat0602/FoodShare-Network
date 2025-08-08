@@ -23,7 +23,19 @@ const ClaimDetailsScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const route = useRoute();
-  const { claimId } = route.params as { claimId: string };
+  
+  // Safe route params extraction
+  const getClaimId = (): string => {
+    const params = route.params;
+    if (!params || typeof params !== 'object' || !('claimId' in params)) {
+      console.warn('ClaimDetailsScreen: Invalid route params', params);
+      navigation.goBack();
+      return '';
+    }
+    return (params as any).claimId || '';
+  };
+  
+  const claimId = getClaimId();
   
   const { getClaimActions, confirmClaim, cancelClaim, completeClaim } = useClaims();
   
@@ -362,7 +374,10 @@ const ClaimDetailsScreen: React.FC = () => {
             <View style={styles.infoRow}>
               <Icon name="map-marker" size={16} color={theme.colors.textSecondary} />
               <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-                {claim.donation.pickupAddress.street}, {claim.donation.pickupAddress.city}
+                {claim.donation?.pickupAddress ? 
+                  `${claim.donation.pickupAddress.street || ''}, ${claim.donation.pickupAddress.city || ''}`.replace(/^,\s*|,\s*$/, '') || 'Location not specified' :
+                  'Location not specified'
+                }
               </Text>
             </View>
             {claim.scheduledPickupTime && (

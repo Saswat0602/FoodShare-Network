@@ -276,18 +276,29 @@ const donationsSlice = createSlice({
   },
 });
 
-// Helper function to apply filters
-const applyFilters = (donations: Donation[], filters: DonationFilters): Donation[] => {
+// Helper function to apply filters with safety checks
+const applyFilters = (donations: Donation[] | null | undefined, filters: DonationFilters): Donation[] => {
+  if (!Array.isArray(donations)) {
+    console.warn('applyFilters: donations is not an array', donations);
+    return [];
+  }
+  
   let filtered = [...donations];
   
-  // Search filter
-  if (filters.search) {
+  // Search filter with safe property access
+  if (filters.search && typeof filters.search === 'string') {
     const searchLower = filters.search.toLowerCase();
-    filtered = filtered.filter(donation =>
-      donation.title.toLowerCase().includes(searchLower) ||
-      donation.description.toLowerCase().includes(searchLower) ||
-      (donation.donor.fullName?.toLowerCase() || '').includes(searchLower)
-    );
+    filtered = filtered.filter(donation => {
+      if (!donation) return false;
+      
+      const title = donation.title?.toLowerCase() || '';
+      const description = donation.description?.toLowerCase() || '';
+      const donorName = donation.donor?.fullName?.toLowerCase() || '';
+      
+      return title.includes(searchLower) || 
+             description.includes(searchLower) || 
+             donorName.includes(searchLower);
+    });
   }
   
   // Category filter

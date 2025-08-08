@@ -22,7 +22,24 @@ const ScheduleDetailsScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const route = useRoute();
-  const { sectionKey, sectionTitle, sectionIcon } = route.params as RouteParams;
+  
+  // Safe route params extraction with validation
+  const getRouteParams = (): RouteParams => {
+    const params = route.params;
+    if (!params || typeof params !== 'object') {
+      console.warn('ScheduleDetailsScreen: Invalid route params', params);
+      navigation.goBack();
+      return { sectionKey: 'scheduled', sectionTitle: 'Schedule', sectionIcon: 'calendar' };
+    }
+    
+    return {
+      sectionKey: (params as any).sectionKey || 'scheduled',
+      sectionTitle: (params as any).sectionTitle || 'Schedule',
+      sectionIcon: (params as any).sectionIcon || 'calendar'
+    };
+  };
+  
+  const { sectionKey, sectionTitle, sectionIcon } = getRouteParams();
 
   // Filter pickups based on section
   const getFilteredPickups = () => {
@@ -40,21 +57,37 @@ const ScheduleDetailsScreen: React.FC = () => {
 
   const pickups = getFilteredPickups();
 
-  // Transform pickup data for display
-  const transformedData = pickups.map(pickup => ({
-    id: pickup.id,
-    title: pickup.claim.donation.title,
-    description: pickup.claim.donation.description || 'Food donation for pickup',
-    status: pickup.status,
-    date: new Date(pickup.assignedAt),
-    location: `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}`,
-    donor: pickup.claim.donation.donor?.profile?.firstName + ' ' + pickup.claim.donation.donor?.profile?.lastName || 'Unknown',
-    charity: pickup.claim.claimant?.profile?.firstName + ' ' + pickup.claim.claimant?.profile?.lastName || 'Unknown',
-    volunteer: pickup.volunteer?.profile?.firstName + ' ' + pickup.volunteer?.profile?.lastName || 'Unassigned',
-    category: pickup.claim.donation.category,
-    quantity: pickup.claim.donation.quantity,
-    unit: pickup.claim.donation.unit,
-  }));
+  // Transform pickup data for display with safe property access
+  const transformedData = pickups.map(pickup => {
+    const donation = pickup?.claim?.donation;
+    const pickupAddress = donation?.pickupAddress;
+    const donor = donation?.donor;
+    const claimant = pickup?.claim?.claimant;
+    const volunteer = pickup?.volunteer;
+    
+    return {
+      id: pickup?.id || 'unknown',
+      title: donation?.title || 'Untitled Donation',
+      description: donation?.description || 'Food donation for pickup',
+      status: pickup?.status || 'unknown',
+      date: pickup?.assignedAt ? new Date(pickup.assignedAt) : new Date(),
+      location: pickupAddress ? 
+        `${pickupAddress.street || ''}, ${pickupAddress.city || ''}`.replace(/^,\s*|,\s*$/, '') || 'Location not specified' : 
+        'Location not specified',
+      donor: donor?.profile ? 
+        `${donor.profile.firstName || ''} ${donor.profile.lastName || ''}`.trim() || 'Unknown' : 
+        'Unknown',
+      charity: claimant?.profile ? 
+        `${claimant.profile.firstName || ''} ${claimant.profile.lastName || ''}`.trim() || 'Unknown' : 
+        'Unknown',
+      volunteer: volunteer?.profile ? 
+        `${volunteer.profile.firstName || ''} ${volunteer.profile.lastName || ''}`.trim() || 'Unassigned' : 
+        'Unassigned',
+      category: donation?.category || 'unknown',
+      quantity: donation?.quantity || 0,
+      unit: donation?.unit || 'items',
+    };
+  });
 
 
 

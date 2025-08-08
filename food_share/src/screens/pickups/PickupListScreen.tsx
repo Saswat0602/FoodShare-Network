@@ -121,7 +121,10 @@ const PickupListScreen: React.FC = () => {
         <View style={styles.detailRow}>
           <Icon name="map-marker" size={16} color={theme.colors.textSecondary} />
           <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
-            {item.claim.donation.pickupAddress.street}, {item.claim.donation.pickupAddress.city}
+            {item.claim?.donation?.pickupAddress ? 
+              `${item.claim.donation.pickupAddress.street || ''}, ${item.claim.donation.pickupAddress.city || ''}`.replace(/^,\s*|,\s*$/, '') || 'Location not specified' :
+              'Location not specified'
+            }
           </Text>
         </View>
         
@@ -132,11 +135,11 @@ const PickupListScreen: React.FC = () => {
           </Text>
         </View>
 
-        {item.volunteer && (
+        {item.volunteer?.profile && (
           <View style={styles.detailRow}>
             <Icon name="account" size={16} color={theme.colors.textSecondary} />
             <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
-              Volunteer: {item.volunteer.profile?.firstName} {item.volunteer.profile?.lastName}
+              Volunteer: {[item.volunteer.profile.firstName, item.volunteer.profile.lastName].filter(Boolean).join(' ') || 'Unknown'}
             </Text>
           </View>
         )}

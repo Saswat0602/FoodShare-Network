@@ -9,6 +9,7 @@ import { resetAuth } from '../redux/slices/authSlice';
 import AuthNavigator from './AuthNavigator';
 import MainNavigator from './MainNavigator';
 import SplashScreen from '../screens/SplashScreen';
+import ErrorBoundary from '../components/common/ErrorBoundary';
 
 // Import screens
 import DashboardScreen from '../screens/home/DashboardScreen';
@@ -22,36 +23,44 @@ import SettingsScreen from '../screens/profile/SettingsScreen';
 // Home Stack
 const HomeStack = createNativeStackNavigator();
 const HomeStackNavigator = () => (
-  <HomeStack.Navigator screenOptions={{ headerShown: false }}>
-    <HomeStack.Screen name="Dashboard" component={DashboardScreen} />
-  </HomeStack.Navigator>
+  <ErrorBoundary>
+    <HomeStack.Navigator screenOptions={{ headerShown: false }}>
+      <HomeStack.Screen name="Dashboard" component={DashboardScreen} />
+    </HomeStack.Navigator>
+  </ErrorBoundary>
 );
 
 // Donations Stack
 const DonationsStack = createNativeStackNavigator();
 const DonationsStackNavigator = () => (
-  <DonationsStack.Navigator screenOptions={{ headerShown: false }}>
-    <DonationsStack.Screen name="DonationsList" component={DonationsListScreen} />
-    <DonationsStack.Screen name="DonationDetails" component={DonationDetailsScreen} />
-    <DonationsStack.Screen name="CreateDonation" component={CreateDonationScreen} />
-  </DonationsStack.Navigator>
+  <ErrorBoundary>
+    <DonationsStack.Navigator screenOptions={{ headerShown: false }}>
+      <DonationsStack.Screen name="DonationsList" component={DonationsListScreen} />
+      <DonationsStack.Screen name="DonationDetails" component={DonationDetailsScreen} />
+      <DonationsStack.Screen name="CreateDonation" component={CreateDonationScreen} />
+    </DonationsStack.Navigator>
+  </ErrorBoundary>
 );
 
 // Schedule Stack
 const ScheduleStack = createNativeStackNavigator();
 const ScheduleStackNavigator = () => (
-  <ScheduleStack.Navigator screenOptions={{ headerShown: false }}>
-    <ScheduleStack.Screen name="ScheduleOverview" component={ScheduleOverviewScreen} />
-  </ScheduleStack.Navigator>
+  <ErrorBoundary>
+    <ScheduleStack.Navigator screenOptions={{ headerShown: false }}>
+      <ScheduleStack.Screen name="ScheduleOverview" component={ScheduleOverviewScreen} />
+    </ScheduleStack.Navigator>
+  </ErrorBoundary>
 );
 
 // Profile Stack
 const ProfileStack = createNativeStackNavigator();
 const ProfileStackNavigator = () => (
-  <ProfileStack.Navigator screenOptions={{ headerShown: false }}>
-    <ProfileStack.Screen name="Profile" component={ProfileScreen} />
-    <ProfileStack.Screen name="Settings" component={SettingsScreen} />
-  </ProfileStack.Navigator>
+  <ErrorBoundary>
+    <ProfileStack.Navigator screenOptions={{ headerShown: false }}>
+      <ProfileStack.Screen name="Profile" component={ProfileScreen} />
+      <ProfileStack.Screen name="Settings" component={SettingsScreen} />
+    </ProfileStack.Navigator>
+  </ErrorBoundary>
 );
 
 const Tab = createBottomTabNavigator();

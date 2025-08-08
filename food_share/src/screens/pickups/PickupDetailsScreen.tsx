@@ -21,7 +21,19 @@ const PickupDetailsScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const route = useRoute();
-  const { pickupId } = route.params as { pickupId: string };
+  
+  // Safe route params extraction
+  const getPickupId = (): string => {
+    const params = route.params;
+    if (!params || typeof params !== 'object' || !('pickupId' in params)) {
+      console.warn('PickupDetailsScreen: Invalid route params', params);
+      navigation.goBack();
+      return '';
+    }
+    return (params as any).pickupId || '';
+  };
+  
+  const pickupId = getPickupId();
   
   const { 
     acceptPickup, 

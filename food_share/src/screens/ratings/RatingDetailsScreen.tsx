@@ -23,7 +23,18 @@ const RatingDetailsScreen: React.FC = () => {
   const route = useRoute();
   const { deleteRating, flagRating } = useRatings();
   
-  const { ratingId } = route.params as { ratingId: string };
+  // Safe route params extraction
+  const getRatingId = (): string => {
+    const params = route.params;
+    if (!params || typeof params !== 'object' || !('ratingId' in params)) {
+      console.warn('RatingDetailsScreen: Invalid route params', params);
+      navigation.goBack();
+      return '';
+    }
+    return (params as any).ratingId || '';
+  };
+  
+  const ratingId = getRatingId();
   const [rating, setRating] = useState<Rating | null>(null);
   const [loading, setLoading] = useState(true);
 
