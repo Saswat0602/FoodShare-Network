@@ -1,5 +1,13 @@
 import axios, { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse } from 'axios';
 import { API_CONFIG } from '../config';
+import { retryManager } from '@/lib/retry';
+import { cacheManager, createApiCacheKey } from '@/lib/cache';
+
+// Extend axios config to include cache options
+interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
+  cache?: boolean;
+  cacheTTL?: number;
+}
 
 // API Configuration
 const API_BASE_URL = API_CONFIG.BASE_URL;
@@ -20,7 +28,7 @@ export const setTokenGetter = (tokenGetter: () => string | null) => {
   getTokenFromStore = tokenGetter;
 };
 
-// Request interceptor to add auth token
+// Request interceptor to add auth token and handle caching
 axiosInstance.interceptors.request.use(
   async (config: InternalAxiosRequestConfig) => {
     try {
@@ -29,6 +37,22 @@ axiosInstance.interceptors.request.use(
         const token = getTokenFromStore();
         if (token && config.headers) {
           config.headers.Authorization = `Bearer ${token}`;
+        }
+      }
+
+      // Handle caching for GET requests
+      const extendedConfig = config as ExtendedAxiosRequestConfig;
+      if (config.method === 'get' && extendedConfig.cache !== false) {
+        const cacheKey = createApiCacheKey(config.url!, config.params);
+        const cachedData = cacheManager.get(cacheKey);
+        
+        if (cachedData) {
+          // Return cached data immediately
+          return Promise.reject({
+            __cached: true,
+            data: cachedData,
+            config
+          });
         }
       }
     } catch (error) {
@@ -41,18 +65,68 @@ axiosInstance.interceptors.request.use(
   }
 );
 
-// Response interceptor - simplified for now
+// Response interceptor with caching and retry
 axiosInstance.interceptors.response.use(
   (response: AxiosResponse) => {
+    // Cache successful GET responses
+    if (response.config.method === 'get' && (response.config as ExtendedAxiosRequestConfig).cache !== false) {
+      const cacheKey = createApiCacheKey(response.config.url!, response.config.params);
+      const extendedConfig = response.config as ExtendedAxiosRequestConfig;
+      cacheManager.set(cacheKey, response.data, extendedConfig.cacheTTL || 5 * 60 * 1000); // 5 minutes default
+    }
+    
     return response;
   },
   async (error) => {
+    // Handle cached responses
+    if (error.__cached) {
+      return Promise.resolve({
+        data: error.data,
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config: error.config,
+        request: {}
+      });
+    }
+
+    // Retry logic for network errors and 5xx responses
+    if (error.config && !error.config.__isRetryRequest) {
+      const retryResult = await retryManager.execute(
+        () => axiosInstance.request(error.config),
+        {
+          maxAttempts: 3,
+          baseDelay: 1000,
+          retryCondition: (retryError) => {
+            // Retry on network errors, 5xx server errors, and rate limiting
+            if (retryError?.response?.status) {
+              const status = retryError.response.status;
+              return status >= 500 || status === 429 || status === 408;
+            }
+            // Retry on network errors (no response)
+            return !retryError?.response;
+          },
+          onRetry: (attempt, retryError) => {
+            console.log(`Retrying request (attempt ${attempt}):`, retryError.message);
+          },
+          onMaxAttemptsReached: (finalError) => {
+            console.error('Max retry attempts reached:', finalError.message);
+          }
+        }
+      );
+
+      if (retryResult.success) {
+        return retryResult.data;
+      }
+    }
+
     // Handle 401 errors - redirect to login
     if (error.response?.status === 401) {
       // Clear storage and redirect to login
       localStorage.removeItem('refreshToken');
       // You can dispatch a logout action here if using Redux
     }
+    
     return Promise.reject(error);
   }
 );
@@ -222,6 +296,51 @@ export const API_ENDPOINTS = {
     ANALYTICS: '/admin/analytics',
     SETTINGS: '/admin/settings',
   },
+};
+
+// Enhanced axios instance with retry and cache methods
+export const enhancedAxios = {
+  ...axiosInstance,
+  
+  // GET with caching
+  getCached: async (url: string, config?: ExtendedAxiosRequestConfig) => {
+    const cacheKey = createApiCacheKey(url, config?.params);
+    return cacheManager.getOrSet(
+      cacheKey,
+      () => axiosInstance.get(url, config).then(res => res.data),
+      config?.cacheTTL || 5 * 60 * 1000 // 5 minutes default
+    );
+  },
+
+  // POST with retry
+  postWithRetry: async (url: string, data?: any, config?: ExtendedAxiosRequestConfig) => {
+    const retryResult = await retryManager.execute(
+      () => axiosInstance.post(url, data, config),
+      {
+        maxAttempts: 2,
+        baseDelay: 1000,
+        retryCondition: (error) => {
+          // Only retry on server errors, not client errors
+          return error?.response?.status >= 500;
+        }
+      }
+    );
+
+    if (retryResult.success) {
+      return retryResult.data;
+    }
+    throw retryResult.error;
+  },
+
+  // Invalidate cache by pattern
+  invalidateCache: (pattern: string | RegExp) => {
+    return cacheManager.invalidatePattern(pattern);
+  },
+
+  // Clear all cache
+  clearCache: () => {
+    return cacheManager.clear();
+  }
 };
 
 export default axiosInstance; 
