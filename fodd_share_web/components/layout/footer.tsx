@@ -38,16 +38,16 @@ export function Footer() {
           <div className="space-y-4">
             <h3 className="font-semibold text-text-primary">Quick Links</h3>
             <div className="space-y-2">
-              <Link href="/donations" className="block text-sm text-text-secondary hover:text-primary transition-colors">
+              <Link href="/donations" className="block text-sm text-text-secondary hover:text-primary transition-colors duration-200 hover:translate-x-1">
                 Donate Food
               </Link>
-              <Link href="/claims" className="block text-sm text-text-secondary hover:text-primary transition-colors">
+              <Link href="/claims" className="block text-sm text-text-secondary hover:text-primary transition-colors duration-200 hover:translate-x-1">
                 Find Food
               </Link>
-              <Link href="/schedule" className="block text-sm text-text-secondary hover:text-primary transition-colors">
+              <Link href="/schedule" className="block text-sm text-text-secondary hover:text-primary transition-colors duration-200 hover:translate-x-1">
                 Schedule Pickup
               </Link>
-              <Link href="/analytics" className="block text-sm text-text-secondary hover:text-primary transition-colors">
+              <Link href="/analytics" className="block text-sm text-text-secondary hover:text-primary transition-colors duration-200 hover:translate-x-1">
                 Impact Analytics
               </Link>
             </div>
@@ -57,16 +57,16 @@ export function Footer() {
           <div className="space-y-4">
             <h3 className="font-semibold text-text-primary">Support</h3>
             <div className="space-y-2">
-              <Link href="/help" className="block text-sm text-text-secondary hover:text-primary transition-colors">
+              <Link href="/help" className="block text-sm text-text-secondary hover:text-primary transition-colors duration-200 hover:translate-x-1">
                 Help Center
               </Link>
-              <Link href="/contact" className="block text-sm text-text-secondary hover:text-primary transition-colors">
+              <Link href="/contact" className="block text-sm text-text-secondary hover:text-primary transition-colors duration-200 hover:translate-x-1">
                 Contact Us
               </Link>
-              <Link href="/faq" className="block text-sm text-text-secondary hover:text-primary transition-colors">
+              <Link href="/faq" className="block text-sm text-text-secondary hover:text-primary transition-colors duration-200 hover:translate-x-1">
                 FAQ
               </Link>
-              <Link href="/safety" className="block text-sm text-text-secondary hover:text-primary transition-colors">
+              <Link href="/safety" className="block text-sm text-text-secondary hover:text-primary transition-colors duration-200 hover:translate-x-1">
                 Safety Guidelines
               </Link>
             </div>
@@ -92,16 +92,16 @@ export function Footer() {
             
             {/* Social Media */}
             <div className="flex items-center space-x-3 pt-2">
-              <Link href="#" className="text-text-secondary hover:text-primary transition-colors">
+              <Link href="#" className="text-text-secondary hover:text-primary transition-colors duration-200 hover:scale-110">
                 <Facebook className="h-5 w-5" />
               </Link>
-              <Link href="#" className="text-text-secondary hover:text-primary transition-colors">
+              <Link href="#" className="text-text-secondary hover:text-primary transition-colors duration-200 hover:scale-110">
                 <Twitter className="h-5 w-5" />
               </Link>
-              <Link href="#" className="text-text-secondary hover:text-primary transition-colors">
+              <Link href="#" className="text-text-secondary hover:text-primary transition-colors duration-200 hover:scale-110">
                 <Instagram className="h-5 w-5" />
               </Link>
-              <Link href="#" className="text-text-secondary hover:text-primary transition-colors">
+              <Link href="#" className="text-text-secondary hover:text-primary transition-colors duration-200 hover:scale-110">
                 <Github className="h-5 w-5" />
               </Link>
             </div>

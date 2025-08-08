@@ -7,17 +7,18 @@ import { Eye, EyeOff, Mail, Lock, ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { AlertError } from "@/components/ui/alert"
 import { useAuthWeb } from "@/hooks/useAuthWeb"
 import { useSelector } from "react-redux"
 import { RootState } from "@/redux/store"
-import { useToast } from "@/hooks/useToast"
+import { cn } from "@/lib/utils"
 
 export default function LoginPage() {
   const router = useRouter()
   const { user } = useSelector((state: RootState) => state.auth)
   const { login, loading, error, clearError } = useAuthWeb()
-  const { success, error: showError } = useToast()
   const [showPassword, setShowPassword] = useState(false)
+  const [formErrors, setFormErrors] = useState<{ email?: string; password?: string }>({})
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -35,26 +36,44 @@ export default function LoginPage() {
       ...formData,
       [e.target.name]: e.target.value,
     })
+    // Clear field-specific error when user starts typing
+    if (formErrors[e.target.name as keyof typeof formErrors]) {
+      setFormErrors(prev => ({ ...prev, [e.target.name]: undefined }))
+    }
     if (error) clearError()
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     
-    if (!formData.email || !formData.password) {
-      showError("Please fill in all fields")
+    // Clear previous errors
+    setFormErrors({})
+    
+    // Validate form
+    const errors: { email?: string; password?: string } = {}
+    
+    if (!formData.email) {
+      errors.email = "Please enter your email address"
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      errors.email = "Please enter a valid email address"
+    }
+    
+    if (!formData.password) {
+      errors.password = "Please enter your password"
+    }
+    
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors)
       return
     }
 
     try {
       const loginSuccess = await login(formData)
       if (loginSuccess) {
-        success("Welcome back! You've been successfully logged in.")
         router.push("/dashboard")
       }
     } catch (error) {
       console.error("Login failed:", error)
-      showError("Login failed. Please check your credentials and try again.")
     }
   }
 
@@ -82,9 +101,9 @@ export default function LoginPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {error && (
-              <div className="p-3 bg-error/10 border border-error/20 rounded-lg">
-                <p className="text-sm text-error">{error}</p>
-              </div>
+              <AlertError>
+                {error}
+              </AlertError>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -101,11 +120,20 @@ export default function LoginPage() {
                     placeholder="Enter your email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="pl-10"
+                    className={cn(
+                      "pl-10 transition-all duration-200",
+                      formErrors.email && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
+                    )}
                     required
                     disabled={loading}
                   />
                 </div>
+                {formErrors.email && (
+                  <p className="text-sm text-red-500 mt-1 flex items-center">
+                    <span className="w-1 h-1 bg-red-500 rounded-full mr-2"></span>
+                    {formErrors.email}
+                  </p>
+                )}
               </div>
               
               <div className="space-y-2">
@@ -121,7 +149,10 @@ export default function LoginPage() {
                     placeholder="Enter your password"
                     value={formData.password}
                     onChange={handleInputChange}
-                    className="pl-10 pr-10"
+                    className={cn(
+                      "pl-10 pr-10 transition-all duration-200",
+                      formErrors.password && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
+                    )}
                     required
                     disabled={loading}
                   />
@@ -134,12 +165,18 @@ export default function LoginPage() {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+                {formErrors.password && (
+                  <p className="text-sm text-red-500 mt-1 flex items-center">
+                    <span className="w-1 h-1 bg-red-500 rounded-full mr-2"></span>
+                    {formErrors.password}
+                  </p>
+                )}
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-end">
                 <Link
                   href="/auth/forgot-password"
-                  className="text-sm text-primary hover:underline"
+                  className="text-sm text-primary hover:text-primary/80 hover:underline transition-colors duration-200 font-medium"
                 >
                   Forgot password?
                 </Link>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { AlertError, AlertSuccess } from '@/components/ui/alert';
 import { useAuthWeb } from '@/hooks/useAuthWeb';
 
 export default function ForgotPasswordPage() {
@@ -24,38 +25,41 @@ export default function ForgotPasswordPage() {
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Check Your Email</CardTitle>
-            <CardDescription>
-              We've sent a password reset link to {email}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-text-secondary text-center">
-              Didn't receive the email? Check your spam folder or try again.
-            </p>
-            <Button 
-              onClick={() => setIsSubmitted(false)}
-              className="w-full"
-            >
-              Try Again
-            </Button>
-            <div className="text-center">
-              <Link href="/auth/login" className="text-sm text-primary hover:underline">
-                Back to Login
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <Card>
+            <CardHeader className="text-center">
+              <CardTitle className="text-2xl">Check Your Email</CardTitle>
+              <CardDescription>
+                We've sent a password reset link to {email}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-text-secondary text-center">
+                Didn't receive the email? Check your spam folder or try again.
+              </p>
+              <Button 
+                onClick={() => setIsSubmitted(false)}
+                className="w-full"
+              >
+                Try Again
+              </Button>
+              <div className="text-center">
+                <Link href="/auth/login" className="text-sm text-primary hover:underline">
+                  Back to Login
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <Card className="w-full max-w-md">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        <Card>
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Forgot Password</CardTitle>
           <CardDescription>
@@ -75,9 +79,9 @@ export default function ForgotPasswordPage() {
             </div>
             
             {error && (
-              <div className="text-sm text-destructive text-center">
+              <AlertError>
                 {error}
-              </div>
+              </AlertError>
             )}
             
             <Button type="submit" className="w-full" disabled={loading}>
@@ -93,5 +97,6 @@ export default function ForgotPasswordPage() {
         </CardContent>
       </Card>
     </div>
+  </div>
   );
 }

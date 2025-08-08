@@ -7,12 +7,15 @@ import { Eye, EyeOff, Mail, Lock, User, Phone, MapPin, ArrowLeft } from "lucide-
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { AlertError } from "@/components/ui/alert"
+import { cn } from "@/lib/utils"
 
 export default function RegisterPage() {
   const router = useRouter()
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({})
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -29,14 +32,58 @@ export default function RegisterPage() {
       ...formData,
       [e.target.name]: e.target.value,
     })
+    // Clear field-specific error when user starts typing
+    if (formErrors[e.target.name]) {
+      setFormErrors(prev => ({ ...prev, [e.target.name]: "" }))
+    }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
     
-    if (formData.password !== formData.confirmPassword) {
-      alert("Passwords don't match")
+    // Clear previous errors
+    setFormErrors({})
+    
+    // Validate form
+    const errors: { [key: string]: string } = {}
+    
+    if (!formData.firstName.trim()) {
+      errors.firstName = "First name is required"
+    }
+    
+    if (!formData.lastName.trim()) {
+      errors.lastName = "Last name is required"
+    }
+    
+    if (!formData.email) {
+      errors.email = "Email is required"
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      errors.email = "Please enter a valid email address"
+    }
+    
+    if (!formData.phone.trim()) {
+      errors.phone = "Phone number is required"
+    }
+    
+    if (!formData.address.trim()) {
+      errors.address = "Address is required"
+    }
+    
+    if (!formData.password) {
+      errors.password = "Password is required"
+    } else if (formData.password.length < 6) {
+      errors.password = "Password must be at least 6 characters"
+    }
+    
+    if (!formData.confirmPassword) {
+      errors.confirmPassword = "Please confirm your password"
+    } else if (formData.password !== formData.confirmPassword) {
+      errors.confirmPassword = "Passwords don't match"
+    }
+    
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors)
       setIsLoading(false)
       return
     }
@@ -72,6 +119,11 @@ export default function RegisterPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            {Object.keys(formErrors).length > 0 && (
+              <AlertError>
+                Please fix the errors below to continue.
+              </AlertError>
+            )}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -87,10 +139,19 @@ export default function RegisterPage() {
                       placeholder="First name"
                       value={formData.firstName}
                       onChange={handleInputChange}
-                      className="pl-10"
+                                          className={cn(
+                      "pl-10 transition-all duration-200",
+                      formErrors.firstName && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
+                    )}
                       required
                     />
                   </div>
+                  {formErrors.firstName && (
+                    <p className="text-sm text-red-500 mt-1 flex items-center">
+                      <span className="w-1 h-1 bg-red-500 rounded-full mr-2"></span>
+                      {formErrors.firstName}
+                    </p>
+                  )}
                 </div>
                 
                 <div className="space-y-2">
@@ -104,8 +165,18 @@ export default function RegisterPage() {
                     placeholder="Last name"
                     value={formData.lastName}
                     onChange={handleInputChange}
+                    className={cn(
+                      "transition-all duration-200",
+                      formErrors.lastName && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
+                    )}
                     required
                   />
+                  {formErrors.lastName && (
+                    <p className="text-sm text-red-500 mt-1 flex items-center">
+                      <span className="w-1 h-1 bg-red-500 rounded-full mr-2"></span>
+                      {formErrors.lastName}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -122,10 +193,19 @@ export default function RegisterPage() {
                     placeholder="Enter your email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="pl-10"
+                    className={cn(
+                      "pl-10 transition-all duration-200",
+                      formErrors.email && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
+                    )}
                     required
                   />
                 </div>
+                {formErrors.email && (
+                  <p className="text-sm text-red-500 mt-1 flex items-center">
+                    <span className="w-1 h-1 bg-red-500 rounded-full mr-2"></span>
+                    {formErrors.email}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -141,10 +221,19 @@ export default function RegisterPage() {
                     placeholder="Enter your phone number"
                     value={formData.phone}
                     onChange={handleInputChange}
-                    className="pl-10"
+                    className={cn(
+                      "pl-10 transition-all duration-200",
+                      formErrors.phone && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
+                    )}
                     required
                   />
                 </div>
+                {formErrors.phone && (
+                  <p className="text-sm text-red-500 mt-1 flex items-center">
+                    <span className="w-1 h-1 bg-red-500 rounded-full mr-2"></span>
+                    {formErrors.phone}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -160,10 +249,19 @@ export default function RegisterPage() {
                     placeholder="Enter your address"
                     value={formData.address}
                     onChange={handleInputChange}
-                    className="pl-10"
+                    className={cn(
+                      "pl-10 transition-all duration-200",
+                      formErrors.address && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
+                    )}
                     required
                   />
                 </div>
+                {formErrors.address && (
+                  <p className="text-sm text-red-500 mt-1 flex items-center">
+                    <span className="w-1 h-1 bg-red-500 rounded-full mr-2"></span>
+                    {formErrors.address}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -197,7 +295,10 @@ export default function RegisterPage() {
                     placeholder="Create a password"
                     value={formData.password}
                     onChange={handleInputChange}
-                    className="pl-10 pr-10"
+                    className={cn(
+                      "pl-10 pr-10 transition-all duration-200",
+                      formErrors.password && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
+                    )}
                     required
                   />
                   <button
@@ -208,6 +309,12 @@ export default function RegisterPage() {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+                {formErrors.password && (
+                  <p className="text-sm text-red-500 mt-1 flex items-center">
+                    <span className="w-1 h-1 bg-red-500 rounded-full mr-2"></span>
+                    {formErrors.password}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -223,7 +330,10 @@ export default function RegisterPage() {
                     placeholder="Confirm your password"
                     value={formData.confirmPassword}
                     onChange={handleInputChange}
-                    className="pl-10 pr-10"
+                    className={cn(
+                      "pl-10 pr-10 transition-all duration-200",
+                      formErrors.confirmPassword && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
+                    )}
                     required
                   />
                   <button
@@ -234,11 +344,26 @@ export default function RegisterPage() {
                     {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+                {formErrors.confirmPassword && (
+                  <p className="text-sm text-red-500 mt-1 flex items-center">
+                    <span className="w-1 h-1 bg-red-500 rounded-full mr-2"></span>
+                    {formErrors.confirmPassword}
+                  </p>
+                )}
               </div>
 
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? "Creating account..." : "Create account"}
               </Button>
+
+              <div className="flex items-center justify-end">
+                <Link
+                  href="/auth/forgot-password"
+                  className="text-sm text-primary hover:text-primary/80 hover:underline transition-colors duration-200 font-medium"
+                >
+                  Forgot password?
+                </Link>
+              </div>
             </form>
 
             <div className="relative">

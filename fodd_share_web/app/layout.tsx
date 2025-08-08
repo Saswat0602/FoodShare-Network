@@ -4,7 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ReduxProvider } from "@/components/providers/redux-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
-import { MainLayout } from "@/components/layout/main-layout";
+import { ConditionalLayout } from "@/components/layout/conditional-layout";
 import { AuthWrapper } from "@/components/auth/AuthWrapper";
 
 const geistSans = Geist({
@@ -60,9 +60,9 @@ export default function RootLayout({
           >
             <ToastProvider>
               <AuthWrapper>
-                <MainLayout>
+                <ConditionalLayout>
                   {children}
-                </MainLayout>
+                </ConditionalLayout>
               </AuthWrapper>
             </ToastProvider>
           </ThemeProvider>
