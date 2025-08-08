@@ -6,6 +6,7 @@ import authService, { AuthResponse, RegisterData } from '../../services/authServ
 const initialState: AuthState = {
   user: null,
   token: null,
+  refreshToken: null,
   isAuthenticated: false,
   isLoading: false,
   error: null,
@@ -17,6 +18,10 @@ export const loginUser = createAsyncThunk(
   async (credentials: LoginCredentials, { rejectWithValue }) => {
     try {
       const response: AuthResponse = await authService.login(credentials);
+      
+      // Store only refresh token in localStorage
+      localStorage.setItem('refreshToken', response.refreshToken);
+      
       return {
         user: response.user,
         token: response.accessToken,
@@ -33,6 +38,10 @@ export const registerUser = createAsyncThunk(
   async (userData: RegisterData, { rejectWithValue }) => {
     try {
       const response: AuthResponse = await authService.register(userData);
+      
+      // Store only refresh token in localStorage
+      localStorage.setItem('refreshToken', response.refreshToken);
+      
       return {
         user: response.user,
         token: response.accessToken,
@@ -48,7 +57,10 @@ export const logoutUser = createAsyncThunk(
   'auth/logout',
   async (_, { rejectWithValue }) => {
     try {
-      await authService.logout();
+      const refreshToken = localStorage.getItem('refreshToken');
+      if (refreshToken) {
+        await authService.logout();
+      }
       return true;
     } catch (error: any) {
       return rejectWithValue('Logout failed');
@@ -61,6 +73,10 @@ export const refreshToken = createAsyncThunk(
   async (refreshToken: string, { rejectWithValue }) => {
     try {
       const response: AuthResponse = await authService.refreshToken({ refreshToken });
+      
+      // Store new refresh token in localStorage
+      localStorage.setItem('refreshToken', response.refreshToken);
+      
       return {
         user: response.user,
         token: response.accessToken,
@@ -80,6 +96,26 @@ export const getCurrentUser = createAsyncThunk(
       return user;
     } catch (error: any) {
       return rejectWithValue('Failed to get current user');
+    }
+  }
+);
+
+export const fetchUserWithToken = createAsyncThunk(
+  'auth/fetchUserWithToken',
+  async (refreshToken: string, { rejectWithValue }) => {
+    try {
+      const response: AuthResponse = await authService.fetchUser({ refreshToken });
+      
+      // Store new refresh token in localStorage
+      localStorage.setItem('refreshToken', response.refreshToken);
+      
+      return {
+        user: response.user,
+        token: response.accessToken,
+        refreshToken: response.refreshToken,
+      };
+    } catch (error: any) {
+      return rejectWithValue('Failed to fetch user data');
     }
   }
 );
@@ -108,9 +144,12 @@ const authSlice = createSlice({
     resetAuth: (state) => {
       state.user = null;
       state.token = null;
+      state.refreshToken = null;
       state.isAuthenticated = false;
       state.error = null;
       state.isLoading = false;
+      // Clear localStorage
+      localStorage.removeItem('refreshToken');
     },
   },
   extraReducers: (builder) => {
@@ -159,8 +198,11 @@ const authSlice = createSlice({
         state.isLoading = false;
         state.user = null;
         state.token = null;
+        state.refreshToken = null;
         state.isAuthenticated = false;
         state.error = null;
+        // Clear localStorage
+        localStorage.removeItem('refreshToken');
       })
       .addCase(logoutUser.rejected, (state, action) => {
         state.isLoading = false;
@@ -198,6 +240,25 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(getCurrentUser.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      });
+
+    // Fetch User with Token
+    builder
+      .addCase(fetchUserWithToken.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchUserWithToken.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.user = action.payload.user;
+        state.token = action.payload.token;
+        state.refreshToken = action.payload.refreshToken;
+        state.isAuthenticated = true;
+        state.error = null;
+      })
+      .addCase(fetchUserWithToken.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       });

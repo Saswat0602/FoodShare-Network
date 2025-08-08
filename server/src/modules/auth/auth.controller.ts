@@ -57,11 +57,19 @@ export class AuthController {
   }
 
   @Post('refresh')
-  @ApiOperation({ summary: 'Refresh access token' })
+  @ApiOperation({ summary: 'Refresh access token and get user data' })
   @ApiResponse({ status: 200, description: 'Token refreshed successfully' })
   @ApiResponse({ status: 401, description: 'Invalid refresh token' })
   async refreshToken(@Body() refreshTokenDto: RefreshTokenDto) {
     return this.authService.refreshToken(refreshTokenDto);
+  }
+
+  @Post('fetch-user')
+  @ApiOperation({ summary: 'Fetch user data using refresh token' })
+  @ApiResponse({ status: 200, description: 'User data fetched successfully' })
+  @ApiResponse({ status: 401, description: 'Invalid refresh token' })
+  async fetchUser(@Body() refreshTokenDto: RefreshTokenDto) {
+    return this.authService.fetchUser(refreshTokenDto);
   }
 
   @Post('logout')

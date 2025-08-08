@@ -13,16 +13,26 @@ const axiosInstance: AxiosInstance = axios.create({
   },
 });
 
+// Function to get token from Redux store
+let getTokenFromStore: (() => string | null) | null = null;
+
+export const setTokenGetter = (tokenGetter: () => string | null) => {
+  getTokenFromStore = tokenGetter;
+};
+
 // Request interceptor to add auth token
 axiosInstance.interceptors.request.use(
   async (config: InternalAxiosRequestConfig) => {
     try {
-      const token = localStorage.getItem('accessToken');
-      if (token && config.headers) {
-        config.headers.Authorization = `Bearer ${token}`;
+      // Get token from Redux store
+      if (getTokenFromStore) {
+        const token = getTokenFromStore();
+        if (token && config.headers) {
+          config.headers.Authorization = `Bearer ${token}`;
+        }
       }
     } catch (error) {
-      console.error('Error getting token:', error);
+      console.error('Error in request interceptor:', error);
     }
     return config;
   },
@@ -31,43 +41,18 @@ axiosInstance.interceptors.request.use(
   }
 );
 
-// Response interceptor to handle token refresh
+// Response interceptor - simplified for now
 axiosInstance.interceptors.response.use(
   (response: AxiosResponse) => {
     return response;
   },
   async (error) => {
-    const originalRequest = error.config;
-
-    // Handle 401 errors and token refresh
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
-
-      try {
-        const refreshToken = localStorage.getItem('refreshToken');
-        if (refreshToken) {
-          const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
-            refreshToken,
-          });
-
-          const { accessToken, refreshToken: newRefreshToken } = response.data;
-          
-          localStorage.setItem('accessToken', accessToken);
-          localStorage.setItem('refreshToken', newRefreshToken);
-
-          // Retry original request with new token
-          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-          return axiosInstance(originalRequest);
-        }
-      } catch (refreshError) {
-        // Refresh failed, redirect to login
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
-        localStorage.removeItem('user');
-        // You can dispatch a logout action here if using Redux
-      }
+    // Handle 401 errors - redirect to login
+    if (error.response?.status === 401) {
+      // Clear storage and redirect to login
+      localStorage.removeItem('refreshToken');
+      // You can dispatch a logout action here if using Redux
     }
-
     return Promise.reject(error);
   }
 );
@@ -79,6 +64,7 @@ export const API_ENDPOINTS = {
     LOGIN: '/auth/login',
     REGISTER: '/auth/register',
     REFRESH: '/auth/refresh',
+    FETCH_USER: '/auth/fetch-user',
     LOGOUT: '/auth/logout',
     FORGOT_PASSWORD: '/auth/forgot-password',
     RESET_PASSWORD: '/auth/reset-password',
@@ -99,17 +85,10 @@ export const API_ENDPOINTS = {
     FOLLOW: (id: string) => `/users/follow/${id}`,
     FOLLOWERS: '/users/followers',
     FOLLOWING: '/users/following',
-    SOCIAL_FEED: '/users/social-feed',
-    SOCIAL_RECOMMENDATIONS: '/users/social-recommendations',
-    SOCIAL_NOTIFICATIONS: '/users/social-notifications',
-    SOCIAL_SETTINGS: '/users/social-settings',
-    SOCIAL_STATS: '/users/social-stats',
-    SOCIAL_LEADERBOARD: '/users/social-leaderboard',
-    SOCIAL_CHALLENGES: '/users/social-challenges',
-    SOCIAL_GROUPS: '/users/social-groups',
-    SOCIAL_EVENTS: '/users/social-events',
-    SHARE_ACTIVITY: '/users/share-activity',
-    MUTUAL_FOLLOWERS: '/users/mutual-followers',
+    UNFOLLOW: (id: string) => `/users/unfollow/${id}`,
+    BLOCK: (id: string) => `/users/block/${id}`,
+    UNBLOCK: (id: string) => `/users/unblock/${id}`,
+    REPORT: (id: string) => `/users/report/${id}`,
   },
   // Donations
   DONATIONS: {
@@ -118,24 +97,29 @@ export const API_ENDPOINTS = {
     DETAILS: (id: string) => `/donations/${id}`,
     UPDATE: (id: string) => `/donations/${id}`,
     DELETE: (id: string) => `/donations/${id}`,
-    CLAIM: (id: string) => `/donations/${id}/claim`,
     MY_DONATIONS: '/donations/my-donations',
     NEARBY: '/donations/nearby',
-    SMART_MATCHES: '/donations/smart-matches',
-    TRENDS: '/donations/trends',
-    UPLOAD_IMAGES: (id: string) => `/donations/${id}/images`,
+    SEARCH: '/donations/search',
+    CATEGORIES: '/donations/categories',
+    UPLOAD_IMAGE: (id: string) => `/donations/${id}/images`,
+    CLAIM: (id: string) => `/donations/${id}/claim`,
+    UNCLAIM: (id: string) => `/donations/${id}/unclaim`,
+    COMPLETE: (id: string) => `/donations/${id}/complete`,
+    CANCEL: (id: string) => `/donations/${id}/cancel`,
+    RATE: (id: string) => `/donations/${id}/rate`,
   },
   // Claims
   CLAIMS: {
     LIST: '/claims',
     CREATE: '/claims',
     DETAILS: (id: string) => `/claims/${id}`,
-    CONFIRM: (id: string) => `/claims/${id}/confirm`,
-    CANCEL: (id: string) => `/claims/${id}/cancel`,
+    UPDATE: (id: string) => `/claims/${id}`,
+    DELETE: (id: string) => `/claims/${id}`,
+    MY_CLAIMS: '/claims/my-claims',
+    ACCEPT: (id: string) => `/claims/${id}/accept`,
+    REJECT: (id: string) => `/claims/${id}/reject`,
     COMPLETE: (id: string) => `/claims/${id}/complete`,
-    TIMELINE: (id: string) => `/claims/${id}/timeline`,
-    STATS: '/claims/stats',
-    TRENDS: '/claims/trends',
+    CANCEL: (id: string) => `/claims/${id}/cancel`,
   },
   // Pickups
   PICKUPS: {
@@ -143,7 +127,12 @@ export const API_ENDPOINTS = {
     CREATE: '/pickups',
     DETAILS: (id: string) => `/pickups/${id}`,
     UPDATE: (id: string) => `/pickups/${id}`,
+    DELETE: (id: string) => `/pickups/${id}`,
+    MY_PICKUPS: '/pickups/my-pickups',
+    SCHEDULE: (id: string) => `/pickups/${id}/schedule`,
+    CONFIRM: (id: string) => `/pickups/${id}/confirm`,
     COMPLETE: (id: string) => `/pickups/${id}/complete`,
+    CANCEL: (id: string) => `/pickups/${id}/cancel`,
   },
   // Ratings
   RATINGS: {
@@ -152,92 +141,86 @@ export const API_ENDPOINTS = {
     DETAILS: (id: string) => `/ratings/${id}`,
     UPDATE: (id: string) => `/ratings/${id}`,
     DELETE: (id: string) => `/ratings/${id}`,
-    STATS: '/ratings/stats',
-    TOP_USERS: '/ratings/top-users',
-    DONATION_RATINGS: (donationId: string) => `/ratings/donation/${donationId}`,
+    MY_RATINGS: '/ratings/my-ratings',
+    USER_RATINGS: (userId: string) => `/ratings/user/${userId}`,
   },
   // Notifications
   NOTIFICATIONS: {
     LIST: '/notifications',
     MARK_READ: (id: string) => `/notifications/${id}/read`,
     MARK_ALL_READ: '/notifications/mark-all-read',
-  },
-  // Search
-  SEARCH: {
-    DONATIONS: '/search/donations',
-    USERS: '/search/users',
-    CLAIMS: '/search/claims',
-    SUGGESTIONS: '/search/suggestions',
-    POPULAR: '/search/popular',
-    SAVE: '/search/save',
-    SAVED: '/search/saved',
-    ANALYTICS: '/search/analytics',
+    DELETE: (id: string) => `/notifications/${id}`,
+    SETTINGS: '/notifications/settings',
+    SUBSCRIBE: '/notifications/subscribe',
+    UNSUBSCRIBE: '/notifications/unsubscribe',
   },
   // Analytics
   ANALYTICS: {
-    OVERVIEW: '/analytics/overview',
-    USERS: '/analytics/users',
+    DASHBOARD: '/analytics/dashboard',
     DONATIONS: '/analytics/donations',
     CLAIMS: '/analytics/claims',
-    RATINGS: '/analytics/ratings',
-    GEOGRAPHIC: '/analytics/geographic',
-    PERFORMANCE: '/analytics/performance',
-    REPORTS: '/analytics/reports',
-    // Personal Analytics
-    PERSONAL: '/analytics/personal',
-    PERSONAL_IMPACT: '/analytics/personal/impact',
-    PERSONAL_TRENDS: '/analytics/personal/trends',
-    PERSONAL_ACHIEVEMENTS: '/analytics/personal/achievements',
-    PERSONAL_STATS: '/analytics/personal/stats',
-    ACTIVITY_HISTORY: '/analytics/personal/activity-history',
-    MONTHLY_REPORTS: '/analytics/personal/monthly-reports',
-    // Community Analytics
-    COMMUNITY: '/analytics/community',
-    COMMUNITY_OVERVIEW: '/analytics/community/overview',
-    COMMUNITY_TRENDS: '/analytics/community/trends',
-    TOP_CONTRIBUTORS: '/analytics/community/top-contributors',
-    COMMUNITY_EVENTS: '/analytics/community/events',
-    // Reports
-    REPORT_HISTORY: '/analytics/reports/history',
-    DOWNLOAD_REPORT: '/analytics/reports/download',
-    // Real-time
-    REAL_TIME: '/analytics/real-time',
-    LIVE_ACTIVITY: '/analytics/live-activity',
-    // Settings
-    SETTINGS: '/analytics/settings',
-    // Export
+    IMPACT: '/analytics/impact',
+    TRENDS: '/analytics/trends',
     EXPORT: '/analytics/export',
+  },
+  // Search
+  SEARCH: {
+    GLOBAL: '/search',
+    DONATIONS: '/search/donations',
+    USERS: '/search/users',
+    ORGANIZATIONS: '/search/organizations',
+    SUGGESTIONS: '/search/suggestions',
+  },
+  // Social
+  SOCIAL: {
+    FEED: '/social/feed',
+    POSTS: '/social/posts',
+    CREATE_POST: '/social/posts',
+    POST_DETAILS: (id: string) => `/social/posts/${id}`,
+    LIKE: (id: string) => `/social/posts/${id}/like`,
+    UNLIKE: (id: string) => `/social/posts/${id}/unlike`,
+    COMMENT: (id: string) => `/social/posts/${id}/comments`,
+    SHARE: (id: string) => `/social/posts/${id}/share`,
+  },
+  // Schedule
+  SCHEDULE: {
+    LIST: '/schedule',
+    CREATE: '/schedule',
+    DETAILS: (id: string) => `/schedule/${id}`,
+    UPDATE: (id: string) => `/schedule/${id}`,
+    DELETE: (id: string) => `/schedule/${id}`,
+    MY_SCHEDULE: '/schedule/my-schedule',
+    AVAILABILITY: '/schedule/availability',
   },
   // Matching
   MATCHING: {
-    SMART_MATCHES: '/matching/smart-matches',
-    PERSONALIZED_RECOMMENDATIONS: '/matching/personalized-recommendations',
-    SEARCH: '/matching/search',
-    INSIGHTS: '/matching/insights',
-    STATS: '/matching/stats',
-    HISTORY: '/matching/history',
-    // Availability Alerts
-    AVAILABILITY_ALERTS: '/matching/availability-alerts',
-    // Preferences
+    SMART_MATCH: '/matching/smart-match',
     PREFERENCES: '/matching/preferences',
-    RESET_PREFERENCES: '/matching/preferences/reset',
-    // Settings
-    SETTINGS: '/matching/settings',
-    // Reports
-    GENERATE_REPORT: '/matching/reports/generate',
-    REPORTS: '/matching/reports',
-    DOWNLOAD_REPORT: '/matching/reports/download',
-    // Real-time
-    LIVE_MATCHES: '/matching/live-matches',
-    // Actions
-    LIKE_MATCH: '/matching/like',
-    SAVE_MATCH: '/matching/save',
-    SAVED_MATCHES: '/matching/saved-matches',
-    // Feedback
-    FEEDBACK: '/matching/feedback',
-    // Learning
-    IMPROVE: '/matching/improve',
     SUGGESTIONS: '/matching/suggestions',
+    ACCEPT: (id: string) => `/matching/${id}/accept`,
+    REJECT: (id: string) => `/matching/${id}/reject`,
+  },
+  // Uploads
+  UPLOADS: {
+    IMAGE: '/uploads/image',
+    DOCUMENT: '/uploads/document',
+    AVATAR: '/uploads/avatar',
+  },
+  // Reports
+  REPORTS: {
+    CREATE: '/reports',
+    LIST: '/reports',
+    DETAILS: (id: string) => `/reports/${id}`,
+    RESOLVE: (id: string) => `/reports/${id}/resolve`,
+  },
+  // Admin
+  ADMIN: {
+    USERS: '/admin/users',
+    DONATIONS: '/admin/donations',
+    CLAIMS: '/admin/claims',
+    REPORTS: '/admin/reports',
+    ANALYTICS: '/admin/analytics',
+    SETTINGS: '/admin/settings',
   },
 };
 

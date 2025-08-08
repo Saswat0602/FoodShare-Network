@@ -64,7 +64,8 @@ export class AuthService {
 
     return {
       user: this.excludePassword(user),
-      tokens,
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
     };
   }
 
@@ -106,7 +107,8 @@ export class AuthService {
 
     return {
       user: this.excludePassword(user),
-      tokens,
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
     };
   }
 
@@ -203,7 +205,8 @@ export class AuthService {
 
       return {
         user: this.excludePassword(user),
-        tokens,
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
         isNewUser,
       };
     } catch (error) {
@@ -229,6 +232,19 @@ export class AuthService {
         throw new UnauthorizedException('Invalid refresh token');
       }
 
+      // Get user data
+      const user = await this.prisma.user.findUnique({
+        where: { id: payload.sub },
+        include: {
+          profile: true,
+          addresses: true,
+        },
+      });
+
+      if (!user) {
+        throw new UnauthorizedException('User not found');
+      }
+
       // Generate new tokens
       const tokens = await this.generateTokens(payload.sub);
 
@@ -238,7 +254,61 @@ export class AuthService {
         data: { isRevoked: true },
       });
 
-      return tokens;
+      return {
+        user: this.excludePassword(user),
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+      };
+    } catch (error) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+  }
+
+  async fetchUser(refreshTokenDto: RefreshTokenDto) {
+    const { refreshToken } = refreshTokenDto;
+
+    try {
+      // Verify refresh token
+      const payload = this.jwtService.verify(refreshToken, {
+        secret: this.configService.get('JWT_SECRET'),
+      });
+
+      // Check if refresh token exists and is not revoked
+      const tokenRecord = await this.prisma.refreshToken.findUnique({
+        where: { token: refreshToken },
+      });
+
+      if (!tokenRecord || tokenRecord.isRevoked || tokenRecord.expiresAt < new Date()) {
+        throw new UnauthorizedException('Invalid refresh token');
+      }
+
+      // Get user data
+      const user = await this.prisma.user.findUnique({
+        where: { id: payload.sub },
+        include: {
+          profile: true,
+          addresses: true,
+        },
+      });
+
+      if (!user) {
+        throw new UnauthorizedException('User not found');
+      }
+
+      // Generate new tokens
+      const tokens = await this.generateTokens(payload.sub);
+
+      // Revoke old refresh token
+      await this.prisma.refreshToken.update({
+        where: { id: tokenRecord.id },
+        data: { isRevoked: true },
+      });
+
+      return {
+        user: this.excludePassword(user),
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+      };
     } catch (error) {
       throw new UnauthorizedException('Invalid refresh token');
     }

@@ -23,10 +23,8 @@ export const useAuthWeb = () => {
     try {
       const { user, accessToken, refreshToken } = await authService.login(credentials);
       
-      // Store tokens in localStorage for web
-      localStorage.setItem('accessToken', accessToken);
+      // Store only refresh token in localStorage
       localStorage.setItem('refreshToken', refreshToken);
-      localStorage.setItem('user', JSON.stringify(user));
       
       dispatch(setUser(user));
       return true;
@@ -46,10 +44,8 @@ export const useAuthWeb = () => {
     try {
       const { user, accessToken, refreshToken } = await authService.register(userData);
       
-      // Store tokens in localStorage for web
-      localStorage.setItem('accessToken', accessToken);
+      // Store only refresh token in localStorage
       localStorage.setItem('refreshToken', refreshToken);
-      localStorage.setItem('user', JSON.stringify(user));
       
       dispatch(setUser(user));
       return true;
@@ -71,9 +67,7 @@ export const useAuthWeb = () => {
       console.error('Logout API error:', error);
     } finally {
       // Clear localStorage and reset state
-      localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
-      localStorage.removeItem('user');
       dispatch(resetAuth());
       console.log('✅ Logout completed');
     }
@@ -118,10 +112,8 @@ export const useAuthWeb = () => {
     try {
       const { user, accessToken, refreshToken } = await authService.verifyOTP({ email, otp });
       
-      // Store tokens in localStorage for web
-      localStorage.setItem('accessToken', accessToken);
+      // Store only refresh token in localStorage
       localStorage.setItem('refreshToken', refreshToken);
-      localStorage.setItem('user', JSON.stringify(user));
       
       dispatch(setUser(user));
       return true;
@@ -141,10 +133,8 @@ export const useAuthWeb = () => {
     try {
       const { user, accessToken, refreshToken, isNewUser } = await authService.googleLogin(googleData);
 
-      // Store tokens in localStorage for web
-      localStorage.setItem('accessToken', accessToken);
+      // Store only refresh token in localStorage
       localStorage.setItem('refreshToken', refreshToken);
-      localStorage.setItem('user', JSON.stringify(user));
 
       dispatch(setUser(user));
       
@@ -167,13 +157,12 @@ export const useAuthWeb = () => {
   // Check if user is authenticated
   const checkAuthStatus = useCallback(async (): Promise<boolean> => {
     try {
-      const accessToken = localStorage.getItem('accessToken');
-      const userString = localStorage.getItem('user');
+      const refreshToken = localStorage.getItem('refreshToken');
       
-      if (accessToken && userString) {
-        const user = JSON.parse(userString);
-        dispatch(setUser(user));
-        return true;
+      if (refreshToken) {
+        // Try to fetch user data using refresh token
+        const result = await dispatch(fetchUserWithToken(refreshToken));
+        return fetchUserWithToken.fulfilled.match(result);
       }
       return false;
     } catch (error) {

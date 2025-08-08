@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { ProtectedRoute } from '../../components/auth/ProtectedRoute';
 import { 
   Package, 
   Heart, 
@@ -66,12 +67,13 @@ const DashboardPage = () => {
   };
 
   return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className="space-y-6 p-6"
-    >
+    <ProtectedRoute>
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="space-y-6 p-6"
+      >
       {/* Header */}
       <motion.div variants={itemVariants} className="space-y-2">
         <h1 className="text-3xl font-bold text-foreground">
@@ -329,6 +331,7 @@ const DashboardPage = () => {
         </motion.div>
       </div>
     </motion.div>
+    </ProtectedRoute>
   );
 };
 

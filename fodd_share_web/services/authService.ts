@@ -129,6 +129,15 @@ class AuthService {
     return response.data;
   }
 
+  // Fetch User with Refresh Token
+  async fetchUser(data: RefreshTokenData): Promise<AuthResponse> {
+    const response = await axiosInstance.post<AuthResponse>(
+      API_ENDPOINTS.AUTH.FETCH_USER,
+      data
+    );
+    return response.data;
+  }
+
   // Get current user profile
   async getCurrentUser(): Promise<any> {
     const response = await axiosInstance.get(API_ENDPOINTS.USERS.PROFILE);

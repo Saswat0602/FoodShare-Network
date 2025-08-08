@@ -2,6 +2,8 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useSelector } from "react-redux"
+import { RootState } from "../../redux/store"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
@@ -31,6 +33,7 @@ const navigation = [
 
 export function Navigation() {
   const pathname = usePathname()
+  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth)
 
   return (
     <nav className="border-b border-border bg-surface">
@@ -46,44 +49,51 @@ export function Navigation() {
             </Link>
           </div>
 
-          {/* Navigation Links */}
-          <div className="hidden md:flex items-center space-x-1">
-            {navigation.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className={cn(
-                  "flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors hover:text-primary",
-                  pathname === item.href
-                    ? "text-primary bg-primary/10"
-                    : "text-text-secondary hover:bg-surface"
-                )}
-              >
-                <item.icon className="h-4 w-4" />
-                <span>{item.name}</span>
-              </Link>
-            ))}
-          </div>
+          {/* Navigation Links - Only show if authenticated */}
+          {isAuthenticated && (
+            <div className="hidden md:flex items-center space-x-1">
+              {navigation.map((item) => (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className={cn(
+                    "flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors hover:text-primary",
+                    pathname === item.href
+                      ? "text-primary bg-primary/10"
+                      : "text-text-secondary hover:bg-surface"
+                  )}
+                >
+                  <item.icon className="h-4 w-4" />
+                  <span>{item.name}</span>
+                </Link>
+              ))}
+            </div>
+          )}
 
           {/* Actions */}
           <div className="flex items-center space-x-4">
             <ThemeToggle />
-            <Link href="/settings">
-              <Button variant="ghost" size="sm">
-                <Settings className="h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/profile">
-              <Button variant="outline" size="sm">
-                <User className="mr-2 h-4 w-4" />
-                Profile
-              </Button>
-            </Link>
-            <Link href="/auth/login">
-              <Button size="sm">
-                Sign In
-              </Button>
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link href="/settings">
+                  <Button variant="ghost" size="sm">
+                    <Settings className="h-4 w-4" />
+                  </Button>
+                </Link>
+                <Link href="/profile">
+                  <Button variant="outline" size="sm">
+                    <User className="mr-2 h-4 w-4" />
+                    {user?.profile?.firstName || 'Profile'}
+                  </Button>
+                </Link>
+              </>
+            ) : (
+              <Link href="/auth/login">
+                <Button size="sm">
+                  Sign In
+                </Button>
+              </Link>
+            )}
           </div>
         </div>
       </div>

@@ -1,8 +1,15 @@
+"use client"
+
+import { useSelector } from "react-redux"
+import { RootState } from "../redux/store"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import Link from "next/link"
 
 export default function HomePage() {
+  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth)
+
   return (
     <div className="min-h-screen bg-background">
       {/* Main Content */}
@@ -16,8 +23,25 @@ export default function HomePage() {
             Connect with your community to share surplus food, reduce waste, and build meaningful relationships.
           </p>
           <div className="flex gap-4 justify-center">
-            <Button size="lg">Get Started</Button>
-            <Button variant="outline" size="lg">Learn More</Button>
+            {isAuthenticated ? (
+              <>
+                <Link href="/dashboard">
+                  <Button size="lg">Go to Dashboard</Button>
+                </Link>
+                <Link href="/donations/create">
+                  <Button variant="outline" size="lg">Share Food</Button>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/auth/register">
+                  <Button size="lg">Get Started</Button>
+                </Link>
+                <Link href="/auth/login">
+                  <Button variant="outline" size="lg">Sign In</Button>
+                </Link>
+              </>
+            )}
           </div>
         </section>
 
@@ -66,20 +90,26 @@ export default function HomePage() {
           </Card>
         </section>
 
-        {/* Quick Actions */}
-        <section className="bg-surface rounded-lg p-6 mb-8">
-          <h3 className="text-2xl font-semibold text-text-primary mb-4">Quick Actions</h3>
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="space-y-4">
-              <Input placeholder="Search for food items..." />
-              <Button className="w-full">Search</Button>
+        {/* Quick Actions - Only show if authenticated */}
+        {isAuthenticated && (
+          <section className="bg-surface rounded-lg p-6 mb-8">
+            <h3 className="text-2xl font-semibold text-text-primary mb-4">Quick Actions</h3>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="space-y-4">
+                <Link href="/search">
+                  <Input placeholder="Search for food items..." />
+                  <Button className="w-full">Search</Button>
+                </Link>
+              </div>
+              <div className="space-y-4">
+                <Link href="/search">
+                  <Input placeholder="Enter your location..." />
+                  <Button className="w-full">Find Nearby</Button>
+                </Link>
+              </div>
             </div>
-            <div className="space-y-4">
-              <Input placeholder="Enter your location..." />
-              <Button className="w-full">Find Nearby</Button>
-            </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* Stats */}
         <section className="grid md:grid-cols-4 gap-4 mb-8">
