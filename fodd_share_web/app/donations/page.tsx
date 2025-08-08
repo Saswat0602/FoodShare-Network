@@ -1,300 +1,297 @@
-"use client"
+'use client';
 
-import { useState, useEffect } from "react"
-import Link from "next/link"
+import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import { 
+  Package, 
   Plus, 
   Search, 
   Filter, 
   MapPin, 
   Clock, 
-  Package,
-  Heart,
-  Star,
-  Loader2
-} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Navigation } from "@/components/layout/navigation"
-import { useDonationsWeb } from "@/hooks/useDonationsWeb"
-import { useSelector } from "react-redux"
-import { RootState } from "@/redux/store"
-
-const categories = [
-  { id: "all", name: "All Categories", icon: Package },
-  { id: "vegetables", name: "Vegetables", icon: Package },
-  { id: "fruits", name: "Fruits", icon: Package },
-  { id: "bread", name: "Bread & Pastries", icon: Package },
-  { id: "dairy", name: "Dairy", icon: Package },
-  { id: "canned", name: "Canned Goods", icon: Package },
-  { id: "frozen", name: "Frozen Foods", icon: Package },
-  { id: "pantry", name: "Pantry Items", icon: Package },
-]
+  Grid3X3,
+  List
+} from 'lucide-react';
+import { RootState, AppDispatch } from '../../redux/store';
+import { fetchDonations } from '../../redux/slices/donationsSlice';
+import DonationCard from '../../components/donations/DonationCard';
+import Card from '../../components/common/Card';
+import ActionButton from '../../components/common/ActionButton';
+import FormInput from '../../components/common/FormInput';
+import LoadingState from '../../components/common/LoadingState';
+import { cn } from '../../lib/utils';
 
 export default function DonationsPage() {
-  const { user } = useSelector((state: RootState) => state.auth)
-  const { donations, loading, error, fetchDonations, searchDonations } = useDonationsWeb()
-  const [searchQuery, setSearchQuery] = useState("")
-  const [selectedCategory, setSelectedCategory] = useState("all")
-  const [showFilters, setShowFilters] = useState(false)
-  const [filteredDonations, setFilteredDonations] = useState<any[]>([])
+  const dispatch = useDispatch<AppDispatch>();
+  const { donations, isLoading, error } = useSelector((state: RootState) => state.donations);
 
-  // Fetch donations on component mount
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [sortBy, setSortBy] = useState<'newest' | 'distance' | 'expiry'>('newest');
+
+  const categories = [
+    { value: 'all', label: 'All Categories' },
+    { value: 'fruits', label: 'Fruits' },
+    { value: 'vegetables', label: 'Vegetables' },
+    { value: 'dairy', label: 'Dairy' },
+    { value: 'bread', label: 'Bread & Bakery' },
+    { value: 'canned', label: 'Canned Goods' },
+    { value: 'frozen', label: 'Frozen' },
+    { value: 'pantry', label: 'Pantry Items' },
+    { value: 'beverages', label: 'Beverages' },
+    { value: 'meals', label: 'Ready Meals' },
+    { value: 'other', label: 'Other' },
+  ];
+
   useEffect(() => {
-    fetchDonations()
-  }, [fetchDonations])
+    dispatch(fetchDonations({}));
+  }, [dispatch]);
 
-  // Filter donations based on search and category
-  useEffect(() => {
-    if (!donations) return
+  const filteredDonations = donations?.filter(donation => {
+    const matchesSearch = donation.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         donation.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = selectedCategory === 'all' || donation.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  }) || [];
 
-    let filtered = donations.filter(donation => {
-      const matchesSearch = searchQuery === "" || 
-        donation.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        donation.description?.toLowerCase().includes(searchQuery.toLowerCase())
-      const matchesCategory = selectedCategory === "all" || donation.category === selectedCategory
-      return matchesSearch && matchesCategory
-    })
-
-    setFilteredDonations(filtered)
-  }, [donations, searchQuery, selectedCategory])
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "available": return "badge-success"
-      case "claimed": return "badge-warning"
-      case "delivered": return "badge-info"
-      default: return "badge-error"
+  const sortedDonations = [...filteredDonations].sort((a, b) => {
+    switch (sortBy) {
+      case 'newest':
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      case 'expiry':
+        return new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime();
+      case 'distance':
+        // Mock distance sorting - in real app, would calculate based on user location
+        return Math.random() - 0.5;
+      default:
+        return 0;
     }
-  }
+  });
 
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case "available": return "Available"
-      case "claimed": return "Claimed"
-      case "delivered": return "Delivered"
-      default: return "Unknown"
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
     }
-  }
+  };
 
-  const formatDistance = (distance?: number) => {
-    if (!distance) return "Unknown"
-    if (distance < 1) return `${Math.round(distance * 1000)}m`
-    return `${distance.toFixed(1)} miles`
-  }
-
-  const formatTime = (dateString?: string) => {
-    if (!dateString) return "Unknown"
-    const date = new Date(dateString)
-    const now = new Date()
-    const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60))
-    
-    if (diffInHours < 1) return "Just now"
-    if (diffInHours < 24) return `${diffInHours} hours ago`
-    const diffInDays = Math.floor(diffInHours / 24)
-    return `${diffInDays} days ago`
-  }
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0 }
+  };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
-      
-      <main className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-text-primary mb-2">Donations</h1>
-            <p className="text-text-secondary">Find and claim food items from your community</p>
-          </div>
-          <Link href="/donations/create">
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Create Donation
-            </Button>
-          </Link>
-        </div>
-
-        {/* Search and Filters */}
-        <div className="mb-8 space-y-4">
-          <div className="flex gap-4">
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-text-secondary" />
-              <Input
-                placeholder="Search donations..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-              />
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      className="container mx-auto px-4 py-8 space-y-8"
+    >
+      {/* Header */}
+      <motion.div variants={itemVariants} className="space-y-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-green-100">
+              <Package className="h-6 w-6 text-green-600" />
             </div>
-            <Button
-              variant="outline"
-              onClick={() => setShowFilters(!showFilters)}
-            >
-              <Filter className="mr-2 h-4 w-4" />
-              Filters
-            </Button>
-          </div>
-
-          {/* Category Filters */}
-          <div className="flex gap-2 overflow-x-auto pb-2">
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                onClick={() => setSelectedCategory(category.id)}
-                className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                  selectedCategory === category.id
-                    ? "bg-primary text-on-primary"
-                    : "bg-surface text-text-secondary hover:text-text-primary"
-                }`}
-              >
-                <category.icon className="h-4 w-4" />
-                <span>{category.name}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Error Message */}
-        {error && (
-          <div className="mb-6 p-4 bg-error/10 border border-error/20 rounded-lg">
-            <p className="text-sm text-error">{error}</p>
-          </div>
-        )}
-
-        {/* Results Count */}
-        <div className="mb-6">
-          <p className="text-text-secondary">
-            {loading ? "Loading donations..." : `Showing ${filteredDonations.length} donations`}
-          </p>
-        </div>
-
-        {/* Loading State */}
-        {loading && (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        )}
-
-        {/* Donations Grid */}
-        {!loading && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredDonations.map((donation) => (
-              <Link key={donation.id} href={`/donations/${donation.id}`}>
-                <Card className="card-hover h-full">
-                  <CardContent className="p-6">
-                    <div className="space-y-4">
-                      {/* Image and Status */}
-                      <div className="relative">
-                        <div className="w-full h-48 bg-divider rounded-lg flex items-center justify-center">
-                          {donation.images && donation.images.length > 0 ? (
-                            <img 
-                              src={donation.images[0]} 
-                              alt={donation.title}
-                              className="w-full h-full object-cover rounded-lg"
-                            />
-                          ) : (
-                            <Package className="h-12 w-12 text-text-secondary" />
-                          )}
-                        </div>
-                        <span className={`absolute top-2 right-2 text-xs px-2 py-1 rounded-full ${getStatusColor(donation.status)}`}>
-                          {getStatusText(donation.status)}
-                        </span>
-                      </div>
-
-                      {/* Content */}
-                      <div className="space-y-3">
-                        <div>
-                          <h3 className="font-semibold text-text-primary text-lg">{donation.title}</h3>
-                          <p className="text-sm text-text-secondary line-clamp-2">{donation.description}</p>
-                        </div>
-
-                        {/* Quantity and Category */}
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="text-text-secondary">
-                            Quantity: {donation.quantity} {donation.unit}
-                          </span>
-                          <span className="text-text-secondary capitalize">{donation.category}</span>
-                        </div>
-
-                        {/* Location and Distance */}
-                        <div className="flex items-center space-x-2 text-sm text-text-secondary">
-                          <MapPin className="h-4 w-4" />
-                          <span>{donation.pickupLocation}</span>
-                          {donation.distance && (
-                            <>
-                              <span>•</span>
-                              <span>{formatDistance(donation.distance)}</span>
-                            </>
-                          )}
-                        </div>
-
-                        {/* Time */}
-                        <div className="flex items-center space-x-2 text-sm text-text-secondary">
-                          <Clock className="h-4 w-4" />
-                          <span>{formatTime(donation.createdAt)}</span>
-                        </div>
-
-                        {/* Donor Info */}
-                        <div className="flex items-center justify-between pt-2 border-t border-border">
-                          <div className="flex items-center space-x-2">
-                            <div className="w-8 h-8 bg-divider rounded-full flex items-center justify-center">
-                              <span className="text-xs font-medium text-text-secondary">
-                                {donation.donor?.name?.split(' ').map((n: string) => n[0]).join('') || 'U'}
-                              </span>
-                            </div>
-                            <div>
-                              <p className="text-sm font-medium text-text-primary">
-                                {donation.donor?.name || 'Anonymous'}
-                              </p>
-                              {donation.donor?.rating && (
-                                <div className="flex items-center space-x-1">
-                                  <Star className="h-3 w-3 text-warning fill-current" />
-                                  <span className="text-xs text-text-secondary">
-                                    {donation.donor.rating.toFixed(1)}
-                                  </span>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                          <Button size="sm" variant="outline">
-                            <Heart className="mr-1 h-3 w-3" />
-                            Claim
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        )}
-
-        {/* Empty State */}
-        {!loading && filteredDonations.length === 0 && (
-          <Card className="text-center py-12">
-            <CardContent>
-              <Package className="h-12 w-12 text-text-secondary mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-text-primary mb-2">No donations found</h3>
-              <p className="text-text-secondary mb-4">
-                {searchQuery || selectedCategory !== "all" 
-                  ? "Try adjusting your search or filters to find more donations."
-                  : "No donations available in your area right now."
-                }
+            <div>
+              <h1 className="text-3xl font-bold">Available Donations</h1>
+              <p className="text-muted-foreground">
+                Find fresh food available in your community
               </p>
-              {(searchQuery || selectedCategory !== "all") && (
-                <Button onClick={() => {
-                  setSearchQuery("")
-                  setSelectedCategory("all")
-                }}>
-                  Clear Filters
-                </Button>
-              )}
-            </CardContent>
+            </div>
+          </div>
+          
+          <ActionButton className="bg-green-600 hover:bg-green-700">
+            <Plus className="h-4 w-4 mr-2" />
+            Donate Food
+          </ActionButton>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="flex items-center gap-3 p-4 bg-blue-50 rounded-lg">
+            <Package className="h-8 w-8 text-blue-600" />
+            <div>
+              <div className="text-2xl font-bold text-blue-600">{filteredDonations.length}</div>
+              <div className="text-sm text-blue-600">Available Items</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 p-4 bg-green-50 rounded-lg">
+            <Clock className="h-8 w-8 text-green-600" />
+            <div>
+              <div className="text-2xl font-bold text-green-600">
+                {filteredDonations.filter(d => {
+                  const expiry = new Date(d.expiryDate);
+                  const now = new Date();
+                  const diffDays = (expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
+                  return diffDays <= 1;
+                }).length}
+              </div>
+              <div className="text-sm text-green-600">Expiring Soon</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 p-4 bg-purple-50 rounded-lg">
+            <MapPin className="h-8 w-8 text-purple-600" />
+            <div>
+              <div className="text-2xl font-bold text-purple-600">
+                {new Set(filteredDonations.map(d => d.pickupAddress.city)).size}
+              </div>
+              <div className="text-sm text-purple-600">Locations</div>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Filters and Search */}
+      <motion.div variants={itemVariants}>
+        <Card>
+          <div className="space-y-4">
+            {/* Search Bar */}
+            <FormInput
+              placeholder="Search for food items..."
+              value={searchQuery}
+              onChange={setSearchQuery}
+              icon={<Search className="h-4 w-4" />}
+              className="max-w-md"
+            />
+
+            {/* Filter Controls */}
+            <div className="flex flex-wrap items-center gap-4">
+              {/* Category Filter */}
+              <div className="flex items-center gap-2">
+                <Filter className="h-4 w-4 text-muted-foreground" />
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="border border-input bg-background px-3 py-2 rounded-md text-sm"
+                >
+                  {categories.map(category => (
+                    <option key={category.value} value={category.value}>
+                      {category.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Sort By */}
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">Sort by:</span>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as any)}
+                  className="border border-input bg-background px-3 py-2 rounded-md text-sm"
+                >
+                  <option value="newest">Newest First</option>
+                  <option value="expiry">Expiring Soon</option>
+                  <option value="distance">Nearest</option>
+                </select>
+              </div>
+
+              {/* View Mode Toggle */}
+              <div className="flex items-center border rounded-lg ml-auto">
+                <ActionButton
+                  variant={viewMode === 'grid' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewMode('grid')}
+                  className="rounded-r-none"
+                >
+                  <Grid3X3 className="h-4 w-4" />
+                </ActionButton>
+                <ActionButton
+                  variant={viewMode === 'list' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewMode('list')}
+                  className="rounded-l-none"
+                >
+                  <List className="h-4 w-4" />
+                </ActionButton>
+              </div>
+            </div>
+          </div>
+        </Card>
+      </motion.div>
+
+      {/* Donations Grid/List */}
+      <motion.div variants={itemVariants}>
+        {isLoading ? (
+          <div className="text-center py-12">
+            <LoadingState text="Loading donations..." />
+          </div>
+        ) : error ? (
+          <Card className="text-center py-12">
+            <div className="space-y-4">
+              <Package className="h-12 w-12 mx-auto text-red-500" />
+              <div>
+                <h3 className="font-semibold text-red-600">Failed to Load Donations</h3>
+                <p className="text-sm text-muted-foreground">{error}</p>
+              </div>
+              <ActionButton
+                onClick={() => dispatch(fetchDonations({}))}
+                variant="outline"
+              >
+                Try Again
+              </ActionButton>
+            </div>
           </Card>
+        ) : sortedDonations.length === 0 ? (
+          <Card className="text-center py-12">
+            <div className="space-y-4">
+              <Package className="h-12 w-12 mx-auto text-muted-foreground" />
+              <div>
+                <h3 className="font-semibold">No Donations Found</h3>
+                <p className="text-sm text-muted-foreground">
+                  {searchQuery || selectedCategory !== 'all' 
+                    ? 'Try adjusting your search or filters'
+                    : 'Be the first to share food in your community!'
+                  }
+                </p>
+              </div>
+              {!searchQuery && selectedCategory === 'all' && (
+                <ActionButton className="bg-green-600 hover:bg-green-700">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Donate Food
+                </ActionButton>
+              )}
+            </div>
+          </Card>
+        ) : (
+          <div className={cn(
+            viewMode === 'grid' 
+              ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
+              : 'space-y-4'
+          )}>
+            {sortedDonations.map((donation, index) => (
+              <motion.div
+                key={donation.id}
+                variants={itemVariants}
+                transition={{ delay: index * 0.05 }}
+              >
+                <DonationCard
+                  donation={donation}
+                  onClaim={(id) => console.log('Claim donation:', id)}
+                  onViewDetails={(id) => console.log('View details:', id)}
+                  className={viewMode === 'list' ? 'max-w-none' : ''}
+                />
+              </motion.div>
+            ))}
+          </div>
         )}
-      </main>
-    </div>
-  )
-} 
+      </motion.div>
+
+      {/* Load More */}
+      {sortedDonations.length > 0 && (
+        <motion.div variants={itemVariants} className="text-center">
+          <ActionButton variant="outline">
+            Load More Donations
+          </ActionButton>
+        </motion.div>
+      )}
+    </motion.div>
+  );
+}

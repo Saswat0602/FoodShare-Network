@@ -1,392 +1,605 @@
-"use client"
+'use client';
 
-import { useState } from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useDispatch } from 'react-redux';
 import { 
   ArrowLeft, 
-  Upload, 
-  MapPin, 
-  Calendar, 
   Package, 
-  Info,
+  Calendar, 
+  MapPin, 
+  Camera, 
+  Clock,
+  Users,
+  AlertTriangle,
+  CheckCircle,
+  Plus,
   X
-} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Navigation } from "@/components/layout/navigation"
+} from 'lucide-react';
+import { AppDispatch } from '../../../redux/store';
+import Card from '../../../components/common/Card';
+import ActionButton from '../../../components/common/ActionButton';
+import FormInput from '../../../components/common/FormInput';
+import { useToast } from '../../../hooks/useToast';
+import { cn } from '../../../lib/utils';
+
+interface DonationFormData {
+  title: string;
+  description: string;
+  category: string;
+  quantity: number;
+  unit: string;
+  expiryDate: string;
+  allergens: string[];
+  photos: string[];
+  pickupAddress: {
+    street: string;
+    city: string;
+    state: string;
+    zipCode: string;
+  };
+  availableTimeSlots: Array<{
+    date: string;
+    startTime: string;
+    endTime: string;
+  }>;
+  specialInstructions: string;
+  preferredRecipients: string;
+  isUrgent: boolean;
+}
 
 const foodCategories = [
-  { id: "vegetables", name: "Vegetables", color: "#4ECDC4" },
-  { id: "fruits", name: "Fruits", color: "#FF6B6B" },
-  { id: "dairy", name: "Dairy", color: "#45B7D1" },
-  { id: "bread", name: "Bread & Pastries", color: "#F7DC6F" },
-  { id: "canned", name: "Canned Goods", color: "#BB8FCE" },
-  { id: "frozen", name: "Frozen Foods", color: "#85C1E9" },
-  { id: "pantry", name: "Pantry Items", color: "#F8C471" },
-  { id: "beverages", name: "Beverages", color: "#82E0AA" },
-  { id: "snacks", name: "Snacks", color: "#F1948A" },
-  { id: "meals", name: "Prepared Meals", color: "#85C1E9" },
-  { id: "other", name: "Other", color: "#BDC3C7" },
-]
+  { value: 'fruits', label: 'Fruits', emoji: '🍎' },
+  { value: 'vegetables', label: 'Vegetables', emoji: '🥕' },
+  { value: 'dairy', label: 'Dairy', emoji: '🥛' },
+  { value: 'bread', label: 'Bread & Bakery', emoji: '🍞' },
+  { value: 'canned', label: 'Canned Goods', emoji: '🥫' },
+  { value: 'frozen', label: 'Frozen Foods', emoji: '🧊' },
+  { value: 'pantry', label: 'Pantry Items', emoji: '🌾' },
+  { value: 'beverages', label: 'Beverages', emoji: '🥤' },
+  { value: 'snacks', label: 'Snacks', emoji: '🍪' },
+  { value: 'meals', label: 'Ready Meals', emoji: '🍱' },
+  { value: 'other', label: 'Other', emoji: '📦' },
+];
+
+const commonAllergens = [
+  'Nuts', 'Dairy', 'Gluten', 'Eggs', 'Soy', 'Fish', 'Shellfish', 'Sesame'
+];
+
+const units = [
+  'lbs', 'kg', 'pieces', 'bags', 'boxes', 'containers', 'servings'
+];
 
 export default function CreateDonationPage() {
-  const router = useRouter()
-  const [isLoading, setIsLoading] = useState(false)
-  const [images, setImages] = useState<File[]>([])
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    category: "",
-    quantity: "",
-    unit: "pieces",
-    expiryDate: "",
-    pickupLocation: "",
-    pickupInstructions: "",
-    contactPhone: "",
-    contactEmail: "",
-    allergens: "",
-    storageInstructions: "",
-  })
+  const router = useRouter();
+  const dispatch = useDispatch<AppDispatch>();
+  const { success, error } = useToast();
+  
+  const [formData, setFormData] = useState<DonationFormData>({
+    title: '',
+    description: '',
+    category: '',
+    quantity: 1,
+    unit: 'lbs',
+    expiryDate: '',
+    allergens: [],
+    photos: [],
+    pickupAddress: {
+      street: '',
+      city: '',
+      state: '',
+      zipCode: '',
+    },
+    availableTimeSlots: [
+      {
+        date: '',
+        startTime: '',
+        endTime: '',
+      }
+    ],
+    specialInstructions: '',
+    preferredRecipients: '',
+    isUrgent: false,
+  });
+  
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
+  const totalSteps = 4;
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    })
-  }
+  const updateFormData = (field: keyof DonationFormData, value: any) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      const newImages = Array.from(e.target.files)
-      setImages([...images, ...newImages])
-    }
-  }
+  const updateAddress = (field: keyof DonationFormData['pickupAddress'], value: string) => {
+    setFormData(prev => ({
+      ...prev,
+      pickupAddress: { ...prev.pickupAddress, [field]: value }
+    }));
+  };
 
-  const removeImage = (index: number) => {
-    setImages(images.filter((_, i) => i !== index))
-  }
+  const addTimeSlot = () => {
+    setFormData(prev => ({
+      ...prev,
+      availableTimeSlots: [
+        ...prev.availableTimeSlots,
+        { date: '', startTime: '', endTime: '' }
+      ]
+    }));
+  };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
+  const removeTimeSlot = (index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      availableTimeSlots: prev.availableTimeSlots.filter((_, i) => i !== index)
+    }));
+  };
+
+  const updateTimeSlot = (index: number, field: string, value: string) => {
+    setFormData(prev => ({
+      ...prev,
+      availableTimeSlots: prev.availableTimeSlots.map((slot, i) => 
+        i === index ? { ...slot, [field]: value } : slot
+      )
+    }));
+  };
+
+  const toggleAllergen = (allergen: string) => {
+    setFormData(prev => ({
+      ...prev,
+      allergens: prev.allergens.includes(allergen)
+        ? prev.allergens.filter(a => a !== allergen)
+        : [...prev.allergens, allergen]
+    }));
+  };
+
+  const handleSubmit = async () => {
+    setIsSubmitting(true);
     
-    // TODO: Implement donation creation logic
-    console.log("Creating donation:", formData)
-    console.log("Images:", images)
-    
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false)
-      router.push("/donations")
-    }, 1000)
-  }
-
-  return (
-    <div className="min-h-screen bg-background">
-      <Navigation />
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 2000));
       
-      <main className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center space-x-4 mb-4">
-            <Link href="/donations" className="text-text-secondary hover:text-primary">
-              <ArrowLeft className="h-6 w-6" />
-            </Link>
-            <div>
-              <h1 className="text-3xl font-bold text-text-primary">Create Donation</h1>
-              <p className="text-text-secondary">Share your surplus food with the community</p>
-            </div>
+      success('Donation created successfully!');
+      router.push('/donations');
+    } catch (err: any) {
+      error(err.message || 'Failed to create donation');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const canProceedToNext = () => {
+    switch (currentStep) {
+      case 1:
+        return formData.title.trim() && formData.description.trim() && formData.category && formData.quantity > 0;
+      case 2:
+        return formData.expiryDate && formData.pickupAddress.street && formData.pickupAddress.city;
+      case 3:
+        return formData.availableTimeSlots.some(slot => slot.date && slot.startTime && slot.endTime);
+      case 4:
+        return true;
+      default:
+        return false;
+    }
+  };
+
+  const renderStep1 = () => (
+    <div className="space-y-6">
+      <div className="text-center space-y-2">
+        <Package className="h-12 w-12 mx-auto text-green-600" />
+        <h2 className="text-2xl font-bold">Food Details</h2>
+        <p className="text-muted-foreground">Tell us about the food you want to donate</p>
+      </div>
+
+      <div className="space-y-4">
+        <FormInput
+          label="Donation Title"
+          placeholder="e.g., Fresh vegetables from garden"
+          value={formData.title}
+          onChange={(value) => updateFormData('title', value)}
+          required
+        />
+
+        <FormInput
+          label="Description"
+          type="textarea"
+          placeholder="Describe the food items, condition, and any relevant details..."
+          value={formData.description}
+          onChange={(value) => updateFormData('description', value)}
+          rows={3}
+          required
+        />
+
+        <div>
+          <label className="block text-sm font-medium mb-3">Food Category</label>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {foodCategories.map((category) => (
+              <button
+                key={category.value}
+                onClick={() => updateFormData('category', category.value)}
+                className={cn(
+                  'p-3 border-2 rounded-lg text-center transition-all',
+                  formData.category === category.value
+                    ? 'border-green-500 bg-green-50 text-green-700'
+                    : 'border-gray-200 bg-white hover:border-gray-300'
+                )}
+              >
+                <div className="text-2xl mb-1">{category.emoji}</div>
+                <div className="text-sm font-medium">{category.label}</div>
+              </button>
+            ))}
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-8">
-          {/* Basic Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Basic Information</CardTitle>
-              <CardDescription>Tell us about the food you're donating</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <label htmlFor="title" className="text-sm font-medium text-text-primary">
-                  Food Item Title *
-                </label>
-                <Input
-                  id="title"
-                  name="title"
-                  placeholder="e.g., Fresh Vegetables, Bread & Pastries"
-                  value={formData.title}
-                  onChange={handleInputChange}
-                  required
-                />
-              </div>
+        <div className="grid grid-cols-2 gap-4">
+          <FormInput
+            label="Quantity"
+            type="number"
+            value={formData.quantity.toString()}
+            onChange={(value) => updateFormData('quantity', parseInt(value) || 1)}
+            min={1}
+            required
+          />
+          
+          <div>
+            <label className="block text-sm font-medium mb-2">Unit</label>
+            <select
+              value={formData.unit}
+              onChange={(e) => updateFormData('unit', e.target.value)}
+              className="w-full border border-input bg-background px-3 py-2 rounded-md text-sm"
+            >
+              {units.map(unit => (
+                <option key={unit} value={unit}>{unit}</option>
+              ))}
+            </select>
+          </div>
+        </div>
 
-              <div className="space-y-2">
-                <label htmlFor="description" className="text-sm font-medium text-text-primary">
-                  Description *
-                </label>
-                <textarea
-                  id="description"
-                  name="description"
-                  placeholder="Describe the food items, their condition, and any relevant details..."
-                  value={formData.description}
-                  onChange={handleInputChange}
-                  className="w-full h-24 rounded-md border border-border bg-input px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
-                  required
-                />
-              </div>
+        <div className="flex items-center gap-3 p-4 border border-orange-200 bg-orange-50 rounded-lg">
+          <AlertTriangle className="h-5 w-5 text-orange-600" />
+          <div className="text-sm text-orange-700">
+            Please ensure all food items are safe for consumption and follow local food safety guidelines.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label htmlFor="category" className="text-sm font-medium text-text-primary">
-                    Category *
-                  </label>
-                  <select
-                    id="category"
-                    name="category"
-                    value={formData.category}
-                    onChange={handleInputChange}
-                    className="w-full h-10 rounded-md border border-border bg-input px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-                    required
-                  >
-                    <option value="">Select category</option>
-                    {foodCategories.map((category) => (
-                      <option key={category.id} value={category.id}>
-                        {category.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+  const renderStep2 = () => (
+    <div className="space-y-6">
+      <div className="text-center space-y-2">
+        <Calendar className="h-12 w-12 mx-auto text-blue-600" />
+        <h2 className="text-2xl font-bold">Expiry & Location</h2>
+        <p className="text-muted-foreground">When does it expire and where can it be picked up?</p>
+      </div>
 
-                <div className="space-y-2">
-                  <label htmlFor="quantity" className="text-sm font-medium text-text-primary">
-                    Quantity *
-                  </label>
-                  <div className="flex space-x-2">
-                    <Input
-                      id="quantity"
-                      name="quantity"
-                      type="number"
-                      placeholder="Amount"
-                      value={formData.quantity}
-                      onChange={handleInputChange}
-                      className="flex-1"
-                      required
+      <div className="space-y-4">
+        <FormInput
+          label="Expiry Date"
+          type="date"
+          value={formData.expiryDate}
+          onChange={(value) => updateFormData('expiryDate', value)}
+          min={new Date().toISOString().split('T')[0]}
+          required
+        />
+
+        <div className="flex items-center gap-3">
+          <input
+            type="checkbox"
+            id="urgent"
+            checked={formData.isUrgent}
+            onChange={(e) => updateFormData('isUrgent', e.target.checked)}
+            className="rounded border-gray-300"
+          />
+          <label htmlFor="urgent" className="text-sm font-medium">
+            This donation is urgent (expires within 24 hours)
+          </label>
+        </div>
+
+        <div>
+          <h3 className="text-lg font-medium mb-3">Pickup Address</h3>
+          <div className="space-y-3">
+            <FormInput
+              label="Street Address"
+              placeholder="123 Main Street"
+              value={formData.pickupAddress.street}
+              onChange={(value) => updateAddress('street', value)}
+              required
+            />
+            
+            <div className="grid grid-cols-2 gap-3">
+              <FormInput
+                label="City"
+                placeholder="City"
+                value={formData.pickupAddress.city}
+                onChange={(value) => updateAddress('city', value)}
+                required
+              />
+              <FormInput
+                label="State"
+                placeholder="State"
+                value={formData.pickupAddress.state}
+                onChange={(value) => updateAddress('state', value)}
+                required
+              />
+            </div>
+            
+            <FormInput
+              label="ZIP Code"
+              placeholder="12345"
+              value={formData.pickupAddress.zipCode}
+              onChange={(value) => updateAddress('zipCode', value)}
+              required
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium mb-3">Known Allergens</label>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {commonAllergens.map((allergen) => (
+              <button
+                key={allergen}
+                onClick={() => toggleAllergen(allergen)}
+                className={cn(
+                  'p-2 border rounded-lg text-sm transition-all',
+                  formData.allergens.includes(allergen)
+                    ? 'border-red-500 bg-red-50 text-red-700'
+                    : 'border-gray-200 bg-white hover:border-gray-300'
+                )}
+              >
+                {allergen}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderStep3 = () => (
+    <div className="space-y-6">
+      <div className="text-center space-y-2">
+        <Clock className="h-12 w-12 mx-auto text-purple-600" />
+        <h2 className="text-2xl font-bold">Availability</h2>
+        <p className="text-muted-foreground">When can recipients pick up the donation?</p>
+      </div>
+
+      <div className="space-y-4">
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <label className="text-sm font-medium">Available Time Slots</label>
+            <ActionButton
+              variant="outline"
+              size="sm"
+              onClick={addTimeSlot}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Slot
+            </ActionButton>
+          </div>
+          
+          <div className="space-y-3">
+            {formData.availableTimeSlots.map((slot, index) => (
+              <Card key={index} className="p-4">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium">Time Slot {index + 1}</span>
+                    {formData.availableTimeSlots.length > 1 && (
+                      <ActionButton
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeTimeSlot(index)}
+                      >
+                        <X className="h-4 w-4" />
+                      </ActionButton>
+                    )}
+                  </div>
+                  
+                  <div className="grid grid-cols-3 gap-3">
+                    <FormInput
+                      label="Date"
+                      type="date"
+                      value={slot.date}
+                      onChange={(value) => updateTimeSlot(index, 'date', value)}
+                      min={new Date().toISOString().split('T')[0]}
                     />
-                    <select
-                      name="unit"
-                      value={formData.unit}
-                      onChange={handleInputChange}
-                      className="h-10 rounded-md border border-border bg-input px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-                    >
-                      <option value="pieces">Pieces</option>
-                      <option value="lbs">Pounds</option>
-                      <option value="kg">Kilograms</option>
-                      <option value="cans">Cans</option>
-                      <option value="packages">Packages</option>
-                      <option value="bottles">Bottles</option>
-                    </select>
+                    <FormInput
+                      label="Start Time"
+                      type="time"
+                      value={slot.startTime}
+                      onChange={(value) => updateTimeSlot(index, 'startTime', value)}
+                    />
+                    <FormInput
+                      label="End Time"
+                      type="time"
+                      value={slot.endTime}
+                      onChange={(value) => updateTimeSlot(index, 'endTime', value)}
+                    />
                   </div>
                 </div>
-              </div>
+              </Card>
+            ))}
+          </div>
+        </div>
 
-              <div className="space-y-2">
-                <label htmlFor="expiryDate" className="text-sm font-medium text-text-primary">
-                  Expiry Date
-                </label>
-                <Input
-                  id="expiryDate"
-                  name="expiryDate"
-                  type="date"
-                  value={formData.expiryDate}
-                  onChange={handleInputChange}
-                />
-              </div>
-            </CardContent>
-          </Card>
+        <FormInput
+          label="Special Pickup Instructions"
+          type="textarea"
+          placeholder="e.g., Use side entrance, ring doorbell twice, available in refrigerator on porch..."
+          value={formData.specialInstructions}
+          onChange={(value) => updateFormData('specialInstructions', value)}
+          rows={3}
+        />
+      </div>
+    </div>
+  );
 
-          {/* Images */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Photos</CardTitle>
-              <CardDescription>Add photos to help recipients see what you're offering</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="border-2 border-dashed border-border rounded-lg p-6 text-center">
-                <Upload className="h-8 w-8 text-text-secondary mx-auto mb-2" />
-                <p className="text-sm text-text-secondary mb-2">
-                  Click to upload or drag and drop
-                </p>
-                <p className="text-xs text-text-secondary mb-4">
-                  PNG, JPG up to 10MB each
-                </p>
-                <input
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  className="hidden"
-                  id="image-upload"
-                />
-                <label htmlFor="image-upload">
-                  <Button variant="outline" asChild>
-                    <span>Choose Files</span>
-                  </Button>
-                </label>
-              </div>
+  const renderStep4 = () => (
+    <div className="space-y-6">
+      <div className="text-center space-y-2">
+        <CheckCircle className="h-12 w-12 mx-auto text-green-600" />
+        <h2 className="text-2xl font-bold">Final Details</h2>
+        <p className="text-muted-foreground">Review your donation and add final touches</p>
+      </div>
 
-              {images.length > 0 && (
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  {images.map((image, index) => (
-                    <div key={index} className="relative">
-                      <div className="aspect-square bg-divider rounded-lg flex items-center justify-center">
-                        <Package className="h-8 w-8 text-text-secondary" />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => removeImage(index)}
-                        className="absolute -top-2 -right-2 bg-error text-on-primary rounded-full p-1"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    </div>
-                  ))}
+      <div className="space-y-4">
+        <FormInput
+          label="Preferred Recipients (Optional)"
+          type="textarea"
+          placeholder="e.g., Families with children, elderly residents, local food banks..."
+          value={formData.preferredRecipients}
+          onChange={(value) => updateFormData('preferredRecipients', value)}
+          rows={2}
+        />
+
+        <div>
+          <label className="block text-sm font-medium mb-3">Add Photos (Optional)</label>
+          <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+            <Camera className="h-8 w-8 mx-auto text-gray-400 mb-2" />
+            <p className="text-sm text-gray-500 mb-2">
+              Upload photos to help recipients see what you're offering
+            </p>
+            <ActionButton variant="outline" size="sm">
+              Choose Photos
+            </ActionButton>
+          </div>
+        </div>
+
+        {/* Summary */}
+        <Card className="bg-green-50 border-green-200">
+          <div className="space-y-3">
+            <h3 className="font-semibold text-green-900">Donation Summary</h3>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-green-700">Food:</span>
+                <span className="text-green-900 font-medium">{formData.title}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-green-700">Quantity:</span>
+                <span className="text-green-900 font-medium">
+                  {formData.quantity} {formData.unit}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-green-700">Category:</span>
+                <span className="text-green-900 font-medium capitalize">{formData.category}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-green-700">Expires:</span>
+                <span className="text-green-900 font-medium">
+                  {formData.expiryDate && new Date(formData.expiryDate).toLocaleDateString()}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-green-700">Time Slots:</span>
+                <span className="text-green-900 font-medium">
+                  {formData.availableTimeSlots.filter(s => s.date).length} available
+                </span>
+              </div>
+              {formData.allergens.length > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-green-700">Allergens:</span>
+                  <span className="text-green-900 font-medium">
+                    {formData.allergens.join(', ')}
+                  </span>
                 </div>
               )}
-            </CardContent>
-          </Card>
-
-          {/* Pickup Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Pickup Information</CardTitle>
-              <CardDescription>Where and when can people pick up the food?</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <label htmlFor="pickupLocation" className="text-sm font-medium text-text-primary">
-                  Pickup Location *
-                </label>
-                <div className="relative">
-                  <MapPin className="absolute left-3 top-3 h-4 w-4 text-text-secondary" />
-                  <Input
-                    id="pickupLocation"
-                    name="pickupLocation"
-                    placeholder="Enter pickup address or location"
-                    value={formData.pickupLocation}
-                    onChange={handleInputChange}
-                    className="pl-10"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="pickupInstructions" className="text-sm font-medium text-text-primary">
-                  Pickup Instructions
-                </label>
-                <textarea
-                  id="pickupInstructions"
-                  name="pickupInstructions"
-                  placeholder="Any specific instructions for pickup (e.g., call when arriving, ring doorbell, etc.)"
-                  value={formData.pickupInstructions}
-                  onChange={handleInputChange}
-                  className="w-full h-20 rounded-md border border-border bg-input px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Additional Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Additional Information</CardTitle>
-              <CardDescription>Help recipients make informed decisions</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <label htmlFor="allergens" className="text-sm font-medium text-text-primary">
-                  Allergens
-                </label>
-                <Input
-                  id="allergens"
-                  name="allergens"
-                  placeholder="e.g., Contains nuts, dairy, gluten"
-                  value={formData.allergens}
-                  onChange={handleInputChange}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="storageInstructions" className="text-sm font-medium text-text-primary">
-                  Storage Instructions
-                </label>
-                <textarea
-                  id="storageInstructions"
-                  name="storageInstructions"
-                  placeholder="How should the food be stored? (e.g., refrigerate, keep in cool place)"
-                  value={formData.storageInstructions}
-                  onChange={handleInputChange}
-                  className="w-full h-20 rounded-md border border-border bg-input px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Contact Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Contact Information</CardTitle>
-              <CardDescription>How can people reach you about this donation?</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label htmlFor="contactPhone" className="text-sm font-medium text-text-primary">
-                    Phone Number
-                  </label>
-                  <Input
-                    id="contactPhone"
-                    name="contactPhone"
-                    type="tel"
-                    placeholder="Your phone number"
-                    value={formData.contactPhone}
-                    onChange={handleInputChange}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label htmlFor="contactEmail" className="text-sm font-medium text-text-primary">
-                    Email Address
-                  </label>
-                  <Input
-                    id="contactEmail"
-                    name="contactEmail"
-                    type="email"
-                    placeholder="Your email address"
-                    value={formData.contactEmail}
-                    onChange={handleInputChange}
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Submit */}
-          <div className="flex gap-4">
-            <Link href="/donations" className="flex-1">
-              <Button variant="outline" className="w-full">
-                Cancel
-              </Button>
-            </Link>
-            <Button type="submit" className="flex-1" disabled={isLoading}>
-              {isLoading ? "Creating..." : "Create Donation"}
-            </Button>
+            </div>
           </div>
-        </form>
-      </main>
+        </Card>
+      </div>
     </div>
-  )
-} 
+  );
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="container mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="flex items-center gap-4 mb-8">
+          <ActionButton
+            variant="outline"
+            size="icon"
+            onClick={() => router.back()}
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </ActionButton>
+          
+          <div>
+            <h1 className="text-3xl font-bold">Create Donation</h1>
+            <p className="text-muted-foreground">
+              Share food with your community
+            </p>
+          </div>
+        </div>
+
+        {/* Progress */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm text-muted-foreground">
+              Step {currentStep} of {totalSteps}
+            </span>
+            <span className="text-sm text-muted-foreground">
+              {Math.round((currentStep / totalSteps) * 100)}% Complete
+            </span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-2">
+            <motion.div
+              className="bg-green-600 h-2 rounded-full"
+              initial={{ width: 0 }}
+              animate={{ width: `${(currentStep / totalSteps) * 100}%` }}
+              transition={{ duration: 0.3 }}
+            />
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="max-w-2xl mx-auto">
+          <Card className="p-8">
+            <motion.div
+              key={currentStep}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.3 }}
+            >
+              {currentStep === 1 && renderStep1()}
+              {currentStep === 2 && renderStep2()}
+              {currentStep === 3 && renderStep3()}
+              {currentStep === 4 && renderStep4()}
+            </motion.div>
+          </Card>
+
+          {/* Navigation */}
+          <div className="flex justify-between mt-6">
+            <ActionButton
+              variant="outline"
+              onClick={() => setCurrentStep(Math.max(1, currentStep - 1))}
+              disabled={currentStep === 1}
+            >
+              Previous
+            </ActionButton>
+
+            {currentStep < totalSteps ? (
+              <ActionButton
+                onClick={() => setCurrentStep(currentStep + 1)}
+                disabled={!canProceedToNext()}
+              >
+                Next Step
+              </ActionButton>
+            ) : (
+              <ActionButton
+                onClick={handleSubmit}
+                disabled={!canProceedToNext() || isSubmitting}
+                loading={isSubmitting}
+              >
+                Create Donation
+              </ActionButton>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
