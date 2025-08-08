@@ -358,6 +358,82 @@ class SocialService {
       return false;
     }
   }
+
+  // Get user posts
+  async getUserPosts(userId: string): Promise<{ posts: any[]; pagination: any }> {
+    try {
+      const response = await axiosInstance.get(`/users/${userId}/posts`);
+      return response.data;
+    } catch (error) {
+      console.error('Error getting user posts:', error);
+      throw error;
+    }
+  }
+
+  // Create post
+  async createPost(postData: any): Promise<any> {
+    try {
+      const response = await axiosInstance.post('/posts', postData);
+      return response.data;
+    } catch (error) {
+      console.error('Error creating post:', error);
+      throw error;
+    }
+  }
+
+  // Update post
+  async updatePost(id: string, updateData: any): Promise<any> {
+    try {
+      const response = await axiosInstance.put(`/posts/${id}`, updateData);
+      return response.data;
+    } catch (error) {
+      console.error('Error updating post:', error);
+      throw error;
+    }
+  }
+
+  // Delete post
+  async deletePost(id: string): Promise<void> {
+    try {
+      await axiosInstance.delete(`/posts/${id}`);
+    } catch (error) {
+      console.error('Error deleting post:', error);
+      throw error;
+    }
+  }
+
+  // Like post
+  async likePost(postId: string): Promise<{ postId: string; message: string }> {
+    try {
+      const response = await axiosInstance.post(`/posts/${postId}/like`);
+      return { postId, ...response.data };
+    } catch (error) {
+      console.error('Error liking post:', error);
+      throw error;
+    }
+  }
+
+  // Unlike post
+  async unlikePost(postId: string): Promise<{ postId: string; message: string }> {
+    try {
+      const response = await axiosInstance.delete(`/posts/${postId}/like`);
+      return { postId, ...response.data };
+    } catch (error) {
+      console.error('Error unliking post:', error);
+      throw error;
+    }
+  }
+
+  // Comment on post
+  async commentOnPost(postId: string, comment: string): Promise<any> {
+    try {
+      const response = await axiosInstance.post(`/posts/${postId}/comments`, { content: comment });
+      return response.data;
+    } catch (error) {
+      console.error('Error commenting on post:', error);
+      throw error;
+    }
+  }
 }
 
 export const socialService = new SocialService();

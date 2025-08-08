@@ -185,8 +185,14 @@ class CacheService {
    * Check if network is available
    */
   async isNetworkAvailable(): Promise<boolean> {
-    const state = await NetInfo.fetch();
-    return state.isConnected && state.isInternetReachable;
+    try {
+      const state = await NetInfo.fetch();
+      return !!(state.isConnected && state.isInternetReachable);
+    } catch (error) {
+      console.warn('Error checking network status:', error);
+      // Default to offline if we can't check network status
+      return false;
+    }
   }
 
   /**
@@ -222,9 +228,14 @@ class CacheService {
     }
 
     // If online but no cache, try fetch again
-    const freshData = await fetchFunction();
-    await this.set(key, freshData, ttl);
-    return freshData;
+    try {
+      const freshData = await fetchFunction();
+      await this.set(key, freshData, ttl);
+      return freshData;
+    } catch (error) {
+      console.error('Failed to fetch data when no cache available:', error);
+      throw new Error('Unable to fetch data and no cached version available');
+    }
   }
 }
 
