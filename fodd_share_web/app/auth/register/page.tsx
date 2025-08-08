@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { AlertError } from "@/components/ui/alert"
 import { cn } from "@/lib/utils"
+import { AUTH_ERROR_MESSAGES, validateEmail, validatePassword, validateRequired, validatePasswordMatch } from "@/lib/validation-messages"
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -45,41 +46,42 @@ export default function RegisterPage() {
     // Clear previous errors
     setFormErrors({})
     
-    // Validate form
+    // Validate form using custom validation
     const errors: { [key: string]: string } = {}
     
-    if (!formData.firstName.trim()) {
-      errors.firstName = "First name is required"
+    const firstNameError = validateRequired(formData.firstName, "First name")
+    if (firstNameError) {
+      errors.firstName = firstNameError
     }
     
-    if (!formData.lastName.trim()) {
-      errors.lastName = "Last name is required"
+    const lastNameError = validateRequired(formData.lastName, "Last name")
+    if (lastNameError) {
+      errors.lastName = lastNameError
     }
     
-    if (!formData.email) {
-      errors.email = "Email is required"
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      errors.email = "Please enter a valid email address"
+    const emailError = validateEmail(formData.email)
+    if (emailError) {
+      errors.email = emailError
     }
     
-    if (!formData.phone.trim()) {
-      errors.phone = "Phone number is required"
+    const phoneError = validateRequired(formData.phone, "Phone number")
+    if (phoneError) {
+      errors.phone = phoneError
     }
     
-    if (!formData.address.trim()) {
-      errors.address = "Address is required"
+    const addressError = validateRequired(formData.address, "Address")
+    if (addressError) {
+      errors.address = addressError
     }
     
-    if (!formData.password) {
-      errors.password = "Password is required"
-    } else if (formData.password.length < 6) {
-      errors.password = "Password must be at least 6 characters"
+    const passwordError = validatePassword(formData.password)
+    if (passwordError) {
+      errors.password = passwordError
     }
     
-    if (!formData.confirmPassword) {
-      errors.confirmPassword = "Please confirm your password"
-    } else if (formData.password !== formData.confirmPassword) {
-      errors.confirmPassword = "Passwords don't match"
+    const confirmPasswordError = validatePasswordMatch(formData.password, formData.confirmPassword)
+    if (confirmPasswordError) {
+      errors.confirmPassword = confirmPasswordError
     }
     
     if (Object.keys(errors).length > 0) {
@@ -124,7 +126,7 @@ export default function RegisterPage() {
                 Please fix the errors below to continue.
               </AlertError>
             )}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label htmlFor="firstName" className="text-sm font-medium text-text-primary">
@@ -132,18 +134,17 @@ export default function RegisterPage() {
                   </label>
                   <div className="relative">
                     <User className="absolute left-3 top-3 h-4 w-4 text-text-secondary" />
-                    <Input
+                                        <Input
                       id="firstName"
                       name="firstName"
                       type="text"
                       placeholder="First name"
                       value={formData.firstName}
                       onChange={handleInputChange}
-                                          className={cn(
-                      "pl-10 transition-all duration-200",
-                      formErrors.firstName && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
-                    )}
-                      required
+                      className={cn(
+                        "pl-10 transition-all duration-200",
+                        formErrors.firstName && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
+                      )}
                     />
                   </div>
                   {formErrors.firstName && (
@@ -169,7 +170,6 @@ export default function RegisterPage() {
                       "transition-all duration-200",
                       formErrors.lastName && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
                     )}
-                    required
                   />
                   {formErrors.lastName && (
                     <p className="text-sm text-red-500 mt-1 flex items-center">
@@ -197,7 +197,6 @@ export default function RegisterPage() {
                       "pl-10 transition-all duration-200",
                       formErrors.email && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
                     )}
-                    required
                   />
                 </div>
                 {formErrors.email && (
@@ -225,7 +224,6 @@ export default function RegisterPage() {
                       "pl-10 transition-all duration-200",
                       formErrors.phone && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
                     )}
-                    required
                   />
                 </div>
                 {formErrors.phone && (
@@ -253,7 +251,6 @@ export default function RegisterPage() {
                       "pl-10 transition-all duration-200",
                       formErrors.address && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
                     )}
-                    required
                   />
                 </div>
                 {formErrors.address && (
@@ -268,14 +265,13 @@ export default function RegisterPage() {
                 <label htmlFor="role" className="text-sm font-medium text-text-primary">
                   I want to
                 </label>
-                <select
-                  id="role"
-                  name="role"
-                  value={formData.role}
-                  onChange={handleInputChange}
-                  className="w-full h-10 rounded-md border border-border bg-input px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-                  required
-                >
+                                  <select
+                    id="role"
+                    name="role"
+                    value={formData.role}
+                    onChange={handleInputChange}
+                    className="w-full h-10 rounded-md border border-border bg-input px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                  >
                   <option value="donor">Donate food</option>
                   <option value="recipient">Receive food</option>
                   <option value="both">Both donate and receive</option>
@@ -299,7 +295,6 @@ export default function RegisterPage() {
                       "pl-10 pr-10 transition-all duration-200",
                       formErrors.password && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
                     )}
-                    required
                   />
                   <button
                     type="button"
@@ -334,7 +329,6 @@ export default function RegisterPage() {
                       "pl-10 pr-10 transition-all duration-200",
                       formErrors.confirmPassword && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
                     )}
-                    required
                   />
                   <button
                     type="button"

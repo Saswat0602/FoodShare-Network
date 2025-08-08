@@ -7,15 +7,26 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertError, AlertSuccess } from '@/components/ui/alert';
 import { useAuthWeb } from '@/hooks/useAuthWeb';
+import { AUTH_ERROR_MESSAGES, validateEmail } from '@/lib/validation-messages';
+import { cn } from '@/lib/utils';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [formErrors, setFormErrors] = useState<{ email?: string }>({});
   const { forgotPassword, loading, error, clearError } = useAuthWeb();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     clearError();
+    setFormErrors({});
+    
+    // Validate email
+    const emailError = validateEmail(email);
+    if (emailError) {
+      setFormErrors({ email: emailError });
+      return;
+    }
     
     const success = await forgotPassword(email);
     if (success) {
@@ -67,15 +78,28 @@ export default function ForgotPasswordPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div className="space-y-2">
               <Input
                 type="email"
                 placeholder="Enter your email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (formErrors.email) {
+                    setFormErrors({});
+                  }
+                }}
+                className={cn(
+                  formErrors.email && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
+                )}
               />
+              {formErrors.email && (
+                <p className="text-sm text-red-500 mt-1 flex items-center">
+                  <span className="w-1 h-1 bg-red-500 rounded-full mr-2"></span>
+                  {formErrors.email}
+                </p>
+              )}
             </div>
             
             {error && (

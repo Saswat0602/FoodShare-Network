@@ -12,6 +12,7 @@ import { useAuthWeb } from "@/hooks/useAuthWeb"
 import { useSelector } from "react-redux"
 import { RootState } from "@/redux/store"
 import { cn } from "@/lib/utils"
+import { AUTH_ERROR_MESSAGES, validateEmail, validatePassword } from "@/lib/validation-messages"
 
 export default function LoginPage() {
   const router = useRouter()
@@ -49,17 +50,17 @@ export default function LoginPage() {
     // Clear previous errors
     setFormErrors({})
     
-    // Validate form
+    // Validate form using custom validation
     const errors: { email?: string; password?: string } = {}
     
-    if (!formData.email) {
-      errors.email = "Please enter your email address"
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      errors.email = "Please enter a valid email address"
+    const emailError = validateEmail(formData.email)
+    if (emailError) {
+      errors.email = emailError
     }
     
-    if (!formData.password) {
-      errors.password = "Please enter your password"
+    const passwordError = validatePassword(formData.password)
+    if (passwordError) {
+      errors.password = passwordError
     }
     
     if (Object.keys(errors).length > 0) {
@@ -106,7 +107,7 @@ export default function LoginPage() {
               </AlertError>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <div className="space-y-2">
                 <label htmlFor="email" className="text-sm font-medium text-text-primary">
                   Email
@@ -124,7 +125,6 @@ export default function LoginPage() {
                       "pl-10 transition-all duration-200",
                       formErrors.email && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
                     )}
-                    required
                     disabled={loading}
                   />
                 </div>
@@ -153,7 +153,6 @@ export default function LoginPage() {
                       "pl-10 pr-10 transition-all duration-200",
                       formErrors.password && "border-red-500 focus:border-red-500 focus:ring-red-500/20 focus:ring-2"
                     )}
-                    required
                     disabled={loading}
                   />
                   <button
