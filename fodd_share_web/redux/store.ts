@@ -7,6 +7,11 @@ import donationsSlice from './slices/donationsSlice';
 import scheduleSlice from './slices/scheduleSlice';
 import profileSlice from './slices/profileSlice';
 import uiSlice from './slices/uiSlice';
+import analyticsSlice from './slices/analyticsSlice';
+import notificationsSlice from './slices/notificationsSlice';
+import socialSlice from './slices/socialSlice';
+import ratingsSlice from './slices/ratingsSlice';
+import claimsSlice from './slices/claimsSlice';
 
 // Root reducer
 const rootReducer = combineReducers({
@@ -15,6 +20,11 @@ const rootReducer = combineReducers({
   schedule: scheduleSlice,
   profile: profileSlice,
   ui: uiSlice,
+  analytics: analyticsSlice,
+  notifications: notificationsSlice,
+  social: socialSlice,
+  ratings: ratingsSlice,
+  claims: claimsSlice,
 });
 
 // Store configuration
