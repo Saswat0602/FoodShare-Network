@@ -50,6 +50,7 @@ export interface DeletedUser {
   daysSinceDeletion?: number;
   deletionReason?: string;
   phone?: string;
+  canRecover?: boolean;
 }
 
 export interface DeletedUserResponse {

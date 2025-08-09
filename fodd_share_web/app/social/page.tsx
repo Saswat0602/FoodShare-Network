@@ -22,6 +22,7 @@ import { AppDispatch } from "@/redux/store"
 import { fetchSocialPosts, createPost, likePost, commentOnPost } from "@/redux/slices/socialSlice"
 import { useToast } from "@/hooks/useToast"
 import { SocialPageSkeleton } from "@/components/loader"
+import { SocialPost } from "@/types/social"
 
 export default function SocialPage() {
   const dispatch = useDispatch<AppDispatch>();
@@ -56,9 +57,9 @@ export default function SocialPage() {
     setIsCreatingPost(false);
   };
 
-  const handleLikePost = async (post: { id: string; isLiked: boolean; likesCount?: number; engagement?: { likes?: number } }) => {
+  const handleLikePost = async (post: SocialPost) => {
     try {
-      const currentLikes = typeof post.likesCount === 'number' ? post.likesCount : (post.engagement?.likes || 0);
+      const currentLikes = post.likesCount || 0;
       dispatch(
         likePost({
           postId: post.id,
@@ -114,7 +115,7 @@ export default function SocialPage() {
     }
   };
 
-  const PostCard = ({ post }: { post: { id: string; author: { name: string; avatar?: string; isVerified?: boolean }; content: string; images?: string[]; likes: number; isLiked: boolean; comments?: Array<{ id: string; author: { name: string }; content: string; createdAt: string }>; createdAt: string; type?: string; engagement?: { likes?: number; comments?: number; shares?: number }; likesCount?: number } }) => {
+  const PostCard = ({ post }: { post: SocialPost }) => {
     const [showComments, setShowComments] = useState(false);
     const [newComment, setNewComment] = useState('');
 
@@ -130,9 +131,9 @@ export default function SocialPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-gray-900">
-                    {post.author?.name || 'Anonymous'}
+                    {post.user?.name || 'Anonymous'}
                   </span>
-                  {post.author?.isVerified && (
+                  {post.user?.isVerified && (
                     <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
                       Verified
                     </span>
@@ -159,9 +160,9 @@ export default function SocialPage() {
           {/* Engagement Stats */}
           <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
             <div className="flex items-center gap-4">
-              <span>{post.engagement?.likes || 0} likes</span>
-              <span>{post.engagement?.comments || 0} comments</span>
-              <span>{post.engagement?.shares || 0} shares</span>
+              <span>{post.likesCount || 0} likes</span>
+              <span>{post.commentsCount || 0} comments</span>
+              <span>0 shares</span>
             </div>
           </div>
 
@@ -227,7 +228,7 @@ export default function SocialPage() {
 
               {/* Comments List */}
               <div className="space-y-3">
-                {post.comments?.map((comment: { id: string; author: { name: string }; content: string; createdAt: string }) => (
+                {post.comments?.map((comment) => (
                   <div key={comment.id} className="flex gap-3">
                     <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center flex-shrink-0">
                       <User className="w-4 h-4 text-gray-400" />
@@ -236,7 +237,7 @@ export default function SocialPage() {
                       <div className="bg-gray-50 rounded-lg p-3">
                         <div className="flex items-center gap-2 mb-1">
                           <span className="font-medium text-sm text-gray-900">
-                            {comment.author?.name || 'Anonymous'}
+                            {comment.user?.name || 'Anonymous'}
                           </span>
                           <span className="text-xs text-gray-500">
                             {formatTime(comment.createdAt)}
