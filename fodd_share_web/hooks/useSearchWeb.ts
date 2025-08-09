@@ -13,8 +13,8 @@ export const useSearchWeb = () => {
     try {
       const response = await searchService.searchDonations(searchParams);
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to search donations.';
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to search donations.';
       setError(errorMessage);
       return [];
     } finally {
@@ -29,8 +29,8 @@ export const useSearchWeb = () => {
     try {
       const response = await searchService.searchUsers(searchParams);
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to search users.';
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to search users.';
       setError(errorMessage);
       return [];
     } finally {
@@ -45,8 +45,8 @@ export const useSearchWeb = () => {
     try {
       const response = await searchService.searchClaims(searchParams);
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to search claims.';
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to search claims.';
       setError(errorMessage);
       return [];
     } finally {
@@ -61,8 +61,8 @@ export const useSearchWeb = () => {
     try {
       const response = await searchService.getSearchSuggestions(query, type);
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get suggestions.';
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to get suggestions.';
       setError(errorMessage);
       return [];
     } finally {
@@ -77,8 +77,8 @@ export const useSearchWeb = () => {
     try {
       const response = await searchService.getPopularSearches();
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get popular searches.';
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to get popular searches.';
       setError(errorMessage);
       return [];
     } finally {
@@ -87,14 +87,14 @@ export const useSearchWeb = () => {
   }, []);
 
   // Save search query
-  const saveSearch = useCallback(async (searchQuery: any) => {
+  const saveSearch = useCallback(async (searchQuery: Record<string, unknown>) => {
     setLoading(true);
     setError(null);
     try {
       const response = await searchService.saveSearch(searchQuery);
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to save search.';
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to save search.';
       setError(errorMessage);
       throw err;
     } finally {
@@ -109,8 +109,8 @@ export const useSearchWeb = () => {
     try {
       const response = await searchService.getSavedSearches();
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get saved searches.';
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to get saved searches.';
       setError(errorMessage);
       return [];
     } finally {

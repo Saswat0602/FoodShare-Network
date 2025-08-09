@@ -4,6 +4,7 @@ import { RootState } from '../redux/store';
 import { AppDispatch } from '../redux/store';
 import donationsService from '../services/donationsService';
 import { addDonation, updateDonationInState, removeDonation } from '../redux/slices/donationsSlice';
+import { getErrorMessage } from '../utils/errorUtils';
 
 export const useDonationsWeb = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -12,16 +13,15 @@ export const useDonationsWeb = () => {
   const [error, setError] = useState<string | null>(null);
 
   // Fetch all donations
-  const fetchDonations = useCallback(async (filters?: any) => {
+  const fetchDonations = useCallback(async (filters?: Record<string, unknown>) => {
     setLoading(true);
     setError(null);
     try {
       const response = await donationsService.getDonations(filters);
       // Redux store will be updated by the async thunk
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to fetch donations.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to fetch donations.'));
       return [];
     } finally {
       setLoading(false);
@@ -29,16 +29,15 @@ export const useDonationsWeb = () => {
   }, [dispatch]);
 
   // Create donation
-  const createDonation = useCallback(async (donationData: any) => {
+  const createDonation = useCallback(async (donationData: Record<string, unknown>) => {
     setLoading(true);
     setError(null);
     try {
       const response = await donationsService.createDonation(donationData);
       dispatch(addDonation(response.donation));
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to create donation.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to create donation.'));
       throw err;
     } finally {
       setLoading(false);
@@ -52,9 +51,8 @@ export const useDonationsWeb = () => {
     try {
       const response = await donationsService.getDonationById(id);
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to fetch donation.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to fetch donation.'));
       throw err;
     } finally {
       setLoading(false);
@@ -62,16 +60,15 @@ export const useDonationsWeb = () => {
   }, []);
 
   // Update donation
-  const updateDonationById = useCallback(async (id: string, updateData: any) => {
+  const updateDonationById = useCallback(async (id: string, updateData: Record<string, unknown>) => {
     setLoading(true);
     setError(null);
     try {
       const response = await donationsService.updateDonation(id, updateData);
       dispatch(updateDonationInState({ ...response.donation, id }));
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to update donation.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to update donation.'));
       throw err;
     } finally {
       setLoading(false);
@@ -86,9 +83,8 @@ export const useDonationsWeb = () => {
       await donationsService.deleteDonation(id);
       dispatch(removeDonation(id));
       return true;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to delete donation.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to delete donation.'));
       throw err;
     } finally {
       setLoading(false);
@@ -96,15 +92,14 @@ export const useDonationsWeb = () => {
   }, [dispatch]);
 
   // Search donations
-  const searchDonations = useCallback(async (searchParams: any) => {
+  const searchDonations = useCallback(async (searchParams: Record<string, unknown>) => {
     setLoading(true);
     setError(null);
     try {
       const response = await donationsService.searchDonations(searchParams);
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to search donations.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to search donations.'));
       return [];
     } finally {
       setLoading(false);
@@ -122,9 +117,8 @@ export const useDonationsWeb = () => {
     try {
       const response = await donationsService.getMyDonations(filters);
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to fetch user donations.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to fetch user donations.'));
       return [];
     } finally {
       setLoading(false);
@@ -138,9 +132,8 @@ export const useDonationsWeb = () => {
     try {
       const response = await donationsService.uploadDonationImages(donationId, images);
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to upload images.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to upload images.'));
       throw err;
     } finally {
       setLoading(false);

@@ -2,12 +2,12 @@ import { useState, useCallback, useEffect } from 'react';
 import { socialService } from '../services/socialService';
 
 export const useSocialWeb = () => {
-  const [feed, setFeed] = useState<any[]>([]);
-  const [posts, setPosts] = useState<any[]>([]);
-  const [connections, setConnections] = useState<any[]>([]);
-  const [followers, setFollowers] = useState<any[]>([]);
-  const [following, setFollowing] = useState<any[]>([]);
-  const [stats, setStats] = useState<any>(null);
+  const [feed, setFeed] = useState<Record<string, unknown>[]>([]);
+  const [posts, setPosts] = useState<Record<string, unknown>[]>([]);
+  const [connections, setConnections] = useState<Record<string, unknown>[]>([]);
+  const [followers, setFollowers] = useState<Record<string, unknown>[]>([]);
+  const [following, setFollowing] = useState<Record<string, unknown>[]>([]);
+  const [stats, setStats] = useState<Record<string, unknown> | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pagination, setPagination] = useState({
@@ -18,7 +18,7 @@ export const useSocialWeb = () => {
   });
 
   // Fetch social feed
-  const getSocialFeed = useCallback(async (filters?: any) => {
+  const getSocialFeed = useCallback(async (filters?: Record<string, unknown>) => {
     try {
       setIsLoading(true);
       setError(null);
@@ -99,7 +99,7 @@ export const useSocialWeb = () => {
   }, []);
 
   // Update social settings
-  const updateSocialSettings = useCallback(async (settings: any) => {
+  const updateSocialSettings = useCallback(async (settings: Record<string, unknown>) => {
     try {
       setIsLoading(true);
       setError(null);
@@ -200,7 +200,7 @@ export const useSocialWeb = () => {
   }, []);
 
   // Share activity
-  const shareUserActivity = useCallback(async (activityData: any) => {
+  const shareUserActivity = useCallback(async (activityData: Record<string, unknown>) => {
     try {
       setError(null);
       const response = await socialService.shareActivity(activityData);

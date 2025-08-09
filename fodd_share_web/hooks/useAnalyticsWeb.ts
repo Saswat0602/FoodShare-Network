@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { analyticsService } from '../services/analyticsService';
 import {
   AnalyticsOverview,
@@ -11,7 +11,7 @@ import {
   PersonalAnalytics,
   CommunityAnalytics,
   AnalyticsFilters,
-  AnalyticsReport
+  
 } from '../types';
 
 export const useAnalyticsWeb = () => {
@@ -417,7 +417,7 @@ export const useAnalyticsWeb = () => {
     }
   }, []);
 
-  const updateAnalyticsSettings = useCallback(async (settings: any) => {
+  const updateAnalyticsSettings = useCallback(async (settings: Record<string, unknown>) => {
     try {
       setLoading(true);
       setError(null);

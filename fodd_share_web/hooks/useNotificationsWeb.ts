@@ -7,7 +7,7 @@ export const useNotificationsWeb = () => {
   const [filteredNotifications, setFilteredNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [filters, setFilters] = useState<NotificationFilters>({});
-  const [stats, setStats] = useState<any>(null);
+  const [stats, setStats] = useState<Record<string, unknown> | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pagination, setPagination] = useState({
@@ -125,7 +125,7 @@ export const useNotificationsWeb = () => {
   }, []);
 
   // Update notification preferences
-  const updatePreferences = useCallback(async (preferences: any) => {
+  const updatePreferences = useCallback(async (preferences: Record<string, unknown>) => {
     try {
       setError(null);
       const response = await notificationsService.updateNotificationPreferences(preferences);

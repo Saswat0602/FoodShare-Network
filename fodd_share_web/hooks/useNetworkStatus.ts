@@ -18,9 +18,9 @@ export const useNetworkStatus = () => {
   });
 
   const updateNetworkStatus = useCallback(() => {
-    const connection = (navigator as any).connection || 
-                      (navigator as any).mozConnection || 
-                      (navigator as any).webkitConnection;
+    const connection = (navigator as Record<string, unknown>).connection || 
+                      (navigator as Record<string, unknown>).mozConnection || 
+                      (navigator as Record<string, unknown>).webkitConnection;
 
     setNetworkStatus({
       isOnline: navigator.onLine,
@@ -45,9 +45,9 @@ export const useNetworkStatus = () => {
     window.addEventListener('offline', handleOffline);
 
     // Listen for connection changes
-    const connection = (navigator as any).connection || 
-                      (navigator as any).mozConnection || 
-                      (navigator as any).webkitConnection;
+    const connection = (navigator as Record<string, unknown>).connection || 
+                      (navigator as Record<string, unknown>).mozConnection || 
+                      (navigator as Record<string, unknown>).webkitConnection;
 
     if (connection) {
       connection.addEventListener('change', handleConnectionChange);

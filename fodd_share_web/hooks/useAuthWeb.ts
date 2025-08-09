@@ -3,11 +3,12 @@ import { useDispatch } from 'react-redux';
 import authService, {
   LoginCredentials,
   RegisterData,
-  ForgotPasswordData,
-  ResetPasswordData,
-  VerifyOTPData,
+  // ForgotPasswordData,
+  // ResetPasswordData,
+  // VerifyOTPData,
   GoogleLoginData,
 } from '../services/authService';
+import { getErrorMessage } from '../utils/errorUtils';
 import { setUser, resetAuth, fetchUserWithToken } from '../redux/slices/authSlice';
 import { AppDispatch } from '../redux/store';
 
@@ -28,9 +29,8 @@ export const useAuthWeb = () => {
       
       dispatch(setUser(user));
       return true;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Login failed. Please try again.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Login failed. Please try again.'));
       return false;
     } finally {
       setLoading(false);
@@ -49,9 +49,8 @@ export const useAuthWeb = () => {
       
       dispatch(setUser(user));
       return true;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Registration failed. Please try again.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Registration failed. Please try again.'));
       return false;
     } finally {
       setLoading(false);
@@ -80,9 +79,8 @@ export const useAuthWeb = () => {
     try {
       await authService.forgotPassword({ email });
       return true;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to send reset email.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to send reset email.'));
       return false;
     } finally {
       setLoading(false);
@@ -96,9 +94,8 @@ export const useAuthWeb = () => {
     try {
       await authService.resetPassword({ token, newPassword });
       return true;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to reset password.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to reset password.'));
       return false;
     } finally {
       setLoading(false);
@@ -117,9 +114,8 @@ export const useAuthWeb = () => {
       
       dispatch(setUser(user));
       return true;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Invalid OTP. Please try again.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Invalid OTP. Please try again.'));
       return false;
     } finally {
       setLoading(false);
@@ -144,10 +140,9 @@ export const useAuthWeb = () => {
       });
 
       return true;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('❌ Google login error:', err);
-      const errorMessage = err.response?.data?.message || err.message || 'Google login failed.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Google login failed.'));
       return false;
     } finally {
       setLoading(false);

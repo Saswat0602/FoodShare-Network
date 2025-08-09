@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import matchingService from '../services/matchingService';
 import { MatchingPreferences, MatchingFilters } from '../types';
+import { getErrorMessage } from '@/utils/errorUtils';
 
 export const useMatchingWeb = () => {
   const [loading, setLoading] = useState(false);
@@ -13,9 +14,8 @@ export const useMatchingWeb = () => {
     try {
       const response = await matchingService.getSmartMatches(preferences);
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to fetch smart matches.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to fetch smart matches.'));
       return [];
     } finally {
       setLoading(false);
@@ -29,9 +29,8 @@ export const useMatchingWeb = () => {
     try {
       const response = await matchingService.searchMatches(filters);
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to search matches.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to search matches.'));
       return [];
     } finally {
       setLoading(false);
@@ -45,9 +44,8 @@ export const useMatchingWeb = () => {
     try {
       const response = await matchingService.getPersonalizedRecommendations();
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to fetch personalized recommendations.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to fetch personalized recommendations.'));
       return [];
     } finally {
       setLoading(false);
@@ -61,9 +59,8 @@ export const useMatchingWeb = () => {
     try {
       const response = await matchingService.getLiveMatches();
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to fetch live matches.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to fetch live matches.'));
       return [];
     } finally {
       setLoading(false);
@@ -77,9 +74,8 @@ export const useMatchingWeb = () => {
     try {
       const response = await matchingService.getSavedMatches();
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to fetch saved matches.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to fetch saved matches.'));
       return [];
     } finally {
       setLoading(false);
@@ -93,9 +89,8 @@ export const useMatchingWeb = () => {
     try {
       const response = await matchingService.getMatchingSuggestions();
       return response;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to fetch matching suggestions.';
-      setError(errorMessage);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to fetch matching suggestions.'));
       return [];
     } finally {
       setLoading(false);
