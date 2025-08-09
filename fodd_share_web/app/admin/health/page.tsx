@@ -218,7 +218,7 @@ const AdminHealthPage: React.FC = () => {
               )}
               
               <div className="text-xs text-gray-500 mt-2">
-                Last checked: {new Date(metric.lastChecked).toLocaleTimeString()}
+                Last checked: {metric.lastChecked ? new Date(metric.lastChecked).toLocaleTimeString() : 'Unknown'}
               </div>
             </motion.div>
           ))}
@@ -260,7 +260,7 @@ const AdminHealthPage: React.FC = () => {
                       {service.responseTime}ms
                     </div>
                     <div className="text-xs text-gray-600">
-                      {new Date(service.lastHeartbeat).toLocaleTimeString()}
+                      {service.lastHeartbeat ? new Date(service.lastHeartbeat).toLocaleTimeString() : 'Unknown'}
                     </div>
                   </div>
                 </div>

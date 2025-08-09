@@ -88,7 +88,7 @@ export default function ClaimsPage() {
       case 'status':
         return a.status.localeCompare(b.status);
       case 'donation':
-        return a.donationTitle.localeCompare(b.donationTitle);
+        return (a.donationTitle || '').localeCompare(b.donationTitle || '');
       default:
         return 0;
     }
@@ -237,7 +237,7 @@ export default function ClaimsPage() {
                     {claim.donation?.image ? (
                       <DonationImage 
                         src={claim.donation.image} 
-                        alt={claim.donationTitle}
+                        alt={claim.donationTitle || 'Donation'}
                         className="w-full h-full"
                       />
                     ) : (

@@ -1,14 +1,16 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { socialService } from '../../services/socialService';
 
+import { SocialActivity, SocialPost, UserFollow, SocialStats } from '../../types/social';
+
 // State interface
 interface SocialState {
-  feed: any[];
-  posts: any[];
-  connections: any[];
-  followers: any[];
-  following: any[];
-  stats: any | null;
+  feed: SocialActivity[];
+  posts: SocialPost[];
+  connections: UserFollow[];
+  followers: UserFollow[];
+  following: UserFollow[];
+  stats: SocialStats | null;
   isLoading: boolean;
   error: string | null;
   pagination: {
@@ -40,11 +42,11 @@ const initialState: SocialState = {
 // Async thunks
 export const fetchSocialFeed = createAsyncThunk(
   'social/fetchFeed',
-  async (filters: any = {}, { rejectWithValue }) => {
+  async (filters: Record<string, unknown> = {}, { rejectWithValue }) => {
     try {
       const response = await socialService.getSocialFeed(filters);
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch social feed');
     }
   }
@@ -56,7 +58,7 @@ export const fetchSocialRecommendations = createAsyncThunk(
     try {
       const response = await socialService.getSocialRecommendations(limit);
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch social recommendations');
     }
   }
@@ -68,7 +70,7 @@ export const fetchSocialNotifications = createAsyncThunk(
     try {
       const response = await socialService.getSocialNotifications(page, limit);
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch social notifications');
     }
   }
@@ -80,7 +82,7 @@ export const markNotificationAsRead = createAsyncThunk(
     try {
       const response = await socialService.markNotificationAsRead(notificationId);
       return { notificationId, ...response };
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to mark notification as read');
     }
   }
@@ -92,7 +94,7 @@ export const fetchSocialSettings = createAsyncThunk(
     try {
       const response = await socialService.getSocialSettings();
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch social settings');
     }
   }
@@ -100,11 +102,11 @@ export const fetchSocialSettings = createAsyncThunk(
 
 export const updateSocialSettings = createAsyncThunk(
   'social/updateSettings',
-  async (settings: any, { rejectWithValue }) => {
+  async (settings: Record<string, unknown>, { rejectWithValue }) => {
     try {
       const response = await socialService.updateSocialSettings(settings);
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to update social settings');
     }
   }
@@ -116,7 +118,7 @@ export const followUser = createAsyncThunk(
     try {
       const response = await socialService.followUser(userId);
       return { userId, ...response };
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to follow user');
     }
   }
@@ -128,7 +130,7 @@ export const unfollowUser = createAsyncThunk(
     try {
       const response = await socialService.unfollowUser(userId);
       return { userId, ...response };
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to unfollow user');
     }
   }
@@ -140,7 +142,7 @@ export const fetchFollowers = createAsyncThunk(
     try {
       const response = await socialService.getFollowers(userId);
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch followers');
     }
   }
@@ -152,7 +154,7 @@ export const fetchFollowing = createAsyncThunk(
     try {
       const response = await socialService.getFollowing(userId);
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch following');
     }
   }
@@ -164,7 +166,7 @@ export const fetchSocialStats = createAsyncThunk(
     try {
       const response = await socialService.getSocialStats();
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch social stats');
     }
   }
@@ -172,11 +174,11 @@ export const fetchSocialStats = createAsyncThunk(
 
 export const shareActivity = createAsyncThunk(
   'social/shareActivity',
-  async (activityData: any, { rejectWithValue }) => {
+  async (activityData: Record<string, unknown>, { rejectWithValue }) => {
     try {
       const response = await socialService.shareActivity(activityData);
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to share activity');
     }
   }
@@ -187,14 +189,14 @@ const socialSlice = createSlice({
   name: 'social',
   initialState,
   reducers: {
-    addPostToFeed: (state, action: PayloadAction<any>) => {
+    addPostToFeed: (state, action: PayloadAction<SocialPost>) => {
       state.feed.unshift(action.payload);
     },
     removePostFromFeed: (state, action: PayloadAction<string>) => {
       state.feed = state.feed.filter(post => post.id !== action.payload);
       state.posts = state.posts.filter(post => post.id !== action.payload);
     },
-    updatePostInFeed: (state, action: PayloadAction<{ id: string; updates: any }>) => {
+    updatePostInFeed: (state, action: PayloadAction<{ id: string; updates: Partial<SocialPost> }>) => {
       const { id, updates } = action.payload;
       const feedPostIndex = state.feed.findIndex(post => post.id === id);
       if (feedPostIndex !== -1) {
@@ -207,7 +209,7 @@ const socialSlice = createSlice({
     },
     togglePostLike: (state, action: PayloadAction<{ postId: string; isLiked: boolean; likesCount: number }>) => {
       const { postId, isLiked, likesCount } = action.payload;
-      const updatePost = (post: any) => {
+      const updatePost = (post: SocialPost) => {
         if (post.id === postId) {
           post.isLiked = isLiked;
           post.likesCount = likesCount;
@@ -216,9 +218,9 @@ const socialSlice = createSlice({
       state.feed.forEach(updatePost);
       state.posts.forEach(updatePost);
     },
-    addComment: (state, action: PayloadAction<{ postId: string; comment: any }>) => {
+    addComment: (state, action: PayloadAction<{ postId: string; comment: Record<string, unknown> }>) => {
       const { postId, comment } = action.payload;
-      const updatePost = (post: any) => {
+      const updatePost = (post: SocialPost) => {
         if (post.id === postId) {
           post.commentsCount = (post.commentsCount || 0) + 1;
           if (post.comments) {

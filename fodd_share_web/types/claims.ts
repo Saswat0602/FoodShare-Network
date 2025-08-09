@@ -20,14 +20,23 @@ export interface Claim {
   id: string;
   donationId: string;
   donation: Donation;
+  donationTitle?: string;
   claimantId: string;
   claimant: User;
+  donor?: User;
   status: ClaimStatus;
   requestedQuantity?: number;
   confirmedQuantity?: number;
   preferredPickupTime?: string;
   scheduledPickupTime?: string;
   actualPickupTime?: string;
+  pickupAddress?: {
+    street?: string;
+    city?: string;
+    state?: string;
+    zipCode?: string;
+    country?: string;
+  };
   requirements?: string;
   notes?: string;
   createdAt: string;
@@ -53,7 +62,14 @@ export interface UpdateClaimDto {
 }
 
 export interface ClaimFilters {
-  status?: ClaimStatus;
+  status?: ClaimStatus | string;
+  search?: string;
+  category?: string;
+  sortBy?: string;
+  dateRange?: {
+    from?: string;
+    to?: string;
+  };
   page?: number;
   limit?: number;
 }

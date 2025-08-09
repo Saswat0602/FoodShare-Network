@@ -1,13 +1,14 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { ratingsService } from '../../services/ratingsService';
+import { Rating, RatingFilters, RatingStats, CreateRatingDto, UpdateRatingDto } from '../../types/ratings';
 
 // State interface
 interface RatingsState {
-  ratings: any[];
-  filteredRatings: any[];
-  selectedRating: any | null;
-  filters: any;
-  stats: any | null;
+  ratings: Rating[];
+  filteredRatings: Rating[];
+  selectedRating: Rating | null;
+  filters: RatingFilters;
+  stats: RatingStats | null;
   isLoading: boolean;
   error: string | null;
   pagination: {
@@ -38,11 +39,11 @@ const initialState: RatingsState = {
 // Async thunks
 export const fetchRatings = createAsyncThunk(
   'ratings/fetchRatings',
-  async (filters: any = {}, { rejectWithValue }) => {
+  async (filters: RatingFilters = {}, { rejectWithValue }) => {
     try {
       const response = await ratingsService.getUserRatings(filters);
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch ratings');
     }
   }
@@ -54,7 +55,7 @@ export const fetchRatingById = createAsyncThunk(
     try {
       const response = await ratingsService.getRatingById(ratingId);
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch rating');
     }
   }
@@ -62,11 +63,11 @@ export const fetchRatingById = createAsyncThunk(
 
 export const createRating = createAsyncThunk(
   'ratings/createRating',
-  async (ratingData: any, { rejectWithValue }) => {
+  async (ratingData: CreateRatingDto, { rejectWithValue }) => {
     try {
       const response = await ratingsService.createRating(ratingData);
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to create rating');
     }
   }
@@ -74,11 +75,11 @@ export const createRating = createAsyncThunk(
 
 export const updateRating = createAsyncThunk(
   'ratings/updateRating',
-  async ({ id, updateData }: { id: string; updateData: any }, { rejectWithValue }) => {
+  async ({ id, updateData }: { id: string; updateData: UpdateRatingDto }, { rejectWithValue }) => {
     try {
       const response = await ratingsService.updateRating(id, updateData);
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to update rating');
     }
   }
@@ -90,7 +91,7 @@ export const deleteRating = createAsyncThunk(
     try {
       await ratingsService.deleteRating(id);
       return id;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to delete rating');
     }
   }
@@ -102,7 +103,7 @@ export const fetchRatingStats = createAsyncThunk(
     try {
       const response = await ratingsService.getUserRatingStats();
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch rating stats');
     }
   }
@@ -110,11 +111,11 @@ export const fetchRatingStats = createAsyncThunk(
 
 export const fetchUserRatings = createAsyncThunk(
   'ratings/fetchUserRatings',
-  async (filters: any = {}, { rejectWithValue }) => {
+  async (filters: RatingFilters = {}, { rejectWithValue }) => {
     try {
       const response = await ratingsService.getUserRatings(filters);
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch user ratings');
     }
   }
@@ -126,7 +127,7 @@ export const fetchDonationRatings = createAsyncThunk(
     try {
       const response = await ratingsService.getDonationRatings(donationId);
       return response;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch donation ratings');
     }
   }
@@ -137,7 +138,7 @@ const ratingsSlice = createSlice({
   name: 'ratings',
   initialState,
   reducers: {
-    setFilters: (state, action: PayloadAction<any>) => {
+    setFilters: (state, action: PayloadAction<RatingFilters>) => {
       state.filters = action.payload;
       state.filteredRatings = applyFilters(state.ratings, action.payload);
     },
@@ -145,16 +146,16 @@ const ratingsSlice = createSlice({
       state.filters = {};
       state.filteredRatings = state.ratings;
     },
-    setSelectedRating: (state, action: PayloadAction<any | null>) => {
+    setSelectedRating: (state, action: PayloadAction<Rating | null>) => {
       state.selectedRating = action.payload;
     },
-    addRating: (state, action: PayloadAction<any>) => {
+    addRating: (state, action: PayloadAction<Rating>) => {
       state.ratings.unshift(action.payload);
       state.filteredRatings = applyFilters(state.ratings, state.filters);
     },
-    updateRatingInList: (state, action: PayloadAction<any>) => {
+    updateRatingInList: (state, action: PayloadAction<Rating>) => {
       const updatedRating = action.payload;
-      const updateRatingInArray = (ratings: any[]) => 
+      const updateRatingInArray = (ratings: Rating[]) => 
         ratings.map(rating => rating.id === updatedRating.id ? { ...rating, ...updatedRating } : rating);
       
       state.ratings = updateRatingInArray(state.ratings);
@@ -215,7 +216,7 @@ const ratingsSlice = createSlice({
       // Update Rating
       .addCase(updateRating.fulfilled, (state, action) => {
         const updatedRating = action.payload;
-        const updateRatingInArray = (ratings: any[]) => 
+        const updateRatingInArray = (ratings: Rating[]) => 
           ratings.map(rating => rating.id === updatedRating.id ? { ...rating, ...updatedRating } : rating);
         
         state.ratings = updateRatingInArray(state.ratings);
@@ -257,7 +258,7 @@ const ratingsSlice = createSlice({
 });
 
 // Helper function to apply filters
-function applyFilters(ratings: any[], filters: any): any[] {
+function applyFilters(ratings: Rating[], filters: RatingFilters): Rating[] {
   let filtered = [...ratings];
   
   if (filters.rating) {

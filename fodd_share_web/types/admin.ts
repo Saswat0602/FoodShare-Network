@@ -116,11 +116,26 @@ export interface AdminActivity {
 }
 
 export interface SystemHealth {
+  overall: 'healthy' | 'warning' | 'critical';
   status: 'healthy' | 'warning' | 'critical';
   uptime: number;
   memoryUsage: number;
   cpuUsage: number;
   diskUsage: number;
+  version: string;
+  environment: string;
+  timestamp: string;
+  metrics: Record<string, {
+    name: string;
+    status: 'healthy' | 'warning' | 'critical';
+    value: string | number;
+    unit?: string;
+    threshold?: {
+      warning: number;
+      critical: number;
+    };
+    lastChecked?: string;
+  }>;
   services: ServiceStatus[];
   lastChecked: string;
 }
@@ -159,9 +174,11 @@ export interface SystemStats {
 
 export interface ServiceStatus {
   name: string;
-  status: 'up' | 'down' | 'degraded';
+  status: 'up' | 'down' | 'degraded' | 'running' | 'stopped';
+  health?: string;
   responseTime?: number;
   lastChecked: string;
+  lastHeartbeat?: string;
 }
 
 export interface AdminSettings {

@@ -25,8 +25,29 @@ export interface SocialActivity {
   description: string;
   icon?: string;
   color?: string;
-  metadata?: any;
+  metadata?: Record<string, unknown>;
   createdAt: string;
+}
+
+export interface SocialPost {
+  id: string;
+  userId: string;
+  user?: User;
+  content: string;
+  images?: string[];
+  type?: string;
+  isLiked?: boolean;
+  likesCount?: number;
+  commentsCount?: number;
+  comments?: Array<{
+    id: string;
+    userId: string;
+    user?: User;
+    content: string;
+    createdAt: string;
+  }>;
+  createdAt: string;
+  updatedAt?: string;
 }
 
 export interface SocialFeed {
@@ -63,6 +84,18 @@ export interface SocialFilters {
   page?: number;
   limit?: number;
   search?: string;
+}
+
+export interface SocialStats {
+  totalFollowers: number;
+  totalFollowing: number;
+  totalPosts: number;
+  totalLikes: number;
+  engagement: {
+    averageLikes: number;
+    averageComments: number;
+    totalInteractions: number;
+  };
 }
 
 export interface SocialRecommendation {

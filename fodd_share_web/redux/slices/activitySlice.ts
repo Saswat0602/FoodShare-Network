@@ -10,7 +10,7 @@ export interface Activity {
   status: 'completed' | 'in_progress' | 'pending' | 'cancelled';
   location?: string;
   user?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 interface ActivityFilters {

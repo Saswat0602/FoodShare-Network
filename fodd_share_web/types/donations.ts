@@ -13,7 +13,10 @@ export interface Donation {
   expiryDate: string;
   allergens: string[];
   photos: string[];
+  image?: string;
+  images?: string[];
   pickupAddress: Address;
+  location?: Address;
   availableTimeSlots: TimeSlot[];
   specialInstructions?: string;
   status: DonationStatus;
