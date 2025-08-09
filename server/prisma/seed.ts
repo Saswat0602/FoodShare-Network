@@ -5,6 +5,7 @@ import { seedClaims } from './seeds/claims.seed';
 import { seedAchievements } from './seeds/achievements.seed';
 import { seedImpactStats } from './seeds/impact.seed';
 import { seedSocialConnections } from './seeds/social.seed';
+import { seedAdminData } from './seeds/admin.seed';
 
 const prisma = new PrismaClient();
 
@@ -13,6 +14,11 @@ async function main() {
 
   // Clear existing data in reverse dependency order
   console.log('🧹 Clearing existing data...');
+  await prisma.activityLog.deleteMany();
+  await prisma.systemSetting.deleteMany();
+  await prisma.verificationDocument.deleteMany();
+  await prisma.report.deleteMany();
+  await prisma.notification.deleteMany();
   await prisma.userFollow.deleteMany();
   await prisma.rating.deleteMany();
   await prisma.achievement.deleteMany();
@@ -40,6 +46,7 @@ async function main() {
   const { achievements, badges } = await seedAchievements(prisma, users);
   const { streaks, impactStats } = await seedImpactStats(prisma, users);
   const { socialConnections, ratings } = await seedSocialConnections(prisma, users, donations, claims);
+  const { reports, notifications, activityLogs, systemSettings, verificationDocuments } = await seedAdminData(prisma, users);
 
   console.log('🎉 Database seeded successfully!');
   console.log('');
@@ -53,6 +60,11 @@ async function main() {
   console.log(`📊 Impact Stats: ${impactStats.length}`);
   console.log(`🤝 Social Connections: ${socialConnections.length}`);
   console.log(`⭐ Ratings: ${ratings.length}`);
+  console.log(`📋 Reports: ${reports.length}`);
+  console.log(`📧 Notifications: ${notifications.length}`);
+  console.log(`📊 Activity Logs: ${activityLogs.length}`);
+  console.log(`⚙️ System Settings: ${systemSettings.length}`);
+  console.log(`📄 Verification Documents: ${verificationDocuments.length}`);
   console.log('');
   console.log('👤 Test Users Created:');
   console.log('   - Sarah Johnson (sarah.johnson@example.com) - Active Donor');

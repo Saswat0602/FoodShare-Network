@@ -1,44 +1,55 @@
-import { Controller, Get, Put, Post, Body, Param, UseGuards, Request, Query } from '@nestjs/common';
+import { Controller, Get, Put, Post, Body, Param, UseGuards, Request, Query, Delete } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { AdminService } from './admin.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { UserRole, UserType, VerificationStatus } from '@prisma/client';
+import { AdminRoleGuard } from './guards/admin-role.guard';
+import { AdminOnly } from './decorators/admin-only.decorator';
+import { AdminAnalyticsService } from './services/analytics.service';
+import { AdminReportsService } from './services/reports.service';
+import { AdminNotificationsService } from './services/notifications.service';
+import { AdminUserManagementService } from './services/user-management.service';
+import { 
+  DashboardStatsDto,
+  UserManagementQueryDto,
+  UpdateUserStatusDto,
+  UserManagementResponseDto,
+  AnalyticsQueryDto,
+  UserAnalyticsDto,
+  DonationAnalyticsDto,
+  GeographicAnalyticsDto,
+  ReportsQueryDto,
+  UpdateReportStatusDto,
+  ReportsManagementResponseDto,
+  BroadcastNotificationDto,
+  SystemStatsDto
+} from './dto';
 
 @ApiTags('Admin')
 @Controller('admin')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, AdminRoleGuard)
+@AdminOnly()
 @ApiBearerAuth()
 export class AdminController {
-  constructor(private readonly adminService: AdminService) {}
+  constructor(
+    private readonly adminService: AdminService,
+    private readonly analyticsService: AdminAnalyticsService,
+    private readonly reportsService: AdminReportsService,
+    private readonly notificationsService: AdminNotificationsService,
+    private readonly userManagementService: AdminUserManagementService,
+  ) {}
 
   @Get('dashboard')
   @ApiOperation({ summary: 'Get admin dashboard statistics' })
-  @ApiResponse({ status: 200, description: 'Dashboard statistics retrieved successfully' })
-  async getDashboardStats() {
+  @ApiResponse({ status: 200, description: 'Dashboard statistics retrieved successfully', type: DashboardStatsDto })
+  async getDashboardStats(): Promise<DashboardStatsDto> {
     return this.adminService.getDashboardStats();
   }
 
   @Get('users')
   @ApiOperation({ summary: 'Get user management data' })
-  @ApiResponse({ status: 200, description: 'User management data retrieved successfully' })
-  async getUserManagement(
-    @Query('page') page?: number,
-    @Query('limit') limit?: number,
-    @Query('role') role?: UserRole,
-    @Query('userType') userType?: UserType,
-    @Query('isActive') isActive?: boolean,
-    @Query('isVerified') isVerified?: boolean,
-    @Query('search') search?: string,
-  ) {
-    return this.adminService.getUserManagement({
-      page,
-      limit,
-      role,
-      userType,
-      isActive,
-      isVerified,
-      search,
-    });
+  @ApiResponse({ status: 200, description: 'User management data retrieved successfully', type: UserManagementResponseDto })
+  async getUserManagement(@Query() query: UserManagementQueryDto): Promise<UserManagementResponseDto> {
+    return this.userManagementService.getUsers(query);
   }
 
   @Put('users/:id/status')
@@ -48,14 +59,17 @@ export class AdminController {
   async updateUserStatus(
     @Param('id') id: string,
     @Request() req,
-    @Body() updates: {
-      isActive?: boolean;
-      isVerified?: boolean;
-      verificationStatus?: VerificationStatus;
-      role?: UserRole;
-    },
+    @Body() updates: UpdateUserStatusDto,
   ) {
-    return this.adminService.updateUserStatus(id, req.user.id, updates);
+    return this.userManagementService.updateUserStatus(id, updates, req.user.id);
+  }
+
+  @Delete('users/:id')
+  @ApiOperation({ summary: 'Delete user' })
+  @ApiResponse({ status: 200, description: 'User deleted successfully' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async deleteUser(@Param('id') id: string, @Request() req) {
+    return this.userManagementService.deleteUser(id, req.user.id);
   }
 
   @Get('settings')
@@ -93,20 +107,23 @@ export class AdminController {
 
   @Get('analytics/users')
   @ApiOperation({ summary: 'Get user analytics' })
-  @ApiResponse({ status: 200, description: 'User analytics retrieved successfully' })
-  async getUserAnalytics(@Query('days') days?: number) {
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - (days || 30));
-    return this.adminService.getUserAnalytics(startDate);
+  @ApiResponse({ status: 200, description: 'User analytics retrieved successfully', type: UserAnalyticsDto })
+  async getUserAnalytics(@Query() query: AnalyticsQueryDto): Promise<UserAnalyticsDto> {
+    return this.analyticsService.getUserAnalytics(query.period || '30d');
   }
 
   @Get('analytics/donations')
   @ApiOperation({ summary: 'Get donation analytics' })
-  @ApiResponse({ status: 200, description: 'Donation analytics retrieved successfully' })
-  async getDonationAnalytics(@Query('days') days?: number) {
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - (days || 30));
-    return this.adminService.getDonationAnalytics(startDate);
+  @ApiResponse({ status: 200, description: 'Donation analytics retrieved successfully', type: DonationAnalyticsDto })
+  async getDonationAnalytics(@Query() query: AnalyticsQueryDto): Promise<DonationAnalyticsDto> {
+    return this.analyticsService.getDonationAnalytics(query.period || '30d');
+  }
+
+  @Get('analytics/geographic')
+  @ApiOperation({ summary: 'Get geographic analytics' })
+  @ApiResponse({ status: 200, description: 'Geographic analytics retrieved successfully', type: GeographicAnalyticsDto })
+  async getGeographicAnalytics(): Promise<GeographicAnalyticsDto> {
+    return this.analyticsService.getGeographicAnalytics();
   }
 
   @Get('analytics/claims')
@@ -157,13 +174,56 @@ export class AdminController {
     return this.adminService.getSystemHealth();
   }
 
-  @Get('export/:entityType')
-  @ApiOperation({ summary: 'Export data' })
-  @ApiResponse({ status: 200, description: 'Data exported successfully' })
-  async exportData(
-    @Param('entityType') entityType: string,
-    @Query('format') format: 'csv' | 'json' = 'json',
+  @Get('reports')
+  @ApiOperation({ summary: 'Get reports management data' })
+  @ApiResponse({ status: 200, description: 'Reports retrieved successfully', type: ReportsManagementResponseDto })
+  async getReports(@Query() query: ReportsQueryDto): Promise<ReportsManagementResponseDto> {
+    return this.reportsService.getReports(query);
+  }
+
+  @Put('reports/:id')
+  @ApiOperation({ summary: 'Update report status' })
+  @ApiResponse({ status: 200, description: 'Report status updated successfully' })
+  @ApiResponse({ status: 404, description: 'Report not found' })
+  async updateReportStatus(
+    @Param('id') id: string,
+    @Body() updateDto: UpdateReportStatusDto,
+    @Request() req,
   ) {
-    return this.adminService.exportData(entityType, format);
+    return this.reportsService.updateReportStatus(id, updateDto, req.user.id);
+  }
+
+  @Post('notifications/broadcast')
+  @ApiOperation({ summary: 'Broadcast system notification' })
+  @ApiResponse({ status: 200, description: 'Notification broadcasted successfully' })
+  async broadcastNotification(
+    @Body() broadcastDto: BroadcastNotificationDto,
+    @Request() req,
+  ) {
+    return this.notificationsService.broadcastNotification(broadcastDto, req.user.id);
+  }
+
+  @Get('system/stats')
+  @ApiOperation({ summary: 'Get system statistics' })
+  @ApiResponse({ status: 200, description: 'System statistics retrieved successfully', type: SystemStatsDto })
+  async getSystemStats(): Promise<SystemStatsDto> {
+    return this.notificationsService.getSystemStats();
+  }
+
+  @Get('export/users')
+  @ApiOperation({ summary: 'Export users data' })
+  @ApiResponse({ status: 200, description: 'Users data exported successfully' })
+  async exportUsers(@Query('format') format: 'csv' | 'excel' = 'csv') {
+    return this.adminService.exportData('users', format === 'excel' ? 'json' : 'csv');
+  }
+
+  @Get('export/donations')
+  @ApiOperation({ summary: 'Export donations data' })
+  @ApiResponse({ status: 200, description: 'Donations data exported successfully' })
+  async exportDonations(
+    @Query('format') format: 'csv' | 'excel' = 'csv',
+    @Query('period') period?: string,
+  ) {
+    return this.adminService.exportData('donations', format === 'excel' ? 'json' : 'csv');
   }
 } 

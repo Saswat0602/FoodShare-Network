@@ -81,6 +81,8 @@ model User {
   isActive          Boolean             @default(true)
   isVerified        Boolean             @default(false)
   verificationStatus VerificationStatus @default(PENDING)
+  deletedAt         DateTime?           // Soft delete timestamp
+  deletedBy         String?             // Admin who deleted the user
 
   // OAuth Provider Information
   oauthProvider     String?             // 'google', 'facebook', etc.

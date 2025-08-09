@@ -1,12 +1,13 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { UserRole, UserType, VerificationStatus } from '@prisma/client';
+import { DashboardStatsDto } from './dto/dashboard-stats.dto';
 
 @Injectable()
 export class AdminService {
   constructor(private prisma: PrismaService) {}
 
-  async getDashboardStats() {
+  async getDashboardStats(): Promise<DashboardStatsDto> {
     const [
       totalUsers,
       totalDonations,
@@ -60,20 +61,48 @@ export class AdminService {
     // Get donation trends
     const donationTrends = await this.getDonationTrends(30);
 
+    // Calculate impact metrics
+    const [foodSavedData, co2Data, peopleHelpedData] = await Promise.all([
+      this.prisma.donation.aggregate({
+        where: { status: 'COMPLETED' },
+        _sum: { quantity: true }
+      }),
+      this.prisma.impactStat.aggregate({
+        _sum: { co2Saved: true }
+      }),
+      this.prisma.claim.count({
+        where: { status: 'COMPLETED' }
+      })
+    ]);
+
+    // Count volunteers
+    const totalVolunteers = await this.prisma.user.count({
+      where: { role: UserRole.VOLUNTEER }
+    });
+
+    // Count active donations
+    const activeDonations = await this.prisma.donation.count({
+      where: { status: 'ACTIVE' }
+    });
+
+    // Count completed pickups
+    const completedPickups = await this.prisma.pickupLog.count({
+      where: { status: 'COMPLETED' }
+    });
+
     return {
-      overview: {
-        totalUsers,
-        totalDonations,
-        totalClaims,
-        totalReports,
-        pendingVerifications,
-        activeUsers,
-        totalRatings,
-      },
-      recentActivity,
-      userGrowth,
-      donationTrends,
-      systemSettings,
+      totalUsers,
+      totalDonations,
+      totalClaims,
+      totalVolunteers,
+      activeDonations,
+      completedPickups,
+      pendingVerifications,
+      impactMetrics: {
+        foodSaved: Math.round(foodSavedData._sum.quantity || 0),
+        co2Reduced: Math.round(co2Data._sum.co2Saved || 0),
+        peopleHelped: peopleHelpedData
+      }
     };
   }
 
