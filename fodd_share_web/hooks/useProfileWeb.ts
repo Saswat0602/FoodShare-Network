@@ -20,8 +20,7 @@ export const useProfileWeb = () => {
       const response = await userService.getProfile();
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch profile.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to fetch profile.'));
       throw err;
     } finally {
       setLoading(false);
@@ -37,8 +36,7 @@ export const useProfileWeb = () => {
       dispatch(updateProfile(response));
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to update profile.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to update profile.'));
       throw err;
     } finally {
       setLoading(false);
@@ -53,8 +51,7 @@ export const useProfileWeb = () => {
       const response = await userService.getPublicProfile(userId);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch public profile.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to fetch public profile.'));
       throw err;
     } finally {
       setLoading(false);
@@ -69,8 +66,7 @@ export const useProfileWeb = () => {
       const response = await userService.uploadAvatar(imageUri);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to upload avatar.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to upload avatar.'));
       throw err;
     } finally {
       setLoading(false);
@@ -85,8 +81,7 @@ export const useProfileWeb = () => {
       const response = await userService.getAnalytics();
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch user analytics.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to fetch user analytics.'));
       throw err;
     } finally {
       setLoading(false);
@@ -101,8 +96,7 @@ export const useProfileWeb = () => {
       const response = await userService.getAchievements();
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch achievements.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to fetch achievements.'));
       throw err;
     } finally {
       setLoading(false);

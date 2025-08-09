@@ -14,8 +14,7 @@ export const useSearchWeb = () => {
       const response = await searchService.searchDonations(searchParams);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to search donations.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to search donations.'));
       return [];
     } finally {
       setLoading(false);
@@ -30,8 +29,7 @@ export const useSearchWeb = () => {
       const response = await searchService.searchUsers(searchParams);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to search users.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to search users.'));
       return [];
     } finally {
       setLoading(false);
@@ -46,8 +44,7 @@ export const useSearchWeb = () => {
       const response = await searchService.searchClaims(searchParams);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to search claims.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to search claims.'));
       return [];
     } finally {
       setLoading(false);
@@ -62,8 +59,7 @@ export const useSearchWeb = () => {
       const response = await searchService.getSearchSuggestions(query, type);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to get suggestions.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to get suggestions.'));
       return [];
     } finally {
       setLoading(false);
@@ -78,8 +74,7 @@ export const useSearchWeb = () => {
       const response = await searchService.getPopularSearches();
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to get popular searches.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to get popular searches.'));
       return [];
     } finally {
       setLoading(false);
@@ -94,8 +89,7 @@ export const useSearchWeb = () => {
       const response = await searchService.saveSearch(searchQuery);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to save search.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to save search.'));
       throw err;
     } finally {
       setLoading(false);
@@ -110,8 +104,7 @@ export const useSearchWeb = () => {
       const response = await searchService.getSavedSearches();
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to get saved searches.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to get saved searches.'));
       return [];
     } finally {
       setLoading(false);

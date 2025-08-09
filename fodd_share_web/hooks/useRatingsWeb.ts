@@ -14,8 +14,7 @@ export const useRatingsWeb = () => {
       const response = await ratingsService.createRating(ratingData);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to create rating.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to create rating.'));
       throw err;
     } finally {
       setLoading(false);
@@ -30,8 +29,7 @@ export const useRatingsWeb = () => {
       const response = await ratingsService.getRatingById(id);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch rating.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to fetch rating.'));
       throw err;
     } finally {
       setLoading(false);
@@ -46,8 +44,7 @@ export const useRatingsWeb = () => {
       const response = await ratingsService.updateRating(id, updateData);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to update rating.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to update rating.'));
       throw err;
     } finally {
       setLoading(false);
@@ -62,8 +59,7 @@ export const useRatingsWeb = () => {
       await ratingsService.deleteRating(id);
       return true;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to delete rating.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to delete rating.'));
       throw err;
     } finally {
       setLoading(false);
@@ -78,8 +74,7 @@ export const useRatingsWeb = () => {
       const response = await ratingsService.getUserRatings(filters);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch user ratings.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to fetch user ratings.'));
       return [];
     } finally {
       setLoading(false);
@@ -94,8 +89,7 @@ export const useRatingsWeb = () => {
       const response = await ratingsService.getDonationRatings(donationId, filters);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch donation ratings.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to fetch donation ratings.'));
       return [];
     } finally {
       setLoading(false);
@@ -110,8 +104,7 @@ export const useRatingsWeb = () => {
       const response = await ratingsService.getUserRatingStats();
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch rating stats.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to fetch rating stats.'));
       throw err;
     } finally {
       setLoading(false);
@@ -126,8 +119,7 @@ export const useRatingsWeb = () => {
       const response = await ratingsService.getTopRatedUsers(limit);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch top rated users.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to fetch top rated users.'));
       return [];
     } finally {
       setLoading(false);

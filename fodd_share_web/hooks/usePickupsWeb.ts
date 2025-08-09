@@ -14,8 +14,7 @@ export const usePickupsWeb = () => {
       const response = await pickupService.getPickupAssignments(filters);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch pickup assignments.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to fetch pickup assignments.'));
       return [];
     } finally {
       setLoading(false);
@@ -30,8 +29,7 @@ export const usePickupsWeb = () => {
       const response = await pickupService.getPickupAssignmentById(id);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch pickup assignment.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to fetch pickup assignment.'));
       throw err;
     } finally {
       setLoading(false);
@@ -46,8 +44,7 @@ export const usePickupsWeb = () => {
       const response = await pickupService.acceptPickup(id);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to accept pickup.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to accept pickup.'));
       throw err;
     } finally {
       setLoading(false);
@@ -62,8 +59,7 @@ export const usePickupsWeb = () => {
       const response = await pickupService.startPickup(id, location);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to start pickup.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to start pickup.'));
       throw err;
     } finally {
       setLoading(false);
@@ -78,8 +74,7 @@ export const usePickupsWeb = () => {
       const response = await pickupService.completePickup(id);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to complete pickup.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to complete pickup.'));
       throw err;
     } finally {
       setLoading(false);
@@ -94,8 +89,7 @@ export const usePickupsWeb = () => {
       const response = await pickupService.updatePickupAssignment(id, updateData);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to update pickup assignment.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to update pickup assignment.'));
       throw err;
     } finally {
       setLoading(false);
@@ -110,8 +104,7 @@ export const usePickupsWeb = () => {
       const response = await pickupService.getPickupStats();
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch pickup stats.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to fetch pickup stats.'));
       throw err;
     } finally {
       setLoading(false);
@@ -126,8 +119,7 @@ export const usePickupsWeb = () => {
       const response = await pickupService.searchPickupAssignments(query, filters);
       return response;
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to search pickup assignments.';
-      setError(errorMessage);
+      setError(getErrorMessage(err, 'Failed to search pickup assignments.'));
       return [];
     } finally {
       setLoading(false);

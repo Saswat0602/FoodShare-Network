@@ -92,7 +92,7 @@ export const useDonationsWeb = () => {
   }, [dispatch]);
 
   // Search donations
-  const searchDonations = useCallback(async (searchParams: Record<string, unknown>) => {
+  const searchDonations = useCallback(async (searchParams: string) => {
     setLoading(true);
     setError(null);
     try {
