@@ -87,7 +87,7 @@ const AdminClaimsPage: React.FC = () => {
     setFilters(prev => ({
       ...prev,
       [key]: value,
-      page: key !== 'page' ? 1 : value
+      page: key !== 'page' ? 1 : (typeof value === 'number' ? value : parseInt(value) || 1)
     }));
   };
 
@@ -320,10 +320,10 @@ const AdminClaimsPage: React.FC = () => {
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
                       <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                        {claim.donation.title}
+                        {claim.donation?.title || 'Unknown Donation'}
                       </h3>
                       <p className="text-gray-600 text-sm">
-                        {claim.donation.quantity} {claim.donation.unit} of {claim.donation.category}
+                        {claim.donation?.quantity || 0} {claim.donation?.unit || 'units'} of {claim.donation?.category || 'unknown category'}
                       </p>
                     </div>
                     
@@ -341,8 +341,8 @@ const AdminClaimsPage: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <User className="h-4 w-4 text-gray-400" />
                       <span className="text-gray-600">
-                        Claimant: {claim.claimant.name}
-                        {claim.claimant.isVerified && (
+                        Claimant: {claim.claimant?.name || 'Unknown'}
+                        {claim.claimant?.isVerified && (
                           <span className="ml-1 text-green-600">✓</span>
                         )}
                       </span>
@@ -351,7 +351,7 @@ const AdminClaimsPage: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <Package className="h-4 w-4 text-gray-400" />
                       <span className="text-gray-600">
-                        Donor: {claim.donor.name}
+                        Donor: {claim.donor?.name || 'Unknown'}
                       </span>
                     </div>
                     
@@ -368,7 +368,7 @@ const AdminClaimsPage: React.FC = () => {
                       <div className="flex items-center gap-2 text-sm">
                         <Clock className="h-4 w-4 text-blue-400" />
                         <span className="text-blue-600">
-                          Scheduled pickup: {formatDate(claim.scheduledPickupTime)}
+                          Scheduled pickup: {formatDate(claim.scheduledPickupTime!)}
                         </span>
                       </div>
                     </div>
@@ -398,7 +398,7 @@ const AdminClaimsPage: React.FC = () => {
                       <div className="flex items-center gap-2 text-sm">
                         <MapPin className="h-4 w-4 text-gray-400" />
                         <span className="text-gray-600">
-                          Pickup location: {claim.pickupLocation}
+                          Pickup location: {claim.pickupLocation!}
                         </span>
                       </div>
                     </div>
@@ -407,7 +407,7 @@ const AdminClaimsPage: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4 text-sm text-gray-600">
                       <span>Claim ID: {claim.id}</span>
-                      <span>Donation ID: {claim.donation.id}</span>
+                      <span>Donation ID: {claim.donation?.id || 'N/A'}</span>
                     </div>
                     
                     <div className="flex items-center gap-2">
@@ -419,7 +419,7 @@ const AdminClaimsPage: React.FC = () => {
                         onClick={() => setDeleteModal({
                           isOpen: true,
                           claimId: claim.id,
-                          donationTitle: claim.donation.title
+                          donationTitle: claim.donation?.title || 'Unknown Donation'
                         })}
                         className="p-2 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
                       >

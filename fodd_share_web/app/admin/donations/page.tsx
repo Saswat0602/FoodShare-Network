@@ -72,26 +72,26 @@ const AdminDonationsPage: React.FC = () => {
   }, []);
 
   const handleFilterChange = (key: keyof AdminDonationQuery, value: string | number) => {
-    setFilters((prev: AdminDonationQuery) => ({
-      ...prev,
+    setFilters({
+      ...filters,
       [key]: value,
-      page: key !== 'page' ? 1 : value // Reset to page 1 when changing filters
-    }));
+      page: key !== 'page' ? 1 : (typeof value === 'number' ? value : parseInt(value) || 1)
+    });
   };
 
   const handleSearch = (searchTerm: string) => {
-    setFilters((prev: AdminDonationQuery) => ({
-      ...prev,
+    setFilters({
+      ...filters,
       search: searchTerm,
       page: 1
-    }));
+    });
   };
 
   const handlePageChange = (newPage: number) => {
-    setFilters((prev: AdminDonationQuery) => ({
-      ...prev,
+    setFilters({
+      ...filters,
       page: newPage
-    }));
+    });
   };
 
   const handleSelectDonation = (donationId: string) => {
@@ -347,9 +347,9 @@ const AdminDonationsPage: React.FC = () => {
                       </span>
                       
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        enhancedAdminService.getUrgencyBadgeColor(donation.urgency)
+                        enhancedAdminService.getUrgencyBadgeColor(donation.urgency || 'LOW')
                       }`}>
-                        {donation.urgency}
+                        {donation.urgency || 'LOW'}
                       </span>
                     </div>
                   </div>
@@ -358,15 +358,15 @@ const AdminDonationsPage: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <Package className="h-4 w-4 text-gray-400" />
                       <span className="text-gray-600">
-                        {donation.quantity} {donation.unit} • {formatCategoryName(donation.category)}
+                        {donation.quantity || 0} {donation.unit || 'units'} • {formatCategoryName(donation.category || 'unknown')}
                       </span>
                     </div>
                     
                     <div className="flex items-center gap-2">
                       <User className="h-4 w-4 text-gray-400" />
                       <span className="text-gray-600">
-                        {donation.donor.name}
-                        {donation.donor.isVerified && (
+                        {donation.donor?.name || 'Unknown Donor'}
+                        {donation.donor?.isVerified && (
                           <span className="ml-1 text-green-600">✓</span>
                         )}
                       </span>
@@ -375,7 +375,7 @@ const AdminDonationsPage: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <MapPin className="h-4 w-4 text-gray-400" />
                       <span className="text-gray-600">
-                        {donation.address.city}, {donation.address.state}
+                        {donation.address?.city || 'Unknown'}, {donation.address?.state || 'Unknown'}
                       </span>
                     </div>
                     
@@ -389,14 +389,14 @@ const AdminDonationsPage: React.FC = () => {
                   
                   <div className="flex items-center justify-between mt-4">
                     <div className="flex items-center gap-4 text-sm text-gray-600">
-                      <span>{donation.claimsCount} claims</span>
-                      <span>{donation.viewsCount} views</span>
+                      <span>{donation.claimsCount || 0} claims</span>
+                      <span>{donation.viewsCount || 0} views</span>
                       {donation.claimedBy && (
                         <span className="text-blue-600">
-                          Claimed by {donation.claimedBy.name}
+                          Claimed by {typeof donation.claimedBy === 'string' ? donation.claimedBy : donation.claimedBy?.name || 'Unknown'}
                         </span>
                       )}
-                      {new Date(donation.expiryDate) < new Date() && (
+                      {donation.expiryDate && new Date(donation.expiryDate) < new Date() && (
                         <span className="flex items-center gap-1 text-red-600">
                           <AlertCircle className="h-4 w-4" />
                           Expired

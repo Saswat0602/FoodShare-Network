@@ -92,7 +92,7 @@ export default function RatingsPage() {
   });
 
   const averageRating = ratings.length > 0 
-    ? ratings.reduce((sum, rating) => sum + rating.rating, 0) / ratings.length 
+    ? ratings.reduce((sum, rating) => sum + (rating.rating || 0), 0) / ratings.length 
     : 0;
 
   const renderStars = (rating: number) => {
@@ -157,7 +157,7 @@ export default function RatingsPage() {
         <Card>
           <CardContent className="p-6 text-center">
             <div className="text-3xl font-bold text-green-600">
-              {ratings.filter(r => r.rating >= 4).length}
+              {ratings.filter(r => (r.rating || 0) >= 4).length}
             </div>
             <div className="text-sm text-gray-600">Positive Reviews</div>
           </CardContent>
@@ -265,10 +265,10 @@ export default function RatingsPage() {
                         {/* Rating Stars */}
                         <div className="flex items-center gap-2 mb-2">
                           <div className="flex items-center gap-1">
-                            {renderStars(rating.rating)}
+                            {renderStars(rating.rating || 0)}
                           </div>
                           <span className="text-sm text-gray-600">
-                            {rating.rating}/5
+                            {rating.rating || 0}/5
                           </span>
                           {rating.isVerified && (
                             <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">

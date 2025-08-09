@@ -103,7 +103,7 @@ const AdminRatingsPage: React.FC = () => {
     setFilters(prev => ({
       ...prev,
       [key]: value,
-      page: key !== 'page' ? 1 : value
+      page: key !== 'page' ? 1 : (typeof value === 'number' ? value : parseInt(String(value)) || 1)
     }));
   };
 
@@ -309,19 +309,19 @@ const AdminRatingsPage: React.FC = () => {
         </div>
         <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
           <div className="text-2xl font-bold text-green-600">
-            {ratings.filter(r => r.score >= 4).length}
+            {ratings.filter(r => (r.score || r.rating || 0) >= 4).length}
           </div>
           <div className="text-sm text-gray-600">High Rated (4-5★)</div>
         </div>
         <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
           <div className="text-2xl font-bold text-yellow-600">
-            {ratings.filter(r => r.score === 3).length}
+            {ratings.filter(r => (r.score || r.rating || 0) === 3).length}
           </div>
           <div className="text-sm text-gray-600">Average (3★)</div>
         </div>
         <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
           <div className="text-2xl font-bold text-red-600">
-            {ratings.filter(r => r.score <= 2).length}
+            {ratings.filter(r => (r.score || r.rating || 0) <= 2).length}
           </div>
           <div className="text-sm text-gray-600">Low Rated (1-2★)</div>
         </div>
@@ -372,10 +372,10 @@ const AdminRatingsPage: React.FC = () => {
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
                         <div className="flex items-center gap-1">
-                          {renderStars(rating.score)}
+                          {renderStars(rating.score || rating.rating || 0)}
                         </div>
-                        <span className={`text-lg font-semibold ${getScoreColor(rating.score)}`}>
-                          {rating.score}/5
+                        <span className={`text-lg font-semibold ${getScoreColor(rating.score || rating.rating || 0)}`}>
+                          {rating.score || rating.rating || 0}/5
                         </span>
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                           rating.type === 'DONOR' ? 'bg-blue-100 text-blue-800' :
@@ -410,14 +410,14 @@ const AdminRatingsPage: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <User className="h-4 w-4 text-gray-400" />
                       <span className="text-gray-600">
-                        From: {rating.fromUser.name}
+                        From: {rating.fromUser?.name || 'Unknown'}
                       </span>
                     </div>
                     
                     <div className="flex items-center gap-2">
                       <User className="h-4 w-4 text-gray-400" />
                       <span className="text-gray-600">
-                        To: {rating.toUser.name}
+                        To: {rating.toUser?.name || 'Unknown'}
                       </span>
                     </div>
                     
@@ -464,8 +464,8 @@ const AdminRatingsPage: React.FC = () => {
                           onClick={() => setFlagModal({
                             isOpen: true,
                             ratingId: rating.id,
-                            fromUser: rating.fromUser.name,
-                            toUser: rating.toUser.name
+                            fromUser: rating.fromUser?.name || 'Unknown',
+                            toUser: rating.toUser?.name || 'Unknown'
                           })}
                           className="p-2 text-gray-400 hover:text-orange-600 rounded-lg hover:bg-orange-50 transition-colors"
                         >
@@ -477,8 +477,8 @@ const AdminRatingsPage: React.FC = () => {
                         onClick={() => setDeleteModal({
                           isOpen: true,
                           ratingId: rating.id,
-                          fromUser: rating.fromUser.name,
-                          toUser: rating.toUser.name
+                          fromUser: rating.fromUser?.name || 'Unknown',
+                          toUser: rating.toUser?.name || 'Unknown'
                         })}
                         className="p-2 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
                       >

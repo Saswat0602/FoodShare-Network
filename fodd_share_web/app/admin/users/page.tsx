@@ -312,7 +312,7 @@ const AdminUsersPage: React.FC = () => {
                 <UserCheck className="h-5 w-5 text-green-600" />
               </div>
               <div>
-                <div className="text-2xl font-bold text-green-600">{stats.activeUsers}</div>
+                <div className="text-2xl font-bold text-green-600">{stats.activeUsers || 0}</div>
                 <div className="text-sm text-gray-600">Active Users</div>
               </div>
             </div>
@@ -336,7 +336,7 @@ const AdminUsersPage: React.FC = () => {
                 <AlertTriangle className="h-5 w-5 text-yellow-600" />
               </div>
               <div>
-                <div className="text-2xl font-bold text-yellow-600">{stats.pendingVerifications}</div>
+                <div className="text-2xl font-bold text-yellow-600">{stats.pendingVerifications || 0}</div>
                 <div className="text-sm text-gray-600">Pending Verification</div>
               </div>
             </div>
@@ -369,7 +369,7 @@ const AdminUsersPage: React.FC = () => {
           >
             <UserX className="h-4 w-4" />
             Deleted Users
-            {stats && stats.deletedUsers > 0 && (
+            {stats && (stats.deletedUsers || 0) > 0 && (
               <span className="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs">
                 {stats.deletedUsers}
               </span>
@@ -570,20 +570,20 @@ const AdminUsersPage: React.FC = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                       <div className="flex items-center gap-2">
                         <Mail className="h-4 w-4 text-gray-400" />
-                        <span className="text-gray-600">{user.userType}</span>
+                        <span className="text-gray-600">{user.userType || 'Unknown'}</span>
                       </div>
                       
-                      {'phone' in user && user.phone && (
+                      {('phone' in user && user.phone) ? (
                         <div className="flex items-center gap-2">
                           <Phone className="h-4 w-4 text-gray-400" />
                           <span className="text-gray-600">{user.phone}</span>
                         </div>
-                      )}
+                      ) : null}
                       
                       <div className="flex items-center gap-2">
                         <Calendar className="h-4 w-4 text-gray-400" />
                         <span className="text-gray-600">
-                          {activeTab === 'active' ? 'Joined' : 'Deleted'} {formatDate(activeTab === 'active' ? user.createdAt : ('deletedAt' in user ? user.deletedAt : user.createdAt))}
+                          {activeTab === 'active' ? 'Joined' : 'Deleted'} {formatDate(activeTab === 'active' ? (user.createdAt || '') : ('deletedAt' in user ? user.deletedAt : user.createdAt || ''))}
                         </span>
                       </div>
                       
@@ -591,7 +591,7 @@ const AdminUsersPage: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <Clock className="h-4 w-4 text-gray-400" />
                           <span className="text-gray-600">
-                            {'daysSinceDeletion' in user ? user.daysSinceDeletion : 0} days ago
+                            {('daysSinceDeletion' in user && typeof user.daysSinceDeletion === 'number') ? user.daysSinceDeletion : 0} days ago
                           </span>
                         </div>
                       )}
@@ -599,11 +599,11 @@ const AdminUsersPage: React.FC = () => {
                     
                     {activeTab === 'deleted' && (
                       <div className="mt-3 flex items-center gap-4 text-sm text-gray-600">
-                        <span>{user.totalDonations} donations</span>
-                        <span>{user.totalClaims} claims</span>
-                        {'deletionReason' in user && user.deletionReason && (
+                        <span>{user.totalDonations || 0} donations</span>
+                        <span>{user.totalClaims || 0} claims</span>
+                        {('deletionReason' in user && user.deletionReason) ? (
                           <span className="text-red-600">Reason: {user.deletionReason}</span>
-                        )}
+                        ) : null}
                       </div>
                     )}
                     
@@ -630,7 +630,7 @@ const AdminUsersPage: React.FC = () => {
                           </button>
                         </>
                       ) : (
-                        'canRecover' in user && user.canRecover && (
+                        ('canRecover' in user && user.canRecover) ? (
                           <button
                             onClick={() => setRecoverModal({
                               isOpen: true,
@@ -641,7 +641,7 @@ const AdminUsersPage: React.FC = () => {
                           >
                             <RotateCcw className="h-4 w-4" />
                           </button>
-                        )
+                        ) : null
                       )}
                       
                       <button className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors">

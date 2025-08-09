@@ -179,7 +179,9 @@ const AdminDashboard: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {dashboard.platformHealth.keyMetrics?.map((metric, index) => (
             <div key={index} className="text-center">
-              <div className="text-2xl mb-1">{metric.icon}</div>
+              <div className="text-2xl mb-1">
+                {metric.icon && React.createElement(metric.icon, { className: "w-6 h-6" })}
+              </div>
               <div className="text-xl font-bold" style={{ color: metric.color }}>
                 {metric.formattedValue}
               </div>
@@ -271,12 +273,12 @@ const AdminDashboard: React.FC = () => {
         <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">System Alerts</h3>
           <div className="space-y-3">
-            {stats.pendingVerifications > 0 && (
+            {(stats.pendingVerifications || 0) > 0 && (
               <div className="flex items-center gap-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <AlertTriangle className="h-5 w-5 text-yellow-600 flex-shrink-0" />
                 <div>
                   <div className="font-medium text-yellow-800">
-                    {stats.pendingVerifications} pending verifications
+                    {stats.pendingVerifications || 0} pending verifications
                   </div>
                   <div className="text-sm text-yellow-600">
                     Users waiting for account verification
@@ -285,12 +287,12 @@ const AdminDashboard: React.FC = () => {
               </div>
             )}
             
-            {stats.pendingReports > 0 && (
+            {(stats.pendingReports || 0) > 0 && (
               <div className="flex items-center gap-3 p-3 bg-red-50 border border-red-200 rounded-lg">
                 <Shield className="h-5 w-5 text-red-600 flex-shrink-0" />
                 <div>
                   <div className="font-medium text-red-800">
-                    {stats.pendingReports} pending reports
+                    {stats.pendingReports || 0} pending reports
                   </div>
                   <div className="text-sm text-red-600">
                     Reports requiring admin attention
@@ -299,12 +301,12 @@ const AdminDashboard: React.FC = () => {
               </div>
             )}
             
-            {stats.flaggedRatings > 0 && (
+            {(stats.flaggedRatings || 0) > 0 && (
               <div className="flex items-center gap-3 p-3 bg-orange-50 border border-orange-200 rounded-lg">
                 <AlertTriangle className="h-5 w-5 text-orange-600 flex-shrink-0" />
                 <div>
                   <div className="font-medium text-orange-800">
-                    {stats.flaggedRatings} flagged ratings
+                    {stats.flaggedRatings || 0} flagged ratings
                   </div>
                   <div className="text-sm text-orange-600">
                     Inappropriate content flagged by users
@@ -313,7 +315,7 @@ const AdminDashboard: React.FC = () => {
               </div>
             )}
             
-            {stats.pendingVerifications === 0 && stats.pendingReports === 0 && stats.flaggedRatings === 0 && (
+            {(stats.pendingVerifications || 0) === 0 && (stats.pendingReports || 0) === 0 && (stats.flaggedRatings || 0) === 0 && (
               <div className="flex items-center gap-3 p-3 bg-green-50 border border-green-200 rounded-lg">
                 <Activity className="h-5 w-5 text-green-600 flex-shrink-0" />
                 <div>
@@ -331,23 +333,23 @@ const AdminDashboard: React.FC = () => {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-gray-600">Active Users</span>
-              <span className="font-semibold text-gray-900">{stats.activeUsers.toLocaleString()}</span>
+              <span className="font-semibold text-gray-900">{(stats.activeUsers || 0).toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-gray-600">Active Donations</span>
-              <span className="font-semibold text-gray-900">{stats.activeDonations.toLocaleString()}</span>
+              <span className="font-semibold text-gray-900">{(stats.activeDonations || 0).toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-gray-600">Completed Donations</span>
-              <span className="font-semibold text-gray-900">{stats.completedDonations.toLocaleString()}</span>
+              <span className="font-semibold text-gray-900">{(stats.completedDonations || 0).toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-gray-600">Pending Claims</span>
-              <span className="font-semibold text-gray-900">{stats.pendingClaims.toLocaleString()}</span>
+              <span className="font-semibold text-gray-900">{(stats.pendingClaims || 0).toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-gray-600">Completed Claims</span>
-              <span className="font-semibold text-gray-900">{stats.completedClaims.toLocaleString()}</span>
+              <span className="font-semibold text-gray-900">{(stats.completedClaims || 0).toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-gray-600">Average Rating</span>

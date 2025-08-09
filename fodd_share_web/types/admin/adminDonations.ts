@@ -5,23 +5,39 @@ export interface AdminDonation {
   donorId: string;
   title: string;
   description?: string;
-  category?: string;
-  urgency?: string;
+  category: string;
+  urgency: string;
   status: string;
+  quantity?: number;
+  unit?: string;
   location?: {
     address: string;
     city: string;
     state: string;
     zipCode: string;
   };
+  address?: {
+    city: string;
+    state: string;
+    street?: string;
+    zipCode?: string;
+  };
   images?: string[];
   createdAt: string;
   updatedAt: string;
   expiresAt?: string;
-  claimedBy?: string;
+  expiryDate?: string;
+  claimedBy?: string | { id: string; name: string; email: string; };
   claimedAt?: string;
   completedAt?: string;
-
+  claimsCount?: number;
+  viewsCount?: number;
+  donor?: {
+    id: string;
+    name: string;
+    email: string;
+    isVerified?: boolean;
+  };
 }
 
 export interface AdminDonationQuery {
@@ -36,7 +52,7 @@ export interface AdminDonationQuery {
   endDate?: string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
-
+  [key: string]: unknown;
 }
 
 export interface AdminDonationResponse {

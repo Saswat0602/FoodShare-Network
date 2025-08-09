@@ -5,6 +5,7 @@ export interface AdminRating {
   fromUserId: string;
   toUserId: string;
   rating: number;
+  score?: number; // Alternative property name for rating
   comment?: string;
   type: 'DONOR' | 'RECIPIENT' | 'GENERAL';
   donationId?: string;
@@ -27,6 +28,8 @@ export interface AdminRating {
     id: string;
     title: string;
   };
+  relatedDonationId?: string;
+  relatedClaimId?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -47,6 +50,7 @@ export interface AdminRatingQuery {
   endDate?: string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
+  [key: string]: unknown;
 }
 
 export interface AdminRatingResponse {

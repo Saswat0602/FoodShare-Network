@@ -1,5 +1,6 @@
 // Admin Dashboard Types
 import type { SystemHealth } from './adminSystem';
+import * as React from 'react';
 export enum TimePeriod {
   // Commonly used semantic periods in UI
   TODAY = 'today',
@@ -112,4 +113,13 @@ export interface AdminStatsOverview {
   totalPickups?: number;
   averageRating?: number;
   successRate?: number;
+  pendingVerifications?: number;
+  pendingReports?: number;
+  flaggedRatings?: number;
+  activeUsers?: number;
+  activeDonations?: number;
+  completedDonations?: number;
+  pendingClaims?: number;
+  completedClaims?: number;
+  deletedUsers?: number;
 }

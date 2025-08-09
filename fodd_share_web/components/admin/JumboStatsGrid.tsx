@@ -7,7 +7,7 @@ import { JumboStat } from '../../types/admin';
 import { enhancedAdminService } from '../../services/enhancedAdminService';
 
 interface JumboStatsGridProps {
-  stats: Array<Partial<JumboStat> & Record<string, unknown>>;
+  stats: JumboStat[];
   isLoading?: boolean;
   className?: string;
 }
@@ -65,7 +65,7 @@ const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
     >
       {stats.map((rawStat, index) => {
         const stat: JumboStat = {
-          label: (rawStat.label as string) ?? (rawStat.title as string) ?? '',
+          label: (rawStat.label as string) ?? '',
           value: (rawStat.value as number) ?? 0,
           formattedValue: (rawStat.formattedValue as string | number) ?? (rawStat.value as number) ?? '',
           color: (rawStat.color as string) ?? '#111827',
@@ -98,7 +98,7 @@ const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
                 className="w-12 h-12 rounded-lg flex items-center justify-center text-xl"
                 style={{ backgroundColor: `${stat.color}20` }}
               >
-                {stat.icon}
+                {stat.icon && React.createElement(stat.icon, { className: `w-6 h-6 text-[${stat.color}]` })}
               </div>
               
               {comparison && (

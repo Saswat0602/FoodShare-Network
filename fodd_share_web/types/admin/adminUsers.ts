@@ -8,6 +8,11 @@ export interface AdminUser {
   createdAt: string;
   lastLogin?: string;
   isActive: boolean;
+  isVerified?: boolean;
+  userType?: string;
+  totalDonations?: number;
+  totalClaims?: number;
+  phone?: string;
 }
 
 export interface AdminUserQuery {
@@ -18,7 +23,7 @@ export interface AdminUserQuery {
   limit?: number;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
-
+  [key: string]: unknown;
 }
 
 export interface AdminUserResponse {
@@ -34,8 +39,17 @@ export interface DeletedUser {
   id: string;
   email: string;
   name: string;
+  role?: string;
+  isVerified?: boolean;
+  isActive?: boolean;
+  userType?: string;
+  createdAt?: string;
+  totalDonations?: number;
+  totalClaims?: number;
   deletedAt: string;
-
+  daysSinceDeletion?: number;
+  deletionReason?: string;
+  phone?: string;
 }
 
 export interface DeletedUserResponse {

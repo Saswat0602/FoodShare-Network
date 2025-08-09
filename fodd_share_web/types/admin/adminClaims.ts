@@ -4,7 +4,7 @@ export interface AdminClaim {
   id: string;
   claimantId: string;
   donationId: string;
-  status: 'pending' | 'approved' | 'rejected' | 'completed' | 'cancelled';
+  status: 'PENDING' | 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
   claimDate: string;
   approvedAt?: string;
   completedAt?: string;
@@ -12,18 +12,28 @@ export interface AdminClaim {
   cancelledAt?: string;
   reason?: string;
   notes?: string;
+  scheduledPickupTime?: string;
+  pickupLocation?: string;
   donation?: {
     id: string;
     title: string;
     description?: string;
     category?: string;
     urgency?: string;
+    quantity?: number;
+    unit?: string;
   };
   claimant?: {
     id: string;
     name: string;
     email: string;
     phone?: string;
+    isVerified?: boolean;
+  };
+  donor?: {
+    id: string;
+    name: string;
+    email: string;
   };
   createdAt: string;
   updatedAt: string;
@@ -40,6 +50,7 @@ export interface AdminClaimQuery {
   endDate?: string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
+  [key: string]: unknown;
 }
 
 export interface AdminClaimResponse {
