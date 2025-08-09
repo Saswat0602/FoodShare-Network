@@ -17,33 +17,33 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { RootState } from "@/redux/store"
 import { AppDispatch } from "@/redux/store"
-import { fetchSchedules, setFilters } from "@/redux/slices/scheduleSlice"
+import { fetchPickups, setFilters } from "@/redux/slices/scheduleSlice"
 import { useToast } from "@/hooks/useToast"
 import { SchedulePageSkeleton } from "@/components/loader"
 import type { SearchFilters } from "@/types/api"
 
 const scheduleFilters = [
   { value: 'all', label: 'All Events' },
-  { value: 'pickup', label: 'Pickups' },
-  { value: 'delivery', label: 'Deliveries' },
-  { value: 'donation', label: 'Donations' },
-  { value: 'scheduled', label: 'Scheduled' },
-  { value: 'in-progress', label: 'In Progress' },
-  { value: 'completed', label: 'Completed' },
-  { value: 'cancelled', label: 'Cancelled' },
+  { value: 'ASSIGNED', label: 'Assigned' },
+  { value: 'ACCEPTED', label: 'Accepted' },
+  { value: 'EN_ROUTE', label: 'En Route' },
+  { value: 'PICKED_UP', label: 'Picked Up' },
+  { value: 'DELIVERED', label: 'Delivered' },
+  { value: 'COMPLETED', label: 'Completed' },
+  { value: 'CANCELLED', label: 'Cancelled' },
 ];
 
 export default function SchedulePage() {
   const dispatch = useDispatch<AppDispatch>();
-  const { schedules, filteredSchedules, isLoading, error } = useSelector((state: RootState) => state.schedule);
+  const { pickups, isLoading, error } = useSelector((state: RootState) => state.schedule);
   const { showToast } = useToast();
   
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [sortBy, setSortBy] = useState<'date' | 'type' | 'status'>('date');
 
-  // Fetch schedules on component mount
+  // Fetch pickups on component mount
   useEffect(() => {
-    dispatch(fetchSchedules({}));
+    dispatch(fetchPickups({}));
   }, [dispatch]);
 
   // Handle filtering
@@ -74,12 +74,15 @@ export default function SchedulePage() {
     setSortBy(newSort);
   };
 
-  const sortedSchedules = [...filteredSchedules].sort((a, b) => {
+  const filteredPickups = pickups.filter(pickup => {
+    if (selectedFilter === 'all') return true;
+    return pickup.status === selectedFilter;
+  });
+
+  const sortedSchedules = [...filteredPickups].sort((a, b) => {
     switch (sortBy) {
       case 'date':
-        return new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime();
-      case 'type':
-        return a.type.localeCompare(b.type);
+        return new Date(a.assignedAt).getTime() - new Date(b.assignedAt).getTime();
       case 'status':
         return a.status.localeCompare(b.status);
       default:
@@ -148,15 +151,15 @@ export default function SchedulePage() {
 
   const getUpcomingSchedules = () => {
     const now = new Date();
-    return sortedSchedules.filter(schedule => new Date(schedule.dateTime) > now);
+    return sortedSchedules.filter(schedule => new Date(schedule.assignedAt) > now);
   };
 
   const getPastSchedules = () => {
     const now = new Date();
-    return sortedSchedules.filter(schedule => new Date(schedule.dateTime) <= now);
+    return sortedSchedules.filter(schedule => new Date(schedule.assignedAt) <= now);
   };
 
-  if (isLoading && schedules.length === 0) {
+  if (isLoading && pickups.length === 0) {
     return <SchedulePageSkeleton />;
   }
 
@@ -228,14 +231,14 @@ export default function SchedulePage() {
                       {/* Icon and Type */}
                       <div className="flex items-start gap-3 flex-shrink-0">
                         <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-                          {getTypeIcon(schedule.type)}
+                          {getTypeIcon('pickup')}
                         </div>
                         <div className="min-w-0">
                           <div className="font-medium text-gray-900 capitalize">
-                            {schedule.type}
+                            Pickup
                           </div>
                           <div className="text-sm text-gray-500">
-                            {schedule.title}
+                            {'Pickup Assignment'}
                           </div>
                         </div>
                       </div>
@@ -245,24 +248,24 @@ export default function SchedulePage() {
                         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                           <div className="flex-1 min-w-0">
                             <h3 className="text-lg font-semibold text-gray-900 truncate">
-                              {schedule.title}
+                              {'Pickup Assignment'}
                             </h3>
                             
                             {/* Location */}
                             <div className="flex items-center gap-2 mt-2 text-sm text-gray-500">
                               <MapPin className="w-3 h-3" />
-                              <span>{schedule.location?.address || 'Location not specified'}</span>
+                              <span>Location not specified</span>
                             </div>
 
                             {/* Date and Time */}
                             <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
                               <div className="flex items-center gap-1">
                                 <Calendar className="w-3 h-3" />
-                                <span>{formatDateTime(schedule.dateTime).date}</span>
+                                <span>{formatDateTime(schedule.assignedAt).date}</span>
                               </div>
                               <div className="flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
-                                <span>{formatDateTime(schedule.dateTime).time}</span>
+                                <span>{formatDateTime(schedule.assignedAt).time}</span>
                               </div>
                             </div>
                           </div>
@@ -278,7 +281,7 @@ export default function SchedulePage() {
                               <Button variant="outline" size="sm">
                                 View Details
                               </Button>
-                              {schedule.status === 'scheduled' && (
+                              {schedule.status === 'ASSIGNED' && (
                                 <Button size="sm">
                                   Start
                                 </Button>
@@ -317,14 +320,14 @@ export default function SchedulePage() {
                       {/* Icon and Type */}
                       <div className="flex items-start gap-3 flex-shrink-0">
                         <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-                          {getTypeIcon(schedule.type)}
+                          {getTypeIcon('pickup')}
                         </div>
                         <div className="min-w-0">
                           <div className="font-medium text-gray-900 capitalize">
-                            {schedule.type}
+                            Pickup
                           </div>
                           <div className="text-sm text-gray-500">
-                            {schedule.title}
+                            {'Pickup Assignment'}
                           </div>
                         </div>
                       </div>
@@ -334,24 +337,24 @@ export default function SchedulePage() {
                         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                           <div className="flex-1 min-w-0">
                             <h3 className="text-lg font-semibold text-gray-900 truncate">
-                              {schedule.title}
+                              {'Pickup Assignment'}
                             </h3>
                             
                             {/* Location */}
                             <div className="flex items-center gap-2 mt-2 text-sm text-gray-500">
                               <MapPin className="w-3 h-3" />
-                              <span>{schedule.location?.address || 'Location not specified'}</span>
+                              <span>Location not specified</span>
                             </div>
 
                             {/* Date and Time */}
                             <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
                               <div className="flex items-center gap-1">
                                 <Calendar className="w-3 h-3" />
-                                <span>{formatDateTime(schedule.dateTime).date}</span>
+                                <span>{formatDateTime(schedule.assignedAt).date}</span>
                               </div>
                               <div className="flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
-                                <span>{formatDateTime(schedule.dateTime).time}</span>
+                                <span>{formatDateTime(schedule.assignedAt).time}</span>
                               </div>
                             </div>
                           </div>
@@ -379,7 +382,7 @@ export default function SchedulePage() {
       </div>
 
       {/* Loading indicator for subsequent loads */}
-      {isLoading && schedules.length > 0 && (
+      {isLoading && pickups.length > 0 && (
         <div className="flex items-center justify-center py-4">
           <Loader2 className="w-6 h-6 animate-spin" />
         </div>

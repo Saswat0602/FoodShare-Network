@@ -21,7 +21,7 @@ import { AppDispatch } from "@/redux/store"
 import { searchDonations } from "@/redux/slices/donationsSlice"
 import { useToast } from "@/hooks/useToast"
 import { SearchPageSkeleton } from "@/components/loader"
-import type { SearchFilters } from "@/types/api"
+import type { DonationFilters, FoodCategory } from "@/types/donations"
 
 const categoryFilters = [
   { value: 'all', label: 'All Categories' },
@@ -57,18 +57,29 @@ export default function SearchPage() {
 
   // Handle search and filtering
   useEffect(() => {
-    const filters: SearchFilters = {};
+    const filters: DonationFilters = {};
     if (searchQuery) {
       filters.search = searchQuery;
     }
     if (categoryFilter !== 'all') {
-      filters.category = categoryFilter;
+      filters.categories = [categoryFilter as FoodCategory]; // Convert to array
     }
     if (distanceFilter !== 'all') {
-      filters.maxDistance = parseInt(distanceFilter);
+      filters.distance = parseInt(distanceFilter);
     }
     if (sortBy !== 'relevance') {
-      filters.sortBy = sortBy;
+      // Map sortBy values to DonationFilters sortBy values
+      switch (sortBy) {
+        case 'distance':
+          filters.sortBy = 'nearest';
+          break;
+        case 'date':
+          filters.sortBy = 'latest';
+          break;
+        case 'rating':
+          filters.sortBy = 'expiring_soon'; // fallback mapping
+          break;
+      }
     }
     dispatch(searchDonations(filters));
   }, [searchQuery, categoryFilter, distanceFilter, sortBy, dispatch]);
@@ -305,9 +316,9 @@ export default function SearchPage() {
                 <div className="flex flex-col lg:flex-row gap-4">
                   {/* Image */}
                   <div className="w-24 h-24 bg-gray-200 rounded-lg flex-shrink-0 flex items-center justify-center relative overflow-hidden">
-                    {donation.image ? (
-                      <Image 
-                        src={donation.image} 
+                                        {'image' in donation && donation.image && typeof donation.image === 'string' ? (
+                      <Image
+                        src={donation.image}
                         alt={donation.title}
                         fill
                         className="object-cover rounded-lg"
@@ -333,7 +344,7 @@ export default function SearchPage() {
                         <div className="flex items-center gap-2 mt-2">
                           <span className="text-sm text-gray-500">Donor:</span>
                           <span className="text-sm font-medium text-gray-900">
-                            {donation.donor?.name || 'Anonymous'}
+                            {donation.donor && 'name' in donation.donor ? String(donation.donor.name) : 'Anonymous'}
                           </span>
                           {donation.donor?.rating && (
                             <div className="flex items-center gap-1">
@@ -354,9 +365,9 @@ export default function SearchPage() {
                           <div className="flex items-center gap-1">
                             <MapPin className="w-3 h-3" />
                             <span>{donation.pickupAddress?.city || 'Location not specified'}</span>
-                            {donation.distance && (
-                              <span>({formatDistance(donation.distance)})</span>
-                            )}
+                            {('distance' in donation && donation.distance) ? (
+                              <span>({formatDistance(Number(donation.distance))})</span>
+                            ) : null}
                           </div>
                           <div className="flex items-center gap-1">
                             <Clock className="w-3 h-3" />

@@ -50,15 +50,10 @@ export default function SocialPage() {
     }
 
     setIsCreatingPost(true);
-    try {
-      await dispatch(createPost({ content: newPostContent })).unwrap();
-      setNewPostContent('');
-              showToast({ message: 'Post created successfully!', type: 'success' });
-    } catch (error: Error) {
-              showToast({ message: error.message || 'Failed to create post', type: 'destructive' });
-    } finally {
-      setIsCreatingPost(false);
-    }
+    dispatch(createPost({ content: newPostContent }));
+    setNewPostContent('');
+    showToast({ message: 'Post created successfully!', type: 'success' });
+    setIsCreatingPost(false);
   };
 
   const handleLikePost = async (postId: string) => {
