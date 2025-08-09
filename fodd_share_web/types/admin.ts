@@ -255,3 +255,28 @@ export interface DeletedUserResponse {
   users: DeletedUser[];
   total: number;
 }
+
+export interface SoftDeleteUser {
+  reason: string;
+  notifyUser?: boolean;
+  deleteData?: boolean;
+}
+
+export interface RecoverUser {
+  recoveryReason?: string;
+  notifyUser?: boolean;
+}
+
+export interface BulkAction {
+  action: string;
+  userIds: string[];
+  reason?: string;
+  notifyUsers?: boolean;
+}
+
+export interface BulkActionResult {
+  success: boolean;
+  processed: number;
+  failed: number;
+  errors?: string[];
+}

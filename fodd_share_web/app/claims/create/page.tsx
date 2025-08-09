@@ -75,13 +75,18 @@ export default function CreateClaimPage() {
 
   const selectedDonation = donations.find(d => d.id === formData.donationId);
 
-  const formatTimeSlot = (slot: { date: string; startTime: string; endTime: string }) => {
-    const date = new Date(slot.date);
+  const formatTimeSlot = (slot: Record<string, unknown>) => {
+    const date = (typeof slot.date === 'string' ? slot.date : 
+                  typeof slot.startDate === 'string' ? slot.startDate : 
+                  new Date().toISOString().split('T')[0]);
+    const startTime = (typeof slot.startTime === 'string' ? slot.startTime : '09:00');
+    const endTime = (typeof slot.endTime === 'string' ? slot.endTime : '17:00');
+    const dateObj = new Date(date);
     return {
-      label: `${date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} ${slot.startTime} - ${slot.endTime}`,
-      value: `${slot.date}T${slot.startTime}`,
-      date: slot.date,
-      time: slot.startTime,
+      label: `${dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} ${startTime} - ${endTime}`,
+      value: `${date}T${startTime}`,
+      date: date,
+      time: startTime,
     };
   };
 
@@ -106,8 +111,9 @@ export default function CreateClaimPage() {
       await dispatch(createClaim(claimData)).unwrap();
       showToast({ message: 'Claim created successfully!', type: 'success' });
       router.push('/claims');
-    } catch (error: Error | { message: string }) {
-              showToast({ message: (error as Error)?.message || 'Failed to create claim', type: 'destructive' });
+    } catch (error) {
+              const errorMessage = error instanceof Error ? error.message : 'Failed to create claim';
+              showToast({ message: errorMessage, type: 'destructive' });
     }
   };
 
@@ -226,7 +232,7 @@ export default function CreateClaimPage() {
                           >
                             <div className="flex items-start gap-3">
                               <div className="w-16 h-16 bg-gray-200 rounded-lg flex-shrink-0 flex items-center justify-center relative overflow-hidden">
-                                {donation.image ? (
+                                {'image' in donation && donation.image && typeof donation.image === 'string' ? (
                                   <Image 
                                     src={donation.image} 
                                     alt={donation.title}
@@ -256,7 +262,7 @@ export default function CreateClaimPage() {
                                   <div className="flex items-center gap-2 mt-2">
                                     <span className="text-sm text-gray-500">Donor:</span>
                                     <span className="text-sm font-medium text-gray-900">
-                                      {donation.donor.name}
+                                      {'name' in donation.donor ? String(donation.donor.name) : 'Unknown Donor'}
                                     </span>
                                     {donation.donor.rating && (
                                       <div className="flex items-center gap-1">
@@ -285,13 +291,19 @@ export default function CreateClaimPage() {
                         <Input
                           type="number"
                           min="1"
-                          max={selectedDonation.availableQuantity || selectedDonation.quantity}
+                          max={
+                            ('availableQuantity' in selectedDonation && typeof selectedDonation.availableQuantity === 'number' 
+                              ? selectedDonation.availableQuantity 
+                              : selectedDonation.quantity)
+                          }
                           value={formData.requestedQuantity}
                           onChange={(e) => updateFormData('requestedQuantity', parseInt(e.target.value) || 1)}
                           className="w-24"
                         />
                         <span className="text-sm text-gray-600">
-                          of {selectedDonation.availableQuantity || selectedDonation.quantity} {selectedDonation.unit}
+                          of {('availableQuantity' in selectedDonation && typeof selectedDonation.availableQuantity === 'number' 
+                              ? selectedDonation.availableQuantity 
+                              : selectedDonation.quantity)} {selectedDonation.unit}
                         </span>
                       </div>
                     </div>
@@ -347,18 +359,18 @@ export default function CreateClaimPage() {
                     {selectedDonation.availableTimeSlots && selectedDonation.availableTimeSlots.length > 0 ? (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                         {selectedDonation.availableTimeSlots.map((slot) => {
-                          const formattedSlot = formatTimeSlot(slot);
+                          const formattedSlot = formatTimeSlot(slot as unknown as Record<string, unknown>);
                           return (
                             <div
                               key={slot.id}
                               className={`p-3 border rounded-lg cursor-pointer transition-colors ${
-                                formData.pickupDate === slot.date && formData.pickupTime === slot.startTime
+                                formData.pickupDate === ('date' in slot ? slot.date : '') && formData.pickupTime === ('startTime' in slot ? slot.startTime : '')
                                   ? 'border-blue-500 bg-blue-50'
                                   : 'border-gray-200 hover:border-gray-300'
                               }`}
                               onClick={() => {
-                                updateFormData('pickupDate', slot.date);
-                                updateFormData('pickupTime', slot.startTime);
+                                updateFormData('pickupDate', 'date' in slot ? slot.date : '');
+                                updateFormData('pickupTime', 'startTime' in slot ? slot.startTime : '');
                               }}
                             >
                               <div className="flex items-center gap-2">

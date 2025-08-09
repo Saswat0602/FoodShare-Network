@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
@@ -28,6 +28,7 @@ import {
   BulkAction
 } from '../../../types/admin';
 import { useAdminUsers, useAdminDashboard } from '../../../hooks/admin';
+import { enhancedAdminService } from '../../../services/enhancedAdminService';
 
 const AdminUsersPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'active' | 'deleted'>('active');
@@ -45,7 +46,13 @@ const AdminUsersPage: React.FC = () => {
     updateQuery: setFilters,
     deletedUsers,
     deletedTotal,
-    deletedTotalPages
+    deletedTotalPages,
+    softDeleteUser,
+    recoverUser,
+
+    performBulkAction,
+    refreshUsers,
+    refreshDeletedUsers
   } = useAdminUsers();
 
   // Combined pagination for current tab
@@ -104,83 +111,30 @@ const AdminUsersPage: React.FC = () => {
   const roleOptions = ['donor', 'recipient', 'organization', 'charity', 'volunteer', 'admin'];
   const userTypeOptions = ['individual', 'organization', 'business'];
 
-  const loadActiveUsers = useCallback(async () => {
-    try {
-      setLoading(true);
-      const response = await adminService.getUserManagement(filters);
-      setUsers(response.users || []);
-      setPagination({
-        total: response.pagination?.total || 0,
-        totalPages: response.pagination?.totalPages || 0,
-        currentPage: response.pagination?.currentPage || 1,
-        hasNext: response.pagination?.hasNext || false,
-        hasPrev: response.pagination?.hasPrev || false
-      });
-    } catch (error) {
-      console.error('Failed to load users:', error);
-    } finally {
-      setLoading(false);
-    }
-  }, [filters]);
+  // Load users is handled by the useAdminUsers hook
 
-  const loadDeletedUsers = useCallback(async () => {
-    try {
-      setLoading(true);
-      const response = await enhancedAdminService.getDeletedUsers(filters.page, filters.limit);
-      setDeletedUsers(response.users || response.data || []);
-      setPagination({
-        total: response.total,
-        totalPages: response.totalPages,
-        currentPage: filters.page,
-        hasNext: filters.page < response.totalPages,
-        hasPrev: filters.page > 1
-      });
-    } catch (error) {
-      console.error('Failed to load deleted users:', error);
-    } finally {
-      setLoading(false);
-    }
-  }, [filters.page, filters.limit]);
+  // Load deleted users is handled by the useAdminUsers hook
 
-  const loadStats = useCallback(async () => {
-    try {
-      const statsData = await enhancedAdminService.getStatsOverview();
-      setStats(statsData);
-    } catch (error) {
-      console.error('Failed to load stats:', error);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (activeTab === 'active') {
-      loadActiveUsers();
-    } else {
-      loadDeletedUsers();
-    }
-    loadStats();
-  }, [activeTab, loadActiveUsers, loadDeletedUsers, loadStats]);
+  // Stats loading is handled by the useAdminDashboard hook
 
   const handleFilterChange = (key: string, value: string | number) => {
-    setFilters(prev => ({
-      ...prev,
+    setFilters({
       [key]: value,
-      page: key !== 'page' ? 1 : value
-    }));
+      page: key !== 'page' ? 1 : Number(value)
+    });
   };
 
   const handleSearch = (searchTerm: string) => {
-    setFilters(prev => ({
-      ...prev,
+    setFilters({
       search: searchTerm,
       page: 1
-    }));
+    });
   };
 
   const handlePageChange = (newPage: number) => {
-    setFilters(prev => ({
-      ...prev,
+    setFilters({
       page: newPage
-    }));
+    });
   };
 
   const handleSelectUser = (userId: string) => {
@@ -204,11 +158,9 @@ const AdminUsersPage: React.FC = () => {
     if (!deleteData.reason.trim()) return;
 
     try {
-      await enhancedAdminService.softDeleteUser(deleteModal.userId, deleteData);
+      await softDeleteUser(deleteModal.userId, deleteData);
       setDeleteModal({ isOpen: false, userId: '', userName: '' });
       setDeleteData({ reason: '', notifyUser: true });
-      loadActiveUsers();
-      loadStats();
     } catch (error) {
       console.error('Failed to delete user:', error);
     }
@@ -216,11 +168,9 @@ const AdminUsersPage: React.FC = () => {
 
   const handleRecover = async () => {
     try {
-      await enhancedAdminService.recoverUser(recoverModal.userId, recoverData);
+      await recoverUser(recoverModal.userId, recoverData);
       setRecoverModal({ isOpen: false, userId: '', userName: '' });
       setRecoverData({ recoveryReason: '', notifyUser: true });
-      loadDeletedUsers();
-      loadStats();
     } catch (error) {
       console.error('Failed to recover user:', error);
     }
@@ -230,23 +180,16 @@ const AdminUsersPage: React.FC = () => {
     if (selectedUsers.length === 0) return;
 
     const bulkAction: BulkAction = {
-      ids: selectedUsers,
+      userIds: selectedUsers,
       action: bulkActionModal.action as 'delete' | 'suspend' | 'activate' | 'verify',
       reason: bulkReason
     };
 
     try {
-      await enhancedAdminService.performBulkAction(bulkAction);
+      await performBulkAction(bulkAction);
       setBulkActionModal({ isOpen: false, action: '' });
       setBulkReason('');
       setSelectedUsers([]);
-      
-      if (activeTab === 'active') {
-        loadActiveUsers();
-      } else {
-        loadDeletedUsers();
-      }
-      loadStats();
     } catch (error) {
       console.error('Failed to perform bulk action:', error);
     }
@@ -324,7 +267,13 @@ const AdminUsersPage: React.FC = () => {
           </button>
           
           <button
-            onClick={() => enhancedAdminService.exportUsers('csv')}
+            onClick={async () => {
+              try {
+                await enhancedAdminService.exportUsers('csv');
+              } catch (error) {
+                console.error('Failed to export users:', error);
+              }
+            }}
             className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
             <Download className="h-4 w-4" />
@@ -332,7 +281,7 @@ const AdminUsersPage: React.FC = () => {
           </button>
           
           <button
-            onClick={() => activeTab === 'active' ? loadActiveUsers() : loadDeletedUsers()}
+            onClick={() => activeTab === 'active' ? refreshUsers() : refreshDeletedUsers()}
             disabled={loading}
             className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
           >
@@ -480,7 +429,7 @@ const AdminUsersPage: React.FC = () => {
               </select>
               
               <select
-                value={filters.isActive}
+                value={filters.isActive?.toString() || ''}
                 onChange={(e) => handleFilterChange('isActive', e.target.value)}
                 className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
               >
@@ -610,9 +559,9 @@ const AdminUsersPage: React.FC = () => {
                           </>
                         ) : (
                           <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            user.canRecover ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800'
+                            'canRecover' in user && user.canRecover ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800'
                           }`}>
-                            {user.canRecover ? 'Recoverable' : 'Non-recoverable'}
+                            {'canRecover' in user && user.canRecover ? 'Recoverable' : 'Non-recoverable'}
                           </span>
                         )}
                       </div>
@@ -624,7 +573,7 @@ const AdminUsersPage: React.FC = () => {
                         <span className="text-gray-600">{user.userType}</span>
                       </div>
                       
-                      {user.phone && (
+                      {'phone' in user && user.phone && (
                         <div className="flex items-center gap-2">
                           <Phone className="h-4 w-4 text-gray-400" />
                           <span className="text-gray-600">{user.phone}</span>
@@ -634,7 +583,7 @@ const AdminUsersPage: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <Calendar className="h-4 w-4 text-gray-400" />
                         <span className="text-gray-600">
-                          {activeTab === 'active' ? 'Joined' : 'Deleted'} {formatDate(activeTab === 'active' ? user.createdAt : user.deletedAt)}
+                          {activeTab === 'active' ? 'Joined' : 'Deleted'} {formatDate(activeTab === 'active' ? user.createdAt : ('deletedAt' in user ? user.deletedAt : user.createdAt))}
                         </span>
                       </div>
                       
@@ -642,7 +591,7 @@ const AdminUsersPage: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <Clock className="h-4 w-4 text-gray-400" />
                           <span className="text-gray-600">
-                            {user.daysSinceDeletion} days ago
+                            {'daysSinceDeletion' in user ? user.daysSinceDeletion : 0} days ago
                           </span>
                         </div>
                       )}
@@ -652,7 +601,7 @@ const AdminUsersPage: React.FC = () => {
                       <div className="mt-3 flex items-center gap-4 text-sm text-gray-600">
                         <span>{user.totalDonations} donations</span>
                         <span>{user.totalClaims} claims</span>
-                        {user.deletionReason && (
+                        {'deletionReason' in user && user.deletionReason && (
                           <span className="text-red-600">Reason: {user.deletionReason}</span>
                         )}
                       </div>
@@ -681,7 +630,7 @@ const AdminUsersPage: React.FC = () => {
                           </button>
                         </>
                       ) : (
-                        user.canRecover && (
+                        'canRecover' in user && user.canRecover && (
                           <button
                             onClick={() => setRecoverModal({
                               isOpen: true,

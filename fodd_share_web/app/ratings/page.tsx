@@ -284,7 +284,7 @@ export default function RatingsPage() {
                               <div key={aspect} className="text-xs">
                                 <div className="text-gray-600 capitalize">{aspect}</div>
                                 <div className="flex items-center gap-1">
-                                  {renderStars(score)}
+                                  {renderStars(typeof score === 'number' ? score : 0)}
                                 </div>
                               </div>
                             ))}
