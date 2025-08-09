@@ -176,7 +176,7 @@ class DonationsService {
    */
   async getSmartMatches(userType: string, preferences: any = {}): Promise<DonationsResponse> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.SMART_MATCHES, {
+      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.SMART_MATCHES, {
         params: {
           userType,
           preferences,
@@ -194,7 +194,7 @@ class DonationsService {
    */
   async uploadDonationImages(donationId: string, images: string[]): Promise<{ images: string[] }> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.DONATIONS.UPLOAD_IMAGES(donationId), {
+      const response = await axiosInstance.post(API_ENDPOINTS.DONATIONS.UPLOAD_IMAGE(donationId), {
         images,
       });
       return response.data;
@@ -209,7 +209,7 @@ class DonationsService {
    */
   async getDonationTrends(timeRange: string = '30d'): Promise<any> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.TRENDS, {
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.TRENDS, {
         params: { timeRange },
       });
       return response.data;

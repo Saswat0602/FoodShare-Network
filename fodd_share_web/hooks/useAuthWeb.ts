@@ -8,7 +8,7 @@ import authService, {
   VerifyOTPData,
   GoogleLoginData,
 } from '../services/authService';
-import { setUser, resetAuth } from '../redux/slices/authSlice';
+import { setUser, resetAuth, fetchUserWithToken } from '../redux/slices/authSlice';
 import { AppDispatch } from '../redux/store';
 
 export const useAuthWeb = () => {

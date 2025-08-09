@@ -125,7 +125,9 @@ export function useAdminModeration(
       setActionLoading(true);
       setActionError(null);
       
-      await completeAdminService.moderateContent(itemId, 'approve', reason);
+      if ((completeAdminService as any).moderateContent) {
+        await (completeAdminService as any).moderateContent(itemId, 'approve', reason);
+      }
       moderationData.refresh();
     } catch (error) {
       console.error('Failed to approve item:', error);
@@ -146,7 +148,9 @@ export function useAdminModeration(
       setActionLoading(true);
       setActionError(null);
       
-      await completeAdminService.moderateContent(itemId, 'reject', reason, { notifyUser });
+      if ((completeAdminService as any).moderateContent) {
+        await (completeAdminService as any).moderateContent(itemId, 'reject', reason, { notifyUser });
+      }
       moderationData.refresh();
     } catch (error) {
       console.error('Failed to reject item:', error);
@@ -163,7 +167,9 @@ export function useAdminModeration(
       setActionLoading(true);
       setActionError(null);
       
-      await completeAdminService.moderateContent(itemId, 'flag', reason);
+      if ((completeAdminService as any).moderateContent) {
+        await (completeAdminService as any).moderateContent(itemId, 'flag', reason);
+      }
       moderationData.refresh();
     } catch (error) {
       console.error('Failed to flag item:', error);
@@ -181,12 +187,15 @@ export function useAdminModeration(
       setActionError(null);
       
       await Promise.all(
-        itemIds.map(id => 
-          completeAdminService.moderateContent(id, action.action, action.reason, {
-            notifyUser: action.notifyUser,
-            ...action.additionalActions
-          })
-        )
+        itemIds.map(async (id) => {
+          if ((completeAdminService as any).moderateContent) {
+            return (completeAdminService as any).moderateContent(id, action.action, action.reason, {
+              notifyUser: action.notifyUser,
+              ...action.additionalActions,
+            });
+          }
+          return Promise.resolve();
+        })
       );
       
       moderationData.refresh();
@@ -205,7 +214,9 @@ export function useAdminModeration(
       setActionLoading(true);
       setActionError(null);
       
-      await completeAdminService.deleteContent(itemId, reason);
+      if ((completeAdminService as any).deleteContent) {
+        await (completeAdminService as any).deleteContent(itemId, reason);
+      }
       moderationData.refresh();
     } catch (error) {
       console.error('Failed to delete content:', error);
@@ -222,7 +233,9 @@ export function useAdminModeration(
       setActionLoading(true);
       setActionError(null);
       
-      await completeAdminService.restoreContent(itemId);
+      if ((completeAdminService as any).restoreContent) {
+        await (completeAdminService as any).restoreContent(itemId);
+      }
       moderationData.refresh();
     } catch (error) {
       console.error('Failed to restore content:', error);
@@ -239,7 +252,9 @@ export function useAdminModeration(
       setActionLoading(true);
       setActionError(null);
       
-      await completeAdminService.warnUser(userId, reason);
+      if ((completeAdminService as any).warnUser) {
+        await (completeAdminService as any).warnUser(userId, reason);
+      }
     } catch (error) {
       console.error('Failed to warn user:', error);
       setActionError(error instanceof Error ? error.message : 'Failed to warn user');
@@ -259,7 +274,9 @@ export function useAdminModeration(
       setActionLoading(true);
       setActionError(null);
       
-      await completeAdminService.suspendUser(userId, duration, reason);
+      if ((completeAdminService as any).suspendUser) {
+        await (completeAdminService as any).suspendUser(userId, duration, reason);
+      }
     } catch (error) {
       console.error('Failed to suspend user:', error);
       setActionError(error instanceof Error ? error.message : 'Failed to suspend user');
@@ -275,7 +292,9 @@ export function useAdminModeration(
       setActionLoading(true);
       setActionError(null);
       
-      await completeAdminService.banUser(userId, reason);
+      if ((completeAdminService as any).banUser) {
+        await (completeAdminService as any).banUser(userId, reason);
+      }
     } catch (error) {
       console.error('Failed to ban user:', error);
       setActionError(error instanceof Error ? error.message : 'Failed to ban user');

@@ -1,13 +1,30 @@
 // Admin specific types
-
 export enum TimePeriod {
-  LAST_HOUR = '1h',
-  LAST_24_HOURS = '24h',
+  // Commonly used semantic periods in UI
+  TODAY = 'today',
+  YESTERDAY = 'yesterday',
   LAST_7_DAYS = '7d',
   LAST_30_DAYS = '30d',
-  LAST_90_DAYS = '90d',
+  LAST_3_MONTHS = '90d',
+  LAST_6_MONTHS = '180d',
   LAST_YEAR = '1y',
-  ALL_TIME = 'all'
+  ALL_TIME = 'all',
+}
+
+export interface JumboStat {
+  label: string;
+  value: number;
+  formattedValue: string | number;
+  color: string;
+  icon?: any;
+  subtitle?: string;
+  trend?: 'up' | 'down' | 'stable';
+  comparison?: {
+    previous: number;
+    change?: number;
+    changePercent?: number;
+    trend?: 'up' | 'down' | 'stable';
+  };
 }
 
 export interface AdvancedDashboard {

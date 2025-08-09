@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, Variants } from 'framer-motion';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { JumboStat } from '../../types/admin';
 import { enhancedAdminService } from '../../services/enhancedAdminService';
@@ -34,24 +34,24 @@ const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
     );
   }
 
-  const containerVariants = {
+  const containerVariants: Variants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.1
+        staggerChildren: 0.1,
       }
     }
   };
 
-  const itemVariants = {
+  const itemVariants: Variants = {
     hidden: { opacity: 0, y: 20 },
     visible: {
       opacity: 1,
       y: 0,
       transition: {
         duration: 0.5,
-        ease: 'easeOut'
+        ease: [0.04, 0.62, 0.23, 0.98],
       }
     }
   };
@@ -64,7 +64,13 @@ const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
       className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 ${className}`}
     >
       {stats.map((stat, index) => {
-        const comparison = stat.comparison ? enhancedAdminService.formatComparisonValue(stat.comparison) : null;
+        const comparison = stat.comparison && typeof stat.comparison.change === 'number' && typeof stat.comparison.changePercent === 'number' && stat.comparison.trend
+          ? enhancedAdminService.formatComparisonValue({
+              change: stat.comparison.change,
+              changePercent: stat.comparison.changePercent,
+              trend: stat.comparison.trend,
+            })
+          : null;
         
         return (
           <motion.div

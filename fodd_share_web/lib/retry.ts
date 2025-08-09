@@ -3,9 +3,9 @@ export interface RetryConfig {
   baseDelay: number;
   maxDelay: number;
   backoffMultiplier: number;
-  retryCondition?: (error: Error) => boolean;
-  onRetry?: (attempt: number, error: Error) => void;
-  onMaxAttemptsReached?: (error: Error) => void;
+  retryCondition?: (error: any) => boolean;
+  onRetry?: (attempt: number, error: any) => void;
+  onMaxAttemptsReached?: (error: any) => void;
 }
 
 export interface RetryResult<T> {

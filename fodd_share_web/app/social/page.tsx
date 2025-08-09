@@ -56,11 +56,19 @@ export default function SocialPage() {
     setIsCreatingPost(false);
   };
 
-  const handleLikePost = async (postId: string) => {
+  const handleLikePost = async (post: { id: string; isLiked: boolean; likesCount?: number; engagement?: { likes?: number } }) => {
     try {
-      await dispatch(likePost(postId)).unwrap();
-    } catch (error: Error) {
-              showToast({ message: error.message || 'Failed to like post', type: 'destructive' });
+      const currentLikes = typeof post.likesCount === 'number' ? post.likesCount : (post.engagement?.likes || 0);
+      dispatch(
+        likePost({
+          postId: post.id,
+          isLiked: !post.isLiked,
+          likesCount: currentLikes + (post.isLiked ? -1 : 1),
+        })
+      );
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Failed to like post';
+      showToast({ message, type: 'destructive' });
     }
   };
 
@@ -68,9 +76,16 @@ export default function SocialPage() {
     if (!comment.trim()) return;
     
     try {
-      await dispatch(commentOnPost({ postId, content: comment })).unwrap();
-    } catch (error: Error) {
-              showToast({ message: error.message || 'Failed to add comment', type: 'destructive' });
+      const newComment = {
+        id: Date.now().toString(),
+        author: { name: 'You' },
+        content: comment,
+        createdAt: new Date().toISOString(),
+      };
+      dispatch(commentOnPost({ postId, comment: newComment }));
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Failed to add comment';
+      showToast({ message, type: 'destructive' });
     }
   };
 
@@ -88,7 +103,7 @@ export default function SocialPage() {
     });
   };
 
-  const getPostIcon = (type: string) => {
+  const getPostIcon = (type?: string) => {
     switch (type) {
       case 'donation':
         return <Package className="w-4 h-4 text-green-500" />;
@@ -99,7 +114,7 @@ export default function SocialPage() {
     }
   };
 
-  const PostCard = ({ post }: { post: { id: string; author: { name: string; avatar?: string }; content: string; images?: string[]; likes: number; isLiked: boolean; comments?: Array<{ id: string; author: { name: string }; content: string; createdAt: string }>; createdAt: string; type?: string } }) => {
+  const PostCard = ({ post }: { post: { id: string; author: { name: string; avatar?: string; isVerified?: boolean }; content: string; images?: string[]; likes: number; isLiked: boolean; comments?: Array<{ id: string; author: { name: string }; content: string; createdAt: string }>; createdAt: string; type?: string; engagement?: { likes?: number; comments?: number; shares?: number }; likesCount?: number } }) => {
     const [showComments, setShowComments] = useState(false);
     const [newComment, setNewComment] = useState('');
 
@@ -155,7 +170,7 @@ export default function SocialPage() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => handleLikePost(post.id)}
+              onClick={() => handleLikePost(post)}
               className={`flex items-center gap-2 ${
                 post.isLiked ? 'text-red-500' : 'text-gray-500'
               }`}

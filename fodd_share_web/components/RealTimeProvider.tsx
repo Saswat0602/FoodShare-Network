@@ -89,23 +89,47 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
 
   const reconnect = () => {
     if (connectionStatus === 'error' || connectionStatus === 'disconnected') {
-      realTimeService.connect();
+      // Fallback: just refetch real-time data silently
+      setConnectionStatus('connecting');
+      Promise.all([
+        realTimeService.getRealTimeActivities(),
+        realTimeService.getRealTimeAnalytics(),
+      ])
+        .then(() => {
+          setIsConnected(true);
+          setConnectionStatus('connected');
+          setLastUpdate(new Date());
+        })
+        .catch(() => {
+          setIsConnected(false);
+          setConnectionStatus('error');
+        });
     }
   };
 
   useEffect(() => {
-    // Initialize real-time service
-    realTimeService.onConnect(handleConnect);
-    realTimeService.onDisconnect(handleDisconnect);
-    realTimeService.onError(handleError);
-    realTimeService.onMessage(handleMessage);
-
-    // Attempt to connect
-    realTimeService.connect();
-
-    // Cleanup on unmount
+    // No WebSocket in service; poll as a soft real-time approach
+    handleConnect();
+    let isCancelled = false;
+    const poll = async () => {
+      try {
+        await realTimeService.getRealTimeActivities();
+        if (!isCancelled) {
+          setConnectionStatus('connected');
+          setIsConnected(true);
+          setLastUpdate(new Date());
+        }
+      } catch (e) {
+        if (!isCancelled) {
+          handleError(e as any);
+        }
+      }
+    };
+    const intervalId = window.setInterval(poll, 30000);
+    poll();
     return () => {
-      realTimeService.disconnect();
+      isCancelled = true;
+      window.clearInterval(intervalId);
     };
   }, [handleMessage]);
 

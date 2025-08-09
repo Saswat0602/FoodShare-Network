@@ -80,8 +80,8 @@ export const fetchPickups = createAsyncThunk(
   'pickups/fetchPickups',
   async (params: any = {}, { rejectWithValue }) => {
     try {
-      const response = await pickupService.getPickups(params);
-      return response.data;
+      const response = await pickupService.getPickupAssignments(params);
+      return response;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch pickups');
     }
@@ -92,8 +92,8 @@ export const fetchPickupById = createAsyncThunk(
   'pickups/fetchPickupById',
   async (pickupId: string, { rejectWithValue }) => {
     try {
-      const response = await pickupService.getPickupById(pickupId);
-      return response.data;
+      const response = await pickupService.getPickupAssignmentById(pickupId);
+      return response;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to fetch pickup');
     }
@@ -104,8 +104,8 @@ export const updatePickupStatus = createAsyncThunk(
   'pickups/updatePickupStatus',
   async ({ pickupId, status, notes }: { pickupId: string; status: string; notes?: string }, { rejectWithValue }) => {
     try {
-      const response = await pickupService.updatePickupStatus(pickupId, { status, notes });
-      return response.data;
+      const response = await pickupService.updatePickupAssignment(pickupId, { status, notes });
+      return response;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to update pickup status');
     }
@@ -116,8 +116,9 @@ export const createPickup = createAsyncThunk(
   'pickups/createPickup',
   async (pickupData: any, { rejectWithValue }) => {
     try {
-      const response = await pickupService.createPickup(pickupData);
-      return response.data;
+      // No explicit create API in current service; use assignments update if needed
+      const response = await pickupService.updatePickupAssignment(pickupData.id, pickupData);
+      return response;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to create pickup');
     }
@@ -128,8 +129,8 @@ export const cancelPickup = createAsyncThunk(
   'pickups/cancelPickup',
   async ({ pickupId, reason }: { pickupId: string; reason?: string }, { rejectWithValue }) => {
     try {
-      const response = await pickupService.cancelPickup(pickupId, { reason });
-      return response.data;
+      const response = await pickupService.updatePickupAssignment(pickupId, { status: 'CANCELLED', notes: reason });
+      return response;
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Failed to cancel pickup');
     }

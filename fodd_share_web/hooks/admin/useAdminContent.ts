@@ -55,19 +55,28 @@ export interface UseAdminContentReturn {
 export function useAdminContent(): UseAdminContentReturn {
   // Donations data
   const donationsData = useAdminData<AdminDonation, AdminDonationQuery>({
-    fetchFn: (query) => completeAdminService.getDonations(query),
+    fetchFn: async (query) => {
+      const res = await completeAdminService.getDonations(query);
+      return { data: res.data ?? res.donations, total: res.total, totalPages: res.totalPages };
+    },
     initialQuery: { page: 1, limit: 10 }
   });
 
   // Claims data
   const claimsData = useAdminData<AdminClaim, AdminClaimQuery>({
-    fetchFn: (query) => completeAdminService.getClaims(query),
+    fetchFn: async (query) => {
+      const res = await completeAdminService.getClaims(query);
+      return { data: res.data ?? res.claims, total: res.total, totalPages: res.totalPages };
+    },
     initialQuery: { page: 1, limit: 10 }
   });
 
   // Ratings data
   const ratingsData = useAdminData<AdminRating, AdminRatingQuery>({
-    fetchFn: (query) => completeAdminService.getRatings(query),
+    fetchFn: async (query) => {
+      const res = await completeAdminService.getRatings(query);
+      return { data: res.data ?? res.ratings, total: res.total, totalPages: res.totalPages };
+    },
     initialQuery: { page: 1, limit: 10 }
   });
 
