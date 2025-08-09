@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../redux/store';
+import { useDispatch } from 'react-redux';
+// import { RootState } from '../redux/store';
 import { AppDispatch } from '../redux/store';
 import userService from '../services/userService';
 import { updateProfile } from '../redux/slices/profileSlice';
@@ -9,7 +9,7 @@ import { getErrorMessage } from '@/utils/errorUtils';
 
 export const useProfileWeb = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { user } = useSelector((state: RootState) => state.auth);
+  // const { user } = useSelector((state: RootState) => state.auth);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
