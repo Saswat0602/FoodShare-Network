@@ -14,7 +14,11 @@ import {
   X,
   Shield,
   ChevronDown,
-  LogOut
+  LogOut,
+  Gift,
+  Star,
+  AlertTriangle,
+  TrendingUp
 } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../../redux/store';
@@ -32,19 +36,34 @@ const sidebarItems = [
     icon: LayoutDashboard,
   },
   {
-    label: 'Users',
+    label: 'Advanced Analytics',
+    href: '/admin/analytics',
+    icon: TrendingUp,
+  },
+  {
+    label: 'User Management',
     href: '/admin/users',
     icon: Users,
   },
   {
-    label: 'Analytics',
-    href: '/admin/analytics',
-    icon: BarChart3,
+    label: 'Donations',
+    href: '/admin/donations',
+    icon: Gift,
+  },
+  {
+    label: 'Claims',
+    href: '/admin/claims',
+    icon: FileText,
+  },
+  {
+    label: 'Ratings',
+    href: '/admin/ratings',
+    icon: Star,
   },
   {
     label: 'Reports',
     href: '/admin/reports',
-    icon: FileText,
+    icon: AlertTriangle,
   },
   {
     label: 'Settings',

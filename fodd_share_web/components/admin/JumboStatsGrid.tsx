@@ -1,0 +1,148 @@
+'use client';
+
+import React from 'react';
+import { motion } from 'framer-motion';
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { JumboStat } from '../../types/admin';
+import { enhancedAdminService } from '../../services/enhancedAdminService';
+
+interface JumboStatsGridProps {
+  stats: JumboStat[];
+  isLoading?: boolean;
+  className?: string;
+}
+
+const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
+  stats,
+  isLoading = false,
+  className = ''
+}) => {
+  if (isLoading) {
+    return (
+      <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 ${className}`}>
+        {Array.from({ length: 8 }).map((_, index) => (
+          <div key={index} className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 animate-pulse">
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-8 h-8 bg-gray-200 rounded-lg"></div>
+              <div className="w-16 h-4 bg-gray-200 rounded"></div>
+            </div>
+            <div className="w-20 h-8 bg-gray-200 rounded mb-2"></div>
+            <div className="w-24 h-4 bg-gray-200 rounded"></div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.5,
+        ease: 'easeOut'
+      }
+    }
+  };
+
+  return (
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 ${className}`}
+    >
+      {stats.map((stat, index) => {
+        const comparison = stat.comparison ? enhancedAdminService.formatComparisonValue(stat.comparison) : null;
+        
+        return (
+          <motion.div
+            key={`${stat.label}-${index}`}
+            variants={itemVariants}
+            whileHover={{ 
+              scale: 1.02,
+              transition: { duration: 0.2 }
+            }}
+            className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-lg transition-all duration-300"
+          >
+            {/* Header with Icon and Trend */}
+            <div className="flex items-center justify-between mb-4">
+              <div 
+                className="w-12 h-12 rounded-lg flex items-center justify-center text-xl"
+                style={{ backgroundColor: `${stat.color}20` }}
+              >
+                {stat.icon}
+              </div>
+              
+              {comparison && (
+                <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${comparison.color} bg-opacity-10`}>
+                  {stat.trend === 'up' && <TrendingUp className="h-3 w-3" />}
+                  {stat.trend === 'down' && <TrendingDown className="h-3 w-3" />}
+                  {stat.trend === 'stable' && <Minus className="h-3 w-3" />}
+                  <span>{comparison.text}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Main Value */}
+            <div className="mb-2">
+              <div 
+                className="text-3xl font-bold"
+                style={{ color: stat.color }}
+              >
+                {stat.formattedValue}
+              </div>
+            </div>
+
+            {/* Label and Subtitle */}
+            <div>
+              <div className="text-sm font-medium text-gray-700 mb-1">
+                {stat.label}
+              </div>
+              
+              {stat.subtitle && (
+                <div className="text-xs text-gray-500">
+                  {stat.subtitle}
+                </div>
+              )}
+              
+              {comparison && stat.comparison && (
+                <div className="text-xs text-gray-500 mt-1">
+                  vs. previous period: {stat.comparison.previous.toLocaleString()}
+                </div>
+              )}
+            </div>
+
+            {/* Progress Bar for Percentage Metrics */}
+            {stat.label.toLowerCase().includes('rate') && stat.value <= 100 && (
+              <div className="mt-4">
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <motion.div
+                    className="h-2 rounded-full"
+                    style={{ backgroundColor: stat.color }}
+                    initial={{ width: 0 }}
+                    animate={{ width: `${stat.value}%` }}
+                    transition={{ duration: 1, delay: 0.5 }}
+                  />
+                </div>
+              </div>
+            )}
+          </motion.div>
+        );
+      })}
+    </motion.div>
+  );
+};
+
+export default JumboStatsGrid;
