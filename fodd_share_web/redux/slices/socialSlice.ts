@@ -184,6 +184,18 @@ export const shareActivity = createAsyncThunk(
   }
 );
 
+export const createPost = createAsyncThunk(
+  'social/createPost',
+  async (postData: { content: string; images?: string[] }, { rejectWithValue }) => {
+    try {
+      const response = await socialService.createPost(postData);
+      return response;
+    } catch (error: unknown) {
+      return rejectWithValue(error instanceof Error ? error.message : 'Failed to create post');
+    }
+  }
+);
+
 // Social slice
 const socialSlice = createSlice({
   name: 'social',
@@ -317,6 +329,22 @@ const socialSlice = createSlice({
         state.stats = action.payload;
       })
       
+      // Create Post
+      .addCase(createPost.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(createPost.fulfilled, (state, action) => {
+        state.isLoading = false;
+        const newPost = action.payload;
+        state.feed.unshift(newPost);
+        state.posts.unshift(newPost);
+      })
+      .addCase(createPost.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      
       // Share Activity
       .addCase(shareActivity.fulfilled, (state, action) => {
         const newPost = action.payload;
@@ -338,7 +366,6 @@ export const {
 
 // Export aliases for common actions
 export const fetchSocialPosts = fetchSocialFeed;
-export const createPost = addPostToFeed;
 export const likePost = togglePostLike;
 export const commentOnPost = addComment;
 

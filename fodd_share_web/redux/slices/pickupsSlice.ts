@@ -1,62 +1,11 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { pickupService } from '@/services/pickupService';
-import { PickupStatus } from '@/types/pickups';
-
-export interface Pickup {
-  id: string;
-  claimId: string;
-  donationId: string;
-  donorId: string;
-  recipientId: string;
-  status: 'scheduled' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
-  scheduledDate: string;
-  scheduledTime: string;
-  actualDate?: string;
-  actualTime?: string;
-  pickupAddress: {
-    street: string;
-    city: string;
-    state: string;
-    zipCode: string;
-    country: string;
-  };
-  notes?: string;
-  donor: {
-    id: string;
-    name: string;
-    email: string;
-    phone?: string;
-    rating?: number;
-  };
-  recipient: {
-    id: string;
-    name: string;
-    email: string;
-    phone?: string;
-  };
-  donation: {
-    id: string;
-    title: string;
-    description: string;
-    image?: string;
-    category: string;
-    quantity: number;
-    unit: string;
-  };
-  claim: {
-    id: string;
-    requestedQuantity: number;
-    urgencyLevel: 'low' | 'medium' | 'high';
-    intendedUse: string;
-  };
-  createdAt: string;
-  updatedAt: string;
-}
+import { PickupAssignment, PickupStatus } from '@/types/pickups';
 
 interface PickupsState {
-  pickups: Pickup[];
-  filteredPickups: Pickup[];
-  currentPickup: Pickup | null;
+  pickups: PickupAssignment[];
+  filteredPickups: PickupAssignment[];
+  currentPickup: PickupAssignment | null;
   isLoading: boolean;
   error: string | null;
   filters: {
@@ -118,7 +67,7 @@ export const updatePickupStatus = createAsyncThunk(
 
 export const createPickup = createAsyncThunk(
   'pickups/createPickup',
-  async (pickupData: Partial<Pickup> & { id: string }, { rejectWithValue }) => {
+  async (pickupData: Partial<PickupAssignment> & { id: string }, { rejectWithValue }) => {
     try {
       // No explicit create API in current service; use assignments update if needed
       const response = await pickupService.updatePickupAssignment(pickupData.id, pickupData);

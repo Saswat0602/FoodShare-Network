@@ -2,43 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { completeAdminService } from '../../services/completeAdminService';
-import { SystemHealth, SystemStats } from '../../types/admin';
-
-export interface HealthMetric {
-  name: string;
-  status: 'healthy' | 'warning' | 'critical';
-  value: string | number;
-  unit?: string;
-  threshold?: {
-    warning: number;
-    critical: number;
-  };
-  lastChecked: string;
-}
-
-export interface SystemHealth {
-  overall: 'healthy' | 'warning' | 'critical';
-  uptime: number;
-  version: string;
-  environment: string;
-  timestamp: string;
-  metrics: {
-    database: HealthMetric;
-    memory: HealthMetric;
-    cpu: HealthMetric;
-    disk: HealthMetric;
-    cache: HealthMetric;
-    api: HealthMetric;
-  };
-  services: {
-    name: string;
-    status: 'running' | 'stopped' | 'error';
-    health: 'healthy' | 'warning' | 'critical';
-    lastHeartbeat: string;
-    responseTime: number;
-  }[];
-}
-
+import { SystemHealth, SystemStats, HealthMetric } from '../../types/admin';
 
 
 export interface UseAdminHealthReturn {

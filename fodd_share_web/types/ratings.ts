@@ -13,16 +13,23 @@ export interface Rating {
   fromUser: User;
   toUserId: string;
   toUser: User;
+  rater?: User;
+  ratee?: User;
   donationId?: string;
   donation?: Donation;
+  donationTitle?: string;
   claimId?: string;
   claim?: Claim;
-  type: RatingType;
+  type: RatingType | 'recipient_to_donor';
   score: number; // 1-5 scale
+  rating?: number; // alias for score
   review?: string;
+  comment?: string; // alias for review
   criteria?: Record<string, number>; // { punctuality: 5, quality: 4, communication: 5 }
+  aspects?: Record<string, number>; // alias for criteria
   isPublic: boolean;
   isFlagged: boolean;
+  isVerified?: boolean;
   moderatedBy?: string;
   moderatedAt?: string;
   createdAt: string;
@@ -48,8 +55,15 @@ export interface UpdateRatingDto {
 export interface RatingFilters {
   page?: number;
   limit?: number;
-  type?: RatingType;
+  type?: RatingType | string;
   received?: boolean; // true for received ratings, false for given ratings
+  search?: string;
+  category?: string;
+  sortBy?: string;
+  dateRange?: {
+    from?: string;
+    to?: string;
+  };
 }
 
 export interface RatingStats {

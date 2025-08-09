@@ -85,12 +85,11 @@ export default function PickupsPage() {
   const sortedPickups = [...filteredPickups].sort((a, b) => {
     switch (sortBy) {
       case 'date':
-        return new Date(a.scheduledDate + 'T' + a.scheduledTime).getTime() - 
-               new Date(b.scheduledDate + 'T' + b.scheduledTime).getTime();
+        return new Date(a.assignedAt).getTime() - new Date(b.assignedAt).getTime();
       case 'status':
         return a.status.localeCompare(b.status);
       case 'location':
-        return a.pickupAddress.city.localeCompare(b.pickupAddress.city);
+        return (a.pickupLocations[0]?.address.city || '').localeCompare(b.pickupLocations[0]?.address.city || '');
       default:
         return 0;
     }
@@ -130,21 +129,7 @@ export default function PickupsPage() {
     }
   };
 
-  const formatDateTime = (date: string, time: string) => {
-    const dateObj = new Date(date + 'T' + time);
-    return {
-      date: dateObj.toLocaleDateString('en-US', { 
-        weekday: 'short', 
-        month: 'short', 
-        day: 'numeric' 
-      }),
-      time: dateObj.toLocaleTimeString('en-US', { 
-        hour: 'numeric', 
-        minute: '2-digit',
-        hour12: true 
-      }),
-    };
-  };
+
 
   if (isLoading && pickups.length === 0) {
     return <PickupsPageSkeleton />;
@@ -230,10 +215,10 @@ export default function PickupsPage() {
                 <div className="flex flex-col lg:flex-row gap-4">
                   {/* Image */}
                   <div className="w-24 h-24 bg-gray-200 rounded-lg flex-shrink-0 flex items-center justify-center relative overflow-hidden">
-                    {pickup.donation?.image ? (
-                      <Image 
-                        src={pickup.donation.image} 
-                        alt={pickup.donation.title}
+                                        {pickup.claim?.donation?.image ? (
+                      <Image
+                        src={pickup.claim.donation.image}
+                        alt={pickup.claim.donation.title}
                         fill
                         className="object-cover rounded-lg"
                         sizes="96px"
@@ -248,23 +233,23 @@ export default function PickupsPage() {
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <h3 className="text-lg font-semibold text-gray-900 truncate">
-                          {pickup.donation.title}
+                          {pickup.claim?.donation.title}
                         </h3>
                         <p className="text-gray-600 text-sm mt-1 line-clamp-2">
-                          {pickup.donation?.description || 'No description available'}
+                          {pickup.claim?.donation?.description || 'No description available'}
                         </p>
                         
                         {/* Donor Info */}
                         <div className="flex items-center gap-2 mt-2">
                           <span className="text-sm text-gray-500">Donor:</span>
                           <span className="text-sm font-medium text-gray-900">
-                            {pickup.donor?.name || 'Unknown'}
+                            {pickup.claim?.donation?.donor?.name || 'Unknown'}
                           </span>
-                          {pickup.donor?.rating && (
+                          {pickup.claim?.donation?.donor?.rating && (
                             <div className="flex items-center gap-1">
                               <Star className="w-3 h-3 text-yellow-400 fill-current" />
                               <span className="text-xs text-gray-600">
-                                {pickup.donor.rating}
+                                {pickup.claim?.donation?.donor.rating}
                               </span>
                             </div>
                           )}
@@ -274,7 +259,7 @@ export default function PickupsPage() {
                         <div className="flex items-center gap-2 mt-1">
                           <span className="text-sm text-gray-500">Recipient:</span>
                           <span className="text-sm font-medium text-gray-900">
-                            {pickup.recipient?.name || 'Unknown'}
+                            {pickup.claim?.claimant?.name || 'Unknown'}
                           </span>
                         </div>
 
@@ -282,22 +267,22 @@ export default function PickupsPage() {
                         <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
                           <div className="flex items-center gap-1">
                             <MapPin className="w-3 h-3" />
-                            <span>{pickup.pickupAddress?.city || 'Location not specified'}</span>
+                            <span>{pickup.pickupLocations[0]?.address?.city || 'Location not specified'}</span>
                           </div>
                           <div className="flex items-center gap-1">
                             <Clock className="w-3 h-3" />
-                            <span>{formatDateTime(pickup.scheduledDate, pickup.scheduledTime).date}</span>
+                            <span>{new Date(pickup.assignedAt).toLocaleDateString()}</span>
                           </div>
                           <div className="flex items-center gap-1">
                             <span>•</span>
-                            <span>{formatDateTime(pickup.scheduledDate, pickup.scheduledTime).time}</span>
+                            <span>{new Date(pickup.assignedAt).toLocaleTimeString()}</span>
                           </div>
                         </div>
 
                         {/* Notes */}
-                        {pickup.notes && (
+                        {pickup.claim?.notes && (
                           <div className="mt-2 p-2 bg-gray-50 rounded text-sm text-gray-600">
-                            <span className="font-medium">Notes:</span> {pickup.notes}
+                            <span className="font-medium">Notes:</span> {pickup.claim?.notes}
                           </div>
                         )}
                       </div>
@@ -337,12 +322,12 @@ export default function PickupsPage() {
           <PickupMapView
             locations={sortedPickups.map(pickup => ({
               id: pickup.id,
-              name: pickup.donation.title,
-              address: pickup.pickupAddress.street,
-              city: pickup.pickupAddress.city,
-              state: pickup.pickupAddress.state,
-              zipCode: pickup.pickupAddress.zipCode,
-              country: pickup.pickupAddress.country,
+              name: pickup.claim?.donation.title,
+              address: pickup.pickupLocations[0]?.address.street,
+              city: pickup.pickupLocations[0]?.address.city,
+              state: pickup.pickupLocations[0]?.address.state,
+              zipCode: pickup.pickupLocations[0]?.address.zipCode,
+              country: pickup.pickupLocations[0]?.address.country,
               type: 'pickup' as const,
             }))}
             className="mt-6"

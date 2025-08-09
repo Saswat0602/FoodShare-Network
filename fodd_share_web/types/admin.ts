@@ -115,6 +115,18 @@ export interface AdminActivity {
   metadata?: Record<string, unknown>;
 }
 
+export interface HealthMetric {
+  name: string;
+  status: 'healthy' | 'warning' | 'critical';
+  value: string | number;
+  unit?: string;
+  threshold?: {
+    warning: number;
+    critical: number;
+  };
+  lastChecked?: string;
+}
+
 export interface SystemHealth {
   overall: 'healthy' | 'warning' | 'critical';
   status: 'healthy' | 'warning' | 'critical';

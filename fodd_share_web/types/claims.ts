@@ -24,6 +24,7 @@ export interface Claim {
   claimantId: string;
   claimant: User;
   donor?: User;
+  userId?: string;
   status: ClaimStatus;
   requestedQuantity?: number;
   confirmedQuantity?: number;
@@ -66,6 +67,10 @@ export interface ClaimFilters {
   search?: string;
   category?: string;
   sortBy?: string;
+  userId?: string;
+  donationId?: string;
+  dateFrom?: string;
+  dateTo?: string;
   dateRange?: {
     from?: string;
     to?: string;

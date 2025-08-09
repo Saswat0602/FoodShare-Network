@@ -324,7 +324,7 @@ export default function ClaimsPage() {
           <DeliveryMapView
             locations={sortedClaims.map(claim => ({
               id: claim.id,
-              name: claim.donationTitle,
+              name: claim.donationTitle || 'Unknown Donation',
               address: claim.pickupAddress?.street || 'Address not specified',
               city: claim.pickupAddress?.city || 'City not specified',
               state: claim.pickupAddress?.state || 'State not specified',

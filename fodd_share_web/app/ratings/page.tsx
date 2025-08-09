@@ -83,9 +83,9 @@ export default function RatingsPage() {
       case 'newest':
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       case 'highest':
-        return b.rating - a.rating;
+        return (b.rating || 0) - (a.rating || 0);
       case 'lowest':
-        return a.rating - b.rating;
+        return (a.rating || 0) - (b.rating || 0);
       default:
         return 0;
     }
