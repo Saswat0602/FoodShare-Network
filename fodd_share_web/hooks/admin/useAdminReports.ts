@@ -9,6 +9,7 @@ export interface ReportFilters {
   limit: number;
   type?: string;
   status?: string;
+  [key: string]: unknown;
 }
 
 export interface UseAdminReportsReturn {

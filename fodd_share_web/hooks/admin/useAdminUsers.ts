@@ -14,6 +14,7 @@ export interface UserFilters {
   isActive?: boolean;
   isVerified?: string;
   search?: string;
+  [key: string]: unknown;
 }
 
 export interface UseAdminUsersReturn {

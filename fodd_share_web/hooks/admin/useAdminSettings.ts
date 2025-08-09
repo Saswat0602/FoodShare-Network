@@ -76,7 +76,8 @@ export function useAdminSettings(): UseAdminSettingsReturn {
       setError(null);
       
       const data = await completeAdminService.getSystemSettings();
-      setSettings(data.settings || []);
+      const settingsArray = Array.isArray(data) ? data : (data.settings as SystemSetting[]) || [];
+      setSettings(settingsArray);
     } catch (err) {
       console.error('Failed to load settings:', err);
       setError(err instanceof Error ? err.message : 'Failed to load settings');

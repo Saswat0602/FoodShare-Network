@@ -320,7 +320,7 @@ const AdminAnalyticsPage: React.FC = () => {
                     dataKey="count"
                     nameKey="category"
                   >
-                    {dashboard.donations.topCategories.map((entry, index) => (
+                    {dashboard.donations.topCategories?.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={pieChartColors[index % pieChartColors.length]} />
                     ))}
                   </Pie>
@@ -357,7 +357,7 @@ const AdminAnalyticsPage: React.FC = () => {
                     dataKey="count"
                     nameKey="status"
                   >
-                    {dashboard.donations.statusDistribution.map((entry, index) => (
+                    {dashboard.donations.statusDistribution?.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={pieChartColors[index % pieChartColors.length]} />
                     ))}
                   </Pie>
@@ -417,7 +417,7 @@ const AdminAnalyticsPage: React.FC = () => {
                     dataKey="count"
                     nameKey="type"
                   >
-                    {dashboard.users.usersByType.map((entry, index) => (
+                    {dashboard.users.usersByType?.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={pieChartColors[index % pieChartColors.length]} />
                     ))}
                   </Pie>
@@ -451,7 +451,7 @@ const AdminAnalyticsPage: React.FC = () => {
             <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Top Cities</h3>
               <div className="space-y-3">
-                {dashboard.users.topCities.slice(0, 10).map((city, index) => (
+                {dashboard.users.topCities?.slice(0, 10).map((city, index) => (
                   <div key={`${city.city}-${city.state}`} className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-6 h-6 bg-primary/10 text-primary rounded-full flex items-center justify-center text-xs font-semibold">
@@ -477,7 +477,7 @@ const AdminAnalyticsPage: React.FC = () => {
             {/* Key Health Metrics */}
             <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Health Metrics</h3>
-              <JumboStatsGrid stats={dashboard.platformHealth.keyMetrics} />
+              <JumboStatsGrid stats={dashboard.platformHealth.keyMetrics || []} />
             </div>
 
             {/* System Load */}
@@ -503,7 +503,7 @@ const AdminAnalyticsPage: React.FC = () => {
             <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 lg:col-span-2">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Errors</h3>
               <div className="space-y-3">
-                {dashboard.platformHealth.topErrors.map((error, index) => (
+                {dashboard.platformHealth.topErrors?.map((error, index) => (
                   <div key={index} className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
                     <div>
                       <div className="font-medium text-red-900">{error.error}</div>

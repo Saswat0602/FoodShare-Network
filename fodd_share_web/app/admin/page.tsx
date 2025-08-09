@@ -177,7 +177,7 @@ const AdminDashboard: React.FC = () => {
       <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Platform Health</h3>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {dashboard.platformHealth.keyMetrics.map((metric, index) => (
+          {dashboard.platformHealth.keyMetrics?.map((metric, index) => (
             <div key={index} className="text-center">
               <div className="text-2xl mb-1">{metric.icon}</div>
               <div className="text-xl font-bold" style={{ color: metric.color }}>

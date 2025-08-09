@@ -153,14 +153,14 @@ export function DataTable<T>({
                             ? (obj as Record<string, unknown>)[key]
                             : undefined;
                         }, item as unknown)
-                      : (item as Record<string, unknown>)[column.key];
+                      : (item as Record<string, unknown>)[column.key as string];
                     
                     return (
                       <div 
-                        key={`${itemId}-${column.key}`}
+                        key={`${itemId}-${String(column.key)}`}
                         className={column.className || ''}
                       >
-                        {column.render ? column.render(value, item, index) : value}
+                        {column.render ? column.render(value, item, index) : (value as React.ReactNode)}
                       </div>
                     );
                   })}

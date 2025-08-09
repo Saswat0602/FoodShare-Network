@@ -25,6 +25,7 @@ export interface JumboStat {
     changePercent?: number;
     trend?: 'up' | 'down' | 'stable';
   };
+  [key: string]: unknown;
 }
 
 export interface AdvancedDashboard {
@@ -122,6 +123,38 @@ export interface SystemHealth {
   diskUsage: number;
   services: ServiceStatus[];
   lastChecked: string;
+}
+
+export interface SystemStats {
+  requests: {
+    total: number;
+    successful: number;
+    failed: number;
+    averageResponseTime: number;
+  };
+  users: {
+    online: number;
+    total: number;
+    active24h: number;
+  };
+  resources: {
+    memoryUsage: number;
+    cpuUsage: number;
+    diskUsage: number;
+    networkIO: {
+      inbound: number;
+      outbound: number;
+    };
+  };
+  errors: {
+    last24h: number;
+    last7d: number;
+    criticalErrors: Array<{
+      timestamp: string;
+      message: string;
+      count: number;
+    }>;
+  };
 }
 
 export interface ServiceStatus {

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { completeAdminService } from '../../services/completeAdminService';
+import { SystemHealth, SystemStats } from '../../types/admin';
 
 export interface HealthMetric {
   name: string;
@@ -38,37 +39,7 @@ export interface SystemHealth {
   }[];
 }
 
-export interface SystemStats {
-  requests: {
-    total: number;
-    successful: number;
-    failed: number;
-    averageResponseTime: number;
-  };
-  users: {
-    online: number;
-    total: number;
-    active24h: number;
-  };
-  resources: {
-    memoryUsage: number;
-    cpuUsage: number;
-    diskUsage: number;
-    networkIO: {
-      inbound: number;
-      outbound: number;
-    };
-  };
-  errors: {
-    last24h: number;
-    last7d: number;
-    criticalErrors: Array<{
-      timestamp: string;
-      message: string;
-      count: number;
-    }>;
-  };
-}
+
 
 export interface UseAdminHealthReturn {
   // Health data

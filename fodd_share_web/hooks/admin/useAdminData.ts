@@ -2,10 +2,10 @@
 
 import { useState, useEffect, useCallback } from 'react';
 
-export interface UseAdminDataProps<T, Q = any> {
+export interface UseAdminDataProps<T, Q extends Record<string, unknown> & { page?: number; limit?: number } = Record<string, unknown> & { page?: number; limit?: number }> {
   fetchFn: (query: Q) => Promise<{ data: T[]; total: number; totalPages: number }>;
   initialQuery?: Partial<Q>;
-  dependencies?: any[];
+  dependencies?: unknown[];
 }
 
 export interface UseAdminDataReturn<T, Q> {
@@ -20,7 +20,7 @@ export interface UseAdminDataReturn<T, Q> {
   setData: (data: T[]) => void;
 }
 
-export function useAdminData<T, Q extends Record<string, any>>({
+export function useAdminData<T, Q extends Record<string, unknown> & { page?: number; limit?: number }>({
   fetchFn,
   initialQuery = {} as Partial<Q>,
   dependencies = []
@@ -30,11 +30,7 @@ export function useAdminData<T, Q extends Record<string, any>>({
   const [error, setError] = useState<string | null>(null);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [query, setQuery] = useState<Q>({
-    page: 1,
-    limit: 10,
-    ...initialQuery
-  } as Q);
+  const [query, setQuery] = useState<Q>({ page: 1, limit: 10, ...initialQuery } as Q);
 
   const loadData = useCallback(async () => {
     try {

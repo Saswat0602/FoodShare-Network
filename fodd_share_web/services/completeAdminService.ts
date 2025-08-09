@@ -1,4 +1,5 @@
 import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
+import type { ModerationItem } from '../hooks/admin/useAdminModeration';
 import {
   AdvancedDashboard,
   AdvancedAnalyticsQuery,
@@ -8,6 +9,8 @@ import {
   AdminRatingQuery,
   AdminDonationResponse,
   AdminClaimResponse,
+  SystemHealth,
+  SystemStats,
   AdminRatingResponse,
   DeletedUserResponse,
   SoftDeleteUser,
@@ -168,7 +171,7 @@ class CompleteAdminService {
     return response.data;
   }
 
-  async getSystemStats() {
+  async getSystemStats(): Promise<SystemStats> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.SYSTEM_STATS);
     return response.data;
   }
@@ -369,16 +372,21 @@ class CompleteAdminService {
     type?: string;
     status?: string;
     priority?: string;
-  }): Promise<{ items: unknown[]; total: number; totalPages: number }> {
+  }): Promise<{ data: ModerationItem[]; total: number; totalPages: number }> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.MODERATION, {
       params: filters
     });
-    return response.data;
+    const responseData = response.data;
+    return {
+      data: responseData.items || responseData.data || [],
+      total: responseData.total || 0,
+      totalPages: responseData.totalPages || 0
+    };
   }
 
   // ===== SYSTEM HEALTH =====
   
-  async getSystemHealth(): Promise<Record<string, unknown>> {
+  async getSystemHealth(): Promise<SystemHealth> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.HEALTH);
     return response.data;
   }

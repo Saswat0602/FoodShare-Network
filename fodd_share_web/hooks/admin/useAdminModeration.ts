@@ -49,6 +49,7 @@ export interface ModerationFilters {
   dateFrom?: string;
   dateTo?: string;
   search?: string;
+  [key: string]: unknown;
 }
 
 export interface ModerationAction {

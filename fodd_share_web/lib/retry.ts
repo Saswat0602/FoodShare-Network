@@ -48,7 +48,7 @@ export class RetryManager {
   ): Promise<RetryResult<T>> {
     const finalConfig = { ...this.config, ...customConfig };
     const startTime = Date.now();
-    let lastError: Error;
+    let lastError: Error = new Error('Operation failed');
 
     for (let attempt = 1; attempt <= finalConfig.maxAttempts; attempt++) {
       try {
