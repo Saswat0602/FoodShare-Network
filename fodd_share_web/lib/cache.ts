@@ -1,4 +1,4 @@
-export interface CacheItem<T = any> {
+export interface CacheItem<T = unknown> {
   data: T;
   timestamp: number;
   ttl: number; // Time to live in milliseconds
@@ -335,7 +335,7 @@ export function useCache() {
     get,
     set,
     has,
-    delete,
+    remove,
     getOrSet,
     invalidatePattern,
     cleanup,

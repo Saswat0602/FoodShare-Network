@@ -538,7 +538,7 @@ const AdminRatingsPage: React.FC = () => {
             </h3>
             
             <p className="text-gray-600 mb-4">
-              Are you sure you want to delete the rating from "{deleteModal.fromUser}" to "{deleteModal.toUser}"? This action cannot be undone.
+              Are you sure you want to delete the rating from &quot;{deleteModal.fromUser}&quot; to &quot;{deleteModal.toUser}&quot;? This action cannot be undone.
             </p>
             
             <div className="mb-4">
@@ -587,7 +587,7 @@ const AdminRatingsPage: React.FC = () => {
             </h3>
             
             <p className="text-gray-600 mb-4">
-              Flag the rating from "{flagModal.fromUser}" to "{flagModal.toUser}" as inappropriate.
+              Flag the rating from &quot;{flagModal.fromUser}&quot; to &quot;{flagModal.toUser}&quot; as inappropriate.
             </p>
             
             <div className="mb-4">

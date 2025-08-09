@@ -334,4 +334,10 @@ export const {
   resetSocial,
 } = socialSlice.actions;
 
+// Export aliases for common actions
+export const fetchSocialPosts = fetchSocialFeed;
+export const createPost = addPostToFeed;
+export const likePost = togglePostLike;
+export const commentOnPost = addComment;
+
 export default socialSlice.reducer;

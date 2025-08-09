@@ -489,7 +489,7 @@ const AdminDonationsPage: React.FC = () => {
             </h3>
             
             <p className="text-gray-600 mb-4">
-              Are you sure you want to delete "{deleteModal.donationTitle}"? This action cannot be undone.
+              Are you sure you want to delete &quot;{deleteModal.donationTitle}&quot;? This action cannot be undone.
             </p>
             
             <div className="mb-4">

@@ -358,5 +358,8 @@ export const {
   removeDonation,
 } = donationsSlice.actions;
 
+// Export alias for search functionality
+export const searchDonations = fetchDonations;
+
 // Export reducer
 export default donationsSlice.reducer; 

@@ -85,6 +85,10 @@ const scheduleSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
+    setFilters: (state, action: PayloadAction<any>) => {
+      // This can be used for future filtering functionality
+      state.error = null;
+    },
     setSelectedPickup: (state, action: PayloadAction<PickupAssignment | null>) => {
       state.selectedPickup = action.payload;
     },
@@ -247,6 +251,7 @@ const generateCalendarEvents = (state: ScheduleState) => {
 // Export actions
 export const {
   clearError,
+  setFilters,
   setSelectedPickup,
   addPickup,
   updatePickup,
@@ -256,6 +261,9 @@ export const {
   updateCalendarEvent,
   removeCalendarEvent,
 } = scheduleSlice.actions;
+
+// Export aliases for common actions
+export const fetchSchedules = fetchPickups;
 
 // Export reducer
 export default scheduleSlice.reducer; 

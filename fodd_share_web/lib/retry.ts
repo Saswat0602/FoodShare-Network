@@ -3,15 +3,15 @@ export interface RetryConfig {
   baseDelay: number;
   maxDelay: number;
   backoffMultiplier: number;
-  retryCondition?: (error: any) => boolean;
-  onRetry?: (attempt: number, error: any) => void;
-  onMaxAttemptsReached?: (error: any) => void;
+  retryCondition?: (error: Error) => boolean;
+  onRetry?: (attempt: number, error: Error) => void;
+  onMaxAttemptsReached?: (error: Error) => void;
 }
 
 export interface RetryResult<T> {
   success: boolean;
   data?: T;
-  error?: any;
+  error?: Error;
   attempts: number;
   totalTime: number;
 }
@@ -57,7 +57,7 @@ export class RetryManager {
           totalTime: Date.now() - startTime,
         };
       } catch (error) {
-        lastError = error;
+        lastError = error instanceof Error ? error : new Error(String(error));
         
         // Check if we should retry
         if (attempt === finalConfig.maxAttempts || 

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Play, CheckCircle, XCircle, RefreshCw, Download, Clock } from 'lucide-react';
+import { Play, CheckCircle, XCircle, RefreshCw, Download, Clock, BarChart3 } from 'lucide-react';
 import { AdminEndpointTester, quickAdminTest } from '../../../utils/adminEndpointTester';
 
 interface TestResult {
