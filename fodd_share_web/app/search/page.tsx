@@ -18,10 +18,10 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { RootState } from "@/redux/store"
 import { AppDispatch } from "@/redux/store"
-import { searchDonations, setFilters, clearFilters } from "@/redux/slices/donationsSlice"
+import { searchDonations } from "@/redux/slices/donationsSlice"
 import { useToast } from "@/hooks/useToast"
 import { SearchPageSkeleton } from "@/components/loader"
-import type { Donation, SearchFilters } from "@/types/api"
+import type { SearchFilters } from "@/types/api"
 
 const categoryFilters = [
   { value: 'all', label: 'All Categories' },
@@ -46,7 +46,7 @@ const distanceFilters = [
 
 export default function SearchPage() {
   const dispatch = useDispatch<AppDispatch>();
-  const { donations, filteredDonations, isLoading, error } = useSelector((state: RootState) => state.donations);
+  const { donations, isLoading, error } = useSelector((state: RootState) => state.donations);
   const { showToast } = useToast();
   
   const [searchQuery, setSearchQuery] = useState('');

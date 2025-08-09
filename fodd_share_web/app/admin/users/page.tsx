@@ -44,7 +44,6 @@ const AdminUsersPage: React.FC = () => {
     query: filters,
     updateQuery: setFilters,
     deletedUsers,
-    deletedLoading,
     deletedTotal,
     deletedTotalPages
   } = useAdminUsers();

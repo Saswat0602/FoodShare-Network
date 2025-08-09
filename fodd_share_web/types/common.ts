@@ -115,3 +115,4 @@ export interface Notification {
   createdAt: string;
   data?: Record<string, unknown>;
 }
+

@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { RootState } from '../../redux/store';
-import { User } from '../../types';
+
 
 interface AdminGuardProps {
   children: React.ReactNode;

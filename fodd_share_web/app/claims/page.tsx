@@ -20,12 +20,12 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { RootState } from "@/redux/store"
 import { AppDispatch } from "@/redux/store"
-import { fetchClaims, setFilters, clearFilters } from "@/redux/slices/claimsSlice"
+import { fetchClaims, setFilters } from "@/redux/slices/claimsSlice"
 import { useToast } from "@/hooks/useToast"
 import { ClaimsPageSkeleton } from "@/components/loader"
 import { DonationImage } from "@/components/ui/SmartImage"
 import { DeliveryMapView } from "@/components/ui/MapView"
-import type { Claim, SearchFilters } from "@/types/api"
+import type { SearchFilters } from "@/types/api"
 
 const statusFilters = [
   { value: 'all', label: 'All Claims' },

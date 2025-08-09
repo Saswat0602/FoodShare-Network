@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Checkbox } from 'lucide-react';
+
 
 export interface Column<T> {
   key: keyof T | string;
@@ -146,7 +146,7 @@ export function DataTable<T>({
                 <div className="flex-1 grid gap-4" style={{
                   gridTemplateColumns: columns.map(col => col.width || '1fr').join(' ')
                 }}>
-                  {columns.map((column, colIndex) => {
+                  {columns.map((column) => {
                     const value = typeof column.key === 'string' && column.key.includes('.')
                       ? column.key.split('.').reduce((obj, key) => obj?.[key], item)
                       : (item as Record<string, unknown>)[column.key];

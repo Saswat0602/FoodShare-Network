@@ -17,10 +17,10 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { RootState } from "@/redux/store"
 import { AppDispatch } from "@/redux/store"
-import { fetchRecentActivity, setFilters, clearFilters } from "@/redux/slices/activitySlice"
+import { fetchRecentActivity, setFilters } from "@/redux/slices/activitySlice"
 import { useToast } from "@/hooks/useToast"
 import { RecentActivityPageSkeleton } from "@/components/loader"
-import type { Activity, SearchFilters } from "@/types/api"
+import type { SearchFilters } from "@/types/api"
 
 const activityFilters = [
   { value: 'all', label: 'All Activities' },

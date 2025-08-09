@@ -21,6 +21,7 @@ import {
   AdminDonationQuery
 } from '../../../types/admin';
 import { useAdminContent } from '../../../hooks/admin';
+import { enhancedAdminService } from '../../../services/enhancedAdminService';
 
 const AdminDonationsPage: React.FC = () => {
   const [showFilters, setShowFilters] = useState(false);
@@ -71,7 +72,7 @@ const AdminDonationsPage: React.FC = () => {
   }, []);
 
   const handleFilterChange = (key: keyof AdminDonationQuery, value: string | number) => {
-    setFilters(prev => ({
+    setFilters((prev: AdminDonationQuery) => ({
       ...prev,
       [key]: value,
       page: key !== 'page' ? 1 : value // Reset to page 1 when changing filters
@@ -79,7 +80,7 @@ const AdminDonationsPage: React.FC = () => {
   };
 
   const handleSearch = (searchTerm: string) => {
-    setFilters(prev => ({
+    setFilters((prev: AdminDonationQuery) => ({
       ...prev,
       search: searchTerm,
       page: 1
@@ -87,7 +88,7 @@ const AdminDonationsPage: React.FC = () => {
   };
 
   const handlePageChange = (newPage: number) => {
-    setFilters(prev => ({
+    setFilters((prev: AdminDonationQuery) => ({
       ...prev,
       page: newPage
     }));

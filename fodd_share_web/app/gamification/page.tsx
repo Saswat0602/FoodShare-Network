@@ -211,7 +211,7 @@ export default function GamificationPage() {
         message: `Achievement "${achievement?.title}" claimed! +${achievement?.points} points`, 
         type: 'success' 
       });
-    } catch (error) {
+    } catch {
       showToast({ 
         message: 'Failed to claim achievement. Please try again.', 
         type: 'destructive' 
@@ -231,7 +231,7 @@ export default function GamificationPage() {
         message: 'Rewards claimed successfully! Check your profile for new badges.', 
         type: 'success' 
       });
-    } catch (error) {
+    } catch {
       showToast({ 
         message: 'Failed to claim rewards. Please try again.', 
         type: 'destructive' 

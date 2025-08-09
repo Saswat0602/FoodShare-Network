@@ -15,10 +15,10 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { RootState } from "@/redux/store"
 import { AppDispatch } from "@/redux/store"
-import { fetchRatings, setFilters, clearFilters } from "@/redux/slices/ratingsSlice"
+import { fetchRatings, setFilters } from "@/redux/slices/ratingsSlice"
 import { useToast } from "@/hooks/useToast"
 import { RatingsPageSkeleton } from "@/components/loader"
-import type { Rating, SearchFilters } from "@/types/api"
+import type { SearchFilters } from "@/types/api"
 
 const ratingFilters = [
   { value: 'all', label: 'All Ratings' },

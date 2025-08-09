@@ -17,10 +17,10 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { RootState } from "@/redux/store"
 import { AppDispatch } from "@/redux/store"
-import { fetchSchedules, setFilters, clearFilters } from "@/redux/slices/scheduleSlice"
+import { fetchSchedules, setFilters } from "@/redux/slices/scheduleSlice"
 import { useToast } from "@/hooks/useToast"
 import { SchedulePageSkeleton } from "@/components/loader"
-import type { Schedule, SearchFilters } from "@/types/api"
+import type { SearchFilters } from "@/types/api"
 
 const scheduleFilters = [
   { value: 'all', label: 'All Events' },

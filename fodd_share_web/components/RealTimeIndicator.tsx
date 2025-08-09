@@ -19,7 +19,7 @@ interface RealTimeIndicatorProps {
 }
 
 export const RealTimeIndicator = ({ className, showDetails = false }: RealTimeIndicatorProps) => {
-  const { isConnected, connectionStatus, lastUpdate, reconnect } = useRealTime();
+  const { connectionStatus, lastUpdate, reconnect } = useRealTime();
   const [isReconnecting, setIsReconnecting] = useState(false);
 
   const handleReconnect = async () => {

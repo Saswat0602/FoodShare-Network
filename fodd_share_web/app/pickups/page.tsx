@@ -21,11 +21,11 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { RootState } from "@/redux/store"
 import { AppDispatch } from "@/redux/store"
-import { fetchPickups, setFilters, clearFilters } from "@/redux/slices/pickupsSlice"
+import { fetchPickups, setFilters } from "@/redux/slices/pickupsSlice"
 import { useToast } from "@/hooks/useToast"
 import { PickupsPageSkeleton } from "@/components/loader"
 import { PickupMapView } from "@/components/ui/MapView"
-import type { Pickup, SearchFilters } from "@/types/api"
+import type { SearchFilters } from "@/types/api"
 
 const statusFilters = [
   { value: 'all', label: 'All Pickups' },

@@ -1,8 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
-import { useDispatch } from 'react-redux';
-import { AppDispatch } from '@/redux/store';
+
 import { useToast } from '@/hooks/useToast';
 import { realTimeService } from '@/services/realTimeService';
 
@@ -28,7 +27,6 @@ interface RealTimeProviderProps {
 }
 
 export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
-  const dispatch = useDispatch<AppDispatch>();
   const { showToast } = useToast();
   const [isConnected, setIsConnected] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'disconnected' | 'error'>('disconnected');
@@ -87,7 +85,7 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
       default:
         console.log('Unknown real-time update type:', data.type);
     }
-  }, [dispatch, showToast]);
+  }, [showToast]);
 
   const reconnect = () => {
     if (connectionStatus === 'error' || connectionStatus === 'disconnected') {
