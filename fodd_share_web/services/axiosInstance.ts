@@ -287,14 +287,52 @@ export const API_ENDPOINTS = {
     DETAILS: (id: string) => `/reports/${id}`,
     RESOLVE: (id: string) => `/reports/${id}/resolve`,
   },
-  // Admin
+  // Admin - Complete endpoints
   ADMIN: {
-    USERS: '/admin/users',
-    DONATIONS: '/admin/donations',
-    CLAIMS: '/admin/claims',
-    REPORTS: '/admin/reports',
+    // Dashboard & Analytics
+    DASHBOARD: '/admin/dashboard',
+    DASHBOARD_ADVANCED: '/admin/dashboard/advanced',
+    STATS_OVERVIEW: '/admin/stats/overview',
     ANALYTICS: '/admin/analytics',
+    ANALYTICS_USERS: '/admin/analytics/users',
+    ANALYTICS_DONATIONS: '/admin/analytics/donations',
+    ANALYTICS_GEOGRAPHIC: '/admin/analytics/geographic',
+    
+    // User Management
+    USERS: '/admin/users',
+    USER_DETAILS: (id: string) => `/admin/users/${id}`,
+    USER_STATUS: (id: string) => `/admin/users/${id}/status`,
+    USER_SOFT_DELETE: (id: string) => `/admin/users/${id}/soft`,
+    USER_RECOVER: (id: string) => `/admin/users/${id}/recover`,
+    USER_HARD_DELETE: (id: string) => `/admin/users/${id}`,
+    USERS_DELETED: '/admin/users/deleted',
+    BULK_ACTION: '/admin/bulk-action',
+    
+    // Content Management
+    DONATIONS: '/admin/donations',
+    DONATION_DELETE: (id: string) => `/admin/donations/${id}`,
+    CLAIMS: '/admin/claims',
+    CLAIM_DELETE: (id: string) => `/admin/claims/${id}`,
+    RATINGS: '/admin/ratings',
+    RATING_DELETE: (id: string) => `/admin/ratings/${id}`,
+    RATING_FLAG: (id: string) => `/admin/ratings/${id}/flag`,
+    
+    // Reports Management
+    REPORTS: '/admin/reports',
+    REPORT_STATUS: (id: string) => `/admin/reports/${id}/status`,
+    
+    // Notifications
+    NOTIFICATIONS_BROADCAST: '/admin/notifications/broadcast',
+    
+    // System
+    SYSTEM_STATS: '/admin/system/stats',
     SETTINGS: '/admin/settings',
+    
+    // Export
+    EXPORT_USERS: '/admin/export/users',
+    EXPORT_DONATIONS: '/admin/export/donations',
+    EXPORT_CLAIMS: '/admin/export/claims',
+    EXPORT_ANALYTICS: '/admin/export/analytics',
   },
 };
 

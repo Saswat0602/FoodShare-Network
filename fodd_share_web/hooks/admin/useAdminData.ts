@@ -1,0 +1,87 @@
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+
+export interface UseAdminDataProps<T, Q = any> {
+  fetchFn: (query: Q) => Promise<{ data: T[]; total: number; totalPages: number }>;
+  initialQuery?: Partial<Q>;
+  dependencies?: any[];
+}
+
+export interface UseAdminDataReturn<T, Q> {
+  data: T[];
+  loading: boolean;
+  error: string | null;
+  total: number;
+  totalPages: number;
+  query: Q;
+  updateQuery: (updates: Partial<Q>) => void;
+  refresh: () => void;
+  setData: (data: T[]) => void;
+}
+
+export function useAdminData<T, Q extends Record<string, any>>({
+  fetchFn,
+  initialQuery = {} as Partial<Q>,
+  dependencies = []
+}: UseAdminDataProps<T, Q>): UseAdminDataReturn<T, Q> {
+  const [data, setData] = useState<T[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [query, setQuery] = useState<Q>({
+    page: 1,
+    limit: 10,
+    ...initialQuery
+  } as Q);
+
+  const loadData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      const response = await fetchFn(query);
+      
+      setData(response.data);
+      setTotal(response.total);
+      setTotalPages(response.totalPages);
+    } catch (err) {
+      console.error('Failed to load data:', err);
+      setError(err instanceof Error ? err.message : 'Failed to load data');
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchFn, query, ...dependencies]);
+
+  const updateQuery = useCallback((updates: Partial<Q>) => {
+    setQuery(prev => ({
+      ...prev,
+      ...updates,
+      // Reset to page 1 when changing filters (except when changing page directly)
+      page: 'page' in updates ? updates.page : 1
+    } as Q));
+  }, []);
+
+  const refresh = useCallback(() => {
+    loadData();
+  }, [loadData]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  return {
+    data,
+    loading,
+    error,
+    total,
+    totalPages,
+    query,
+    updateQuery,
+    refresh,
+    setData
+  };
+}
+
+export default useAdminData;
