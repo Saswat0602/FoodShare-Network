@@ -13,6 +13,7 @@ import socialSlice from './slices/socialSlice';
 import ratingsSlice from './slices/ratingsSlice';
 import claimsSlice from './slices/claimsSlice';
 import pickupsSlice from './slices/pickupsSlice';
+import activitySlice from './slices/activitySlice';
 
 // Root reducer
 const rootReducer = combineReducers({
@@ -27,6 +28,7 @@ const rootReducer = combineReducers({
   ratings: ratingsSlice,
   claims: claimsSlice,
   pickups: pickupsSlice,
+  activity: activitySlice,
 });
 
 // Store configuration
