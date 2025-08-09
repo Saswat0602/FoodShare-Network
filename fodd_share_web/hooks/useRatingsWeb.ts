@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import ratingsService from '../services/ratingsService';
 import { RatingFilters, CreateRatingDto, UpdateRatingDto } from '../types';
+import { getErrorMessage } from '@/utils/errorUtils';
 
 export const useRatingsWeb = () => {
   const [loading, setLoading] = useState(false);

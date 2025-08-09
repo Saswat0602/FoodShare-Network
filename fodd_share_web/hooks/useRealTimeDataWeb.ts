@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { realTimeService } from '../services/realTimeService';
+import { getErrorMessage } from '../utils/errorUtils';
 import { 
   RealTimeActivity, 
   RealTimeAnalytics, 
   RealTimeAchievement, 
   RealTimeBadge, 
   RealTimeStreak,
-  RealTimeImpactStat 
 } from '../types';
 
 export const useRealTimeDataWeb = () => {
@@ -49,7 +49,7 @@ export const useRealTimeDataWeb = () => {
       setStreaks(streaksData);
       setImpactStats(impactStatsData);
     } catch (err: unknown) {
-      setError(err.message || 'Failed to fetch real-time data');
+      setError(getErrorMessage(err, 'Failed to fetch real-time data'));
       console.error('Error fetching real-time data:', err);
     } finally {
       setLoading(false);
@@ -64,7 +64,7 @@ export const useRealTimeDataWeb = () => {
       const activitiesData = await realTimeService.getRealTimeActivities();
       setActivities(activitiesData);
     } catch (err: unknown) {
-      setError(err.message || 'Failed to fetch activities');
+      setError(getErrorMessage(err, 'Failed to fetch activities'));
     } finally {
       setLoading(false);
     }
@@ -78,7 +78,7 @@ export const useRealTimeDataWeb = () => {
       const analyticsData = await realTimeService.getRealTimeAnalytics();
       setAnalytics(analyticsData);
     } catch (err: unknown) {
-      setError(err.message || 'Failed to fetch analytics');
+      setError(getErrorMessage(err, 'Failed to fetch analytics'));
     } finally {
       setLoading(false);
     }
@@ -98,7 +98,7 @@ export const useRealTimeDataWeb = () => {
       setBadges(badgesData);
       setStreaks(streaksData);
     } catch (err: unknown) {
-      setError(err.message || 'Failed to fetch gamification data');
+      setError(getErrorMessage(err, 'Failed to fetch gamification data'));
     } finally {
       setLoading(false);
     }
@@ -112,7 +112,7 @@ export const useRealTimeDataWeb = () => {
       const impactStatsData = await realTimeService.getRealTimeImpactStats(days);
       setImpactStats(impactStatsData);
     } catch (err: unknown) {
-      setError(err.message || 'Failed to fetch impact stats');
+      setError(getErrorMessage(err, 'Failed to fetch impact stats'));
     } finally {
       setLoading(false);
     }

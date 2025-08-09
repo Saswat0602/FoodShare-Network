@@ -2,6 +2,19 @@
 
 import { useState, useEffect, useCallback } from 'react';
 
+interface NetworkConnection {
+  type?: string;
+  effectiveType?: string;
+  addEventListener?: (event: string, handler: () => void) => void;
+  removeEventListener?: (event: string, handler: () => void) => void;
+}
+
+interface ExtendedNavigator extends Navigator {
+  connection?: NetworkConnection;
+  mozConnection?: NetworkConnection;
+  webkitConnection?: NetworkConnection;
+}
+
 interface NetworkStatus {
   isOnline: boolean;
   isConnected: boolean;
@@ -18,9 +31,10 @@ export const useNetworkStatus = () => {
   });
 
   const updateNetworkStatus = useCallback(() => {
-    const connection = (navigator as Record<string, unknown>).connection || 
-                      (navigator as Record<string, unknown>).mozConnection || 
-                      (navigator as Record<string, unknown>).webkitConnection;
+    const extendedNavigator = navigator as ExtendedNavigator;
+    const connection = extendedNavigator.connection || 
+                      extendedNavigator.mozConnection || 
+                      extendedNavigator.webkitConnection;
 
     setNetworkStatus({
       isOnline: navigator.onLine,
@@ -45,18 +59,19 @@ export const useNetworkStatus = () => {
     window.addEventListener('offline', handleOffline);
 
     // Listen for connection changes
-    const connection = (navigator as Record<string, unknown>).connection || 
-                      (navigator as Record<string, unknown>).mozConnection || 
-                      (navigator as Record<string, unknown>).webkitConnection;
+    const extendedNavigator = navigator as ExtendedNavigator;
+    const connection = extendedNavigator.connection || 
+                      extendedNavigator.mozConnection || 
+                      extendedNavigator.webkitConnection;
 
-    if (connection) {
+    if (connection && connection.addEventListener) {
       connection.addEventListener('change', handleConnectionChange);
     }
 
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
-      if (connection) {
+      if (connection && connection.removeEventListener) {
         connection.removeEventListener('change', handleConnectionChange);
       }
     };

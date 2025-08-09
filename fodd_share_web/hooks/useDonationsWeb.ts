@@ -26,7 +26,7 @@ export const useDonationsWeb = () => {
     } finally {
       setLoading(false);
     }
-  }, [dispatch]);
+  }, []);
 
   // Create donation
   const createDonation = useCallback(async (donationData: Record<string, unknown>) => {

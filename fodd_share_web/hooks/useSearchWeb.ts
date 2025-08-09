@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import searchService from '../services/searchService';
 import { SearchFilters, UserSearchFilters, ClaimSearchFilters } from '../types';
+import { getErrorMessage } from '@/utils/errorUtils';
 
 export const useSearchWeb = () => {
   const [loading, setLoading] = useState(false);

@@ -22,7 +22,7 @@ export const useAuthWeb = () => {
     setLoading(true);
     setError(null);
     try {
-      const { user, accessToken, refreshToken } = await authService.login(credentials);
+      const { user, refreshToken } = await authService.login(credentials);
       
       // Store only refresh token in localStorage
       localStorage.setItem('refreshToken', refreshToken);
@@ -42,7 +42,7 @@ export const useAuthWeb = () => {
     setLoading(true);
     setError(null);
     try {
-      const { user, accessToken, refreshToken } = await authService.register(userData);
+      const { user, refreshToken } = await authService.register(userData);
       
       // Store only refresh token in localStorage
       localStorage.setItem('refreshToken', refreshToken);
@@ -107,7 +107,7 @@ export const useAuthWeb = () => {
     setLoading(true);
     setError(null);
     try {
-      const { user, accessToken, refreshToken } = await authService.verifyOTP({ email, otp });
+      const { user, refreshToken } = await authService.verifyOTP({ email, otp });
       
       // Store only refresh token in localStorage
       localStorage.setItem('refreshToken', refreshToken);
@@ -127,7 +127,7 @@ export const useAuthWeb = () => {
     setLoading(true);
     setError(null);
     try {
-      const { user, accessToken, refreshToken, isNewUser } = await authService.googleLogin(googleData);
+      const { user, refreshToken, isNewUser } = await authService.googleLogin(googleData);
 
       // Store only refresh token in localStorage
       localStorage.setItem('refreshToken', refreshToken);

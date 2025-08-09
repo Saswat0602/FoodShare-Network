@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import pickupService from '../services/pickupService';
 import { PickupFilters, PickupAssignment } from '../types';
+import { getErrorMessage } from '@/utils/errorUtils';
 
 export const usePickupsWeb = () => {
   const [loading, setLoading] = useState(false);

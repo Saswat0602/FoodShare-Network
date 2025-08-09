@@ -1,12 +1,10 @@
 import { useState, useCallback } from 'react';
-import { useDispatch } from 'react-redux';
-import { AppDispatch } from '../redux/store';
 import claimsService from '../services/claimsService';
 import { CreateClaimDto } from '../types/claims';
 import { getErrorMessage } from '../utils/errorUtils';
 
 export const useClaimsWeb = () => {
-  // const dispatch = useDispatch<AppDispatch>(); // Commented out as not used
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,7 +69,7 @@ export const useClaimsWeb = () => {
   }, []);
 
   // Get user's claims
-  const getUserClaims = useCallback(async (userId: string) => {
+  const getUserClaims = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
