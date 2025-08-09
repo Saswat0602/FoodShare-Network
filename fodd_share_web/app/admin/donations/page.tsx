@@ -18,9 +18,7 @@ import {
 } from 'lucide-react';
 
 import {
-  AdminDonation,
-  AdminDonationQuery,
-  AdminDonationResponse
+  AdminDonationQuery
 } from '../../../types/admin';
 import { useAdminContent } from '../../../hooks/admin';
 
@@ -35,10 +33,7 @@ const AdminDonationsPage: React.FC = () => {
     donationsTotal: total,
     donationsTotalPages: totalPages,
     donationsQuery: filters,
-    updateDonationsQuery: setFilters,
-    refreshDonations,
-    deleteDonation,
-    actionLoading
+    updateDonationsQuery: setFilters
   } = useAdminContent();
 
   // Pagination object for compatibility
@@ -68,27 +63,12 @@ const AdminDonationsPage: React.FC = () => {
   const urgencyOptions = ['LOW', 'MEDIUM', 'HIGH'];
 
   const loadDonations = async () => {
-    try {
-      setLoading(true);
-      const response = await enhancedAdminService.getDonations(filters);
-      setDonations(response.donations || response.data || []);
-      setPagination({
-        total: response.total,
-        totalPages: response.totalPages,
-        currentPage: filters.page || 1,
-        hasNext: (filters.page || 1) < response.totalPages,
-        hasPrev: (filters.page || 1) > 1
-      });
-    } catch (error) {
-      console.error('Failed to load donations:', error);
-    } finally {
-      setLoading(false);
-    }
+    // This function is handled by the useAdminContent hook
   };
 
   useEffect(() => {
-    loadDonations();
-  }, [filters]);
+    // Load donations is handled by the useAdminContent hook
+  }, []);
 
   const handleFilterChange = (key: keyof AdminDonationQuery, value: string | number) => {
     setFilters(prev => ({

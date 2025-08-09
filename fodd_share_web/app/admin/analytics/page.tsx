@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { RefreshCw, Download, TrendingUp, Users, Gift, Calendar } from 'lucide-react';
 import {
@@ -34,7 +34,7 @@ const AdminAnalyticsPage: React.FC = () => {
   const [customEndDate, setCustomEndDate] = useState<string>('');
   const [activeTab, setActiveTab] = useState<'overview' | 'donations' | 'users' | 'health'>('overview');
 
-  const loadDashboard = async () => {
+  const loadDashboard = useCallback(async () => {
     try {
       setIsLoading(true);
       const query: AdvancedAnalyticsQuery = {
@@ -54,11 +54,11 @@ const AdminAnalyticsPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [selectedPeriod, customStartDate, customEndDate]);
 
   useEffect(() => {
     loadDashboard();
-  }, [selectedPeriod, customStartDate, customEndDate]);
+  }, [loadDashboard]);
 
   const handlePeriodChange = (period: TimePeriod) => {
     setSelectedPeriod(period);
@@ -196,7 +196,7 @@ const AdminAnalyticsPage: React.FC = () => {
           ].map(({ key, label, icon: Icon }) => (
             <button
               key={key}
-              onClick={() => setActiveTab(key as any)}
+              onClick={() => setActiveTab(key as 'overview' | 'donations' | 'users' | 'health')}
               className={`flex items-center gap-2 py-2 px-1 border-b-2 font-medium text-sm transition-colors ${
                 activeTab === key
                   ? 'border-primary text-primary'

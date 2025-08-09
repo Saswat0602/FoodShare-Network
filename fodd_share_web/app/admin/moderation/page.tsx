@@ -7,9 +7,6 @@ import {
   Flag,
   CheckCircle,
   XCircle,
-  AlertTriangle,
-  Eye,
-  Trash2,
   Clock,
   User,
   FileText,
@@ -26,7 +23,6 @@ const AdminModerationPage: React.FC = () => {
   const {
     items,
     loading,
-    error,
     total,
     totalPages,
     query,
@@ -36,23 +32,12 @@ const AdminModerationPage: React.FC = () => {
     rejectItem,
     flagItem,
     bulkModerate,
-    deleteContent,
-    restoreContent,
-    getStats,
-    actionLoading
+    getStats
   } = useAdminModeration();
 
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
-  const [actionModal, setActionModal] = useState<{
-    isOpen: boolean;
-    type: 'approve' | 'reject' | 'flag' | 'delete';
-    itemId?: string;
-    itemTitle?: string;
-  }>({
-    isOpen: false,
-    type: 'approve'
-  });
+
 
   const stats = getStats();
 
@@ -127,7 +112,7 @@ const AdminModerationPage: React.FC = () => {
 
     try {
       await bulkModerate(selectedItems, {
-        action: action as any,
+        action: action as 'approve' | 'reject' | 'flag' | 'delete',
         reason: `Bulk ${action} by admin`,
         notifyUser: true
       });

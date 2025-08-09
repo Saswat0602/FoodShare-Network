@@ -244,7 +244,7 @@ const AdminUsersPage: React.FC = () => {
 
     const bulkAction: BulkAction = {
       ids: selectedUsers,
-      action: bulkActionModal.action as any,
+      action: bulkActionModal.action as 'delete' | 'suspend' | 'activate' | 'verify',
       reason: bulkReason
     };
 
@@ -273,7 +273,7 @@ const AdminUsersPage: React.FC = () => {
     });
   };
 
-  const getUserDisplayName = (user: any) => {
+  const getUserDisplayName = (user: { email: string; profile?: { firstName?: string; lastName?: string; organizationName?: string } }) => {
     if (user.profile?.firstName && user.profile?.lastName) {
       return `${user.profile.firstName} ${user.profile.lastName}`;
     }
@@ -758,7 +758,7 @@ const AdminUsersPage: React.FC = () => {
             </h3>
             
             <p className="text-gray-600 mb-4">
-              Are you sure you want to soft delete "{deleteModal.userName}"? The user will be able to be recovered within 90 days.
+              Are you sure you want to soft delete &quot;{deleteModal.userName}&quot;? The user will be able to be recovered within 90 days.
             </p>
             
             <div className="space-y-4 mb-4">
@@ -822,7 +822,7 @@ const AdminUsersPage: React.FC = () => {
             </h3>
             
             <p className="text-gray-600 mb-4">
-              Are you sure you want to recover "{recoverModal.userName}"? This will restore their account and access.
+              Are you sure you want to recover &quot;{recoverModal.userName}&quot;? This will restore their account and access.
             </p>
             
             <div className="space-y-4 mb-4">

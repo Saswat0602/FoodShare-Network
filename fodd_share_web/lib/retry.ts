@@ -21,7 +21,7 @@ const defaultConfig: RetryConfig = {
   baseDelay: 1000,
   maxDelay: 10000,
   backoffMultiplier: 2,
-  retryCondition: (error: any) => {
+  retryCondition: (error: Error) => {
     // Retry on network errors, 5xx server errors, and rate limiting
     if (error?.response?.status) {
       const status = error.response.status;
@@ -45,7 +45,7 @@ export class RetryManager {
   ): Promise<RetryResult<T>> {
     const finalConfig = { ...this.config, ...customConfig };
     const startTime = Date.now();
-    let lastError: any;
+    let lastError: Error;
 
     for (let attempt = 1; attempt <= finalConfig.maxAttempts; attempt++) {
       try {

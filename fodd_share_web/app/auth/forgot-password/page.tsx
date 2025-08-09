@@ -5,9 +5,9 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertError, AlertSuccess } from '@/components/ui/alert';
+import { AlertError } from '@/components/ui/alert';
 import { useAuthWeb } from '@/hooks/useAuthWeb';
-import { AUTH_ERROR_MESSAGES, validateEmail } from '@/lib/validation-messages';
+import { validateEmail } from '@/lib/validation-messages';
 import { cn } from '@/lib/utils';
 
 export default function ForgotPasswordPage() {
@@ -42,12 +42,12 @@ export default function ForgotPasswordPage() {
             <CardHeader className="text-center">
               <CardTitle className="text-2xl">Check Your Email</CardTitle>
               <CardDescription>
-                We've sent a password reset link to {email}
+                We&apos;ve sent a password reset link to {email}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-sm text-text-secondary text-center">
-                Didn't receive the email? Check your spam folder or try again.
+                Didn&apos;t receive the email? Check your spam folder or try again.
               </p>
               <Button 
                 onClick={() => setIsSubmitted(false)}

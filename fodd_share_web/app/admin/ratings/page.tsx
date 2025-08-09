@@ -20,8 +20,7 @@ import {
 
 import {
   AdminRating,
-  AdminRatingQuery,
-  AdminRatingResponse
+  AdminRatingQuery
 } from '../../../types/admin';
 import { enhancedAdminService } from '../../../services/enhancedAdminService';
 
@@ -100,7 +99,7 @@ const AdminRatingsPage: React.FC = () => {
 
   useEffect(() => {
     loadRatings();
-  }, [filters]);
+  }, [filters, loadRatings]);
 
   const handleFilterChange = (key: keyof AdminRatingQuery, value: string | number | boolean) => {
     setFilters(prev => ({

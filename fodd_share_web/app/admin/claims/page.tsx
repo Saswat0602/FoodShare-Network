@@ -1,11 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Search,
   Filter,
-  Download,
   Trash2,
   Eye,
   MapPin,
@@ -22,8 +20,7 @@ import {
 
 import {
   AdminClaim,
-  AdminClaimQuery,
-  AdminClaimResponse
+  AdminClaimQuery
 } from '../../../types/admin';
 import { enhancedAdminService } from '../../../services/enhancedAdminService';
 
@@ -63,7 +60,7 @@ const AdminClaimsPage: React.FC = () => {
 
   const statusOptions = ['PENDING', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'];
 
-  const loadClaims = async () => {
+  const loadClaims = useCallback(async () => {
     try {
       setLoading(true);
       const response = await enhancedAdminService.getClaims(filters);
@@ -80,11 +77,11 @@ const AdminClaimsPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters]);
 
   useEffect(() => {
     loadClaims();
-  }, [filters]);
+  }, [loadClaims]);
 
   const handleFilterChange = (key: keyof AdminClaimQuery, value: string | number) => {
     setFilters(prev => ({

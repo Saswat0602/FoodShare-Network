@@ -35,7 +35,7 @@ export default function AdminSettings() {
 
   const [activeCategory, setActiveCategory] = useState('general');
   const [showSensitive, setShowSensitive] = useState<Record<string, boolean>>({});
-  const [localChanges, setLocalChanges] = useState<Record<string, any>>({});
+  const [localChanges, setLocalChanges] = useState<Record<string, string | number | boolean>>({});
 
   const categoryIcons = {
     general: Settings,
@@ -49,7 +49,7 @@ export default function AdminSettings() {
   const filteredSettings = settings.filter(setting => setting.category === activeCategory);
   const hasChanges = Object.keys(localChanges).length > 0;
 
-  const handleSettingChange = (settingId: string, newValue: any) => {
+  const handleSettingChange = (settingId: string, newValue: string | number | boolean) => {
     if (!validateSetting(settingId, newValue)) {
       return;
     }
@@ -94,7 +94,7 @@ export default function AdminSettings() {
     }));
   };
 
-  const getSettingValue = (setting: any) => {
+  const getSettingValue = (setting: { key: string; value: string | number | boolean }) => {
     return localChanges[setting.key] !== undefined ? localChanges[setting.key] : setting.value;
   };
 
@@ -248,7 +248,7 @@ export default function AdminSettings() {
             <div>
               <p className="font-medium text-yellow-800">Unsaved Changes</p>
               <p className="text-sm text-yellow-700">
-                You have {Object.keys(localChanges).length} unsaved changes. Don't forget to save your settings.
+                You have {Object.keys(localChanges).length} unsaved changes. Don&apos;t forget to save your settings.
               </p>
             </div>
           </div>

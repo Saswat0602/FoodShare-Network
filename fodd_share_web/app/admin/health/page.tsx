@@ -15,11 +15,7 @@ import {
   XCircle,
   RefreshCw,
   Pause,
-  Play,
-  Settings,
-  TrendingUp,
-  TrendingDown,
-  Minus
+  Play
 } from 'lucide-react';
 import { useAdminHealth } from '../../../hooks/admin/useAdminHealth';
 
@@ -35,9 +31,7 @@ const AdminHealthPage: React.FC = () => {
     refreshHealth,
     toggleAutoRefresh,
     setRefreshInterval,
-    getOverallHealth,
     getUnhealthyMetrics,
-    getServiceIssues,
     formatUptime
   } = useAdminHealth();
 
@@ -63,13 +57,7 @@ const AdminHealthPage: React.FC = () => {
     }
   };
 
-  const formatBytes = (bytes: number) => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  };
+
 
   const formatPercentage = (value: number) => {
     return `${value.toFixed(1)}%`;

@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Users, Gift, BarChart3, AlertTriangle, TrendingUp, Clock, Shield, Activity } from 'lucide-react';
+
+import { Users, Gift, BarChart3, AlertTriangle, TrendingUp, Shield, Activity } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, BarChart, Bar } from 'recharts';
 import Link from 'next/link';
 import { TimePeriod } from '../../types/admin';
