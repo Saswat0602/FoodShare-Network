@@ -56,7 +56,7 @@ const RefactoredUsersPage: React.FC = () => {
   const [stats, setStats] = useState<AdminStatsOverview | null>(null);
 
   // Active Users Data
-  const activeUsersData = useAdminData<any, UserFilters>({
+  const activeUsersData = useAdminData<AdminUser, UserFilters>({
     fetchFn: adminService.getUserManagement,
     initialQuery: { role: '', userType: '', isVerified: '', isActive: '', search: '' }
   });
@@ -87,7 +87,7 @@ const RefactoredUsersPage: React.FC = () => {
     onAction: async (actionId, selectedIds, reason) => {
       const bulkAction: BulkAction = {
         ids: selectedIds,
-        action: actionId as any,
+        action: actionId as 'delete' | 'suspend' | 'activate' | 'verify',
         reason
       };
       await enhancedAdminService.performBulkAction(bulkAction);
@@ -125,7 +125,7 @@ const RefactoredUsersPage: React.FC = () => {
   };
 
   // Table Columns Configuration
-  const activeUserColumns: Column<any>[] = [
+  const activeUserColumns: Column<AdminUser>[] = [
     {
       key: 'profile',
       title: 'User',

@@ -55,7 +55,7 @@ export default function SocialPage() {
       await dispatch(createPost({ content: newPostContent })).unwrap();
       setNewPostContent('');
               showToast({ message: 'Post created successfully!', type: 'success' });
-    } catch (error: any) {
+    } catch (error: Error) {
               showToast({ message: error.message || 'Failed to create post', type: 'destructive' });
     } finally {
       setIsCreatingPost(false);
@@ -65,7 +65,7 @@ export default function SocialPage() {
   const handleLikePost = async (postId: string) => {
     try {
       await dispatch(likePost(postId)).unwrap();
-    } catch (error: any) {
+    } catch (error: Error) {
               showToast({ message: error.message || 'Failed to like post', type: 'destructive' });
     }
   };
@@ -75,7 +75,7 @@ export default function SocialPage() {
     
     try {
       await dispatch(commentOnPost({ postId, content: comment })).unwrap();
-    } catch (error: any) {
+    } catch (error: Error) {
               showToast({ message: error.message || 'Failed to add comment', type: 'destructive' });
     }
   };
@@ -218,7 +218,7 @@ export default function SocialPage() {
 
               {/* Comments List */}
               <div className="space-y-3">
-                {post.comments?.map((comment: any) => (
+                {post.comments?.map((comment: { id: string; author: { name: string }; content: string; createdAt: string }) => (
                   <div key={comment.id} className="flex gap-3">
                     <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center flex-shrink-0">
                       <User className="w-4 h-4 text-gray-400" />

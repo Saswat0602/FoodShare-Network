@@ -31,9 +31,9 @@ export default function AdminReports() {
 
   useEffect(() => {
     fetchReports();
-  }, [pagination.page, filters]);
+  }, [fetchReports]);
 
-  const fetchReports = async () => {
+  const fetchReports = useCallback(async () => {
     try {
       setLoading(true);
       const response = await adminService.getReports(
@@ -52,7 +52,7 @@ export default function AdminReports() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [pagination.page, pagination.limit, filters]);
 
   const handleStatusUpdate = async (reportId: string, status: string, resolution?: string) => {
     try {

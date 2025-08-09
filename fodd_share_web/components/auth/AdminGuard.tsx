@@ -52,7 +52,7 @@ export function AdminGuard({ children, fallback }: AdminGuardProps) {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Admin Access Required</h2>
-          <p className="text-gray-600">You don't have permission to access this area.</p>
+          <p className="text-gray-600">You don&apos;t have permission to access this area.</p>
         </div>
       </div>
     );

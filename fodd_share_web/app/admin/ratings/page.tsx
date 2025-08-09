@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
   Search,
@@ -78,7 +78,7 @@ const AdminRatingsPage: React.FC = () => {
 
   const typeOptions = ['DONOR', 'RECIPIENT', 'GENERAL'];
 
-  const loadRatings = async () => {
+  const loadRatings = useCallback(async () => {
     try {
       setLoading(true);
       const response = await enhancedAdminService.getRatings(filters);
@@ -95,11 +95,11 @@ const AdminRatingsPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters]);
 
   useEffect(() => {
     loadRatings();
-  }, [filters, loadRatings]);
+  }, [loadRatings]);
 
   const handleFilterChange = (key: keyof AdminRatingQuery, value: string | number | boolean) => {
     setFilters(prev => ({

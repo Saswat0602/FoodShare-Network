@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
@@ -117,7 +117,7 @@ const AdminUsersPage: React.FC = () => {
   const roleOptions = ['donor', 'recipient', 'organization', 'charity', 'volunteer', 'admin'];
   const userTypeOptions = ['individual', 'organization', 'business'];
 
-  const loadActiveUsers = async () => {
+  const loadActiveUsers = useCallback(async () => {
     try {
       setLoading(true);
       const response = await adminService.getUserManagement(filters);
@@ -134,9 +134,9 @@ const AdminUsersPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters]);
 
-  const loadDeletedUsers = async () => {
+  const loadDeletedUsers = useCallback(async () => {
     try {
       setLoading(true);
       const response = await enhancedAdminService.getDeletedUsers(filters.page, filters.limit);
@@ -153,16 +153,16 @@ const AdminUsersPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters.page, filters.limit]);
 
-  const loadStats = async () => {
+  const loadStats = useCallback(async () => {
     try {
       const statsData = await enhancedAdminService.getStatsOverview();
       setStats(statsData);
     } catch (error) {
       console.error('Failed to load stats:', error);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (activeTab === 'active') {
@@ -171,7 +171,7 @@ const AdminUsersPage: React.FC = () => {
       loadDeletedUsers();
     }
     loadStats();
-  }, [activeTab, filters]);
+  }, [activeTab, loadActiveUsers, loadDeletedUsers, loadStats]);
 
   const handleFilterChange = (key: string, value: string | number) => {
     setFilters(prev => ({

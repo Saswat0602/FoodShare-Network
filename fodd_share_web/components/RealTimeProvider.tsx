@@ -45,14 +45,14 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
     setIsConnected(false);
   };
 
-  const handleError = (error: any) => {
+  const handleError = (error: Event) => {
     setConnectionStatus('error');
     setIsConnected(false);
     console.error('WebSocket error:', error);
     // Don't show error toast to user - fallback to API data
   };
 
-  const handleMessage = (data: any) => {
+  const handleMessage = useCallback((data: { type: string; payload?: unknown }) => {
     setLastUpdate(new Date());
     
     // Handle different types of real-time updates
@@ -87,7 +87,7 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
       default:
         console.log('Unknown real-time update type:', data.type);
     }
-  };
+  }, [dispatch]);
 
   const reconnect = () => {
     if (connectionStatus === 'error' || connectionStatus === 'disconnected') {
@@ -109,7 +109,7 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
     return () => {
       realTimeService.disconnect();
     };
-  }, []);
+  }, [handleMessage]);
 
   const value: RealTimeContextType = {
     isConnected,

@@ -107,8 +107,8 @@ export default function CreateClaimPage() {
       await dispatch(createClaim(claimData)).unwrap();
       showToast({ message: 'Claim created successfully!', type: 'success' });
       router.push('/claims');
-    } catch (error: any) {
-              showToast({ message: error.message || 'Failed to create claim', type: 'destructive' });
+    } catch (error: Error | { message: string }) {
+              showToast({ message: (error as any)?.message || 'Failed to create claim', type: 'destructive' });
     }
   };
 

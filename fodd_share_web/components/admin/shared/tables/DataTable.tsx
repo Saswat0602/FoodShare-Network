@@ -7,7 +7,7 @@ import { Checkbox } from 'lucide-react';
 export interface Column<T> {
   key: keyof T | string;
   title: string;
-  render?: (value: any, item: T, index: number) => React.ReactNode;
+  render?: (value: unknown, item: T, index: number) => React.ReactNode;
   sortable?: boolean;
   width?: string;
   className?: string;
@@ -116,7 +116,7 @@ export function DataTable<T>({
       {/* Table Body */}
       <div className="divide-y divide-gray-200">
         {data.map((item, index) => {
-          const itemId = getItemId ? getItemId(item) : (item as any).id;
+          const itemId = getItemId ? getItemId(item) : (item as { id: string }).id;
           const isSelected = selectedItems.includes(itemId);
           
           return (
@@ -149,7 +149,7 @@ export function DataTable<T>({
                   {columns.map((column, colIndex) => {
                     const value = typeof column.key === 'string' && column.key.includes('.')
                       ? column.key.split('.').reduce((obj, key) => obj?.[key], item)
-                      : (item as any)[column.key];
+                      : (item as Record<string, unknown>)[column.key];
                     
                     return (
                       <div 

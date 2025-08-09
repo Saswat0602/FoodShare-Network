@@ -34,7 +34,6 @@ export default function AdminSettings() {
   } = useAdminSettings();
 
   const [activeCategory, setActiveCategory] = useState('general');
-  const [showSensitive, setShowSensitive] = useState<Record<string, boolean>>({});
   const [localChanges, setLocalChanges] = useState<Record<string, string | number | boolean>>({});
 
   const categoryIcons = {
@@ -75,7 +74,7 @@ export default function AdminSettings() {
     try {
       await resetSetting(settingId);
       setLocalChanges(prev => {
-        const { [settingId]: _, ...rest } = prev;
+        const { [settingId]: _unused, ...rest } = prev;
         return rest;
       });
     } catch (error) {
@@ -87,18 +86,13 @@ export default function AdminSettings() {
     setLocalChanges({});
   };
 
-  const toggleSensitiveVisibility = (settingId: string) => {
-    setShowSensitive(prev => ({
-      ...prev,
-      [settingId]: !prev[settingId]
-    }));
-  };
+
 
   const getSettingValue = (setting: { key: string; value: string | number | boolean }) => {
     return localChanges[setting.key] !== undefined ? localChanges[setting.key] : setting.value;
   };
 
-  const renderSettingInput = (setting: any) => {
+  const renderSettingInput = (setting: { key: string; value: string | number | boolean; type: string; options?: string[]; validation?: Record<string, unknown> }) => {
     const value = getSettingValue(setting);
     const commonClasses = "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent";
 
@@ -378,7 +372,7 @@ export default function AdminSettings() {
                   No settings available
                 </h3>
                 <p className="text-gray-600">
-                  This category doesn't have any configurable settings yet.
+                  This category doesn&apos;t have any configurable settings yet.
                 </p>
               </div>
             )}

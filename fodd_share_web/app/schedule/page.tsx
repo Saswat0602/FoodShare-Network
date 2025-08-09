@@ -215,7 +215,7 @@ export default function SchedulePage() {
                   <Calendar className="w-12 h-12 text-gray-400 mb-4" />
                   <h3 className="text-lg font-medium text-gray-900 mb-2">No upcoming events</h3>
                   <p className="text-gray-600 text-center">
-                    You don't have any scheduled events coming up.
+                    You don&apos;t have any scheduled events coming up.
                   </p>
                 </CardContent>
               </Card>
@@ -304,7 +304,7 @@ export default function SchedulePage() {
                   <Calendar className="w-12 h-12 text-gray-400 mb-4" />
                   <h3 className="text-lg font-medium text-gray-900 mb-2">No past events</h3>
                   <p className="text-gray-600 text-center">
-                    You haven't completed any events yet.
+                    You haven&apos;t completed any events yet.
                   </p>
                 </CardContent>
               </Card>
