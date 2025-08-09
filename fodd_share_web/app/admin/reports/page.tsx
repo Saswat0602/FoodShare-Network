@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { 
   AlertTriangle, 
@@ -29,10 +29,6 @@ export default function AdminReports() {
     status: ''
   });
 
-  useEffect(() => {
-    fetchReports();
-  }, [fetchReports]);
-
   const fetchReports = useCallback(async () => {
     try {
       setLoading(true);
@@ -53,6 +49,10 @@ export default function AdminReports() {
       setLoading(false);
     }
   }, [pagination.page, pagination.limit, filters]);
+
+  useEffect(() => {
+    fetchReports();
+  }, [fetchReports]);
 
   const handleStatusUpdate = async (reportId: string, status: string, resolution?: string) => {
     try {
@@ -128,7 +128,7 @@ export default function AdminReports() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          delay={0.1}
+          transition={{ delay: 0.1 }}
           className="bg-white p-6 rounded-lg shadow-sm border"
         >
           <div className="flex items-center justify-between">
@@ -145,7 +145,7 @@ export default function AdminReports() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          delay={0.2}
+          transition={{ delay: 0.2 }}
           className="bg-white p-6 rounded-lg shadow-sm border"
         >
           <div className="flex items-center justify-between">
@@ -162,7 +162,7 @@ export default function AdminReports() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          delay={0.3}
+          transition={{ delay: 0.3 }}
           className="bg-white p-6 rounded-lg shadow-sm border"
         >
           <div className="flex items-center justify-between">

@@ -262,7 +262,7 @@ const AdminRatingsPage: React.FC = () => {
               min="1"
               max="5"
               value={filters.minScore || ''}
-              onChange={(e) => handleFilterChange('minScore', parseInt(e.target.value) || undefined)}
+              onChange={(e) => handleFilterChange('minScore', parseInt(e.target.value) || 0)}
               placeholder="Min Score"
               className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
             />
@@ -272,7 +272,7 @@ const AdminRatingsPage: React.FC = () => {
               min="1"
               max="5"
               value={filters.maxScore || ''}
-              onChange={(e) => handleFilterChange('maxScore', parseInt(e.target.value) || undefined)}
+              onChange={(e) => handleFilterChange('maxScore', parseInt(e.target.value) || 5)}
               placeholder="Max Score"
               className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
             />

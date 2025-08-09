@@ -22,7 +22,8 @@ const AdminDashboard: React.FC = () => {
     statsOverview: stats,
     statsLoading,
     currentQuery,
-    updateQuery
+    updateQuery,
+    refreshAll
   } = useAdminDashboard();
 
   // Combined loading state
@@ -76,7 +77,7 @@ const AdminDashboard: React.FC = () => {
         <div className="text-center">
           <div className="text-gray-500 mb-2">Failed to load dashboard data</div>
           <button
-            onClick={loadDashboardData}
+            onClick={refreshAll}
             className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
           >
             Try Again

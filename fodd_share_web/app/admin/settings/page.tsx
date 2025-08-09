@@ -72,7 +72,8 @@ export default function AdminSettings() {
     try {
       await resetSetting(settingId);
       setLocalChanges(prev => {
-        const { [settingId]: _unused, ...rest } = prev;
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { [settingId]: _, ...rest } = prev;
         return rest;
       });
     } catch (error) {
@@ -90,7 +91,7 @@ export default function AdminSettings() {
     return localChanges[setting.key] !== undefined ? localChanges[setting.key] : setting.value;
   };
 
-  const renderSettingInput = (setting: { key: string; value: string | number | boolean; type: string; options?: string[]; validation?: Record<string, unknown> }) => {
+  const renderSettingInput = (setting: { key: string; value: string | number | boolean; type: string; options?: string[]; validation?: Record<string, unknown>; required?: boolean }) => {
     const value = getSettingValue(setting);
     const commonClasses = "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent";
 
@@ -99,7 +100,7 @@ export default function AdminSettings() {
         return (
           <input
             type="text"
-            value={value || ''}
+            value={String(value || '')}
             onChange={(e) => handleSettingChange(setting.key, e.target.value)}
             className={commonClasses}
             required={setting.required}
@@ -110,7 +111,7 @@ export default function AdminSettings() {
         return (
           <input
             type="number"
-            value={value || 0}
+            value={Number(value) || 0}
             onChange={(e) => handleSettingChange(setting.key, parseInt(e.target.value))}
             className={commonClasses}
             required={setting.required}
@@ -122,7 +123,7 @@ export default function AdminSettings() {
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
-              checked={value || false}
+              checked={Boolean(value)}
               onChange={(e) => handleSettingChange(setting.key, e.target.checked)}
               className="rounded border-gray-300 text-primary focus:ring-primary"
             />
@@ -154,7 +155,7 @@ export default function AdminSettings() {
         return (
           <input
             type="text"
-            value={value || ''}
+            value={String(value || '')}
             onChange={(e) => handleSettingChange(setting.key, e.target.value)}
             className={commonClasses}
             required={setting.required}

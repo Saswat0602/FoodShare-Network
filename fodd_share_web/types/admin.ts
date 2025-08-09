@@ -219,6 +219,14 @@ export interface AdminRating {
   [key: string]: any;
 }
 
+export interface AdminRatingQuery {
+  rating?: number;
+  page?: number;
+  limit?: number;
+  search?: string;
+  [key: string]: any;
+}
+
 export interface AdminRatingResponse {
   ratings: AdminRating[];
   data?: AdminRating[]; // Alternative property name

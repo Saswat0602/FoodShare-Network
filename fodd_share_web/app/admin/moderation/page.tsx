@@ -37,6 +37,7 @@ const AdminModerationPage: React.FC = () => {
 
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
+  const [actionLoading, setActionLoading] = useState(false);
 
 
   const stats = getStats();
@@ -89,6 +90,7 @@ const AdminModerationPage: React.FC = () => {
   };
 
   const handleAction = async (action: 'approve' | 'reject' | 'flag', itemId: string, reason?: string) => {
+    setActionLoading(true);
     try {
       switch (action) {
         case 'approve':
@@ -101,24 +103,28 @@ const AdminModerationPage: React.FC = () => {
           await flagItem(itemId, reason || 'Content flagged for review');
           break;
       }
-      setActionModal({ isOpen: false, type: 'approve' });
     } catch (error) {
       console.error('Action failed:', error);
+    } finally {
+      setActionLoading(false);
     }
   };
 
   const handleBulkAction = async (action: string) => {
     if (selectedItems.length === 0) return;
 
+    setActionLoading(true);
     try {
       await bulkModerate(selectedItems, {
-        action: action as 'approve' | 'reject' | 'flag' | 'delete',
+        action: action as 'approve' | 'reject' | 'flag' | 'ban' | 'warn',
         reason: `Bulk ${action} by admin`,
         notifyUser: true
       });
       setSelectedItems([]);
     } catch (error) {
       console.error('Bulk action failed:', error);
+    } finally {
+      setActionLoading(false);
     }
   };
 
