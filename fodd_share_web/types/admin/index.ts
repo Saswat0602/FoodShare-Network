@@ -20,6 +20,9 @@ export * from './adminSettings';
 export * from './adminAnalytics';
 export * from './adminReports';
 
+// Service Types
+export * from './adminServices';
+
 // Common admin interfaces for hooks and services
 export interface AdminApiResponse<T> {
   data: T;

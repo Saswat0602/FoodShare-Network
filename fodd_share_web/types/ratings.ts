@@ -13,6 +13,7 @@ export interface Rating {
   fromUser: User;
   toUserId: string;
   toUser: User;
+  userId?: string; // for filtering - can be fromUserId or toUserId
   rater?: User;
   ratee?: User;
   donationId?: string;
@@ -60,6 +61,11 @@ export interface RatingFilters {
   search?: string;
   category?: string;
   sortBy?: string;
+  rating?: number; // minimum rating filter
+  userId?: string;
+  donationId?: string;
+  dateFrom?: string;
+  dateTo?: string;
   dateRange?: {
     from?: string;
     to?: string;

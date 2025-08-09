@@ -201,14 +201,14 @@ const socialSlice = createSlice({
   name: 'social',
   initialState,
   reducers: {
-    addPostToFeed: (state, action: PayloadAction<SocialPost>) => {
+    addPostToFeed: (state, action: PayloadAction<SocialActivity>) => {
       state.feed.unshift(action.payload);
     },
     removePostFromFeed: (state, action: PayloadAction<string>) => {
       state.feed = state.feed.filter(post => post.id !== action.payload);
       state.posts = state.posts.filter(post => post.id !== action.payload);
     },
-    updatePostInFeed: (state, action: PayloadAction<{ id: string; updates: Partial<SocialPost> }>) => {
+    updatePostInFeed: (state, action: PayloadAction<{ id: string; updates: Partial<SocialActivity> }>) => {
       const { id, updates } = action.payload;
       const feedPostIndex = state.feed.findIndex(post => post.id === id);
       if (feedPostIndex !== -1) {
@@ -221,10 +221,10 @@ const socialSlice = createSlice({
     },
     togglePostLike: (state, action: PayloadAction<{ postId: string; isLiked: boolean; likesCount: number }>) => {
       const { postId, isLiked, likesCount } = action.payload;
-      const updatePost = (post: SocialPost) => {
+      const updatePost = (post: SocialActivity) => {
         if (post.id === postId) {
-          post.isLiked = isLiked;
-          post.likesCount = likesCount;
+          (post as any).isLiked = isLiked;
+          (post as any).likesCount = likesCount;
         }
       };
       state.feed.forEach(updatePost);
@@ -232,11 +232,11 @@ const socialSlice = createSlice({
     },
     addComment: (state, action: PayloadAction<{ postId: string; comment: Record<string, unknown> }>) => {
       const { postId, comment } = action.payload;
-      const updatePost = (post: SocialPost) => {
+      const updatePost = (post: SocialActivity) => {
         if (post.id === postId) {
-          post.commentsCount = (post.commentsCount || 0) + 1;
-          if (post.comments) {
-            post.comments.unshift(comment);
+          (post as any).commentsCount = ((post as any).commentsCount || 0) + 1;
+          if ((post as any).comments) {
+            (post as any).comments.unshift(comment);
           }
         }
       };

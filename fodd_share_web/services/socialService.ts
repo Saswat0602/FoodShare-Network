@@ -310,6 +310,26 @@ class SocialService {
     }
   }
 
+  // Create post
+  async createPost(postData: {
+    content: string;
+    type?: string;
+    images?: string[];
+  }): Promise<SocialActivity> {
+    try {
+      const response = await axiosInstance.post(API_ENDPOINTS.SOCIAL.FEED, {
+        type: postData.type || 'post',
+        title: 'User Post',
+        description: postData.content,
+        metadata: { images: postData.images }
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Error creating post:', error);
+      throw error;
+    }
+  }
+
   // Share activity
   async shareActivity(activityData: {
     type: string;

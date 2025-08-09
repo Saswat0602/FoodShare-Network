@@ -2,12 +2,12 @@
 
 import { useState, useCallback } from 'react';
 
-export interface ModalState<T = any> {
+export interface ModalState<T = unknown> {
   isOpen: boolean;
   data?: T;
 }
 
-export interface UseModalReturn<T = any> {
+export interface UseModalReturn<T = unknown> {
   isOpen: boolean;
   data?: T;
   open: (data?: T) => void;
@@ -15,7 +15,7 @@ export interface UseModalReturn<T = any> {
   toggle: () => void;
 }
 
-export function useModal<T = any>(initialState: boolean = false): UseModalReturn<T> {
+export function useModal<T = unknown>(initialState: boolean = false): UseModalReturn<T> {
   const [modal, setModal] = useState<ModalState<T>>({
     isOpen: initialState,
     data: undefined

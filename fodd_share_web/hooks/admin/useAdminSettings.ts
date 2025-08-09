@@ -5,12 +5,12 @@ import { completeAdminService } from '../../services/completeAdminService';
 
 export interface SystemSetting {
   key: string;
-  value: any;
+  value: unknown;
   type: 'string' | 'number' | 'boolean' | 'json';
   category: string;
   description: string;
   required: boolean;
-  defaultValue: any;
+  defaultValue: unknown;
   updatedAt: string;
   updatedBy: string;
 }
@@ -30,14 +30,14 @@ export interface UseAdminSettingsReturn {
   error: string | null;
   
   // Actions
-  updateSetting: (key: string, value: any) => Promise<void>;
+  updateSetting: (key: string, value: unknown) => Promise<void>;
   resetSetting: (key: string) => Promise<void>;
-  bulkUpdateSettings: (updates: Record<string, any>) => Promise<void>;
+  bulkUpdateSettings: (updates: Record<string, unknown>) => Promise<void>;
   refreshSettings: () => Promise<void>;
   
   // Categories management
   getSettingsByCategory: (category: string) => SystemSetting[];
-  validateSetting: (key: string, value: any) => boolean;
+  validateSetting: (key: string, value: unknown) => boolean;
   
   // Action states
   updateLoading: boolean;
@@ -87,7 +87,7 @@ export function useAdminSettings(): UseAdminSettingsReturn {
   }, []);
 
   // Update individual setting
-  const updateSetting = useCallback(async (key: string, value: any) => {
+  const updateSetting = useCallback(async (key: string, value: unknown) => {
     try {
       setUpdateLoading(true);
       setUpdateError(null);
@@ -118,7 +118,7 @@ export function useAdminSettings(): UseAdminSettingsReturn {
   }, [settings, updateSetting]);
 
   // Bulk update settings
-  const bulkUpdateSettings = useCallback(async (updates: Record<string, any>) => {
+  const bulkUpdateSettings = useCallback(async (updates: Record<string, unknown>) => {
     try {
       setUpdateLoading(true);
       setUpdateError(null);
@@ -147,7 +147,7 @@ export function useAdminSettings(): UseAdminSettingsReturn {
   }, [settings]);
 
   // Validate setting value
-  const validateSetting = useCallback((key: string, value: any): boolean => {
+  const validateSetting = useCallback((key: string, value: unknown): boolean => {
     const setting = settings.find(s => s.key === key);
     if (!setting) return false;
 

@@ -97,6 +97,21 @@ export interface CreatePickupLogDto {
   recipientSignature?: string;
 }
 
+export interface Pickup {
+  id: string;
+  assignmentId: string;
+  assignment?: PickupAssignment;
+  status: PickupStatus;
+  volunteerId?: string;
+  volunteer?: User;
+  scheduledAt: string;
+  completedAt?: string;
+  location: Address;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface PickupFilters {
   status?: PickupStatus;
   volunteerId?: string;
