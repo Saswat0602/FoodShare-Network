@@ -10,19 +10,13 @@ import {
   Eye,
   Trash2,
   RotateCcw,
-  Shield,
-  Mail,
-  Phone,
   Calendar,
   MoreHorizontal
 } from 'lucide-react';
 
 import {
   AdminStatsOverview,
-  DeletedUser,
-  SoftDeleteUser,
-  RecoverUser,
-  BulkAction
+  DeletedUser
 } from '../../../types/admin';
 import { enhancedAdminService } from '../../../services/enhancedAdminService';
 import { adminService } from '../../../services/adminService';
@@ -33,7 +27,7 @@ import Pagination from '../../../components/admin/shared/tables/Pagination';
 import SearchInput from '../../../components/admin/shared/filters/SearchInput';
 import StatusFilter from '../../../components/admin/shared/filters/StatusFilter';
 import StatCard from '../../../components/admin/shared/stats/StatCard';
-import ConfirmModal from '../../../components/admin/shared/modals/ConfirmModal';
+// import ConfirmModal from '../../../components/admin/shared/modals/ConfirmModal';
 import ReasonModal from '../../../components/admin/shared/modals/ReasonModal';
 
 // Custom Hooks
@@ -53,7 +47,7 @@ interface UserFilters {
 
 const RefactoredUsersPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'active' | 'deleted'>('active');
-  const [stats, setStats] = useState<AdminStatsOverview | null>(null);
+  const [stats] = useState<AdminStatsOverview | null>(null);
 
   // Active Users Data
   const activeUsersData = useAdminData<AdminUser, UserFilters>({

@@ -26,7 +26,6 @@ import { SocialPageSkeleton } from "@/components/loader"
 export default function SocialPage() {
   const dispatch = useDispatch<AppDispatch>();
   const { posts, isLoading, error } = useSelector((state: RootState) => state.social);
-  const { user } = useSelector((state: RootState) => state.auth);
   const { showToast } = useToast();
   
   const [newPostContent, setNewPostContent] = useState('');

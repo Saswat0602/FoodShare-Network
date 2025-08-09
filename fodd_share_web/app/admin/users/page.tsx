@@ -11,12 +11,9 @@ import {
   UserX,
   RotateCcw,
   Shield,
-  CheckCircle,
-  XCircle,
   Clock,
   Mail,
   Phone,
-  MapPin,
   Calendar,
   MoreHorizontal,
   RefreshCw,
@@ -26,9 +23,6 @@ import {
 } from 'lucide-react';
 
 import {
-  AdminStatsOverview,
-  DeletedUser,
-  DeletedUserResponse,
   SoftDeleteUser,
   RecoverUser,
   BulkAction
@@ -49,16 +43,10 @@ const AdminUsersPage: React.FC = () => {
     totalPages,
     query: filters,
     updateQuery: setFilters,
-    refreshUsers,
     deletedUsers,
     deletedLoading,
     deletedTotal,
-    deletedTotalPages,
-    refreshDeletedUsers,
-    softDeleteUser,
-    recoverUser,
-    performBulkAction,
-    actionLoading
+    deletedTotalPages
   } = useAdminUsers();
 
   // Combined pagination for current tab
@@ -71,7 +59,7 @@ const AdminUsersPage: React.FC = () => {
   };
 
   // Combined loading for current tab
-  const currentLoading = activeTab === 'active' ? loading : deletedLoading;
+  // const currentLoading = activeTab === 'active' ? loading : deletedLoading;
   
   // Modals
   const [deleteModal, setDeleteModal] = useState<{

@@ -103,7 +103,7 @@ export class CacheManager {
 
   // Get cache statistics
   getStats() {
-    const now = Date.now();
+    // const now = Date.now();
     let expiredCount = 0;
     let validCount = 0;
 

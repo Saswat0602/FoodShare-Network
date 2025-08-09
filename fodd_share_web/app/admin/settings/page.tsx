@@ -72,7 +72,7 @@ export default function AdminSettings() {
     try {
       await resetSetting(settingId);
       setLocalChanges(prev => {
-        const { [settingId]: _unused, ...rest } = prev;
+        const { [settingId]: _, ...rest } = prev;
         return rest;
       });
     } catch (error) {

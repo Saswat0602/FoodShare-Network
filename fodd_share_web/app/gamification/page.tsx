@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useToast } from '@/hooks/useToast';
 import { AchievementCard, Achievement } from '@/components/gamification/AchievementCard';
 import { LeaderboardCard, LeaderboardEntry } from '@/components/gamification/LeaderboardCard';
@@ -8,18 +8,10 @@ import { PointsSystem, UserStats } from '@/components/gamification/PointsSystem'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { 
   Trophy, 
-  Star, 
   Award, 
-  TrendingUp,
-  Gift,
-  Zap,
-  Target,
-  Users,
-  Crown,
-  Flame
+  Crown
 } from 'lucide-react';
 
 // Mock data - replace with real API calls
@@ -189,12 +181,11 @@ const mockUserStats: UserStats = {
 export default function GamificationPage() {
   const { showToast } = useToast();
   const [achievements, setAchievements] = useState<Achievement[]>(mockAchievements);
-  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>(mockLeaderboard);
+  const [leaderboard] = useState<LeaderboardEntry[]>(mockLeaderboard);
   const [userStats, setUserStats] = useState<UserStats>(mockUserStats);
-  const [isLoading, setIsLoading] = useState(false);
 
   const handleClaimAchievement = async (achievementId: string) => {
-    setIsLoading(true);
+    // setIsLoading(true);
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1000));
@@ -226,12 +217,12 @@ export default function GamificationPage() {
         type: 'destructive' 
       });
     } finally {
-      setIsLoading(false);
+      // setIsLoading(false);
     }
   };
 
   const handleClaimRewards = async () => {
-    setIsLoading(true);
+    // setIsLoading(true);
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1000));
@@ -246,12 +237,12 @@ export default function GamificationPage() {
         type: 'destructive' 
       });
     } finally {
-      setIsLoading(false);
+      // setIsLoading(false);
     }
   };
 
   const unlockedAchievements = achievements.filter(a => a.isUnlocked);
-  const lockedAchievements = achievements.filter(a => !a.isUnlocked);
+  // const lockedAchievements = achievements.filter(a => !a.isUnlocked);
   const totalAchievements = achievements.length;
   const unlockedCount = unlockedAchievements.length;
 
