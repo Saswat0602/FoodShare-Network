@@ -74,7 +74,7 @@ class RatingsService {
   // Get user rating statistics
   async getUserRatingStats(): Promise<RatingStats> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.RATINGS.STATS);
+      const response = await axiosInstance.get('/ratings/stats');
       return response.data;
     } catch (error) {
       console.error('Error fetching rating stats:', error);
@@ -88,7 +88,7 @@ class RatingsService {
       const params = new URLSearchParams();
       if (limit) params.append('limit', limit.toString());
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.RATINGS.TOP_USERS}?${params}`);
+      const response = await axiosInstance.get(`/ratings/top-users?${params}`);
       return response.data;
     } catch (error) {
       console.error('Error fetching top rated users:', error);
@@ -114,7 +114,7 @@ class RatingsService {
       if (filters?.page) params.append('page', filters.page.toString());
       if (filters?.limit) params.append('limit', filters.limit.toString());
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.RATINGS.DONATION_RATINGS(donationId)}?${params}`);
+      const response = await axiosInstance.get(`/ratings/donation/${donationId}?${params}`);
       return response.data;
     } catch (error) {
       console.error('Error fetching donation ratings:', error);

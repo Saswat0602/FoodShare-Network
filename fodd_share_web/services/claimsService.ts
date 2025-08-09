@@ -137,7 +137,7 @@ class ClaimsService {
   // Get claim statistics
   async getClaimStats(): Promise<ClaimStats> {
     try {
-      const response = await axiosInstance.get(`${API_ENDPOINTS.CLAIMS.STATS}`);
+      const response = await axiosInstance.get(`/claims/stats`);
       return response.data;
     } catch (error) {
       console.error('Error fetching claim stats:', error);
@@ -148,7 +148,7 @@ class ClaimsService {
   // Get claim actions/history
   async getClaimActions(id: string): Promise<ClaimAction[]> {
     try {
-      const response = await axiosInstance.get(`${API_ENDPOINTS.CLAIMS.TIMELINE(id)}`);
+      const response = await axiosInstance.get(`/claims/${id}/timeline`);
       return response.data;
     } catch (error) {
       console.error('Error fetching claim actions:', error);

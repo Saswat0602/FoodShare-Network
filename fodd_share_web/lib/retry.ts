@@ -3,9 +3,9 @@ export interface RetryConfig {
   baseDelay: number;
   maxDelay: number;
   backoffMultiplier: number;
-  retryCondition?: (error: any) => boolean;
-  onRetry?: (attempt: number, error: any) => void;
-  onMaxAttemptsReached?: (error: any) => void;
+  retryCondition?: (error: unknown) => boolean;
+  onRetry?: (attempt: number, error: unknown) => void;
+  onMaxAttemptsReached?: (error: unknown) => void;
 }
 
 export interface RetryResult<T> {
@@ -21,14 +21,17 @@ const defaultConfig: RetryConfig = {
   baseDelay: 1000,
   maxDelay: 10000,
   backoffMultiplier: 2,
-  retryCondition: (error: Error) => {
+  retryCondition: (error: unknown) => {
     // Retry on network errors, 5xx server errors, and rate limiting
-    if (error?.response?.status) {
-      const status = error.response.status;
-      return status >= 500 || status === 429 || status === 408;
+    if (error && typeof error === 'object' && 'response' in error) {
+      const response = (error as { response?: { status?: number } }).response;
+      if (response?.status) {
+        const status = response.status;
+        return status >= 500 || status === 429 || status === 408;
+      }
     }
     // Retry on network errors (no response)
-    return !error?.response;
+    return !(error && typeof error === 'object' && 'response' in error);
   },
 };
 

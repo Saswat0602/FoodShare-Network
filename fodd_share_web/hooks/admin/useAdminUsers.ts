@@ -36,7 +36,10 @@ export interface UseAdminUsersReturn {
   refreshDeletedUsers: () => void;
   
   // User actions
-  updateUserStatus: (userId: string, status: any) => Promise<void>;
+  updateUserStatus: (
+    userId: string,
+    status: { isActive?: boolean; isVerified?: boolean; verificationStatus?: string }
+  ) => Promise<void>;
   softDeleteUser: (userId: string, deleteData: SoftDeleteUser) => Promise<void>;
   recoverUser: (userId: string, recoverData: RecoverUser) => Promise<void>;
   hardDeleteUser: (userId: string) => Promise<void>;
@@ -73,7 +76,10 @@ export function useAdminUsers(
 
   // Deleted users data
   const deletedUsersData = useAdminData<DeletedUser, { page: number; limit: number }>({
-    fetchFn: ({ page, limit }) => completeAdminService.getDeletedUsers(page, limit),
+    fetchFn: async ({ page, limit }): Promise<{ data: DeletedUser[]; total: number; totalPages: number }> => {
+      const res = await completeAdminService.getDeletedUsers(page, limit);
+      return { data: res.users, total: res.total, totalPages: Math.ceil(res.total / (limit || 10)) };
+    },
     initialQuery: { page: 1, limit: 10 }
   });
 
@@ -82,7 +88,10 @@ export function useAdminUsers(
   const [actionError, setActionError] = useState<string | null>(null);
 
   // Update user status
-  const updateUserStatus = useCallback(async (userId: string, status: any) => {
+  const updateUserStatus = useCallback(async (
+    userId: string,
+    status: { isActive?: boolean; isVerified?: boolean; verificationStatus?: string }
+  ) => {
     try {
       setActionLoading(true);
       setActionError(null);

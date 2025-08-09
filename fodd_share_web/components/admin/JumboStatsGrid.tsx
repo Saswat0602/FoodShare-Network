@@ -7,7 +7,7 @@ import { JumboStat } from '../../types/admin';
 import { enhancedAdminService } from '../../services/enhancedAdminService';
 
 interface JumboStatsGridProps {
-  stats: JumboStat[];
+  stats: Array<Partial<JumboStat> & Record<string, unknown>>;
   isLoading?: boolean;
   className?: string;
 }
@@ -63,7 +63,17 @@ const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
       animate="visible"
       className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 ${className}`}
     >
-      {stats.map((stat, index) => {
+      {stats.map((rawStat, index) => {
+        const stat: JumboStat = {
+          label: (rawStat.label as string) ?? (rawStat.title as string) ?? '',
+          value: (rawStat.value as number) ?? 0,
+          formattedValue: (rawStat.formattedValue as string | number) ?? (rawStat.value as number) ?? '',
+          color: (rawStat.color as string) ?? '#111827',
+          icon: rawStat.icon,
+          subtitle: rawStat.subtitle,
+          trend: rawStat.trend as JumboStat['trend'],
+          comparison: rawStat.comparison as JumboStat['comparison'],
+        };
         const comparison = stat.comparison && typeof stat.comparison.change === 'number' && typeof stat.comparison.changePercent === 'number' && stat.comparison.trend
           ? enhancedAdminService.formatComparisonValue({
               change: stat.comparison.change,

@@ -148,8 +148,12 @@ export function DataTable<T>({
                 }}>
                   {columns.map((column) => {
                     const value = typeof column.key === 'string' && column.key.includes('.')
-                      ? column.key.split('.').reduce<any>((obj, key) => (obj as any)?.[key], item as any)
-                      : (item as any)[column.key as any];
+                      ? column.key.split('.').reduce<unknown>((obj, key) => {
+                          return obj && typeof obj === 'object' && key in obj
+                            ? (obj as Record<string, unknown>)[key]
+                            : undefined;
+                        }, item as unknown)
+                      : (item as Record<string, unknown>)[column.key];
                     
                     return (
                       <div 

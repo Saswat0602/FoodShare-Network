@@ -97,20 +97,25 @@ axiosInstance.interceptors.response.use(
         {
           maxAttempts: 3,
           baseDelay: 1000,
-          retryCondition: (retryError) => {
+          retryCondition: (retryError: unknown) => {
             // Retry on network errors, 5xx server errors, and rate limiting
-            if (retryError?.response?.status) {
-              const status = retryError.response.status;
-              return status >= 500 || status === 429 || status === 408;
+            if (retryError && typeof retryError === 'object' && 'response' in retryError) {
+              const response = (retryError as { response?: { status?: number } }).response;
+              if (response?.status) {
+                const status = response.status;
+                return status >= 500 || status === 429 || status === 408;
+              }
             }
             // Retry on network errors (no response)
-            return !retryError?.response;
+            return !(retryError && typeof retryError === 'object' && 'response' in retryError);
           },
-          onRetry: (attempt, retryError) => {
-            console.log(`Retrying request (attempt ${attempt}):`, retryError.message);
+          onRetry: (attempt, retryError: unknown) => {
+            const message = retryError instanceof Error ? retryError.message : 'Unknown error';
+            console.log(`Retrying request (attempt ${attempt}):`, message);
           },
-          onMaxAttemptsReached: (finalError) => {
-            console.error('Max retry attempts reached:', finalError.message);
+          onMaxAttemptsReached: (finalError: unknown) => {
+            const message = finalError instanceof Error ? finalError.message : 'Unknown error';
+            console.error('Max retry attempts reached:', message);
           }
         }
       );
@@ -163,6 +168,17 @@ export const API_ENDPOINTS = {
     BLOCK: (id: string) => `/users/block/${id}`,
     UNBLOCK: (id: string) => `/users/unblock/${id}`,
     REPORT: (id: string) => `/users/report/${id}`,
+    SOCIAL_FEED: '/users/social/feed',
+    SOCIAL_RECOMMENDATIONS: '/users/social/recommendations',
+    SOCIAL_NOTIFICATIONS: '/users/social/notifications',
+    SOCIAL_SETTINGS: '/users/social/settings',
+    SOCIAL_STATS: '/users/social/stats',
+    SOCIAL_LEADERBOARD: '/users/social/leaderboard',
+    SOCIAL_CHALLENGES: '/users/social/challenges',
+    SOCIAL_GROUPS: '/users/social/groups',
+    SOCIAL_EVENTS: '/users/social/events',
+    SHARE_ACTIVITY: '/users/social/share',
+    MUTUAL_FOLLOWERS: '/users/mutual-followers',
   },
   // Donations
   DONATIONS: {
@@ -271,46 +287,7 @@ export const API_ENDPOINTS = {
     SAVED: '/search/saved',
     ANALYTICS: '/search/analytics',
   },
-  // Social
-  SOCIAL: {
-    FEED: '/social/feed',
-    POSTS: '/social/posts',
-    CREATE_POST: '/social/posts',
-    POST_DETAILS: (id: string) => `/social/posts/${id}`,
-    LIKE: (id: string) => `/social/posts/${id}/like`,
-    UNLIKE: (id: string) => `/social/posts/${id}/unlike`,
-    COMMENT: (id: string) => `/social/posts/${id}/comments`,
-    SHARE: (id: string) => `/social/posts/${id}/share`,
-  },
-  // Expanded Users-social endpoints used by socialService
-  USERS: {
-    PROFILE: '/users/profile',
-    UPDATE_PROFILE: '/users/profile',
-    ANALYTICS: '/users/analytics',
-    DONATIONS: '/users/donations',
-    CLAIMS: '/users/claims',
-    PUBLIC_PROFILE: '/users/profile',
-    ADD_ADDRESS: '/users/addresses',
-    UPLOAD_AVATAR: '/users/avatar',
-    FOLLOW: (id: string) => `/users/follow/${id}`,
-    FOLLOWERS: '/users/followers',
-    FOLLOWING: '/users/following',
-    UNFOLLOW: (id: string) => `/users/unfollow/${id}`,
-    BLOCK: (id: string) => `/users/block/${id}`,
-    UNBLOCK: (id: string) => `/users/unblock/${id}`,
-    REPORT: (id: string) => `/users/report/${id}`,
-    SOCIAL_FEED: '/users/social/feed',
-    SOCIAL_RECOMMENDATIONS: '/users/social/recommendations',
-    SOCIAL_NOTIFICATIONS: '/users/social/notifications',
-    SOCIAL_SETTINGS: '/users/social/settings',
-    SOCIAL_STATS: '/users/social/stats',
-    SOCIAL_LEADERBOARD: '/users/social/leaderboard',
-    SOCIAL_CHALLENGES: '/users/social/challenges',
-    SOCIAL_GROUPS: '/users/social/groups',
-    SOCIAL_EVENTS: '/users/social/events',
-    SHARE_ACTIVITY: '/users/social/share',
-    MUTUAL_FOLLOWERS: '/users/mutual-followers',
-  },
+
   // Schedule
   SCHEDULE: {
     LIST: '/schedule',
@@ -437,15 +414,19 @@ export const enhancedAxios = {
   },
 
   // POST with retry
-  postWithRetry: async (url: string, data?: any, config?: ExtendedAxiosRequestConfig) => {
+  postWithRetry: async (url: string, data?: unknown, config?: ExtendedAxiosRequestConfig) => {
     const retryResult = await retryManager.execute(
       () => axiosInstance.post(url, data, config),
       {
         maxAttempts: 2,
         baseDelay: 1000,
-        retryCondition: (error) => {
+        retryCondition: (error: unknown) => {
           // Only retry on server errors, not client errors
-          return error?.response?.status >= 500;
+          if (error && typeof error === 'object' && 'response' in error) {
+            const response = (error as { response?: { status?: number } }).response;
+            return response?.status ? response.status >= 500 : false;
+          }
+          return false;
         }
       }
     );

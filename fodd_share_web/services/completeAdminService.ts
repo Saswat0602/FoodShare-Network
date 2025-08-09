@@ -213,14 +213,14 @@ class CompleteAdminService {
     return response.data;
   }
 
-  async softDeleteUser(userId: string, deleteData: SoftDeleteUser): Promise<any> {
+  async softDeleteUser(userId: string, deleteData: SoftDeleteUser): Promise<{ success: boolean; message?: string }> {
     const response = await axiosInstance.delete(API_ENDPOINTS.ADMIN.USER_SOFT_DELETE(userId), {
       data: deleteData
     });
     return response.data;
   }
 
-  async recoverUser(userId: string, recoverData: RecoverUser): Promise<any> {
+  async recoverUser(userId: string, recoverData: RecoverUser): Promise<{ success: boolean; message?: string }> {
     const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.USER_RECOVER(userId), recoverData);
     return response.data;
   }
@@ -313,7 +313,7 @@ class CompleteAdminService {
     return response.data;
   }
 
-  async flagRating(ratingId: string, flagReason: string): Promise<any> {
+  async flagRating(ratingId: string, flagReason: string): Promise<{ success: boolean }> {
     const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.RATING_FLAG(ratingId), {
       flagReason
     });
@@ -353,12 +353,12 @@ class CompleteAdminService {
 
   // ===== SYSTEM SETTINGS =====
   
-  async getSystemSettings(): Promise<any> {
+  async getSystemSettings(): Promise<Record<string, unknown>> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.SETTINGS);
     return response.data;
   }
 
-  async updateSystemSetting(key: string, value: any): Promise<any> {
+  async updateSystemSetting(key: string, value: unknown): Promise<Record<string, unknown>> {
     const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.SETTING_UPDATE(key), { value });
     return response.data;
   }
@@ -369,7 +369,7 @@ class CompleteAdminService {
     type?: string;
     status?: string;
     priority?: string;
-  }): Promise<any> {
+  }): Promise<{ items: unknown[]; total: number; totalPages: number }> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.MODERATION, {
       params: filters
     });
@@ -378,21 +378,21 @@ class CompleteAdminService {
 
   // ===== SYSTEM HEALTH =====
   
-  async getSystemHealth(): Promise<any> {
+  async getSystemHealth(): Promise<Record<string, unknown>> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.HEALTH);
     return response.data;
   }
 
   // ===== TREND ANALYTICS =====
   
-  async getUserTrends(days: number = 30): Promise<any> {
+  async getUserTrends(days: number = 30): Promise<unknown> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.TRENDS_USERS, {
       params: { days }
     });
     return response.data;
   }
 
-  async getDonationTrends(days: number = 30): Promise<any> {
+  async getDonationTrends(days: number = 30): Promise<unknown> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.TRENDS_DONATIONS, {
       params: { days }
     });
@@ -401,21 +401,21 @@ class CompleteAdminService {
 
   // ===== SPECIFIC ANALYTICS =====
   
-  async getClaimAnalytics(period: string = '30d'): Promise<any> {
+  async getClaimAnalytics(period: string = '30d'): Promise<unknown> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_CLAIMS, {
       params: { period }
     });
     return response.data;
   }
 
-  async getReportAnalytics(period: string = '30d'): Promise<any> {
+  async getReportAnalytics(period: string = '30d'): Promise<unknown> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_REPORTS, {
       params: { period }
     });
     return response.data;
   }
 
-  async getRatingAnalytics(period: string = '30d'): Promise<any> {
+  async getRatingAnalytics(period: string = '30d'): Promise<unknown> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_RATINGS, {
       params: { period }
     });
@@ -446,7 +446,7 @@ class CompleteAdminService {
   }
 
   async exportDonations(format: 'csv' | 'excel' = 'csv', period?: string): Promise<Blob> {
-    const params: any = { format };
+    const params: Record<string, string> = { format } as Record<string, string>;
     if (period) params.period = period;
 
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.EXPORT_DONATIONS, {
@@ -457,7 +457,7 @@ class CompleteAdminService {
   }
 
   async exportClaims(format: 'csv' | 'excel' = 'csv', period?: string): Promise<Blob> {
-    const params: any = { format };
+    const params: Record<string, string> = { format } as Record<string, string>;
     if (period) params.period = period;
 
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.EXPORT_CLAIMS, {
@@ -468,7 +468,7 @@ class CompleteAdminService {
   }
 
   async exportAnalytics(format: 'csv' | 'excel' = 'csv', type?: string): Promise<Blob> {
-    const params: any = { format };
+    const params: Record<string, string> = { format } as Record<string, string>;
     if (type) params.type = type;
 
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.EXPORT_ANALYTICS, {

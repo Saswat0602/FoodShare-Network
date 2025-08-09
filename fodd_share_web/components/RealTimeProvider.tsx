@@ -38,10 +38,7 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
     setLastUpdate(new Date());
   };
 
-  const handleDisconnect = () => {
-    setConnectionStatus('disconnected');
-    setIsConnected(false);
-  };
+
 
   const handleError = (error: Event) => {
     setConnectionStatus('error');
@@ -121,7 +118,7 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
         }
       } catch (e) {
         if (!isCancelled) {
-          handleError(e as any);
+          handleError(e instanceof Event ? e : new Event('error'));
         }
       }
     };

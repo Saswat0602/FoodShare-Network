@@ -26,7 +26,7 @@ class MatchingService {
 
   async getPersonalizedRecommendations(): Promise<PersonalizedRecommendation[]> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.PERSONALIZED_RECOMMENDATIONS);
+      const response = await axiosInstance.get('/matching/personalized-recommendations');
       return response.data;
     } catch (error) {
       console.error('Error getting personalized recommendations:', error);
@@ -193,7 +193,7 @@ class MatchingService {
   // Matching Reports
   async generateMatchingReport(period: { startDate: string; endDate: string }): Promise<MatchingReport> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.GENERATE_REPORT, period);
+      const response = await axiosInstance.post('/matching/reports/generate', period);
       return response.data;
     } catch (error) {
       console.error('Error generating matching report:', error);

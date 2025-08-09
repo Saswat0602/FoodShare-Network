@@ -36,32 +36,29 @@ export interface AdvancedDashboard {
     averageRating: number;
     successRate: number;
   };
-  jumboStats: Array<{
-    title: string;
-    value: number | string;
-    change?: number;
-    trend?: 'up' | 'down' | 'stable';
-    icon?: string;
-  }>;
-  charts: {
-    userGrowth: Array<{ date: string; count: number }>;
-    donationTrends: Array<{ date: string; donations: number; claims: number }>;
-    categoryBreakdown: Array<{ category: string; count: number; percentage: number }>;
-    geographicDistribution: Array<{ region: string; users: number; donations: number }>;
-  };
+  jumboStats: JumboStat[];
+  charts?: Record<string, any>;
   donations: {
-    donationsOverTime: Array<{ date: string; donations: number; value: number }>;
-    claimsOverTime: Array<{ date: string; claims: number; completions: number }>;
+    donationsOverTime: Array<{ date: string; value: number }>;
+    claimsOverTime: Array<{ date: string; value: number }>;
     completionsOverTime: Array<{ date: string; value: number }>;
-    [key: string]: Array<Record<string, any>>; // Allow additional dynamic properties
+    topCategories?: Array<{ category: string; count: number }>;
+    urgencyDistribution?: Array<{ urgency: string; count: number }>;
+    statusDistribution?: Array<{ status: string; count: number }>;
+    cancellationsOverTime?: Array<{ date: string; value: number }>;
   };
   users: {
-    usersByType: Array<{ type: string; value: number; name?: string }>;
-    [key: string]: Array<Record<string, any>>; // Allow additional dynamic properties
+    registrationsOverTime?: Array<{ date: string; value: number }>;
+    usersByRole: Array<{ role: string; count: number; percentage?: number }>;
+    usersByType: Array<{ type: string; count: number; name?: string }>;
+    activeUsersOverTime?: Array<{ date: string; value: number }>;
+    topCities?: Array<{ city: string; state: string; userCount: number; donationCount: number }>;
   };
   platformHealth: {
-    topErrors: Array<{ error: string; count: number; timestamp?: string; lastOccurred: string }>;
-    [key: string]: Array<Record<string, any>>; // Allow additional dynamic properties
+    keyMetrics?: JumboStat[];
+    dailyActiveUsers?: Array<{ date: string; value: number }>;
+    systemLoad?: Array<{ date: string; value: number }>;
+    topErrors: Array<{ error: string; count: number; lastOccurred: string }>;
   };
   insights: Array<{
     type: 'positive' | 'negative' | 'neutral';
@@ -71,7 +68,7 @@ export interface AdvancedDashboard {
     trend?: 'up' | 'down' | 'stable';
   }>;
   comparison?: {
-    period: TimePeriod;
+    period?: TimePeriod;
     stats: Record<string, { current: number; previous: number; change: number }>;
   };
   lastUpdated: string;
@@ -79,7 +76,7 @@ export interface AdvancedDashboard {
 }
 
 export interface AdvancedAnalyticsQuery {
-  period: TimePeriod;
+  period?: TimePeriod;
   includeComparison?: boolean;
   startDate?: string;
   endDate?: string;
