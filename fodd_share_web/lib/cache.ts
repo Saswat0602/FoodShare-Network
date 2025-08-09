@@ -307,7 +307,7 @@ export function useCache() {
     return cacheManager.has(key);
   };
 
-  const delete = (key: string): boolean => {
+  const remove = (key: string): boolean => {
     return cacheManager.delete(key);
   };
 
