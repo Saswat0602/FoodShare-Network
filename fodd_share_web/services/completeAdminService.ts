@@ -351,6 +351,77 @@ class CompleteAdminService {
     return response.data;
   }
 
+  // ===== SYSTEM SETTINGS =====
+  
+  async getSystemSettings(): Promise<any> {
+    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.SETTINGS);
+    return response.data;
+  }
+
+  async updateSystemSetting(key: string, value: any): Promise<any> {
+    const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.SETTING_UPDATE(key), { value });
+    return response.data;
+  }
+
+  // ===== MODERATION =====
+  
+  async getModerationQueue(filters?: {
+    type?: string;
+    status?: string;
+    priority?: string;
+  }): Promise<any> {
+    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.MODERATION, {
+      params: filters
+    });
+    return response.data;
+  }
+
+  // ===== SYSTEM HEALTH =====
+  
+  async getSystemHealth(): Promise<any> {
+    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.HEALTH);
+    return response.data;
+  }
+
+  // ===== TREND ANALYTICS =====
+  
+  async getUserTrends(days: number = 30): Promise<any> {
+    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.TRENDS_USERS, {
+      params: { days }
+    });
+    return response.data;
+  }
+
+  async getDonationTrends(days: number = 30): Promise<any> {
+    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.TRENDS_DONATIONS, {
+      params: { days }
+    });
+    return response.data;
+  }
+
+  // ===== SPECIFIC ANALYTICS =====
+  
+  async getClaimAnalytics(period: string = '30d'): Promise<any> {
+    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_CLAIMS, {
+      params: { period }
+    });
+    return response.data;
+  }
+
+  async getReportAnalytics(period: string = '30d'): Promise<any> {
+    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_REPORTS, {
+      params: { period }
+    });
+    return response.data;
+  }
+
+  async getRatingAnalytics(period: string = '30d'): Promise<any> {
+    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_RATINGS, {
+      params: { period }
+    });
+    return response.data;
+  }
+
   // ===== NOTIFICATIONS =====
   
   async broadcastNotification(notification: {

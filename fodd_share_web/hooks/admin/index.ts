@@ -10,6 +10,9 @@ export { default as useAdminContent, type UseAdminContentReturn } from './useAdm
 export { default as useAdminAnalytics, type UseAdminAnalyticsReturn } from './useAdminAnalytics';
 export { default as useAdminReports, type ReportFilters, type UseAdminReportsReturn } from './useAdminReports';
 export { default as useAdminExport, type ExportOptions, type UseAdminExportReturn } from './useAdminExport';
+export { default as useAdminSettings, type UseAdminSettingsReturn } from './useAdminSettings';
+export { default as useAdminHealth, type UseAdminHealthReturn } from './useAdminHealth';
+export { default as useAdminModeration, type UseAdminModerationReturn } from './useAdminModeration';
 
 // Re-export commonly used types from services
 export type {

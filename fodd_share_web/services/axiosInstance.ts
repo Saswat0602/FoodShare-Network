@@ -327,11 +327,25 @@ export const API_ENDPOINTS = {
     // System
     SYSTEM_STATS: '/admin/system/stats',
     SETTINGS: '/admin/settings',
+    SETTING_UPDATE: (key: string) => `/admin/settings/${key}`,
+    HEALTH: '/admin/health',
+    MODERATION: '/admin/moderation',
+    
+    // Trends
+    TRENDS_USERS: '/admin/trends/users',
+    TRENDS_DONATIONS: '/admin/trends/donations',
+    
+    // Specific Analytics  
+    ANALYTICS_CLAIMS: '/admin/analytics/claims',
+    ANALYTICS_REPORTS: '/admin/analytics/reports',
+    ANALYTICS_RATINGS: '/admin/analytics/ratings',
     
     // Export
     EXPORT_USERS: '/admin/export/users',
     EXPORT_DONATIONS: '/admin/export/donations',
     EXPORT_CLAIMS: '/admin/export/claims',
+    EXPORT_REPORTS: '/admin/export/reports',
+    EXPORT_RATINGS: '/admin/export/ratings',
     EXPORT_ANALYTICS: '/admin/export/analytics',
   },
 };

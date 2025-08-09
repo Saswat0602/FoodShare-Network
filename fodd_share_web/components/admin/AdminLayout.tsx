@@ -18,7 +18,8 @@ import {
   Gift,
   Star,
   AlertTriangle,
-  TrendingUp
+  TrendingUp,
+  Activity
 } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../../redux/store';
@@ -64,6 +65,11 @@ const sidebarItems = [
     label: 'Reports',
     href: '/admin/reports',
     icon: AlertTriangle,
+  },
+  {
+    label: 'System Health',
+    href: '/admin/health',
+    icon: Activity,
   },
   {
     label: 'Settings',
