@@ -1,7 +1,7 @@
 import axios, { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse } from 'axios';
 import { API_CONFIG } from '../config';
-import { retryManager } from '@/lib/retry';
-import { cacheManager, createApiCacheKey } from '@/lib/cache';
+import { retryManager } from '../lib/retry';
+import { cacheManager, createApiCacheKey } from '../lib/cache';
 
 // Extend axios config to include cache options
 interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
@@ -396,6 +396,16 @@ export const API_ENDPOINTS = {
     EXPORT_REPORTS: '/admin/export/reports',
     EXPORT_RATINGS: '/admin/export/ratings',
     EXPORT_ANALYTICS: '/admin/export/analytics',
+  },
+  
+  // Social
+  SOCIAL: {
+    FEED: '/users/social/feed',
+    RECOMMENDATIONS: '/users/social/recommendations',
+    NOTIFICATIONS: '/users/social/notifications',
+    SETTINGS: '/users/social/settings',
+    STATS: '/users/social/stats',
+    SHARE: '/users/social/share',
   },
 };
 

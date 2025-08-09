@@ -1,82 +1,78 @@
-// Retry Manager for API requests
+// Retry utility for API requests
 interface RetryOptions {
   maxAttempts?: number;
   baseDelay?: number;
-  maxDelay?: number;
-  backoffMultiplier?: number;
-  shouldRetry?: (error: unknown) => boolean;
+  retryCondition?: (error: unknown) => boolean;
+  onRetry?: (attempt: number, error: unknown) => void;
+  onMaxAttemptsReached?: (error: unknown) => void;
 }
 
-class RetryManager {
-  private defaultOptions: Required<RetryOptions> = {
-    maxAttempts: 3,
-    baseDelay: 1000,
-    maxDelay: 10000,
-    backoffMultiplier: 2,
-    shouldRetry: (error: unknown) => {
-      if (error && typeof error === 'object' && 'response' in error) {
-        const status = (error as { response?: { status?: number } }).response?.status;
-        return status ? status >= 500 || status === 429 : true;
+interface RetryResult<T> {
+  success: boolean;
+  data?: T;
+  error?: unknown;
+  attempts: number;
+}
+
+export const retryManager = {
+  retry: async <T>(fn: () => Promise<T>, attempts = 3): Promise<T> => {
+    try {
+      return await fn();
+    } catch (error) {
+      if (attempts <= 1) {
+        throw error;
       }
-      return true;
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      return retryManager.retry(fn, attempts - 1);
     }
-  };
+  },
 
-  async executeWithRetry<T>(
-    fn: () => Promise<T>,
+  execute: async <T>(
+    fn: () => Promise<T>, 
     options: RetryOptions = {}
-  ): Promise<T> {
-    const config = { ...this.defaultOptions, ...options };
-    let lastError: unknown;
+  ): Promise<RetryResult<T>> => {
+    const { 
+      maxAttempts = 3, 
+      baseDelay = 1000, 
+      retryCondition = () => true,
+      onRetry,
+      onMaxAttemptsReached
+    } = options;
 
-    for (let attempt = 1; attempt <= config.maxAttempts; attempt++) {
+    let lastError: unknown;
+    
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
-        return await fn();
+        const data = await fn();
+        return {
+          success: true,
+          data,
+          attempts: attempt
+        };
       } catch (error) {
         lastError = error;
-
-        if (attempt === config.maxAttempts || !config.shouldRetry(error)) {
-          throw error;
+        
+        if (attempt === maxAttempts || !retryCondition(error)) {
+          if (attempt === maxAttempts && onMaxAttemptsReached) {
+            onMaxAttemptsReached(error);
+          }
+          break;
         }
-
-        const delay = Math.min(
-          config.baseDelay * Math.pow(config.backoffMultiplier, attempt - 1),
-          config.maxDelay
-        );
-
-        await this.delay(delay);
+        
+        if (onRetry) {
+          onRetry(attempt, error);
+        }
+        
+        // Exponential backoff
+        const delay = baseDelay * Math.pow(2, attempt - 1);
+        await new Promise(resolve => setTimeout(resolve, delay));
       }
     }
-
-    throw lastError;
-  }
-
-  private delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
-  }
-
-  createRetryableFunction<TArgs extends unknown[], TReturn>(
-    fn: (...args: TArgs) => Promise<TReturn>,
-    options: RetryOptions = {}
-  ) {
-    return (...args: TArgs): Promise<TReturn> => {
-      return this.executeWithRetry(() => fn(...args), options);
+    
+    return {
+      success: false,
+      error: lastError,
+      attempts: maxAttempts
     };
   }
-}
-
-export const retryManager = new RetryManager();
-
-export function withRetry<TArgs extends unknown[], TReturn>(
-  fn: (...args: TArgs) => Promise<TReturn>,
-  options: RetryOptions = {}
-) {
-  return retryManager.createRetryableFunction(fn, options);
-}
-
-export async function retryAsync<T>(
-  fn: () => Promise<T>,
-  options: RetryOptions = {}
-): Promise<T> {
-  return retryManager.executeWithRetry(fn, options);
-}
+};
