@@ -33,36 +33,45 @@ import {
   RecoverUser,
   BulkAction
 } from '../../../types/admin';
-import { enhancedAdminService } from '../../../services/enhancedAdminService';
-import { adminService } from '../../../services/adminService';
+import { useAdminUsers, useAdminDashboard } from '../../../hooks/admin';
 
 const AdminUsersPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'active' | 'deleted'>('active');
-  const [users, setUsers] = useState<any[]>([]);
-  const [deletedUsers, setDeletedUsers] = useState<DeletedUser[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState<AdminStatsOverview | null>(null);
-  
-  const [pagination, setPagination] = useState({
-    total: 0,
-    totalPages: 0,
-    currentPage: 1,
-    hasNext: false,
-    hasPrev: false
-  });
-
-  const [filters, setFilters] = useState({
-    page: 1,
-    limit: 10,
-    role: '',
-    userType: '',
-    isVerified: '',
-    isActive: '',
-    search: ''
-  });
-
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
+
+  // Use the new admin hooks
+  const { statsOverview: stats } = useAdminDashboard();
+  const {
+    users,
+    loading,
+    total,
+    totalPages,
+    query: filters,
+    updateQuery: setFilters,
+    refreshUsers,
+    deletedUsers,
+    deletedLoading,
+    deletedTotal,
+    deletedTotalPages,
+    refreshDeletedUsers,
+    softDeleteUser,
+    recoverUser,
+    performBulkAction,
+    actionLoading
+  } = useAdminUsers();
+
+  // Combined pagination for current tab
+  const pagination = {
+    total: activeTab === 'active' ? total : deletedTotal,
+    totalPages: activeTab === 'active' ? totalPages : deletedTotalPages,
+    currentPage: filters.page,
+    hasNext: filters.page < (activeTab === 'active' ? totalPages : deletedTotalPages),
+    hasPrev: filters.page > 1
+  };
+
+  // Combined loading for current tab
+  const currentLoading = activeTab === 'active' ? loading : deletedLoading;
   
   // Modals
   const [deleteModal, setDeleteModal] = useState<{

@@ -70,6 +70,12 @@ const sidebarItems = [
     href: '/admin/settings',
     icon: Settings,
   },
+  // Development testing (only show in development)
+  ...(process.env.NODE_ENV === 'development' ? [{
+    label: 'API Tests',
+    href: '/admin/test',
+    icon: Shield,
+  }] : []),
 ];
 
 export function AdminLayout({ children }: AdminLayoutProps) {

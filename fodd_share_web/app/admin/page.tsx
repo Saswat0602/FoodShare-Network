@@ -1,52 +1,42 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Users, Gift, BarChart3, AlertTriangle, TrendingUp, Clock, Shield, Activity } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area, BarChart, Bar } from 'recharts';
 import Link from 'next/link';
-import { enhancedAdminService } from '../../services/enhancedAdminService';
-import { TimePeriod, AdvancedDashboard, AdminStatsOverview } from '../../types/admin';
+import { TimePeriod } from '../../types/admin';
 import TimePeriodFilter from '../../components/admin/TimePeriodFilter';
 import JumboStatsGrid from '../../components/admin/JumboStatsGrid';
+import { useAdminDashboard } from '../../hooks/admin';
 
 const AdminDashboard: React.FC = () => {
-  const [dashboard, setDashboard] = useState<AdvancedDashboard | null>(null);
-  const [stats, setStats] = useState<AdminStatsOverview | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [selectedPeriod, setSelectedPeriod] = useState<TimePeriod>(TimePeriod.LAST_30_DAYS);
   const [customStartDate, setCustomStartDate] = useState<string>('');
   const [customEndDate, setCustomEndDate] = useState<string>('');
 
-  useEffect(() => {
-    loadDashboardData();
-  }, [selectedPeriod, customStartDate, customEndDate]);
+  // Use the new admin dashboard hook
+  const {
+    dashboardStats,
+    dashboardLoading,
+    advancedDashboard: dashboard,
+    advancedLoading,
+    statsOverview: stats,
+    statsLoading,
+    currentQuery,
+    updateQuery,
+    refreshAll
+  } = useAdminDashboard();
 
-  const loadDashboardData = async () => {
-    try {
-      setLoading(true);
-      
-      const [dashboardData, statsData] = await Promise.all([
-        enhancedAdminService.getAdvancedDashboard({
-          period: selectedPeriod,
-          startDate: customStartDate,
-          endDate: customEndDate,
-          includeComparison: true
-        }),
-        enhancedAdminService.getStatsOverview()
-      ]);
-      
-      setDashboard(dashboardData);
-      setStats(statsData);
-    } catch (error) {
-      console.error('Failed to load dashboard data:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Combined loading state
+  const loading = dashboardLoading || advancedLoading || statsLoading;
 
   const handlePeriodChange = (period: TimePeriod) => {
-    setSelectedPeriod(period);
+    updateQuery({
+      period,
+      startDate: '',
+      endDate: '',
+      includeComparison: true
+    });
     setCustomStartDate('');
     setCustomEndDate('');
   };
@@ -54,6 +44,12 @@ const AdminDashboard: React.FC = () => {
   const handleCustomDateChange = (startDate: string, endDate: string) => {
     setCustomStartDate(startDate);
     setCustomEndDate(endDate);
+    updateQuery({
+      period: currentQuery.period,
+      startDate,
+      endDate,
+      includeComparison: true
+    });
   };
 
   if (loading) {
@@ -104,7 +100,7 @@ const AdminDashboard: React.FC = () => {
         </div>
         
         <TimePeriodFilter
-          selectedPeriod={selectedPeriod}
+          selectedPeriod={currentQuery.period || TimePeriod.LAST_30_DAYS}
           onPeriodChange={handlePeriodChange}
           customStartDate={customStartDate}
           customEndDate={customEndDate}

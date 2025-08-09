@@ -22,32 +22,33 @@ import {
   AdminDonationQuery,
   AdminDonationResponse
 } from '../../../types/admin';
-import { enhancedAdminService } from '../../../services/enhancedAdminService';
+import { useAdminContent } from '../../../hooks/admin';
 
 const AdminDonationsPage: React.FC = () => {
-  const [donations, setDonations] = useState<AdminDonation[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [pagination, setPagination] = useState({
-    total: 0,
-    totalPages: 0,
-    currentPage: 1,
-    hasNext: false,
-    hasPrev: false
-  });
-
-  const [filters, setFilters] = useState<AdminDonationQuery>({
-    page: 1,
-    limit: 10,
-    status: '',
-    category: '',
-    urgency: '',
-    search: '',
-    startDate: '',
-    endDate: ''
-  });
-
   const [showFilters, setShowFilters] = useState(false);
   const [selectedDonations, setSelectedDonations] = useState<string[]>([]);
+
+  // Use the new admin content hook
+  const {
+    donations,
+    donationsLoading: loading,
+    donationsTotal: total,
+    donationsTotalPages: totalPages,
+    donationsQuery: filters,
+    updateDonationsQuery: setFilters,
+    refreshDonations,
+    deleteDonation,
+    actionLoading
+  } = useAdminContent();
+
+  // Pagination object for compatibility
+  const pagination = {
+    total,
+    totalPages,
+    currentPage: filters.page || 1,
+    hasNext: (filters.page || 1) < totalPages,
+    hasPrev: (filters.page || 1) > 1
+  };
   const [deleteModal, setDeleteModal] = useState<{
     isOpen: boolean;
     donationId: string;

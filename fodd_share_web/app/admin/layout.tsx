@@ -1,5 +1,6 @@
 import AdminGuard from '../../components/auth/AdminGuard';
 import AdminLayout from '../../components/admin/AdminLayout';
+import { AdminErrorBoundary } from '../../components/admin/ErrorBoundary';
 
 export const metadata = {
   title: 'Admin Panel - FoodShare Network',
@@ -13,9 +14,11 @@ export default function AdminLayoutPage({
 }) {
   return (
     <AdminGuard>
-      <AdminLayout>
-        {children}
-      </AdminLayout>
+      <AdminErrorBoundary>
+        <AdminLayout>
+          {children}
+        </AdminLayout>
+      </AdminErrorBoundary>
     </AdminGuard>
   );
 }
