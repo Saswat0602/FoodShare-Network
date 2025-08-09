@@ -43,7 +43,7 @@ interface AchievementCardProps {
 }
 
 const getIconComponent = (icon: string) => {
-  const iconMap: Record<string, React.ComponentType<any>> = {
+  const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
     trophy: Trophy,
     star: Star,
     award: Award,

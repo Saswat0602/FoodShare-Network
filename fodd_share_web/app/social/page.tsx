@@ -105,7 +105,7 @@ export default function SocialPage() {
     }
   };
 
-  const PostCard = ({ post }: { post: any }) => {
+  const PostCard = ({ post }: { post: { id: string; author: { name: string; avatar?: string }; content: string; images?: string[]; likes: number; isLiked: boolean; comments?: Array<{ id: string; author: { name: string }; content: string; createdAt: string }>; createdAt: string; type?: string } }) => {
     const [showComments, setShowComments] = useState(false);
     const [newComment, setNewComment] = useState('');
 

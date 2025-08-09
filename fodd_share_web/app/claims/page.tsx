@@ -53,7 +53,7 @@ export default function ClaimsPage() {
 
   // Handle search and filtering
   useEffect(() => {
-    const filters: any = {};
+    const filters: Record<string, string> = {};
     if (statusFilter !== 'all') {
       filters.status = statusFilter;
     }

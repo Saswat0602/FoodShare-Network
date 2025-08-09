@@ -57,7 +57,7 @@ export default function SearchPage() {
 
   // Handle search and filtering
   useEffect(() => {
-    const filters: any = {};
+    const filters: Record<string, string> = {};
     if (searchQuery) {
       filters.search = searchQuery;
     }

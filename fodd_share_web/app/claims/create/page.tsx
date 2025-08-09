@@ -108,7 +108,7 @@ export default function CreateClaimPage() {
       showToast({ message: 'Claim created successfully!', type: 'success' });
       router.push('/claims');
     } catch (error: Error | { message: string }) {
-              showToast({ message: (error as any)?.message || 'Failed to create claim', type: 'destructive' });
+              showToast({ message: (error as Error)?.message || 'Failed to create claim', type: 'destructive' });
     }
   };
 

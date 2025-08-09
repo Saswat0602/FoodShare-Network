@@ -279,7 +279,7 @@ export function createCacheKey(...parts: string[]): string {
   return parts.join(':');
 }
 
-export function createApiCacheKey(endpoint: string, params?: Record<string, any>): string {
+export function createApiCacheKey(endpoint: string, params?: Record<string, unknown>): string {
   const baseKey = `api:${endpoint}`;
   if (!params) {
     return baseKey;

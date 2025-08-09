@@ -47,7 +47,7 @@ export default function SchedulePage() {
 
   // Handle filtering
   useEffect(() => {
-    const filters: any = {};
+    const filters: Record<string, string> = {};
     if (selectedFilter !== 'all') {
       if (['pickup', 'delivery', 'donation'].includes(selectedFilter)) {
         filters.type = selectedFilter;

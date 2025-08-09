@@ -47,7 +47,7 @@ export default function RatingsPage() {
 
   // Handle search and filtering
   useEffect(() => {
-    const filters: any = {};
+    const filters: Record<string, string> = {};
     if (selectedFilter !== 'all') {
       if (['donor_to_recipient', 'recipient_to_donor'].includes(selectedFilter)) {
         filters.type = selectedFilter;

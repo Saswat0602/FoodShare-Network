@@ -46,7 +46,7 @@ export default function RecentActivityPage() {
 
   // Handle filtering
   useEffect(() => {
-    const filters: any = {};
+    const filters: Record<string, string> = {};
     if (selectedFilter !== 'all') {
       filters.type = selectedFilter;
     }
