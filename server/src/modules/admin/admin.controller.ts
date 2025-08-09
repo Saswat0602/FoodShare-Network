@@ -8,6 +8,8 @@ import { AdminAnalyticsService } from './services/analytics.service';
 import { AdminReportsService } from './services/reports.service';
 import { AdminNotificationsService } from './services/notifications.service';
 import { AdminUserManagementService } from './services/user-management.service';
+import { EnhancedAdminAnalyticsService } from './services/enhanced-analytics.service';
+import { AdminManagementService } from './services/admin-management.service';
 import { 
   DashboardStatsDto,
   UserManagementQueryDto,
@@ -23,6 +25,19 @@ import {
   BroadcastNotificationDto,
   SystemStatsDto
 } from './dto';
+import {
+  AdvancedAnalyticsQueryDto,
+  AdvancedDashboardDto
+} from './dto/advanced-analytics.dto';
+import {
+  AdminDonationQueryDto,
+  AdminClaimQueryDto,
+  AdminRatingQueryDto,
+  SoftDeleteUserDto,
+  RecoverUserDto,
+  BulkActionDto,
+  AdminStatsOverviewDto
+} from './dto/admin-management.dto';
 
 @ApiTags('Admin')
 @Controller('admin')
@@ -36,6 +51,8 @@ export class AdminController {
     private readonly reportsService: AdminReportsService,
     private readonly notificationsService: AdminNotificationsService,
     private readonly userManagementService: AdminUserManagementService,
+    private readonly enhancedAnalyticsService: EnhancedAdminAnalyticsService,
+    private readonly managementService: AdminManagementService,
   ) {}
 
   @Get('dashboard')
@@ -225,5 +242,144 @@ export class AdminController {
     @Query('period') period?: string,
   ) {
     return this.adminService.exportData('donations', format === 'excel' ? 'json' : 'csv');
+  }
+
+  // ===== ENHANCED ANALYTICS =====
+
+  @Get('dashboard/advanced')
+  @ApiOperation({ summary: 'Get advanced dashboard with comprehensive analytics' })
+  @ApiResponse({ status: 200, description: 'Advanced dashboard retrieved successfully', type: AdvancedDashboardDto })
+  async getAdvancedDashboard(@Query() query: AdvancedAnalyticsQueryDto): Promise<AdvancedDashboardDto> {
+    return this.enhancedAnalyticsService.getAdvancedDashboard(query);
+  }
+
+  @Get('stats/overview')
+  @ApiOperation({ summary: 'Get comprehensive platform statistics overview' })
+  @ApiResponse({ status: 200, description: 'Stats overview retrieved successfully', type: AdminStatsOverviewDto })
+  async getStatsOverview(): Promise<AdminStatsOverviewDto> {
+    return this.managementService.getStatsOverview();
+  }
+
+  // ===== DONATIONS MANAGEMENT =====
+
+  @Get('donations')
+  @ApiOperation({ summary: 'Get all donations with admin filters' })
+  @ApiResponse({ status: 200, description: 'Donations retrieved successfully' })
+  async getAllDonations(@Query() query: AdminDonationQueryDto) {
+    return this.managementService.getDonations(query);
+  }
+
+  @Delete('donations/:id')
+  @ApiOperation({ summary: 'Delete a donation' })
+  @ApiResponse({ status: 200, description: 'Donation deleted successfully' })
+  @ApiResponse({ status: 404, description: 'Donation not found' })
+  async deleteDonation(
+    @Param('id') id: string,
+    @Body() body: { reason: string },
+    @Request() req,
+  ) {
+    return this.managementService.deleteDonation(id, req.user.id, body.reason);
+  }
+
+  // ===== CLAIMS MANAGEMENT =====
+
+  @Get('claims')
+  @ApiOperation({ summary: 'Get all claims with admin filters' })
+  @ApiResponse({ status: 200, description: 'Claims retrieved successfully' })
+  async getAllClaims(@Query() query: AdminClaimQueryDto) {
+    return this.managementService.getClaims(query);
+  }
+
+  @Delete('claims/:id')
+  @ApiOperation({ summary: 'Delete a claim' })
+  @ApiResponse({ status: 200, description: 'Claim deleted successfully' })
+  @ApiResponse({ status: 404, description: 'Claim not found' })
+  async deleteClaim(
+    @Param('id') id: string,
+    @Body() body: { reason: string },
+    @Request() req,
+  ) {
+    return this.managementService.deleteClaim(id, req.user.id, body.reason);
+  }
+
+  // ===== RATINGS MANAGEMENT =====
+
+  @Get('ratings')
+  @ApiOperation({ summary: 'Get all ratings with admin filters' })
+  @ApiResponse({ status: 200, description: 'Ratings retrieved successfully' })
+  async getAllRatings(@Query() query: AdminRatingQueryDto) {
+    return this.managementService.getRatings(query);
+  }
+
+  @Delete('ratings/:id')
+  @ApiOperation({ summary: 'Delete a rating' })
+  @ApiResponse({ status: 200, description: 'Rating deleted successfully' })
+  @ApiResponse({ status: 404, description: 'Rating not found' })
+  async deleteRating(
+    @Param('id') id: string,
+    @Body() body: { reason: string },
+    @Request() req,
+  ) {
+    return this.managementService.deleteRating(id, req.user.id, body.reason);
+  }
+
+  @Put('ratings/:id/flag')
+  @ApiOperation({ summary: 'Flag a rating as inappropriate' })
+  @ApiResponse({ status: 200, description: 'Rating flagged successfully' })
+  @ApiResponse({ status: 404, description: 'Rating not found' })
+  async flagRating(
+    @Param('id') id: string,
+    @Body() body: { flagReason: string },
+    @Request() req,
+  ) {
+    return this.managementService.flagRating(id, req.user.id, body.flagReason);
+  }
+
+  // ===== USER SOFT DELETE & RECOVERY =====
+
+  @Delete('users/:id/soft')
+  @ApiOperation({ summary: 'Soft delete a user' })
+  @ApiResponse({ status: 200, description: 'User soft deleted successfully' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async softDeleteUser(
+    @Param('id') id: string,
+    @Body() deleteDto: SoftDeleteUserDto,
+    @Request() req,
+  ) {
+    return this.managementService.softDeleteUser(id, req.user.id, deleteDto);
+  }
+
+  @Put('users/:id/recover')
+  @ApiOperation({ summary: 'Recover a soft-deleted user' })
+  @ApiResponse({ status: 200, description: 'User recovered successfully' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async recoverUser(
+    @Param('id') id: string,
+    @Body() recoverDto: RecoverUserDto,
+    @Request() req,
+  ) {
+    return this.managementService.recoverUser(id, req.user.id, recoverDto);
+  }
+
+  @Get('users/deleted')
+  @ApiOperation({ summary: 'Get all soft-deleted users' })
+  @ApiResponse({ status: 200, description: 'Deleted users retrieved successfully' })
+  async getDeletedUsers(
+    @Query('page') page?: number,
+    @Query('limit') limit?: number,
+  ) {
+    return this.managementService.getDeletedUsers(page, limit);
+  }
+
+  // ===== BULK ACTIONS =====
+
+  @Post('bulk-action')
+  @ApiOperation({ summary: 'Perform bulk actions on multiple users' })
+  @ApiResponse({ status: 200, description: 'Bulk action completed successfully' })
+  async performBulkAction(
+    @Body() bulkAction: BulkActionDto,
+    @Request() req,
+  ) {
+    return this.managementService.performBulkAction(bulkAction, req.user.id);
   }
 } 
