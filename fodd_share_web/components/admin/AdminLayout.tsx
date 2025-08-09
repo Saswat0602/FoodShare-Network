@@ -67,6 +67,11 @@ const sidebarItems = [
     icon: AlertTriangle,
   },
   {
+    label: 'Moderation',
+    href: '/admin/moderation',
+    icon: Shield,
+  },
+  {
     label: 'System Health',
     href: '/admin/health',
     icon: Activity,
