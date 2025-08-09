@@ -1,10 +1,11 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
+import Image from "next/image"
 import { useDispatch, useSelector } from "react-redux"
 import { 
   Search, 
-  Filter, 
   MapPin, 
   Clock, 
   Package,
@@ -24,6 +25,7 @@ import { fetchPickups, setFilters, clearFilters } from "@/redux/slices/pickupsSl
 import { useToast } from "@/hooks/useToast"
 import { PickupsPageSkeleton } from "@/components/loader"
 import { PickupMapView } from "@/components/ui/MapView"
+import type { Pickup, SearchFilters } from "@/types/api"
 
 const statusFilters = [
   { value: 'all', label: 'All Pickups' },
@@ -35,6 +37,7 @@ const statusFilters = [
 ];
 
 export default function PickupsPage() {
+  const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
   const { pickups, filteredPickups, isLoading, error } = useSelector((state: RootState) => state.pickups);
   const { showToast } = useToast();
@@ -50,7 +53,7 @@ export default function PickupsPage() {
 
   // Handle search and filtering
   useEffect(() => {
-    const filters: Record<string, string> = {};
+    const filters: SearchFilters = {};
     if (statusFilter !== 'all') {
       filters.status = statusFilter;
     }
@@ -214,7 +217,7 @@ export default function PickupsPage() {
                 }
               </p>
               {!searchQuery && statusFilter === 'all' && (
-                <Button onClick={() => window.location.href = '/donations'}>
+                <Button onClick={() => router.push('/donations')}>
                   Browse Donations
                 </Button>
               )}
@@ -226,12 +229,14 @@ export default function PickupsPage() {
               <CardContent className="p-6">
                 <div className="flex flex-col lg:flex-row gap-4">
                   {/* Image */}
-                  <div className="w-24 h-24 bg-gray-200 rounded-lg flex-shrink-0 flex items-center justify-center">
+                  <div className="w-24 h-24 bg-gray-200 rounded-lg flex-shrink-0 flex items-center justify-center relative overflow-hidden">
                     {pickup.donation?.image ? (
-                      <img 
+                      <Image 
                         src={pickup.donation.image} 
                         alt={pickup.donation.title}
-                        className="w-full h-full object-cover rounded-lg"
+                        fill
+                        className="object-cover rounded-lg"
+                        sizes="96px"
                       />
                     ) : (
                       <Package className="w-8 h-8 text-gray-400" />

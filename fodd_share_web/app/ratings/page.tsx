@@ -4,14 +4,11 @@ import { useState, useEffect } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import { 
   Search, 
-  Filter, 
   Star,
   MessageSquare,
   User,
   Package,
-  Loader2,
-  ThumbsUp,
-  ThumbsDown
+  Loader2
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -21,6 +18,7 @@ import { AppDispatch } from "@/redux/store"
 import { fetchRatings, setFilters, clearFilters } from "@/redux/slices/ratingsSlice"
 import { useToast } from "@/hooks/useToast"
 import { RatingsPageSkeleton } from "@/components/loader"
+import type { Rating, SearchFilters } from "@/types/api"
 
 const ratingFilters = [
   { value: 'all', label: 'All Ratings' },
@@ -47,7 +45,7 @@ export default function RatingsPage() {
 
   // Handle search and filtering
   useEffect(() => {
-    const filters: Record<string, string> = {};
+    const filters: SearchFilters = {};
     if (selectedFilter !== 'all') {
       if (['donor_to_recipient', 'recipient_to_donor'].includes(selectedFilter)) {
         filters.type = selectedFilter;

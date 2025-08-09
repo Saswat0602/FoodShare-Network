@@ -16,15 +16,13 @@ const AdminDashboard: React.FC = () => {
 
   // Use the new admin dashboard hook
   const {
-    dashboardStats,
     dashboardLoading,
     advancedDashboard: dashboard,
     advancedLoading,
     statsOverview: stats,
     statsLoading,
     currentQuery,
-    updateQuery,
-    refreshAll
+    updateQuery
   } = useAdminDashboard();
 
   // Combined loading state

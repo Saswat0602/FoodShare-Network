@@ -3,9 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Search,
   Filter,
-  Download,
   Trash2,
   Eye,
   Star,

@@ -1,15 +1,14 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Image from "next/image"
 import { useDispatch, useSelector } from "react-redux"
 import { 
   Search, 
   MapPin, 
   Clock, 
   Package,
-  Heart,
   Star,
-  SlidersHorizontal,
   X,
   Loader2,
   Filter
@@ -22,6 +21,7 @@ import { AppDispatch } from "@/redux/store"
 import { searchDonations, setFilters, clearFilters } from "@/redux/slices/donationsSlice"
 import { useToast } from "@/hooks/useToast"
 import { SearchPageSkeleton } from "@/components/loader"
+import type { Donation, SearchFilters } from "@/types/api"
 
 const categoryFilters = [
   { value: 'all', label: 'All Categories' },
@@ -57,7 +57,7 @@ export default function SearchPage() {
 
   // Handle search and filtering
   useEffect(() => {
-    const filters: Record<string, string> = {};
+    const filters: SearchFilters = {};
     if (searchQuery) {
       filters.search = searchQuery;
     }
@@ -304,12 +304,14 @@ export default function SearchPage() {
               <CardContent className="p-6">
                 <div className="flex flex-col lg:flex-row gap-4">
                   {/* Image */}
-                  <div className="w-24 h-24 bg-gray-200 rounded-lg flex-shrink-0 flex items-center justify-center">
+                  <div className="w-24 h-24 bg-gray-200 rounded-lg flex-shrink-0 flex items-center justify-center relative overflow-hidden">
                     {donation.image ? (
-                      <img 
+                      <Image 
                         src={donation.image} 
                         alt={donation.title}
-                        className="w-full h-full object-cover rounded-lg"
+                        fill
+                        className="object-cover rounded-lg"
+                        sizes="96px"
                       />
                     ) : (
                       <Package className="w-8 h-8 text-gray-400" />

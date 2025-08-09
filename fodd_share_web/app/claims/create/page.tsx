@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
+import Image from "next/image"
 import { useDispatch, useSelector } from "react-redux"
 import { 
   ArrowLeft, 
@@ -226,12 +227,14 @@ export default function CreateClaimPage() {
                             onClick={() => updateFormData('donationId', donation.id)}
                           >
                             <div className="flex items-start gap-3">
-                              <div className="w-16 h-16 bg-gray-200 rounded-lg flex-shrink-0 flex items-center justify-center">
+                              <div className="w-16 h-16 bg-gray-200 rounded-lg flex-shrink-0 flex items-center justify-center relative overflow-hidden">
                                 {donation.image ? (
-                                  <img 
+                                  <Image 
                                     src={donation.image} 
                                     alt={donation.title}
-                                    className="w-full h-full object-cover rounded-lg"
+                                    fill
+                                    className="object-cover rounded-lg"
+                                    sizes="64px"
                                   />
                                 ) : (
                                   <Package className="w-6 h-6 text-gray-400" />

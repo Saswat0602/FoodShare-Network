@@ -7,7 +7,6 @@ import { motion } from 'framer-motion';
 import { 
   LayoutDashboard, 
   Users, 
-  BarChart3, 
   FileText, 
   Settings, 
   Menu,

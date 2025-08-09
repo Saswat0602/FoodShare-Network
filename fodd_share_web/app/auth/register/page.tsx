@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { AlertError } from "@/components/ui/alert"
 import { cn } from "@/lib/utils"
-import { AUTH_ERROR_MESSAGES, validateEmail, validatePassword, validateRequired, validatePasswordMatch } from "@/lib/validation-messages"
+import { validateEmail, validatePassword, validateRequired, validatePasswordMatch } from "@/lib/validation-messages"
 
 export default function RegisterPage() {
   const router = useRouter()

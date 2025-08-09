@@ -13,8 +13,6 @@ import {
   RefreshCw,
   AlertTriangle,
   CheckCircle,
-  Eye,
-  EyeOff,
   RotateCcw
 } from 'lucide-react';
 import { useAdminSettings } from '../../../hooks/admin/useAdminSettings';

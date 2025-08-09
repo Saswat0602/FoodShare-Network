@@ -12,7 +12,7 @@ import { useAuthWeb } from "@/hooks/useAuthWeb"
 import { useSelector } from "react-redux"
 import { RootState } from "@/redux/store"
 import { cn } from "@/lib/utils"
-import { AUTH_ERROR_MESSAGES, validateEmail, validatePassword } from "@/lib/validation-messages"
+import { validateEmail, validatePassword } from "@/lib/validation-messages"
 
 export default function LoginPage() {
   const router = useRouter()

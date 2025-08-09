@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useRealTime } from './RealTimeProvider';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { 
   Wifi, 
   WifiOff, 

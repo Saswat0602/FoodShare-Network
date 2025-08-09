@@ -2,7 +2,6 @@
 
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
-import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 
 export function AuthTest() {

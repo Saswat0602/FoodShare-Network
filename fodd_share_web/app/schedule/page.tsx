@@ -20,6 +20,7 @@ import { AppDispatch } from "@/redux/store"
 import { fetchSchedules, setFilters, clearFilters } from "@/redux/slices/scheduleSlice"
 import { useToast } from "@/hooks/useToast"
 import { SchedulePageSkeleton } from "@/components/loader"
+import type { Schedule, SearchFilters } from "@/types/api"
 
 const scheduleFilters = [
   { value: 'all', label: 'All Events' },
@@ -47,7 +48,7 @@ export default function SchedulePage() {
 
   // Handle filtering
   useEffect(() => {
-    const filters: Record<string, string> = {};
+    const filters: SearchFilters = {};
     if (selectedFilter !== 'all') {
       if (['pickup', 'delivery', 'donation'].includes(selectedFilter)) {
         filters.type = selectedFilter;

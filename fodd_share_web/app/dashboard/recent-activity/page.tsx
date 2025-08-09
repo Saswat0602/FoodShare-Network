@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { useDispatch, useSelector } from "react-redux"
 import { 
   Package, 
@@ -10,8 +11,7 @@ import {
   CheckCircle,
   XCircle,
   AlertCircle,
-  Loader2,
-  Filter
+  Loader2
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -20,6 +20,7 @@ import { AppDispatch } from "@/redux/store"
 import { fetchRecentActivity, setFilters, clearFilters } from "@/redux/slices/activitySlice"
 import { useToast } from "@/hooks/useToast"
 import { RecentActivityPageSkeleton } from "@/components/loader"
+import type { Activity, SearchFilters } from "@/types/api"
 
 const activityFilters = [
   { value: 'all', label: 'All Activities' },
@@ -32,6 +33,7 @@ const activityFilters = [
 ];
 
 export default function RecentActivityPage() {
+  const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
   const { activities, filteredActivities, isLoading, error } = useSelector((state: RootState) => state.activity);
   const { showToast } = useToast();
@@ -46,7 +48,7 @@ export default function RecentActivityPage() {
 
   // Handle filtering
   useEffect(() => {
-    const filters: Record<string, string> = {};
+    const filters: SearchFilters = {};
     if (selectedFilter !== 'all') {
       filters.type = selectedFilter;
     }
@@ -196,10 +198,10 @@ export default function RecentActivityPage() {
               </p>
               {selectedFilter === 'all' && (
                 <div className="flex gap-2">
-                  <Button onClick={() => window.location.href = '/donations/create'}>
+                  <Button onClick={() => router.push('/donations/create')}>
                     Create Donation
                   </Button>
-                  <Button variant="outline" onClick={() => window.location.href = '/donations'}>
+                  <Button variant="outline" onClick={() => router.push('/donations')}>
                     Browse Donations
                   </Button>
                 </div>

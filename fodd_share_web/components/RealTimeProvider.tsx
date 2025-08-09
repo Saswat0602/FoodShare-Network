@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/redux/store';
 import { useToast } from '@/hooks/useToast';
@@ -52,7 +52,7 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
     // Don't show error toast to user - fallback to API data
   };
 
-  const handleMessage = useCallback((data: { type: string; payload?: unknown }) => {
+  const handleMessage = useCallback((data: { type: string; payload?: unknown; message?: string; notificationType?: string }) => {
     setLastUpdate(new Date());
     
     // Handle different types of real-time updates
@@ -80,14 +80,14 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
       case 'notification':
         // Show notification toast
         showToast({ 
-          message: data.message, 
-          type: data.notificationType || 'info' 
+          message: data.message || 'New notification', 
+          type: (data.notificationType as 'default' | 'destructive') || 'default' 
         });
         break;
       default:
         console.log('Unknown real-time update type:', data.type);
     }
-  }, [dispatch]);
+  }, [dispatch, showToast]);
 
   const reconnect = () => {
     if (connectionStatus === 'error' || connectionStatus === 'disconnected') {

@@ -6,11 +6,9 @@ import { useDispatch, useSelector } from "react-redux"
 import { 
   Plus, 
   Search, 
-  Filter, 
   MapPin, 
   Clock, 
   Package,
-  Heart,
   Star,
   CheckCircle,
   XCircle,
@@ -27,6 +25,7 @@ import { useToast } from "@/hooks/useToast"
 import { ClaimsPageSkeleton } from "@/components/loader"
 import { DonationImage } from "@/components/ui/SmartImage"
 import { DeliveryMapView } from "@/components/ui/MapView"
+import type { Claim, SearchFilters } from "@/types/api"
 
 const statusFilters = [
   { value: 'all', label: 'All Claims' },
@@ -53,7 +52,7 @@ export default function ClaimsPage() {
 
   // Handle search and filtering
   useEffect(() => {
-    const filters: Record<string, string> = {};
+    const filters: SearchFilters = {};
     if (statusFilter !== 'all') {
       filters.status = statusFilter;
     }
