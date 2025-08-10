@@ -80,7 +80,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 </button>
 
                 {userMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-48 bg-surface rounded-lg shadow-lg border border-border z-50">
+                  <div className="absolute right-0 mt-2 w-48 bg-card rounded-lg shadow-lg border border-border z-50">
                     <div className="py-1">
                       <div className="px-4 py-2 border-b border-border">
                         <p className="text-sm font-medium text-foreground">{user?.fullName || user?.email}</p>
