@@ -5,7 +5,10 @@ import {
   RealTimeAchievement, 
   RealTimeBadge, 
   RealTimeStreak,
-  RealTimeImpactStat 
+  RealTimeImpactStat,
+  DonationResponse,
+  ClaimResponse,
+  PickupResponse
 } from '../types';
 
 class RealTimeService {
@@ -23,7 +26,7 @@ class RealTimeService {
       const activities: RealTimeActivity[] = [];
 
       // Process donations
-      donationsResponse.data.donations?.forEach((donation: any) => {
+      donationsResponse.data.donations?.forEach((donation: DonationResponse) => {
         activities.push({
           id: donation.id,
           title: donation.title,
@@ -39,7 +42,7 @@ class RealTimeService {
       });
 
       // Process claims
-      claimsResponse.data.claims?.forEach((claim: any) => {
+      claimsResponse.data.claims?.forEach((claim: ClaimResponse) => {
         activities.push({
           id: claim.id,
           title: `Claim: ${claim.donation?.title || 'Food Item'}`,
@@ -55,7 +58,7 @@ class RealTimeService {
       });
 
       // Process pickups
-      pickupsResponse.data.pickups?.forEach((pickup: any) => {
+      pickupsResponse.data.pickups?.forEach((pickup: PickupResponse) => {
         activities.push({
           id: pickup.id,
           title: `Pickup: ${pickup.claim?.donation?.title || 'Food Item'}`,
@@ -135,7 +138,7 @@ class RealTimeService {
   /**
    * Get real-time impact stats from server
    */
-  async getRealTimeImpactStats(days: number = 30): Promise<any[]> {
+  async getRealTimeImpactStats(days: number = 30): Promise<RealTimeImpactStat[]> {
     try {
       const response = await axiosInstance.get(`/users/impact-stats?days=${days}`);
       return response.data;

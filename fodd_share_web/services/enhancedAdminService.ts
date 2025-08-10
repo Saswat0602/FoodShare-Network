@@ -14,7 +14,10 @@ import {
   RecoverUser,
   BulkAction,
   BulkActionResult,
-  TimePeriod
+  TimePeriod,
+  FlagRatingResponse,
+  SoftDeleteUserResponse,
+  RecoverUserResponse
 } from '../types/admin';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5500';
@@ -149,7 +152,7 @@ class EnhancedAdminService {
     return response.data;
   }
 
-  async flagRating(ratingId: string, flagReason: string): Promise<any> {
+  async flagRating(ratingId: string, flagReason: string): Promise<FlagRatingResponse> {
     const response = await this.api.put(`/ratings/${ratingId}/flag`, {
       flagReason
     });
@@ -158,14 +161,14 @@ class EnhancedAdminService {
 
   // ===== USER SOFT DELETE & RECOVERY =====
 
-  async softDeleteUser(userId: string, deleteData: SoftDeleteUser): Promise<any> {
+  async softDeleteUser(userId: string, deleteData: SoftDeleteUser): Promise<SoftDeleteUserResponse> {
     const response = await this.api.delete(`/users/${userId}/soft`, {
       data: deleteData
     });
     return response.data;
   }
 
-  async recoverUser(userId: string, recoverData: RecoverUser): Promise<any> {
+  async recoverUser(userId: string, recoverData: RecoverUser): Promise<RecoverUserResponse> {
     const response = await this.api.put(`/users/${userId}/recover`, recoverData);
     return response.data;
   }

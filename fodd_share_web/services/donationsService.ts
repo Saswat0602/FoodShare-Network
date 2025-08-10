@@ -1,5 +1,5 @@
 import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
-import { Donation, DonationFilters } from '../types/donations';
+import { Donation, DonationFilters, CreateDonationData, UpdateDonationData, MatchingPreferences, DonationTrends } from '../types/donations';
 
 export interface DonationsResponse {
   donations: Donation[];
@@ -85,7 +85,7 @@ class DonationsService {
   /**
    * Create a new donation
    */
-  async createDonation(donationData: any): Promise<DonationResponse> {
+  async createDonation(donationData: CreateDonationData): Promise<DonationResponse> {
     try {
       const response = await axiosInstance.post(API_ENDPOINTS.DONATIONS.CREATE, donationData);
       return response.data;
@@ -98,7 +98,7 @@ class DonationsService {
   /**
    * Update a donation
    */
-  async updateDonation(id: string, donationData: any): Promise<DonationResponse> {
+  async updateDonation(id: string, donationData: UpdateDonationData): Promise<DonationResponse> {
     try {
       const response = await axiosInstance.put(API_ENDPOINTS.DONATIONS.UPDATE(id), donationData);
       return response.data;
@@ -174,12 +174,12 @@ class DonationsService {
   /**
    * Get smart matches for user
    */
-  async getSmartMatches(userType: string, preferences: any = {}): Promise<DonationsResponse> {
+  async getSmartMatches(userType: string, preferences: Partial<MatchingPreferences> = {}): Promise<DonationsResponse> {
     try {
       const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.SMART_MATCHES, {
         params: {
           userType,
-          preferences,
+          ...preferences,
         },
       });
       return response.data;
@@ -207,9 +207,9 @@ class DonationsService {
   /**
    * Get donation trends
    */
-  async getDonationTrends(timeRange: string = '30d'): Promise<any> {
+  async getDonationTrends(timeRange: string = '30d'): Promise<DonationTrends> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.TRENDS, {
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.DONATIONS, {
         params: { timeRange },
       });
       return response.data;

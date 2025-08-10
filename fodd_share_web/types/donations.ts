@@ -65,4 +65,75 @@ export interface DonationFilters {
   status?: string;
   page?: number;
   limit?: number;
+}
+
+// Donation Creation and Update Types
+export interface CreateDonationData {
+  title: string;
+  description?: string;
+  category: FoodCategory;
+  subcategory?: string;
+  quantity: number;
+  unit: string;
+  estimatedServings?: number;
+  expiryDate?: string;
+  bestBefore?: string;
+  harvestDate?: string;
+  freshness?: string;
+  allergens?: string[];
+  dietaryInfo?: string[];
+  ingredients?: string;
+  nutritionalInfo?: Record<string, unknown>;
+  addressId: string;
+  pickupInstructions?: string;
+  availableFrom: string;
+  availableUntil: string;
+  urgency: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+  isPublic?: boolean;
+  requiresTransport?: boolean;
+  requiresRefrigeration?: boolean;
+  specialRequirements?: string;
+  images?: string[];
+  isFree?: boolean;
+  price?: number;
+  currency?: string;
+  paymentMethod?: string;
+  negotiable?: boolean;
+  targetRecipients?: string[];
+  priorityRecipients?: string[];
+}
+
+export interface UpdateDonationData extends Partial<CreateDonationData> {
+  id: string;
+}
+
+export interface MatchingPreferences {
+  userType: string;
+  categories?: FoodCategory[];
+  maxDistance?: number;
+  urgency?: string[];
+  dietaryRestrictions?: string[];
+  availability?: {
+    days?: string[];
+    timeSlots?: string[];
+  };
+  priceRange?: {
+    min?: number;
+    max?: number;
+  };
+}
+
+export interface DonationTrends {
+  timeRange: string;
+  trends: Array<{
+    date: string;
+    count: number;
+    category: string;
+  }>;
+  summary: {
+    totalDonations: number;
+    averagePerDay: number;
+    topCategory: string;
+    growthRate: number;
+  };
 } 

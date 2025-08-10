@@ -1,4 +1,5 @@
 import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
+import { User } from '../types/auth';
 
 // Types
 export interface LoginCredentials {
@@ -25,7 +26,7 @@ export interface RegisterData {
 }
 
 export interface AuthResponse {
-  user: any;
+  user: User;
   accessToken: string;
   refreshToken: string;
   isNewUser?: boolean;
@@ -139,13 +140,13 @@ class AuthService {
   }
 
   // Get current user profile
-  async getCurrentUser(): Promise<any> {
+  async getCurrentUser(): Promise<User> {
     const response = await axiosInstance.get(API_ENDPOINTS.USERS.PROFILE);
     return response.data;
   }
 
   // Update user profile
-  async updateProfile(userData: Partial<any>): Promise<any> {
+  async updateProfile(userData: Partial<User>): Promise<User> {
     const response = await axiosInstance.put(
       API_ENDPOINTS.USERS.UPDATE_PROFILE,
       userData

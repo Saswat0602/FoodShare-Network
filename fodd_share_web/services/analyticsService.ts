@@ -10,7 +10,10 @@ import {
   PersonalAnalytics,
   CommunityAnalytics,
   AnalyticsFilters,
-  AnalyticsReport
+  AnalyticsReport,
+  RealTimeStats,
+  LiveActivity,
+  AnalyticsSettings
 } from '../types';
 
 class AnalyticsService {
@@ -262,7 +265,7 @@ class AnalyticsService {
   }
 
   // Real-time Analytics
-  async getRealTimeStats(): Promise<any> {
+  async getRealTimeStats(): Promise<RealTimeStats> {
     try {
       const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.REAL_TIME);
       return response.data;
@@ -272,7 +275,7 @@ class AnalyticsService {
     }
   }
 
-  async getLiveActivity(): Promise<any[]> {
+  async getLiveActivity(): Promise<LiveActivity[]> {
     try {
       const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.LIVE_ACTIVITY);
       return response.data;
@@ -283,7 +286,7 @@ class AnalyticsService {
   }
 
   // Analytics Settings
-  async getAnalyticsSettings(): Promise<any> {
+  async getAnalyticsSettings(): Promise<AnalyticsSettings> {
     try {
       const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.SETTINGS);
       return response.data;
@@ -293,7 +296,7 @@ class AnalyticsService {
     }
   }
 
-  async updateAnalyticsSettings(settings: any): Promise<any> {
+  async updateAnalyticsSettings(settings: AnalyticsSettings): Promise<AnalyticsSettings> {
     try {
       const response = await axiosInstance.put(API_ENDPOINTS.ANALYTICS.SETTINGS, settings);
       return response.data;

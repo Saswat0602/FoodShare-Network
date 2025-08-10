@@ -324,4 +324,53 @@ export interface AnalyticsContributor {
   name: string;
   donationsCount: number;
   rating: number;
+}
+
+export interface RealTimeStats {
+  activeUsers: number;
+  activeDonations: number;
+  activeClaims: number;
+  recentActivity: {
+    donations: number;
+    claims: number;
+    ratings: number;
+  };
+  systemHealth: {
+    uptime: number;
+    memoryUsage: number;
+    cpuUsage: number;
+  };
+}
+
+export interface LiveActivity {
+  id: string;
+  type: 'donation' | 'claim' | 'rating' | 'user_joined';
+  title: string;
+  description: string;
+  userId?: string;
+  userName?: string;
+  userAvatar?: string;
+  timestamp: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface AnalyticsSettings {
+  enabled: boolean;
+  dataRetention: {
+    days: number;
+    autoDelete: boolean;
+  };
+  privacy: {
+    anonymizeData: boolean;
+    shareAggregatedStats: boolean;
+  };
+  notifications: {
+    weeklyReport: boolean;
+    monthlyReport: boolean;
+    alerts: boolean;
+  };
+  export: {
+    format: 'csv' | 'json' | 'pdf';
+    includePersonalData: boolean;
+  };
 } 

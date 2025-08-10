@@ -16,7 +16,7 @@ export interface GoogleUserInfo {
 
 class GoogleSignInService {
   private configured = false;
-  private googleAuth: any = null;
+  private googleAuth: any = null; // Google OAuth2 client type
 
   constructor() {
     this.configure();
@@ -47,7 +47,7 @@ class GoogleSignInService {
       this.googleAuth = window.google?.accounts?.oauth2?.initTokenClient({
         client_id: GOOGLE_CONFIG.WEB_CLIENT_ID,
         scope: GOOGLE_CONFIG.SCOPES.join(' '),
-        callback: (response: any) => {
+        callback: (response: { access_token: string; id_token: string }) => {
           console.log('Google OAuth callback:', response);
         },
       });
@@ -69,9 +69,10 @@ class GoogleSignInService {
         // For web, we'll use a simplified approach
         // In a real implementation, you'd use Google Identity Services
         reject(new Error('Google Sign-In not implemented for web yet'));
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error('❌ Google Sign-In error:', error);
-        reject(new Error(`Google Sign-In failed: ${error.message || 'Unknown error'}`));
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        reject(new Error(`Google Sign-In failed: ${errorMessage}`));
       }
     });
   }

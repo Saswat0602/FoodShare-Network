@@ -115,7 +115,7 @@ class SearchService {
   }
 
   // Save search query
-  async saveSearch(searchQuery: any): Promise<SavedSearch> {
+  async saveSearch(searchQuery: SearchFilters & { name?: string }): Promise<SavedSearch> {
     try {
       const response = await axiosInstance.post(API_ENDPOINTS.SEARCH.SAVE, searchQuery);
       return response.data;

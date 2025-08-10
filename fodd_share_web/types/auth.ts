@@ -74,7 +74,7 @@ export interface UserProfile {
   preferredDonationTypes?: string[];
   maxPickupDistance?: number;
   vehicleType?: string;
-  availabilitySchedule?: any;
+  availabilitySchedule?: AvailabilitySchedule;
   totalDonations?: number;
   totalClaims?: number;
   totalVolunteerHours?: number;
@@ -87,7 +87,7 @@ export interface UserProfile {
   showAddress?: boolean;
   profileTheme?: string;
   profileLayout?: string;
-  socialLinks?: any;
+  socialLinks?: SocialLinks;
   createdAt: string;
   updatedAt: string;
 }
@@ -117,4 +117,57 @@ export interface UserNotificationPreferences {
   ratings: boolean;
   verificationApproved: boolean;
   verificationRejected: boolean;
+}
+
+export interface MonthlyStats {
+  month: string;
+  donations: number;
+  claims: number;
+  volunteerHours: number;
+  carbonSaved: number;
+  moneySaved: number;
+  peopleHelped: number;
+}
+
+export interface AvailabilitySchedule {
+  monday?: { start: string; end: string; available: boolean };
+  tuesday?: { start: string; end: string; available: boolean };
+  wednesday?: { start: string; end: string; available: boolean };
+  thursday?: { start: string; end: string; available: boolean };
+  friday?: { start: string; end: string; available: boolean };
+  saturday?: { start: string; end: string; available: boolean };
+  sunday?: { start: string; end: string; available: boolean };
+}
+
+export interface SocialLinks {
+  facebook?: string;
+  twitter?: string;
+  instagram?: string;
+  linkedin?: string;
+  website?: string;
+  blog?: string;
+}
+
+export interface AddressData {
+  type?: string;
+  label?: string;
+  street: string;
+  city: string;
+  state: string;
+  country: string;
+  postalCode: string;
+  latitude: number;
+  longitude: number;
+  landmark?: string;
+  instructions?: string;
+  isDefault?: boolean;
+}
+
+export interface PaginationInfo {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
 } 

@@ -1,4 +1,7 @@
 import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
+import { UserProfile, MonthlyStats, AvailabilitySchedule, SocialLinks, AddressData, PaginationInfo } from '../types/auth';
+import { Donation } from '../types/donations';
+import { Claim } from '../types/claims';
 
 // Types for comprehensive profile features
 export interface UserAnalytics {
@@ -24,7 +27,7 @@ export interface UserAnalytics {
   recentClaims: number;
   recentRatings: number;
   profileCompleteness: number;
-  monthlyStats: any;
+  monthlyStats: MonthlyStats;
 }
 
 export interface Achievement {
@@ -35,7 +38,7 @@ export interface Achievement {
   icon?: string;
   points: number;
   unlockedAt: string;
-  metadata?: any;
+  metadata?: Record<string, unknown>;
 }
 
 export interface Badge {
@@ -46,7 +49,7 @@ export interface Badge {
   icon: string;
   color: string;
   earnedAt: string;
-  metadata?: any;
+  metadata?: Record<string, unknown>;
 }
 
 export interface Streak {
@@ -167,33 +170,33 @@ export interface UpdateProfileData {
   preferredDonationTypes?: string[];
   maxPickupDistance?: number;
   vehicleType?: string;
-  availabilitySchedule?: any;
+  availabilitySchedule?: AvailabilitySchedule;
   isPublic?: boolean;
   showEmail?: boolean;
   showPhone?: boolean;
   showAddress?: boolean;
   profileTheme?: string;
   profileLayout?: string;
-  socialLinks?: any;
+  socialLinks?: SocialLinks;
 }
 
 class UserService {
-  async getProfile(): Promise<any> {
+  async getProfile(): Promise<UserProfile> {
     const response = await axiosInstance.get(API_ENDPOINTS.USERS.PROFILE);
     return response.data;
   }
 
-  async updateProfile(data: UpdateProfileData): Promise<any> {
+  async updateProfile(data: UpdateProfileData): Promise<UserProfile> {
     const response = await axiosInstance.put(API_ENDPOINTS.USERS.UPDATE_PROFILE, data);
     return response.data;
   }
 
-  async getAnalytics(): Promise<{ user: any; analytics: UserAnalytics }> {
+  async getAnalytics(): Promise<{ user: UserProfile; analytics: UserAnalytics }> {
     const response = await axiosInstance.get(API_ENDPOINTS.USERS.ANALYTICS);
     return response.data;
   }
 
-  async getDonations(filters?: DonationFilters): Promise<{ donations: any[]; pagination: any; }> {
+  async getDonations(filters?: DonationFilters): Promise<{ donations: Donation[]; pagination: PaginationInfo; }> {
     const params = new URLSearchParams();
     if (filters?.status) params.append('status', filters.status);
     if (filters?.category) params.append('category', filters.category);
@@ -204,7 +207,7 @@ class UserService {
     return response.data;
   }
 
-  async getClaims(filters?: ClaimFilters): Promise<{ claims: any[]; pagination: any; }> {
+  async getClaims(filters?: ClaimFilters): Promise<{ claims: Claim[]; pagination: PaginationInfo; }> {
     const params = new URLSearchParams();
     if (filters?.status) params.append('status', filters.status);
     if (filters?.page) params.append('page', filters.page.toString());
@@ -214,12 +217,12 @@ class UserService {
     return response.data;
   }
 
-  async getPublicProfile(userId: string): Promise<any> {
+  async getPublicProfile(userId: string): Promise<UserProfile> {
     const response = await axiosInstance.get(`${API_ENDPOINTS.USERS.PUBLIC_PROFILE}/${userId}`);
     return response.data;
   }
 
-  async addAddress(addressData: any): Promise<any> {
+  async addAddress(addressData: AddressData): Promise<AddressData> {
     const response = await axiosInstance.post(API_ENDPOINTS.USERS.ADD_ADDRESS, addressData);
     return response.data;
   }

@@ -45,6 +45,30 @@ export interface AdminServiceMethods {
   exportData: (format: string, params: Record<string, unknown>) => Promise<unknown>;
 }
 
+// Admin Service Response Types
+export interface FlagRatingResponse {
+  success: boolean;
+  message: string;
+  ratingId: string;
+  flaggedAt: string;
+}
+
+export interface SoftDeleteUserResponse {
+  success: boolean;
+  message: string;
+  userId: string;
+  deletedAt: string;
+  deletedBy: string;
+}
+
+export interface RecoverUserResponse {
+  success: boolean;
+  message: string;
+  userId: string;
+  recoveredAt: string;
+  recoveredBy: string;
+}
+
 // Type guard to check if service has a method
 export function hasServiceMethod<K extends keyof AdminServiceMethods>(
   service: unknown,

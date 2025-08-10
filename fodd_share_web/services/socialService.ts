@@ -335,7 +335,7 @@ class SocialService {
     type: string;
     title: string;
     description: string;
-    metadata?: any;
+    metadata?: Record<string, unknown>;
   }): Promise<SocialActivity> {
     try {
       const response = await axiosInstance.post(API_ENDPOINTS.USERS.SHARE_ACTIVITY, activityData);

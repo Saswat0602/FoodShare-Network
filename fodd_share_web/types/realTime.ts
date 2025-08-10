@@ -83,4 +83,48 @@ export interface RealTimeImpactStat {
   carbonSaved: number;
   moneySaved: number;
   peopleHelped: number;
+}
+
+// API Response types for real-time service
+export interface DonationResponse {
+  id: string;
+  title: string;
+  description?: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ClaimResponse {
+  id: string;
+  donationId: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  donation?: {
+    title: string;
+  };
+  claimant?: {
+    profile?: {
+      firstName?: string;
+    };
+  };
+}
+
+export interface PickupResponse {
+  id: string;
+  status: string;
+  assignedAt: string;
+  createdAt: string;
+  updatedAt: string;
+  claim?: {
+    donation?: {
+      title: string;
+    };
+  };
+  volunteer?: {
+    profile?: {
+      firstName?: string;
+    };
+  };
 } 
