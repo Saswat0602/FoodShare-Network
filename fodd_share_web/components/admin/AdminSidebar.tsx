@@ -95,7 +95,7 @@ export function AdminSidebar({ sidebarOpen, setSidebarOpen }: AdminSidebarProps)
       <div className="hidden lg:block">
         <div className="w-64 bg-surface shadow-lg border-r border-border h-screen flex flex-col fixed left-0 top-0 z-40">
           {/* Header */}
-          <div className="flex items-center h-16 px-6 border-b border-border bg-gradient-to-r from-primary to-primary-dark text-on-primary">
+          <div className="flex items-center h-16 px-6 border-b border-border bg-gradient-to-r from-blue-600 to-blue-700 text-white">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-white/10 rounded-lg">
                 <Shield className="h-5 w-5" />
@@ -116,18 +116,18 @@ export function AdminSidebar({ sidebarOpen, setSidebarOpen }: AdminSidebarProps)
                   href={item.href}
                   className={`flex items-center gap-3 mx-3 px-3 py-2.5 mb-1 rounded-lg text-sm font-medium transition-all duration-200 group relative border border-transparent ${
                     isActive
-                      ? 'text-primary bg-primary/10 border-primary/20 shadow-sm'
-                      : 'text-foreground hover:text-primary hover:bg-primary/5 hover:border-primary/10'
+                      ? 'text-blue-700 bg-blue-50 border-blue-200 shadow-sm dark:text-blue-300 dark:bg-blue-900/30 dark:border-blue-700'
+                      : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50/50 hover:border-blue-100 dark:text-gray-300 dark:hover:text-blue-400 dark:hover:bg-blue-900/20'
                   }`}
                 >
                   <Icon className={`h-4 w-4 transition-colors duration-200 ${
                     isActive 
-                      ? 'text-primary' 
-                      : 'text-muted-foreground group-hover:text-primary'
+                      ? 'text-blue-600 dark:text-blue-400' 
+                      : 'text-gray-500 group-hover:text-blue-500 dark:text-gray-400 dark:group-hover:text-blue-400'
                   }`} />
                   <span className="transition-colors duration-200">{item.label}</span>
                   {isActive && (
-                    <div className="absolute right-2 w-2 h-2 bg-primary rounded-full"></div>
+                    <div className="absolute right-2 w-2 h-2 bg-blue-500 dark:bg-blue-400 rounded-full"></div>
                   )}
                 </Link>
               );
@@ -135,10 +135,10 @@ export function AdminSidebar({ sidebarOpen, setSidebarOpen }: AdminSidebarProps)
           </nav>
 
           {/* Return to Main App */}
-          <div className="p-3 border-t border-border">
+          <div className="p-3 border-t border-gray-200 dark:border-gray-700">
             <Link
               href="/dashboard"
-              className="flex items-center justify-center gap-2 w-full px-3 py-2 text-xs font-medium text-on-primary bg-primary rounded-md hover:bg-primary-dark transition-all duration-200 shadow-sm"
+              className="flex items-center justify-center gap-2 w-full px-3 py-2 text-xs font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-all duration-200 shadow-sm"
             >
               <LayoutDashboard className="h-3 w-3" />
               <span>Return to Main App</span>
@@ -155,7 +155,7 @@ export function AdminSidebar({ sidebarOpen, setSidebarOpen }: AdminSidebarProps)
         className="fixed inset-y-0 left-0 z-50 w-64 bg-surface shadow-xl transform transition-transform duration-300 ease-in-out lg:hidden border-r border-border flex flex-col"
       >
         {/* Header */}
-        <div className="flex items-center justify-between h-16 px-6 border-b border-border bg-gradient-to-r from-primary to-primary-dark text-on-primary">
+        <div className="flex items-center justify-between h-16 px-6 border-b border-border bg-gradient-to-r from-blue-600 to-blue-700 text-white">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-white/10 rounded-lg">
               <Shield className="h-5 w-5" />
@@ -182,19 +182,19 @@ export function AdminSidebar({ sidebarOpen, setSidebarOpen }: AdminSidebarProps)
                 href={item.href}
                 className={`flex items-center gap-3 mx-3 px-3 py-2.5 mb-1 rounded-lg text-sm font-medium transition-all duration-200 group relative border border-transparent ${
                   isActive
-                    ? 'text-primary bg-primary/10 border-primary/20 shadow-sm'
-                    : 'text-foreground hover:text-primary hover:bg-primary/5 hover:border-primary/10'
+                    ? 'text-blue-700 bg-blue-50 border-blue-200 shadow-sm dark:text-blue-300 dark:bg-blue-900/30 dark:border-blue-700'
+                    : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50/50 hover:border-blue-100 dark:text-gray-300 dark:hover:text-blue-400 dark:hover:bg-blue-900/20'
                 }`}
                 onClick={() => setSidebarOpen(false)}
               >
                 <Icon className={`h-4 w-4 transition-colors duration-200 ${
                   isActive 
-                    ? 'text-primary' 
-                    : 'text-muted-foreground group-hover:text-primary'
+                    ? 'text-blue-600 dark:text-blue-400' 
+                    : 'text-gray-500 group-hover:text-blue-500 dark:text-gray-400 dark:group-hover:text-blue-400'
                 }`} />
                 <span className="transition-colors duration-200">{item.label}</span>
                 {isActive && (
-                  <div className="absolute right-2 w-2 h-2 bg-primary rounded-full"></div>
+                  <div className="absolute right-2 w-2 h-2 bg-blue-500 dark:bg-blue-400 rounded-full"></div>
                 )}
               </Link>
             );
@@ -202,10 +202,10 @@ export function AdminSidebar({ sidebarOpen, setSidebarOpen }: AdminSidebarProps)
         </nav>
 
         {/* Return to Main App */}
-        <div className="p-3 border-t border-border">
+        <div className="p-3 border-t border-gray-200 dark:border-gray-700">
           <Link
             href="/dashboard"
-            className="flex items-center justify-center gap-2 w-full px-3 py-2 text-xs font-medium text-on-primary bg-primary rounded-md hover:bg-primary-dark transition-all duration-200 shadow-sm"
+            className="flex items-center justify-center gap-2 w-full px-3 py-2 text-xs font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-all duration-200 shadow-sm"
             onClick={() => setSidebarOpen(false)}
           >
             <LayoutDashboard className="h-3 w-3" />

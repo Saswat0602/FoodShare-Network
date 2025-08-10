@@ -55,15 +55,15 @@ const AdminDashboard: React.FC = () => {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <div className="w-48 h-8 bg-gray-200 rounded animate-pulse"></div>
-          <div className="w-32 h-10 bg-gray-200 rounded animate-pulse"></div>
+          <div className="w-48 h-8 bg-muted rounded animate-pulse"></div>
+          <div className="w-32 h-10 bg-muted rounded animate-pulse"></div>
         </div>
         <JumboStatsGrid stats={[]} isLoading={true} />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-xl p-6 h-80 animate-pulse">
-              <div className="w-32 h-6 bg-gray-200 rounded mb-4"></div>
-              <div className="w-full h-64 bg-gray-100 rounded"></div>
+            <div key={i} className="bg-card border border-border rounded-xl p-6 h-80 animate-pulse">
+              <div className="w-32 h-6 bg-muted rounded mb-4"></div>
+              <div className="w-full h-64 bg-muted/50 rounded"></div>
             </div>
           ))}
         </div>
@@ -75,10 +75,10 @@ const AdminDashboard: React.FC = () => {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
-          <div className="text-gray-500 mb-2">Failed to load dashboard data</div>
+          <div className="text-muted-foreground mb-2">Failed to load dashboard data</div>
           <button
             onClick={refreshAll}
-            className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
             Try Again
           </button>
@@ -92,8 +92,8 @@ const AdminDashboard: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-2xl font-bold text-foreground">Admin Dashboard</h1>
+          <p className="text-muted-foreground mt-1">
             Comprehensive platform overview and insights
           </p>
         </div>
@@ -111,60 +111,60 @@ const AdminDashboard: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Link
           href="/admin/users"
-          className="bg-white rounded-lg p-4 border border-gray-200 hover:shadow-md transition-all duration-200 group"
+          className="bg-card rounded-lg p-4 border border-border hover:shadow-md transition-all duration-200 group"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-100 rounded-lg group-hover:bg-blue-200 transition-colors">
-              <Users className="h-5 w-5 text-blue-600" />
+            <div className="p-2 bg-blue-100 rounded-lg group-hover:bg-blue-200 transition-colors dark:bg-blue-900/30 dark:group-hover:bg-blue-900/50">
+              <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <div className="text-sm font-medium text-gray-900">Manage Users</div>
-              <div className="text-xs text-gray-500">{stats.totalUsers} total users</div>
+              <div className="text-sm font-medium text-foreground">Manage Users</div>
+              <div className="text-xs text-muted-foreground">{stats.totalUsers} total users</div>
             </div>
           </div>
         </Link>
         
         <Link
           href="/admin/donations"
-          className="bg-white rounded-lg p-4 border border-gray-200 hover:shadow-md transition-all duration-200 group"
+          className="bg-card rounded-lg p-4 border border-border hover:shadow-md transition-all duration-200 group"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-green-100 rounded-lg group-hover:bg-green-200 transition-colors">
-              <Gift className="h-5 w-5 text-green-600" />
+            <div className="p-2 bg-green-100 rounded-lg group-hover:bg-green-200 transition-colors dark:bg-green-900/30 dark:group-hover:bg-green-900/50">
+              <Gift className="h-5 w-5 text-green-600 dark:text-green-400" />
             </div>
             <div>
-              <div className="text-sm font-medium text-gray-900">Manage Donations</div>
-              <div className="text-xs text-gray-500">{stats.totalDonations} total donations</div>
+              <div className="text-sm font-medium text-foreground">Manage Donations</div>
+              <div className="text-xs text-muted-foreground">{stats.totalDonations} total donations</div>
             </div>
           </div>
         </Link>
         
         <Link
           href="/admin/claims"
-          className="bg-white rounded-lg p-4 border border-gray-200 hover:shadow-md transition-all duration-200 group"
+          className="bg-card rounded-lg p-4 border border-border hover:shadow-md transition-all duration-200 group"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-purple-100 rounded-lg group-hover:bg-purple-200 transition-colors">
-              <BarChart3 className="h-5 w-5 text-purple-600" />
+            <div className="p-2 bg-purple-100 rounded-lg group-hover:bg-purple-200 transition-colors dark:bg-purple-900/30 dark:group-hover:bg-purple-900/50">
+              <BarChart3 className="h-5 w-5 text-purple-600 dark:text-purple-400" />
             </div>
             <div>
-              <div className="text-sm font-medium text-gray-900">Manage Claims</div>
-              <div className="text-xs text-gray-500">{stats.totalClaims} total claims</div>
+              <div className="text-sm font-medium text-foreground">Manage Claims</div>
+              <div className="text-xs text-muted-foreground">{stats.totalClaims} total claims</div>
             </div>
           </div>
         </Link>
         
         <Link
           href="/admin/analytics"
-          className="bg-white rounded-lg p-4 border border-gray-200 hover:shadow-md transition-all duration-200 group"
+          className="bg-card rounded-lg p-4 border border-border hover:shadow-md transition-all duration-200 group"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-orange-100 rounded-lg group-hover:bg-orange-200 transition-colors">
-              <TrendingUp className="h-5 w-5 text-orange-600" />
+            <div className="p-2 bg-orange-100 rounded-lg group-hover:bg-orange-200 transition-colors dark:bg-orange-900/30 dark:group-hover:bg-orange-900/50">
+              <TrendingUp className="h-5 w-5 text-orange-600 dark:text-orange-400" />
             </div>
             <div>
-              <div className="text-sm font-medium text-gray-900">View Analytics</div>
-              <div className="text-xs text-gray-500">Advanced insights</div>
+              <div className="text-sm font-medium text-foreground">View Analytics</div>
+              <div className="text-xs text-muted-foreground">Advanced insights</div>
             </div>
           </div>
         </Link>
@@ -174,8 +174,8 @@ const AdminDashboard: React.FC = () => {
       <JumboStatsGrid stats={dashboard.jumboStats} />
 
       {/* Platform Health Overview */}
-      <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Platform Health</h3>
+      <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+        <h3 className="text-lg font-semibold text-foreground mb-4">Platform Health</h3>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {dashboard.platformHealth.keyMetrics?.map((metric, index) => (
             <div key={index} className="text-center">
@@ -185,7 +185,7 @@ const AdminDashboard: React.FC = () => {
               <div className="text-xl font-bold" style={{ color: metric.color }}>
                 {metric.formattedValue}
               </div>
-              <div className="text-sm text-gray-600">{metric.label}</div>
+              <div className="text-sm text-muted-foreground">{metric.label}</div>
             </div>
           ))}
         </div>
@@ -194,8 +194,8 @@ const AdminDashboard: React.FC = () => {
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* User Registrations */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">User Registrations</h3>
+        <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+          <h3 className="text-lg font-semibold text-foreground mb-4">User Registrations</h3>
           <ResponsiveContainer width="100%" height={300}>
             <AreaChart data={dashboard.users.registrationsOverTime}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -214,8 +214,8 @@ const AdminDashboard: React.FC = () => {
         </div>
 
         {/* Donation Activity */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Donation Activity</h3>
+        <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+          <h3 className="text-lg font-semibold text-foreground mb-4">Donation Activity</h3>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={dashboard.donations.donationsOverTime}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -233,8 +233,8 @@ const AdminDashboard: React.FC = () => {
         </div>
 
         {/* Claims vs Completions */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Claims vs Completions</h3>
+        <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+          <h3 className="text-lg font-semibold text-foreground mb-4">Claims vs Completions</h3>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={dashboard.donations.claimsOverTime}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -247,8 +247,8 @@ const AdminDashboard: React.FC = () => {
         </div>
 
         {/* Daily Active Users */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Daily Active Users</h3>
+        <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+          <h3 className="text-lg font-semibold text-foreground mb-4">Daily Active Users</h3>
           <ResponsiveContainer width="100%" height={300}>
             <AreaChart data={dashboard.platformHealth.dailyActiveUsers}>
               <CartesianGrid strokeDasharray="3 3" />
@@ -270,8 +270,8 @@ const AdminDashboard: React.FC = () => {
       {/* Recent Activity & Alerts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* System Alerts */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">System Alerts</h3>
+        <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+          <h3 className="text-lg font-semibold text-foreground mb-4">System Alerts</h3>
           <div className="space-y-3">
             {(stats.pendingVerifications || 0) > 0 && (
               <div className="flex items-center gap-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
@@ -328,32 +328,32 @@ const AdminDashboard: React.FC = () => {
         </div>
 
         {/* Quick Stats */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Stats</h3>
+        <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+          <h3 className="text-lg font-semibold text-foreground mb-4">Quick Stats</h3>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-gray-600">Active Users</span>
-              <span className="font-semibold text-gray-900">{(stats.activeUsers || 0).toLocaleString()}</span>
+              <span className="text-muted-foreground">Active Users</span>
+              <span className="font-semibold text-foreground">{(stats.activeUsers || 0).toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-gray-600">Active Donations</span>
-              <span className="font-semibold text-gray-900">{(stats.activeDonations || 0).toLocaleString()}</span>
+              <span className="text-muted-foreground">Active Donations</span>
+              <span className="font-semibold text-foreground">{(stats.activeDonations || 0).toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-gray-600">Completed Donations</span>
-              <span className="font-semibold text-gray-900">{(stats.completedDonations || 0).toLocaleString()}</span>
+              <span className="text-muted-foreground">Completed Donations</span>
+              <span className="font-semibold text-foreground">{(stats.completedDonations || 0).toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-gray-600">Pending Claims</span>
-              <span className="font-semibold text-gray-900">{(stats.pendingClaims || 0).toLocaleString()}</span>
+              <span className="text-muted-foreground">Pending Claims</span>
+              <span className="font-semibold text-foreground">{(stats.pendingClaims || 0).toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-gray-600">Completed Claims</span>
-              <span className="font-semibold text-gray-900">{(stats.completedClaims || 0).toLocaleString()}</span>
+              <span className="text-muted-foreground">Completed Claims</span>
+              <span className="font-semibold text-foreground">{(stats.completedClaims || 0).toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-gray-600">Average Rating</span>
-              <span className="font-semibold text-gray-900">{stats.averageRating}/5</span>
+              <span className="text-muted-foreground">Average Rating</span>
+              <span className="font-semibold text-foreground">{stats.averageRating}/5</span>
             </div>
           </div>
         </div>

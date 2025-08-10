@@ -21,13 +21,13 @@ const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
     return (
       <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 ${className}`}>
         {Array.from({ length: 8 }).map((_, index) => (
-          <div key={index} className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 animate-pulse">
+          <div key={index} className="bg-card rounded-xl shadow-sm border border-border p-6 animate-pulse">
             <div className="flex items-center justify-between mb-4">
-              <div className="w-8 h-8 bg-gray-200 rounded-lg"></div>
-              <div className="w-16 h-4 bg-gray-200 rounded"></div>
+              <div className="w-8 h-8 bg-muted rounded-lg"></div>
+              <div className="w-16 h-4 bg-muted rounded"></div>
             </div>
-            <div className="w-20 h-8 bg-gray-200 rounded mb-2"></div>
-            <div className="w-24 h-4 bg-gray-200 rounded"></div>
+            <div className="w-20 h-8 bg-muted rounded mb-2"></div>
+            <div className="w-24 h-4 bg-muted rounded"></div>
           </div>
         ))}
       </div>
@@ -90,7 +90,7 @@ const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
               scale: 1.02,
               transition: { duration: 0.2 }
             }}
-            className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-lg transition-all duration-300"
+            className="bg-card rounded-xl shadow-sm border border-border p-6 hover:shadow-lg transition-all duration-300"
           >
             {/* Header with Icon and Trend */}
             <div className="flex items-center justify-between mb-4">
@@ -123,18 +123,18 @@ const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
 
             {/* Label and Subtitle */}
             <div>
-              <div className="text-sm font-medium text-gray-700 mb-1">
+              <div className="text-sm font-medium text-foreground mb-1">
                 {stat.label}
               </div>
               
               {stat.subtitle && (
-                <div className="text-xs text-gray-500">
+                <div className="text-xs text-muted-foreground">
                   {stat.subtitle}
                 </div>
               )}
               
               {comparison && stat.comparison && (
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="text-xs text-muted-foreground mt-1">
                   vs. previous period: {stat.comparison.previous.toLocaleString()}
                 </div>
               )}
@@ -143,7 +143,7 @@ const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
             {/* Progress Bar for Percentage Metrics */}
             {stat.label.toLowerCase().includes('rate') && stat.value <= 100 && (
               <div className="mt-4">
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="w-full bg-muted rounded-full h-2">
                   <motion.div
                     className="h-2 rounded-full"
                     style={{ backgroundColor: stat.color }}
