@@ -113,7 +113,7 @@ export interface SocialNotification {
   message: string;
   userId: string;
   user: User;
-  metadata?: any;
+  metadata?: Record<string, unknown>;
   isRead: boolean;
   createdAt: string;
 }

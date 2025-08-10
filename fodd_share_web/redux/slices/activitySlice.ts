@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
+import { getErrorMessage } from '../../utils/errorUtils';
 
 // Types
 export interface Activity {
@@ -140,8 +141,8 @@ export const fetchRecentActivity = createAsyncThunk(
           hasMore: endIndex < filteredData.length,
         },
       };
-    } catch (error: any) {
-      throw new Error(error.message || 'Failed to fetch recent activity');
+    } catch (error: unknown) {
+      throw new Error(getErrorMessage(error, 'Failed to fetch recent activity'));
     }
   }
 );
@@ -153,8 +154,8 @@ export const markActivityAsRead = createAsyncThunk(
       // Mock API call - replace with actual implementation
       await new Promise(resolve => setTimeout(resolve, 500));
       return activityId;
-    } catch (error: any) {
-      throw new Error(error.message || 'Failed to mark activity as read');
+    } catch (error: unknown) {
+      throw new Error(getErrorMessage(error, 'Failed to mark activity as read'));
     }
   }
 );

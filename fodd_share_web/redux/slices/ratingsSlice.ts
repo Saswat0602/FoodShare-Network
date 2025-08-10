@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { ratingsService } from '../../services/ratingsService';
 import { Rating, RatingFilters, RatingStats, CreateRatingDto, UpdateRatingDto } from '../../types/ratings';
+import { getErrorMessage } from '../../utils/errorUtils';
 
 // State interface
 interface RatingsState {
@@ -44,7 +45,7 @@ export const fetchRatings = createAsyncThunk(
       const response = await ratingsService.getUserRatings(filters);
       return response;
     } catch (error: unknown) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch ratings');
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch ratings'));
     }
   }
 );
@@ -56,7 +57,7 @@ export const fetchRatingById = createAsyncThunk(
       const response = await ratingsService.getRatingById(ratingId);
       return response;
     } catch (error: unknown) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch rating');
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch rating'));
     }
   }
 );
@@ -68,7 +69,7 @@ export const createRating = createAsyncThunk(
       const response = await ratingsService.createRating(ratingData);
       return response;
     } catch (error: unknown) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to create rating');
+      return rejectWithValue(getErrorMessage(error, 'Failed to create rating'));
     }
   }
 );
@@ -80,7 +81,7 @@ export const updateRating = createAsyncThunk(
       const response = await ratingsService.updateRating(id, updateData);
       return response;
     } catch (error: unknown) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to update rating');
+      return rejectWithValue(getErrorMessage(error, 'Failed to update rating'));
     }
   }
 );
@@ -92,7 +93,7 @@ export const deleteRating = createAsyncThunk(
       await ratingsService.deleteRating(id);
       return id;
     } catch (error: unknown) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to delete rating');
+      return rejectWithValue(getErrorMessage(error, 'Failed to delete rating'));
     }
   }
 );
@@ -104,7 +105,7 @@ export const fetchRatingStats = createAsyncThunk(
       const response = await ratingsService.getUserRatingStats();
       return response;
     } catch (error: unknown) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch rating stats');
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch rating stats'));
     }
   }
 );
@@ -116,7 +117,7 @@ export const fetchUserRatings = createAsyncThunk(
       const response = await ratingsService.getUserRatings(filters);
       return response;
     } catch (error: unknown) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch user ratings');
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch user ratings'));
     }
   }
 );
@@ -128,7 +129,7 @@ export const fetchDonationRatings = createAsyncThunk(
       const response = await ratingsService.getDonationRatings(donationId);
       return response;
     } catch (error: unknown) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch donation ratings');
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch donation ratings'));
     }
   }
 );
@@ -177,7 +178,7 @@ const ratingsSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
-    resetRatings: (state) => {
+    resetRatings: () => {
       return { ...initialState };
     },
   },
@@ -261,8 +262,8 @@ const ratingsSlice = createSlice({
 function applyFilters(ratings: Rating[], filters: RatingFilters): Rating[] {
   let filtered = [...ratings];
   
-  if (filters.rating) {
-    filtered = filtered.filter(r => r.rating >= filters.rating);
+  if (filters.rating && filters.rating > 0) {
+    filtered = filtered.filter(r => r.rating && r.rating >= filters.rating!);
   }
   
   if (filters.userId) {
@@ -274,11 +275,11 @@ function applyFilters(ratings: Rating[], filters: RatingFilters): Rating[] {
   }
   
   if (filters.dateFrom) {
-    filtered = filtered.filter(r => new Date(r.createdAt) >= new Date(filters.dateFrom));
+    filtered = filtered.filter(r => new Date(r.createdAt) >= new Date(filters.dateFrom!));
   }
   
   if (filters.dateTo) {
-    filtered = filtered.filter(r => new Date(r.createdAt) <= new Date(filters.dateTo));
+    filtered = filtered.filter(r => new Date(r.createdAt) <= new Date(filters.dateTo!));
   }
   
   return filtered;

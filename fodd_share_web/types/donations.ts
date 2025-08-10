@@ -107,7 +107,7 @@ export interface UpdateDonationData extends Partial<CreateDonationData> {
   id: string;
 }
 
-export interface MatchingPreferences {
+export interface DonationMatchingPreferences {
   userType: string;
   categories?: FoodCategory[];
   maxDistance?: number;

@@ -13,7 +13,7 @@ export interface UIState {
 // Component Props Types
 export interface BaseComponentProps {
   children?: React.ReactNode;
-  style?: any;
+  style?: React.CSSProperties | Record<string, unknown>;
   testID?: string;
 }
 
@@ -54,13 +54,19 @@ export interface FormField {
   label: string;
   type: 'text' | 'email' | 'password' | 'phone' | 'select' | 'multiselect' | 'date' | 'time' | 'location' | 'image' | 'textarea';
   required?: boolean;
-  validation?: any;
-  options?: { label: string; value: any }[];
+  validation?: {
+    required?: boolean;
+    minLength?: number;
+    maxLength?: number;
+    pattern?: RegExp;
+    custom?: (value: unknown) => string | undefined;
+  };
+  options?: { label: string; value: string | number | boolean }[];
   placeholder?: string;
 }
 
 export interface FormData {
-  [key: string]: any;
+  [key: string]: string | number | boolean | File | null;
 }
 
 // Theme Types
@@ -96,15 +102,15 @@ export interface Theme {
     xxl: number;
   };
   typography: {
-    h1: any;
-    h2: any;
-    h3: any;
-    h4: any;
-    h5: any;
-    body1: any;
-    body2: any;
-    caption: any;
-    button: any;
+    h1: React.CSSProperties;
+    h2: React.CSSProperties;
+    h3: React.CSSProperties;
+    h4: React.CSSProperties;
+    h5: React.CSSProperties;
+    body1: React.CSSProperties;
+    body2: React.CSSProperties;
+    caption: React.CSSProperties;
+    button: React.CSSProperties;
   };
   borderRadius: {
     sm: number;

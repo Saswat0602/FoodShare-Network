@@ -1,4 +1,6 @@
-import { Address } from './auth';
+import { Address, User } from './auth';
+import { Donation } from './donations';
+import { Claim } from './claims';
 
 // Navigation Types
 export type RootStackParamList = {
@@ -85,7 +87,7 @@ export type RatingsStackParamList = {
 export type SearchStackParamList = {
   Search: undefined;
   SearchFilters: undefined;
-  SearchResults: { results: any };
+  SearchResults: { results: Array<Donation | Claim | User> };
 };
 
 export type SocialStackParamList = {

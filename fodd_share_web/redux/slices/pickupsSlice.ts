@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { pickupService } from '@/services/pickupService';
-import { PickupAssignment, PickupStatus } from '@/types/pickups';
+import { PickupAssignment, PickupStatus, PickupFilters } from '@/types/pickups';
 
 interface PickupsState {
   pickups: PickupAssignment[];
@@ -8,12 +8,7 @@ interface PickupsState {
   currentPickup: PickupAssignment | null;
   isLoading: boolean;
   error: string | null;
-  filters: {
-    status?: string;
-    search?: string;
-    dateFrom?: string;
-    dateTo?: string;
-  };
+  filters: PickupFilters;
 }
 
 const initialState: PickupsState = {
@@ -81,7 +76,7 @@ export const createPickup = createAsyncThunk(
 
 export const cancelPickup = createAsyncThunk(
   'pickups/cancelPickup',
-  async ({ pickupId, reason }: { pickupId: string; reason?: string }, { rejectWithValue }) => {
+  async ({ pickupId }: { pickupId: string; reason?: string }, { rejectWithValue }) => {
     try {
       const response = await pickupService.updatePickupAssignment(pickupId, { status: 'CANCELLED' });
       return response;
@@ -96,7 +91,7 @@ const pickupsSlice = createSlice({
   name: 'pickups',
   initialState,
   reducers: {
-    setFilters: (state, action: PayloadAction<any>) => {
+    setFilters: (state, action: PayloadAction<PickupFilters>) => {
       state.filters = { ...state.filters, ...action.payload };
       state.filteredPickups = applyFilters(state.pickups, state.filters);
     },
@@ -104,7 +99,7 @@ const pickupsSlice = createSlice({
       state.filters = {};
       state.filteredPickups = state.pickups;
     },
-    setCurrentPickup: (state, action: PayloadAction<Pickup | null>) => {
+    setCurrentPickup: (state, action: PayloadAction<PickupAssignment | null>) => {
       state.currentPickup = action.payload;
     },
     clearError: (state) => {
@@ -199,32 +194,31 @@ const pickupsSlice = createSlice({
 });
 
 // Helper function to apply filters
-const applyFilters = (pickups: Pickup[], filters: any): Pickup[] => {
+const applyFilters = (pickups: PickupAssignment[], filters: PickupFilters): PickupAssignment[] => {
   let filtered = [...pickups];
 
-  if (filters.status && filters.status !== 'all') {
+  if (filters.status) {
     filtered = filtered.filter(pickup => pickup.status === filters.status);
   }
 
   if (filters.search) {
     const searchTerm = filters.search.toLowerCase();
     filtered = filtered.filter(pickup => 
-      pickup.donation.title.toLowerCase().includes(searchTerm) ||
-      pickup.donor.name.toLowerCase().includes(searchTerm) ||
-      pickup.recipient.name.toLowerCase().includes(searchTerm) ||
-      pickup.pickupAddress.city.toLowerCase().includes(searchTerm)
+      pickup.claim.donation.title.toLowerCase().includes(searchTerm) ||
+      (pickup.volunteer?.name && pickup.volunteer.name.toLowerCase().includes(searchTerm)) ||
+      (pickup.claim.claimant?.name && pickup.claim.claimant.name.toLowerCase().includes(searchTerm))
     );
   }
 
   if (filters.dateFrom) {
     filtered = filtered.filter(pickup => 
-      new Date(pickup.scheduledDate) >= new Date(filters.dateFrom)
+      new Date(pickup.assignedAt) >= new Date(filters.dateFrom!)
     );
   }
 
   if (filters.dateTo) {
     filtered = filtered.filter(pickup => 
-      new Date(pickup.scheduledDate) <= new Date(filters.dateTo)
+      new Date(pickup.assignedAt) <= new Date(filters.dateTo!)
     );
   }
 

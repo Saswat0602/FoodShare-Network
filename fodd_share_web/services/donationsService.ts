@@ -1,5 +1,5 @@
 import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
-import { Donation, DonationFilters, CreateDonationData, UpdateDonationData, MatchingPreferences, DonationTrends } from '../types/donations';
+import { Donation, DonationFilters, CreateDonationData, UpdateDonationData, DonationMatchingPreferences, DonationTrends } from '../types/donations';
 
 export interface DonationsResponse {
   donations: Donation[];
@@ -174,7 +174,7 @@ class DonationsService {
   /**
    * Get smart matches for user
    */
-  async getSmartMatches(userType: string, preferences: Partial<MatchingPreferences> = {}): Promise<DonationsResponse> {
+  async getSmartMatches(userType: string, preferences: Partial<DonationMatchingPreferences> = {}): Promise<DonationsResponse> {
     try {
       const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.SMART_MATCHES, {
         params: {

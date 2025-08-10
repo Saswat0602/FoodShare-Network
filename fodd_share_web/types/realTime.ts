@@ -38,7 +38,15 @@ export interface RealTimeAnalytics {
   recentClaims: number;
   recentRatings: number;
   profileCompleteness: number;
-  monthlyStats: any;
+  monthlyStats: {
+    month: string;
+    donations: number;
+    claims: number;
+    volunteerHours: number;
+    carbonSaved: number;
+    moneySaved: number;
+    peopleHelped: number;
+  };
 }
 
 export interface RealTimeAchievement {
@@ -49,7 +57,7 @@ export interface RealTimeAchievement {
   icon?: string;
   points: number;
   unlockedAt: string;
-  metadata?: any;
+  metadata?: Record<string, unknown>;
 }
 
 export interface RealTimeBadge {
@@ -60,7 +68,7 @@ export interface RealTimeBadge {
   icon: string;
   color: string;
   earnedAt: string;
-  metadata?: any;
+  metadata?: Record<string, unknown>;
 }
 
 export interface RealTimeStreak {

@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { Donation, DonationFilters, DonationStatus } from '../../types';
+import { Donation, DonationFilters, CreateDonationData, UpdateDonationData } from '../../types';
 import donationsService, { DonationsResponse } from '../../services/donationsService';
+import { getErrorMessage } from '../../utils/errorUtils';
 
 // State interface
 interface DonationsState {
@@ -41,8 +42,8 @@ export const fetchDonations = createAsyncThunk(
     try {
       const response: DonationsResponse = await donationsService.getDonations(filters);
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch donations');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch donations'));
     }
   }
 );
@@ -63,8 +64,8 @@ export const fetchNearbyDonations = createAsyncThunk(
         filters
       );
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch nearby donations');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch nearby donations'));
     }
   }
 );
@@ -75,32 +76,32 @@ export const fetchDonationById = createAsyncThunk(
     try {
       const response = await donationsService.getDonationById(id);
       return response.donation;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch donation');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch donation'));
     }
   }
 );
 
 export const createDonation = createAsyncThunk(
   'donations/createDonation',
-  async (donationData: any, { rejectWithValue }) => {
+  async (donationData: CreateDonationData, { rejectWithValue }) => {
     try {
       const response = await donationsService.createDonation(donationData);
       return response.donation;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to create donation');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to create donation'));
     }
   }
 );
 
 export const updateDonation = createAsyncThunk(
   'donations/updateDonation',
-  async ({ id, donationData }: { id: string; donationData: any }, { rejectWithValue }) => {
+  async ({ id, donationData }: { id: string; donationData: UpdateDonationData }, { rejectWithValue }) => {
     try {
       const response = await donationsService.updateDonation(id, donationData);
       return response.donation;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to update donation');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to update donation'));
     }
   }
 );
@@ -111,8 +112,8 @@ export const deleteDonation = createAsyncThunk(
     try {
       await donationsService.deleteDonation(id);
       return id;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to delete donation');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to delete donation'));
     }
   }
 );

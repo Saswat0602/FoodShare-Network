@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { claimsService } from '../../services/claimsService';
-import { Claim, ClaimFilters, ClaimStats, CreateClaimDto, UpdateClaimDto } from '../../types/claims';
+import { Claim, ClaimFilters, ClaimStats, CreateClaimDto, UpdateClaimDto, ClaimStatus } from '../../types/claims';
 
 // State interface
 interface ClaimsState {
@@ -221,7 +221,7 @@ const claimsSlice = createSlice({
         state.selectedClaim = null;
       }
     },
-    updateClaimStatus: (state, action: PayloadAction<{ id: string; status: string }>) => {
+    updateClaimStatus: (state, action: PayloadAction<{ id: string; status: ClaimStatus }>) => {
       const { id, status } = action.payload;
       const updateClaimInArray = (claims: Claim[]) => 
         claims.map(claim => claim.id === id ? { ...claim, status } : claim);
@@ -236,7 +236,7 @@ const claimsSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
-    resetClaims: (state) => {
+    resetClaims: () => {
       return { ...initialState };
     },
   },
@@ -372,11 +372,11 @@ function applyFilters(claims: Claim[], filters: ClaimFilters): Claim[] {
   }
   
   if (filters.dateFrom) {
-    filtered = filtered.filter(c => new Date(c.createdAt) >= new Date(filters.dateFrom));
+    filtered = filtered.filter(c => new Date(c.createdAt) >= new Date(filters.dateFrom!));
   }
   
   if (filters.dateTo) {
-    filtered = filtered.filter(c => new Date(c.createdAt) <= new Date(filters.dateTo));
+    filtered = filtered.filter(c => new Date(c.createdAt) <= new Date(filters.dateTo!));
   }
   
   return filtered;

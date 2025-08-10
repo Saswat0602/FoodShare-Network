@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { User, UserNotificationPreferences } from '../../types';
 import userService, { UserPreferences } from '../../services/userService';
+import { getErrorMessage } from '../../utils/errorUtils';
 
 // State interface
 interface ProfileState {
@@ -44,8 +45,8 @@ export const fetchProfile = createAsyncThunk(
     try {
       const user = await userService.getProfile();
       return user;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch profile');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch profile'));
     }
   }
 );
@@ -56,8 +57,8 @@ export const updateProfile = createAsyncThunk(
     try {
       const user = await userService.updateProfile(updates);
       return user;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to update profile');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to update profile'));
     }
   }
 );
@@ -96,8 +97,8 @@ export const updatePreferences = createAsyncThunk(
         serviceRadius: preferences.serviceRadius || 10,
         foodCategories: preferences.foodCategories || ['fruits', 'vegetables', 'dairy', 'bread'],
       };
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to update preferences');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to update preferences'));
     }
   }
 );
@@ -132,8 +133,8 @@ export const updateNotificationPreferences = createAsyncThunk(
         serviceRadius: 10,
         foodCategories: ['fruits', 'vegetables', 'dairy', 'bread'],
       };
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to update notification preferences');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to update notification preferences'));
     }
   }
 );
@@ -148,8 +149,8 @@ export const verifyAccount = createAsyncThunk(
         // Add verification fields when available
       });
       return { ...user, isVerified: true };
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to verify account');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to verify account'));
     }
   }
 );
@@ -160,8 +161,8 @@ export const uploadAvatar = createAsyncThunk(
     try {
       const response = await userService.uploadAvatar(imageUri);
       return response.avatarUrl;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to upload avatar');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to upload avatar'));
     }
   }
 );

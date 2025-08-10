@@ -49,15 +49,21 @@ class GoogleSignInService {
 
   private initializeGoogleAuth() {
     try {
-      this.googleAuth = window.google?.accounts?.oauth2?.initTokenClient({
+      const client = window.google?.accounts?.oauth2?.initTokenClient({
         client_id: GOOGLE_CONFIG.WEB_CLIENT_ID,
         scope: GOOGLE_CONFIG.SCOPES.join(' '),
         callback: (response: { access_token: string; id_token: string }) => {
           console.log('Google OAuth callback:', response);
         },
       });
-      this.configured = true;
-      console.log('✅ Google Sign-In configured successfully');
+      
+      if (client) {
+        this.googleAuth = client;
+        this.configured = true;
+        console.log('✅ Google Sign-In configured successfully');
+      } else {
+        console.error('❌ Google Sign-In client initialization failed');
+      }
     } catch (error) {
       console.error('❌ Google Sign-In initialization failed:', error);
     }

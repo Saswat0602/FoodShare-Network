@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { AuthState, User, LoginCredentials } from '../../types';
 import authService, { AuthResponse, RegisterData } from '../../services/authService';
+import { getErrorMessage } from '../../utils/errorUtils';
 
 // Initial state - ensure user starts as not authenticated
 const initialState: AuthState = {
@@ -27,8 +28,8 @@ export const loginUser = createAsyncThunk(
         token: response.accessToken,
         refreshToken: response.refreshToken,
       };
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Login failed');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Login failed'));
     }
   }
 );
@@ -47,8 +48,8 @@ export const registerUser = createAsyncThunk(
         token: response.accessToken,
         refreshToken: response.refreshToken,
       };
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Registration failed');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Registration failed'));
     }
   }
 );
@@ -62,8 +63,8 @@ export const logoutUser = createAsyncThunk(
         await authService.logout();
       }
       return true;
-    } catch (error: any) {
-      return rejectWithValue('Logout failed');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Logout failed'));
     }
   }
 );
@@ -82,8 +83,8 @@ export const refreshToken = createAsyncThunk(
         token: response.accessToken,
         refreshToken: response.refreshToken,
       };
-    } catch (error: any) {
-      return rejectWithValue('Token refresh failed');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Token refresh failed'));
     }
   }
 );
@@ -94,8 +95,8 @@ export const getCurrentUser = createAsyncThunk(
     try {
       const user = await authService.getCurrentUser();
       return user;
-    } catch (error: any) {
-      return rejectWithValue('Failed to get current user');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to get current user'));
     }
   }
 );
@@ -114,8 +115,8 @@ export const fetchUserWithToken = createAsyncThunk(
         token: response.accessToken,
         refreshToken: response.refreshToken,
       };
-    } catch (error: any) {
-      return rejectWithValue('Failed to fetch user data');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch user data'));
     }
   }
 );

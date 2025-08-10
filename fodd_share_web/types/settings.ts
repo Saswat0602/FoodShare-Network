@@ -15,7 +15,7 @@ export interface SettingItem {
 
 export interface SettingGroup {
   title: string;
-  icon: any; // Allow any icon type for now
+  icon: LucideIcon | ReactElement;
   items: SettingItem[];
 }
 

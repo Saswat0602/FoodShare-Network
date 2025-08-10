@@ -116,6 +116,9 @@ export interface PickupFilters {
   status?: PickupStatus;
   volunteerId?: string;
   date?: string;
+  search?: string;
+  dateFrom?: string;
+  dateTo?: string;
   page?: number;
   limit?: number;
 }

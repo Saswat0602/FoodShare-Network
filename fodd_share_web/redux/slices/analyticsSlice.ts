@@ -12,6 +12,7 @@ import {
   PerformanceMetrics
 } from '../../types';
 import { analyticsService } from '../../services/analyticsService';
+import { getErrorMessage } from '../../utils/errorUtils';
 
 // State interface
 interface AnalyticsState {
@@ -56,8 +57,8 @@ export const fetchAnalyticsOverview = createAsyncThunk(
     try {
       const response = await analyticsService.getPlatformOverview(days);
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch analytics overview');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch analytics overview'));
     }
   }
 );
@@ -68,8 +69,8 @@ export const fetchPersonalAnalytics = createAsyncThunk(
     try {
       const response = await analyticsService.getPersonalAnalytics();
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch personal analytics');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch personal analytics'));
     }
   }
 );
@@ -80,8 +81,8 @@ export const fetchCommunityAnalytics = createAsyncThunk(
     try {
       const response = await analyticsService.getCommunityAnalytics();
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch community analytics');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch community analytics'));
     }
   }
 );
@@ -92,8 +93,8 @@ export const fetchUserAnalytics = createAsyncThunk(
     try {
       const response = await analyticsService.getUserAnalytics(days);
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch user analytics');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch user analytics'));
     }
   }
 );
@@ -104,8 +105,8 @@ export const fetchDonationAnalytics = createAsyncThunk(
     try {
       const response = await analyticsService.getDonationAnalytics(days);
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch donation analytics');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch donation analytics'));
     }
   }
 );
@@ -116,8 +117,8 @@ export const fetchClaimAnalytics = createAsyncThunk(
     try {
       const response = await analyticsService.getClaimAnalytics(days);
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch claim analytics');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch claim analytics'));
     }
   }
 );
@@ -128,8 +129,8 @@ export const fetchRatingAnalytics = createAsyncThunk(
     try {
       const response = await analyticsService.getRatingAnalytics(days);
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch rating analytics');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch rating analytics'));
     }
   }
 );
@@ -140,8 +141,8 @@ export const fetchGeographicAnalytics = createAsyncThunk(
     try {
       const response = await analyticsService.getGeographicAnalytics();
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch geographic analytics');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch geographic analytics'));
     }
   }
 );
@@ -152,8 +153,8 @@ export const fetchPerformanceMetrics = createAsyncThunk(
     try {
       const response = await analyticsService.getPerformanceMetrics(days);
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch performance metrics');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch performance metrics'));
     }
   }
 );
@@ -164,8 +165,8 @@ export const generateReport = createAsyncThunk(
     try {
       const response = await analyticsService.generateReport(reportType, filters);
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to generate report');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to generate report'));
     }
   }
 );
@@ -176,8 +177,8 @@ export const exportAnalyticsData = createAsyncThunk(
     try {
       const response = await analyticsService.exportAnalyticsData(filters);
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to export analytics data');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to export analytics data'));
     }
   }
 );

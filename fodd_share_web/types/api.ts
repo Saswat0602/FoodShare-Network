@@ -20,7 +20,7 @@ export interface PaginatedResponse<T> {
 export interface AppError {
   code: string;
   message: string;
-  details?: any;
+  details?: Record<string, unknown>;
 }
 
 // Location Types

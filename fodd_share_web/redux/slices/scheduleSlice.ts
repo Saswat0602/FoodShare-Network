@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { PickupAssignment, ScheduleEvent, PickupStatus } from '../../types';
+import { PickupAssignment, ScheduleEvent, PickupStatus, PickupFilters } from '../../types';
 import pickupService from '../../services/pickupService';
+import { getErrorMessage } from '../../utils/errorUtils';
 
 // State interface
 interface ScheduleState {
@@ -29,12 +30,12 @@ const initialState: ScheduleState = {
 // Async thunks
 export const fetchPickups = createAsyncThunk(
   'schedule/fetchPickups',
-  async (filters: any = {}, { rejectWithValue }) => {
+  async (filters: PickupFilters = {}, { rejectWithValue }) => {
     try {
       const pickups = await pickupService.getPickupAssignments(filters);
       return pickups;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch pickups');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch pickups'));
     }
   }
 );
@@ -45,8 +46,8 @@ export const fetchPickupById = createAsyncThunk(
     try {
       const pickup = await pickupService.getPickupAssignmentById(id);
       return pickup;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch pickup');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch pickup'));
     }
   }
 );
@@ -57,8 +58,8 @@ export const updatePickupStatus = createAsyncThunk(
     try {
       const pickup = await pickupService.updatePickupAssignment(id, { status });
       return pickup;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to update pickup status');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to update pickup status'));
     }
   }
 );
@@ -71,8 +72,8 @@ export const completePickup = createAsyncThunk(
     try {
       const pickup = await pickupService.completePickup(id);
       return pickup;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to complete pickup');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to complete pickup'));
     }
   }
 );
@@ -85,7 +86,7 @@ const scheduleSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
-    setFilters: (state, action: PayloadAction<any>) => {
+    setFilters: (state, action: PayloadAction<PickupFilters>) => {
       // This can be used for future filtering functionality
       state.error = null;
     },

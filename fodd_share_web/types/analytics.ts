@@ -151,10 +151,26 @@ export interface RatingAnalytics {
 }
 
 export interface GeographicAnalytics {
-  userLocations: any[];
-  donationLocations: any[];
-  claimLocations: any[];
-  geographicImpact: any;
+  userLocations: Array<{
+    latitude: number;
+    longitude: number;
+    count: number;
+  }>;
+  donationLocations: Array<{
+    latitude: number;
+    longitude: number;
+    count: number;
+  }>;
+  claimLocations: Array<{
+    latitude: number;
+    longitude: number;
+    count: number;
+  }>;
+  geographicImpact: {
+    totalLocations: number;
+    averageDistance: number;
+    coverageArea: number;
+  };
 }
 
 export interface PerformanceMetrics {
@@ -183,7 +199,11 @@ export interface PerformanceMetrics {
       external: number;
     };
     uptime: number;
-    cpuUsage: any;
+    cpuUsage: {
+      user: number;
+      system: number;
+      idle: number;
+    };
   };
 }
 
@@ -238,7 +258,7 @@ export interface PersonalAnalytics {
     title: string;
     description: string;
     date: string;
-    metadata?: any;
+    metadata?: Record<string, unknown>;
   }>;
   
   // Monthly Reports
@@ -306,7 +326,7 @@ export interface AnalyticsFilters {
 
 export interface AnalyticsReport {
   reportType: string;
-  data: any;
+  data: Record<string, unknown>;
   generatedAt: string;
   filters: AnalyticsFilters;
 } 

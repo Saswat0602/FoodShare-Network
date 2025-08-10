@@ -233,7 +233,7 @@ class UserService {
       uri: imageUri,
       type: 'image/jpeg',
       name: 'avatar.jpg'
-    } as any);
+    } as unknown as Blob);
 
     const response = await axiosInstance.post(API_ENDPOINTS.USERS.UPLOAD_AVATAR, formData, {
       headers: {

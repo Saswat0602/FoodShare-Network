@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Notification, NotificationFilters, NotificationStats, NotificationPreferences } from '../../types';
 import { notificationsService } from '../../services/notificationsService';
+import { getErrorMessage } from '../../utils/errorUtils';
 
 // State interface
 interface NotificationsState {
@@ -45,8 +46,8 @@ export const fetchNotifications = createAsyncThunk(
     try {
       const response = await notificationsService.getNotifications(filters);
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch notifications');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch notifications'));
     }
   }
 );
@@ -57,8 +58,8 @@ export const markNotificationAsRead = createAsyncThunk(
     try {
       await notificationsService.markAsRead(notificationId);
       return notificationId;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to mark notification as read');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to mark notification as read'));
     }
   }
 );
@@ -69,8 +70,8 @@ export const markAllNotificationsAsRead = createAsyncThunk(
     try {
       await notificationsService.markAllAsRead();
       return;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to mark all notifications as read');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to mark all notifications as read'));
     }
   }
 );
@@ -81,8 +82,8 @@ export const deleteNotification = createAsyncThunk(
     try {
       await notificationsService.deleteNotification(notificationId);
       return notificationId;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to delete notification');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to delete notification'));
     }
   }
 );
@@ -93,8 +94,8 @@ export const fetchNotificationStats = createAsyncThunk(
     try {
       const response = await notificationsService.getNotificationStats();
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch notification stats');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch notification stats'));
     }
   }
 );
@@ -105,8 +106,8 @@ export const updateNotificationPreferences = createAsyncThunk(
     try {
       await notificationsService.updateNotificationPreferences(preferences);
       return preferences;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to update notification preferences');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to update notification preferences'));
     }
   }
 );
@@ -117,8 +118,8 @@ export const fetchNotificationPreferences = createAsyncThunk(
     try {
       const response = await notificationsService.getNotificationPreferences();
       return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch notification preferences');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch notification preferences'));
     }
   }
 );
@@ -129,8 +130,8 @@ export const fetchUnreadCount = createAsyncThunk(
     try {
       const response = await notificationsService.getUnreadCount();
       return response.count;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch unread count');
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to fetch unread count'));
     }
   }
 );
@@ -185,7 +186,7 @@ const notificationsSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
-    resetNotifications: (state) => {
+    resetNotifications: () => {
       return { ...initialState };
     },
   },
