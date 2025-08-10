@@ -37,20 +37,20 @@
     --color-placeholder: #9E9E9E;
   }
 
-  /* Admin Light Theme (Blue) */
+  /* Admin Light Theme (Green) */
   :root.admin-theme {
     /* Primary Colors */
-    --color-primary: #1976D2;
-    --color-primary-light: #2196F3;
-    --color-primary-dark: #0D47A1;
+    --color-primary: #2E7D32;
+    --color-primary-light: #4CAF50;
+    --color-primary-dark: #1B5E20;
     --color-secondary: #FF6F00;
     --color-secondary-light: #FFB74D;
 
     /* Background & Surface */
-    --color-background: #F8FAFF;
+    --color-background: #F8FFF8;
     --color-surface: #FFFFFF;
     --color-card: #FFFFFF;
-    --color-input: #F5F8FF;
+    --color-input: #F5FFF5;
 
     /* Text Colors */
     --color-text-primary: #212121;
@@ -65,10 +65,10 @@
     --color-info: #2196F3;
 
     /* Additional Colors */
-    --color-border: #E3F2FD;
-    --color-divider: #F0F7FF;
+    --color-border: #E8F5E8;
+    --color-divider: #F0FFF0;
     --color-overlay: rgba(0, 0, 0, 0.5);
-    --color-shadow: rgba(25, 118, 210, 0.1);
+    --color-shadow: rgba(46, 125, 50, 0.1);
     --color-disabled: #BDBDBD;
     --color-placeholder: #9E9E9E;
   }
@@ -109,20 +109,20 @@
     --color-placeholder: #9E9E9E;
   }
 
-  /* Admin Dark Theme (Blue) */
+  /* Admin Dark Theme (Green) */
   .dark.admin-theme {
     /* Primary Colors */
-    --color-primary: #42A5F5;
-    --color-primary-light: #64B5F6;
-    --color-primary-dark: #1976D2;
+    --color-primary: #4CAF50;
+    --color-primary-light: #81C784;
+    --color-primary-dark: #2E7D32;
     --color-secondary: #FFB74D;
     --color-secondary-light: #FFCC02;
 
     /* Background & Surface */
-    --color-background: #0A0F1A;
-    --color-surface: #1A1F2E;
-    --color-card: #242B3D;
-    --color-input: #2A3142;
+    --color-background: #0A1A0A;
+    --color-surface: #1A2E1A;
+    --color-card: #243D24;
+    --color-input: #2A422A;
 
     /* Text Colors */
     --color-text-primary: #E0E0E0;
@@ -137,8 +137,8 @@
     --color-info: #42A5F5;
 
     /* Additional Colors */
-    --color-border: #3A4A5A;
-    --color-divider: #2A3545;
+    --color-border: #3A5A3A;
+    --color-divider: #2A452A;
     --color-overlay: rgba(0, 0, 0, 0.7);
     --color-shadow: rgba(0, 0, 0, 0.3);
     --color-disabled: #757575;

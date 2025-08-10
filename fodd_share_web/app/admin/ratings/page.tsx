@@ -103,7 +103,7 @@ const AdminRatingsPage: React.FC = () => {
     setFilters(prev => ({
       ...prev,
       [key]: value,
-      page: key !== 'page' ? 1 : (typeof value === 'number' ? value : parseInt(String(value)) || 1)
+      page: 1 // Reset to first page when filters change
     }));
   };
 
@@ -115,24 +115,22 @@ const AdminRatingsPage: React.FC = () => {
   };
 
   const handleSelectRating = (ratingId: string) => {
-    setSelectedRatings(prev =>
-      prev.includes(ratingId)
+    setSelectedRatings(prev => 
+      prev.includes(ratingId) 
         ? prev.filter(id => id !== ratingId)
         : [...prev, ratingId]
     );
   };
 
   const handleSelectAll = () => {
-    setSelectedRatings(
-      selectedRatings.length === ratings.length
-        ? []
-        : ratings.map(r => r.id)
-    );
+    if (selectedRatings.length === ratings.length) {
+      setSelectedRatings([]);
+    } else {
+      setSelectedRatings(ratings.map(r => r.id));
+    }
   };
 
   const handleDeleteRating = async () => {
-    if (!deleteReason.trim()) return;
-
     try {
       await enhancedAdminService.deleteRating(deleteModal.ratingId, deleteReason);
       setDeleteModal({ isOpen: false, ratingId: '', fromUser: '', toUser: '' });
@@ -144,8 +142,6 @@ const AdminRatingsPage: React.FC = () => {
   };
 
   const handleFlagRating = async () => {
-    if (!flagReason.trim()) return;
-
     try {
       await enhancedAdminService.flagRating(flagModal.ratingId, flagReason);
       setFlagModal({ isOpen: false, ratingId: '', fromUser: '', toUser: '' });
@@ -158,52 +154,50 @@ const AdminRatingsPage: React.FC = () => {
 
   const formatDate = (date: Date | string) => {
     return new Date(date).toLocaleDateString('en-US', {
+      year: 'numeric',
       month: 'short',
       day: 'numeric',
-      year: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
     });
   };
 
   const renderStars = (score: number) => {
-    return Array.from({ length: 5 }, (_, index) => (
+    return Array.from({ length: 5 }, (_, i) => (
       <Star
-        key={index}
+        key={i}
         className={`h-4 w-4 ${
-          index < score
-            ? 'text-yellow-400 fill-current'
-            : 'text-gray-300'
+          i < score ? 'text-yellow-400 fill-current' : 'text-gray-300'
         }`}
       />
     ));
   };
 
   const getScoreColor = (score: number) => {
-    if (score >= 4) return 'text-green-600';
-    if (score >= 3) return 'text-yellow-600';
-    if (score >= 2) return 'text-orange-600';
-    return 'text-red-600';
+    if (score >= 4) return 'text-success';
+    if (score >= 3) return 'text-warning';
+    if (score >= 2) return 'text-warning';
+    return 'text-destructive';
   };
 
   if (loading && ratings.length === 0) {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <div className="w-48 h-8 bg-gray-200 rounded animate-pulse"></div>
+          <div className="w-48 h-8 bg-muted rounded animate-pulse"></div>
           <div className="flex gap-4">
-            <div className="w-32 h-10 bg-gray-200 rounded animate-pulse"></div>
-            <div className="w-24 h-10 bg-gray-200 rounded animate-pulse"></div>
+            <div className="w-32 h-10 bg-muted rounded animate-pulse"></div>
+            <div className="w-24 h-10 bg-muted rounded animate-pulse"></div>
           </div>
         </div>
         <div className="space-y-4">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-lg p-6 h-32 animate-pulse">
+            <div key={i} className="bg-card rounded-lg p-6 h-32 animate-pulse">
               <div className="flex items-center justify-between mb-4">
-                <div className="w-48 h-6 bg-gray-200 rounded"></div>
-                <div className="w-20 h-6 bg-gray-200 rounded"></div>
+                <div className="w-48 h-6 bg-muted rounded"></div>
+                <div className="w-20 h-6 bg-muted rounded"></div>
               </div>
-              <div className="w-full h-16 bg-gray-100 rounded"></div>
+              <div className="w-full h-16 bg-muted/50 rounded"></div>
             </div>
           ))}
         </div>
@@ -216,8 +210,8 @@ const AdminRatingsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Ratings Management</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-2xl font-bold text-foreground">Ratings Management</h1>
+          <p className="text-muted-foreground mt-1">
             Monitor and manage user ratings and feedback
           </p>
         </div>
@@ -225,7 +219,7 @@ const AdminRatingsPage: React.FC = () => {
         <div className="flex items-center gap-4">
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-muted transition-colors"
           >
             <Filter className="h-4 w-4" />
             Filters
@@ -234,7 +228,7 @@ const AdminRatingsPage: React.FC = () => {
           <button
             onClick={loadRatings}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-lg hover:bg-primary/90 transition-colors"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -244,12 +238,12 @@ const AdminRatingsPage: React.FC = () => {
 
       {/* Filters */}
       {showFilters && (
-        <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
+        <div className="bg-card rounded-lg p-6 shadow-sm border border-border">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             <select
               value={filters.type || ''}
               onChange={(e) => handleFilterChange('type', e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
             >
               <option value="">All Types</option>
               {typeOptions.map(type => (
@@ -264,7 +258,7 @@ const AdminRatingsPage: React.FC = () => {
               value={filters.minScore || ''}
               onChange={(e) => handleFilterChange('minScore', parseInt(e.target.value) || 0)}
               placeholder="Min Score"
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
             />
             
             <input
@@ -274,7 +268,7 @@ const AdminRatingsPage: React.FC = () => {
               value={filters.maxScore || ''}
               onChange={(e) => handleFilterChange('maxScore', parseInt(e.target.value) || 5)}
               placeholder="Max Score"
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
             />
             
             <div className="flex items-center gap-2">
@@ -283,9 +277,9 @@ const AdminRatingsPage: React.FC = () => {
                 id="flaggedOnly"
                 checked={filters.flaggedOnly}
                 onChange={(e) => handleFilterChange('flaggedOnly', e.target.checked)}
-                className="rounded border-gray-300 text-primary focus:ring-primary"
+                className="rounded border-border text-primary focus:ring-primary"
               />
-              <label htmlFor="flaggedOnly" className="text-sm text-gray-700">
+              <label htmlFor="flaggedOnly" className="text-sm text-foreground">
                 Flagged Only
               </label>
             </div>
@@ -295,7 +289,7 @@ const AdminRatingsPage: React.FC = () => {
               value={filters.fromUserId || ''}
               onChange={(e) => handleFilterChange('fromUserId', e.target.value)}
               placeholder="From User ID"
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
             />
           </div>
         </div>
@@ -303,68 +297,68 @@ const AdminRatingsPage: React.FC = () => {
 
       {/* Stats Summary */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
-          <div className="text-2xl font-bold text-gray-900">{pagination.total}</div>
-          <div className="text-sm text-gray-600">Total Ratings</div>
+        <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
+          <div className="text-2xl font-bold text-foreground">{pagination.total}</div>
+          <div className="text-sm text-muted-foreground">Total Ratings</div>
         </div>
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
-          <div className="text-2xl font-bold text-green-600">
+        <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
+          <div className="text-2xl font-bold text-success">
             {ratings.filter(r => (r.score || r.rating || 0) >= 4).length}
           </div>
-          <div className="text-sm text-gray-600">High Rated (4-5★)</div>
+          <div className="text-sm text-muted-foreground">High Rated (4-5★)</div>
         </div>
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
-          <div className="text-2xl font-bold text-yellow-600">
+        <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
+          <div className="text-2xl font-bold text-warning">
             {ratings.filter(r => (r.score || r.rating || 0) === 3).length}
           </div>
-          <div className="text-sm text-gray-600">Average (3★)</div>
+          <div className="text-sm text-muted-foreground">Average (3★)</div>
         </div>
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
-          <div className="text-2xl font-bold text-red-600">
+        <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
+          <div className="text-2xl font-bold text-destructive">
             {ratings.filter(r => (r.score || r.rating || 0) <= 2).length}
           </div>
-          <div className="text-sm text-gray-600">Low Rated (1-2★)</div>
+          <div className="text-sm text-muted-foreground">Low Rated (1-2★)</div>
         </div>
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
-          <div className="text-2xl font-bold text-orange-600">
+        <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
+          <div className="text-2xl font-bold text-warning">
             {ratings.filter(r => r.isFlagged).length}
           </div>
-          <div className="text-sm text-gray-600">Flagged</div>
+          <div className="text-sm text-muted-foreground">Flagged</div>
         </div>
       </div>
 
       {/* Ratings List */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-card rounded-lg shadow-sm border border-border overflow-hidden">
         {/* Table Header */}
-        <div className="border-b border-gray-200 bg-gray-50 px-6 py-3">
+        <div className="border-b border-border bg-muted px-6 py-3">
           <div className="flex items-center gap-4">
             <input
               type="checkbox"
               checked={selectedRatings.length === ratings.length && ratings.length > 0}
               onChange={handleSelectAll}
-              className="rounded border-gray-300 text-primary focus:ring-primary"
+              className="rounded border-border text-primary focus:ring-primary"
             />
-            <span className="text-sm font-medium text-gray-700">
+            <span className="text-sm font-medium text-foreground">
               {selectedRatings.length > 0 ? `${selectedRatings.length} selected` : 'Select all'}
             </span>
           </div>
         </div>
 
         {/* Ratings List */}
-        <div className="divide-y divide-gray-200">
+        <div className="divide-y divide-border">
           {ratings.map((rating) => (
             <motion.div
               key={rating.id}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="p-6 hover:bg-gray-50 transition-colors"
+              className="p-6 hover:bg-muted transition-colors"
             >
               <div className="flex items-start gap-4">
                 <input
                   type="checkbox"
                   checked={selectedRatings.includes(rating.id)}
                   onChange={() => handleSelectRating(rating.id)}
-                  className="mt-1 rounded border-gray-300 text-primary focus:ring-primary"
+                  className="mt-1 rounded border-border text-primary focus:ring-primary"
                 />
                 
                 <div className="flex-1">
@@ -378,19 +372,19 @@ const AdminRatingsPage: React.FC = () => {
                           {rating.score || rating.rating || 0}/5
                         </span>
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          rating.type === 'DONOR' ? 'bg-blue-100 text-blue-800' :
-                          rating.type === 'RECIPIENT' ? 'bg-green-100 text-green-800' :
-                          'bg-gray-100 text-gray-800'
+                          rating.type === 'DONOR' ? 'bg-info/20 text-info' :
+                          rating.type === 'RECIPIENT' ? 'bg-success/20 text-success' :
+                          'bg-muted text-foreground'
                         }`}>
                           {rating.type}
                         </span>
                       </div>
                       
                       {rating.comment && (
-                        <div className="bg-gray-50 rounded-lg p-3 mb-3">
+                        <div className="bg-muted/50 rounded-lg p-3 mb-3">
                           <div className="flex items-start gap-2">
-                            <MessageCircle className="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0" />
-                            <p className="text-gray-700 text-sm">{rating.comment}</p>
+                            <MessageCircle className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                            <p className="text-foreground text-sm">{rating.comment}</p>
                           </div>
                         </div>
                       )}
@@ -398,7 +392,7 @@ const AdminRatingsPage: React.FC = () => {
                     
                     <div className="flex items-center gap-2 ml-4">
                       {rating.isFlagged && (
-                        <div className="flex items-center gap-1 px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs font-medium">
+                        <div className="flex items-center gap-1 px-2 py-1 bg-destructive/10 text-destructive rounded-full text-xs font-medium">
                           <Flag className="h-3 w-3" />
                           Flagged
                         </div>
@@ -408,22 +402,22 @@ const AdminRatingsPage: React.FC = () => {
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm mb-4">
                     <div className="flex items-center gap-2">
-                      <User className="h-4 w-4 text-gray-400" />
-                      <span className="text-gray-600">
+                      <User className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">
                         From: {rating.fromUser?.name || 'Unknown'}
                       </span>
                     </div>
                     
                     <div className="flex items-center gap-2">
-                      <User className="h-4 w-4 text-gray-400" />
-                      <span className="text-gray-600">
+                      <User className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">
                         To: {rating.toUser?.name || 'Unknown'}
                       </span>
                     </div>
                     
                     <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4 text-gray-400" />
-                      <span className="text-gray-600">
+                      <Calendar className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">
                         {formatDate(rating.createdAt)}
                       </span>
                     </div>
@@ -431,12 +425,12 @@ const AdminRatingsPage: React.FC = () => {
                   
                   {rating.isFlagged && rating.flagReason && (
                     <div className="mb-3">
-                      <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                      <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-3">
                         <div className="flex items-start gap-2">
-                          <AlertTriangle className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
+                          <AlertTriangle className="h-4 w-4 text-destructive mt-0.5 flex-shrink-0" />
                           <div>
-                            <div className="text-sm font-medium text-red-800">Flag Reason:</div>
-                            <div className="text-sm text-red-700">{rating.flagReason}</div>
+                            <div className="text-sm font-medium text-destructive">Flag Reason:</div>
+                            <div className="text-sm text-destructive">{rating.flagReason}</div>
                           </div>
                         </div>
                       </div>
@@ -444,7 +438,7 @@ const AdminRatingsPage: React.FC = () => {
                   )}
                   
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4 text-sm text-gray-600">
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
                       <span>Rating ID: {rating.id}</span>
                       {rating.relatedDonationId && (
                         <span>Donation: {rating.relatedDonationId}</span>
@@ -455,7 +449,7 @@ const AdminRatingsPage: React.FC = () => {
                     </div>
                     
                     <div className="flex items-center gap-2">
-                      <button className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors">
+                      <button className="p-2 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-colors">
                         <Eye className="h-4 w-4" />
                       </button>
                       
@@ -467,7 +461,7 @@ const AdminRatingsPage: React.FC = () => {
                             fromUser: rating.fromUser?.name || 'Unknown',
                             toUser: rating.toUser?.name || 'Unknown'
                           })}
-                          className="p-2 text-gray-400 hover:text-orange-600 rounded-lg hover:bg-orange-50 transition-colors"
+                          className="p-2 text-muted-foreground hover:text-warning rounded-lg hover:bg-warning/10 transition-colors"
                         >
                           <Flag className="h-4 w-4" />
                         </button>
@@ -480,12 +474,12 @@ const AdminRatingsPage: React.FC = () => {
                           fromUser: rating.fromUser?.name || 'Unknown',
                           toUser: rating.toUser?.name || 'Unknown'
                         })}
-                        className="p-2 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                        className="p-2 text-muted-foreground hover:text-destructive rounded-lg hover:bg-destructive/10 transition-colors"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                       
-                      <button className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors">
+                      <button className="p-2 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-colors">
                         <MoreHorizontal className="h-4 w-4" />
                       </button>
                     </div>
@@ -498,9 +492,9 @@ const AdminRatingsPage: React.FC = () => {
 
         {/* Pagination */}
         {pagination.totalPages > 1 && (
-          <div className="border-t border-gray-200 px-6 py-4">
+          <div className="border-t border-border px-6 py-4">
             <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-muted-foreground">
                 Page {pagination.currentPage} of {pagination.totalPages} • {pagination.total} total
               </div>
               
@@ -508,7 +502,7 @@ const AdminRatingsPage: React.FC = () => {
                 <button
                   onClick={() => handlePageChange(pagination.currentPage - 1)}
                   disabled={!pagination.hasPrev}
-                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="px-3 py-2 border border-border rounded-lg text-sm hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   Previous
                 </button>
@@ -516,7 +510,7 @@ const AdminRatingsPage: React.FC = () => {
                 <button
                   onClick={() => handlePageChange(pagination.currentPage + 1)}
                   disabled={!pagination.hasNext}
-                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="px-3 py-2 border border-border rounded-lg text-sm hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   Next
                 </button>
@@ -528,25 +522,25 @@ const AdminRatingsPage: React.FC = () => {
 
       {/* Delete Modal */}
       {deleteModal.isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50">
+          <div className="bg-card rounded-lg p-6 w-full max-w-md">
+            <h3 className="text-lg font-semibold text-foreground mb-4">
               Delete Rating
             </h3>
             
-            <p className="text-gray-600 mb-4">
+            <p className="text-muted-foreground mb-4">
               Are you sure you want to delete the rating from &quot;{deleteModal.fromUser}&quot; to &quot;{deleteModal.toUser}&quot;? This action cannot be undone.
             </p>
             
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Reason for deletion *
               </label>
               <textarea
                 value={deleteReason}
                 onChange={(e) => setDeleteReason(e.target.value)}
                 placeholder="Enter reason for deletion..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
                 rows={3}
                 required
               />
@@ -558,7 +552,7 @@ const AdminRatingsPage: React.FC = () => {
                   setDeleteModal({ isOpen: false, ratingId: '', fromUser: '', toUser: '' });
                   setDeleteReason('');
                 }}
-                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                className="px-4 py-2 text-muted-foreground border border-border rounded-lg hover:bg-muted transition-colors"
               >
                 Cancel
               </button>
@@ -566,7 +560,7 @@ const AdminRatingsPage: React.FC = () => {
               <button
                 onClick={handleDeleteRating}
                 disabled={!deleteReason.trim()}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="px-4 py-2 bg-destructive text-on-primary rounded-lg hover:bg-destructive/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 Delete Rating
               </button>
@@ -577,25 +571,25 @@ const AdminRatingsPage: React.FC = () => {
 
       {/* Flag Modal */}
       {flagModal.isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+        <div className="fixed inset-0 bg-overlay flex items-center justify-center z-50">
+          <div className="bg-card rounded-lg p-6 w-full max-w-md">
+            <h3 className="text-lg font-semibold text-foreground mb-4">
               Flag Rating
             </h3>
             
-            <p className="text-gray-600 mb-4">
+            <p className="text-muted-foreground mb-4">
               Flag the rating from &quot;{flagModal.fromUser}&quot; to &quot;{flagModal.toUser}&quot; as inappropriate.
             </p>
             
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Reason for flagging *
               </label>
               <textarea
                 value={flagReason}
                 onChange={(e) => setFlagReason(e.target.value)}
                 placeholder="Enter reason for flagging..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
                 rows={3}
                 required
               />
@@ -607,7 +601,7 @@ const AdminRatingsPage: React.FC = () => {
                   setFlagModal({ isOpen: false, ratingId: '', fromUser: '', toUser: '' });
                   setFlagReason('');
                 }}
-                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                className="px-4 py-2 text-muted-foreground border border-border rounded-lg hover:bg-muted transition-colors"
               >
                 Cancel
               </button>
@@ -615,7 +609,7 @@ const AdminRatingsPage: React.FC = () => {
               <button
                 onClick={handleFlagRating}
                 disabled={!flagReason.trim()}
-                className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="px-4 py-2 bg-warning text-on-primary rounded-lg hover:bg-warning/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 Flag Rating
               </button>

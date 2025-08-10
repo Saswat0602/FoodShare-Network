@@ -217,28 +217,28 @@ const AdminUsersPage: React.FC = () => {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <div className="w-48 h-8 bg-gray-200 rounded animate-pulse"></div>
+          <div className="w-48 h-8 bg-muted rounded animate-pulse"></div>
           <div className="flex gap-4">
-            <div className="w-32 h-10 bg-gray-200 rounded animate-pulse"></div>
-            <div className="w-24 h-10 bg-gray-200 rounded animate-pulse"></div>
+            <div className="w-32 h-10 bg-muted rounded animate-pulse"></div>
+            <div className="w-24 h-10 bg-muted rounded animate-pulse"></div>
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-lg p-4 h-20 animate-pulse">
-              <div className="w-16 h-6 bg-gray-200 rounded mb-2"></div>
-              <div className="w-24 h-4 bg-gray-200 rounded"></div>
+            <div key={i} className="bg-card rounded-lg p-4 h-20 animate-pulse">
+              <div className="w-16 h-6 bg-muted rounded mb-2"></div>
+              <div className="w-24 h-4 bg-muted rounded"></div>
             </div>
           ))}
         </div>
         <div className="space-y-4">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-lg p-6 h-32 animate-pulse">
+            <div key={i} className="bg-card rounded-lg p-6 h-32 animate-pulse">
               <div className="flex items-center justify-between mb-4">
-                <div className="w-48 h-6 bg-gray-200 rounded"></div>
-                <div className="w-20 h-6 bg-gray-200 rounded"></div>
+                <div className="w-48 h-6 bg-muted rounded"></div>
+                <div className="w-20 h-6 bg-muted rounded"></div>
               </div>
-              <div className="w-full h-16 bg-gray-100 rounded"></div>
+              <div className="w-full h-16 bg-muted/50 rounded"></div>
             </div>
           ))}
         </div>
@@ -251,8 +251,8 @@ const AdminUsersPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">User Management</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-2xl font-bold text-foreground">User Management</h1>
+          <p className="text-muted-foreground mt-1">
             Manage platform users and handle account operations
           </p>
         </div>
@@ -260,7 +260,7 @@ const AdminUsersPage: React.FC = () => {
         <div className="flex items-center gap-4">
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-muted transition-colors"
           >
             <Filter className="h-4 w-4" />
             Filters
@@ -274,7 +274,7 @@ const AdminUsersPage: React.FC = () => {
                 console.error('Failed to export users:', error);
               }
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-muted transition-colors"
           >
             <Download className="h-4 w-4" />
             Export
@@ -283,7 +283,7 @@ const AdminUsersPage: React.FC = () => {
           <button
             onClick={() => activeTab === 'active' ? refreshUsers() : refreshDeletedUsers()}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-lg hover:bg-primary/90 transition-colors"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -294,50 +294,50 @@ const AdminUsersPage: React.FC = () => {
       {/* Stats Overview */}
       {stats && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
+          <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <Users className="h-5 w-5 text-blue-600" />
+              <div className="p-2 bg-info/20 rounded-lg">
+                <Users className="h-5 w-5 text-info" />
               </div>
               <div>
-                <div className="text-2xl font-bold text-gray-900">{stats.totalUsers}</div>
-                <div className="text-sm text-gray-600">Total Users</div>
+                <div className="text-2xl font-bold text-foreground">{stats.totalUsers}</div>
+                <div className="text-sm text-muted-foreground">Total Users</div>
               </div>
             </div>
           </div>
           
-          <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
+          <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-green-100 rounded-lg">
-                <UserCheck className="h-5 w-5 text-green-600" />
+              <div className="p-2 bg-success/20 rounded-lg">
+                <UserCheck className="h-5 w-5 text-success" />
               </div>
               <div>
-                <div className="text-2xl font-bold text-green-600">{stats.activeUsers || 0}</div>
-                <div className="text-sm text-gray-600">Active Users</div>
+                <div className="text-2xl font-bold text-success">{stats.activeUsers || 0}</div>
+                <div className="text-sm text-muted-foreground">Active Users</div>
               </div>
             </div>
           </div>
           
-          <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
+          <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-red-100 rounded-lg">
-                <UserX className="h-5 w-5 text-red-600" />
+              <div className="p-2 bg-destructive/20 rounded-lg">
+                <UserX className="h-5 w-5 text-destructive" />
               </div>
               <div>
-                <div className="text-2xl font-bold text-red-600">{stats.deletedUsers}</div>
-                <div className="text-sm text-gray-600">Deleted Users</div>
+                <div className="text-2xl font-bold text-destructive">{stats.deletedUsers}</div>
+                <div className="text-sm text-muted-foreground">Deleted Users</div>
               </div>
             </div>
           </div>
           
-          <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
+          <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-yellow-100 rounded-lg">
-                <AlertTriangle className="h-5 w-5 text-yellow-600" />
+              <div className="p-2 bg-warning/20 rounded-lg">
+                <AlertTriangle className="h-5 w-5 text-warning" />
               </div>
               <div>
-                <div className="text-2xl font-bold text-yellow-600">{stats.pendingVerifications || 0}</div>
-                <div className="text-sm text-gray-600">Pending Verification</div>
+                <div className="text-2xl font-bold text-warning">{stats.pendingVerifications || 0}</div>
+                <div className="text-sm text-muted-foreground">Pending Verification</div>
               </div>
             </div>
           </div>

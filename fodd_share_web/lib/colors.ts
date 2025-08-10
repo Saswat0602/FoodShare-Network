@@ -34,20 +34,20 @@ export const mainLightColors = {
   placeholder: '#9E9E9E',
 };
 
-// Admin Light Theme Colors (Blue Theme)
+// Admin Light Theme Colors (Green Theme)
 export const adminLightColors = {
-  // Primary Colors (Blue)
-  primary: '#1976D2',
-  primaryLight: '#2196F3',
-  primaryDark: '#0D47A1',
+  // Primary Colors (Green)
+  primary: '#2E7D32',
+  primaryLight: '#4CAF50',
+  primaryDark: '#1B5E20',
   secondary: '#FF6F00',
   secondaryLight: '#FFB74D',
 
   // Background & Surface
-  background: '#F8FAFF',
+  background: '#F8FFF8',
   surface: '#FFFFFF',
   card: '#FFFFFF',
-  input: '#F5F8FF',
+  input: '#F5FFF5',
 
   // Text Colors
   textPrimary: '#212121',
@@ -62,10 +62,10 @@ export const adminLightColors = {
   info: '#2196F3',
 
   // Additional Colors
-  border: '#E3F2FD',
-  divider: '#F0F7FF',
+  border: '#E8F5E8',
+  divider: '#F0FFF0',
   overlay: 'rgba(0, 0, 0, 0.5)',
-  shadow: 'rgba(25, 118, 210, 0.1)',
+  shadow: 'rgba(46, 125, 50, 0.1)',
   disabled: '#BDBDBD',
   placeholder: '#9E9E9E',
 };
@@ -109,20 +109,20 @@ export const mainDarkColors = {
   placeholder: '#9E9E9E',
 };
 
-// Admin Dark Theme Colors (Blue Theme)
+// Admin Dark Theme Colors (Green Theme)
 export const adminDarkColors = {
-  // Primary Colors (Blue)
-  primary: '#42A5F5',
-  primaryLight: '#64B5F6',
-  primaryDark: '#1976D2',
+  // Primary Colors (Green)
+  primary: '#4CAF50',
+  primaryLight: '#81C784',
+  primaryDark: '#2E7D32',
   secondary: '#FFB74D',
   secondaryLight: '#FFCC02',
 
   // Background & Surface
-  background: '#0A0F1A',
-  surface: '#1A1F2E',
-  card: '#242B3D',
-  input: '#2A3142',
+  background: '#0A1A0A',
+  surface: '#1A2E1A',
+  card: '#243D24',
+  input: '#2A422A',
 
   // Text Colors
   textPrimary: '#E0E0E0',
@@ -137,8 +137,8 @@ export const adminDarkColors = {
   info: '#42A5F5',
 
   // Additional Colors
-  border: '#3A4A5A',
-  divider: '#2A3545',
+  border: '#3A5A3A',
+  divider: '#2A452A',
   overlay: 'rgba(0, 0, 0, 0.7)',
   shadow: 'rgba(0, 0, 0, 0.3)',
   disabled: '#757575',

@@ -95,18 +95,18 @@ const AdminAnalyticsPage: React.FC = () => {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <div className="w-48 h-8 bg-gray-200 rounded animate-pulse"></div>
+          <div className="w-48 h-8 bg-muted rounded animate-pulse"></div>
           <div className="flex gap-4">
-            <div className="w-32 h-10 bg-gray-200 rounded animate-pulse"></div>
-            <div className="w-24 h-10 bg-gray-200 rounded animate-pulse"></div>
+            <div className="w-32 h-10 bg-muted rounded animate-pulse"></div>
+            <div className="w-24 h-10 bg-muted rounded animate-pulse"></div>
           </div>
         </div>
         <JumboStatsGrid stats={[]} isLoading={true} />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-xl p-6 h-80 animate-pulse">
-              <div className="w-32 h-6 bg-gray-200 rounded mb-4"></div>
-              <div className="w-full h-64 bg-gray-100 rounded"></div>
+            <div key={i} className="bg-card rounded-xl p-6 h-80 animate-pulse">
+              <div className="w-32 h-6 bg-muted rounded mb-4"></div>
+              <div className="w-full h-64 bg-muted/50 rounded"></div>
             </div>
           ))}
         </div>
@@ -118,10 +118,10 @@ const AdminAnalyticsPage: React.FC = () => {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
-          <div className="text-gray-500 mb-2">Failed to load analytics data</div>
+          <div className="text-muted-foreground mb-2">Failed to load analytics data</div>
           <button
             onClick={loadDashboard}
-            className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+            className="px-4 py-2 bg-primary text-on-primary rounded-lg hover:bg-primary/90 transition-colors"
           >
             Try Again
           </button>
@@ -135,8 +135,8 @@ const AdminAnalyticsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Advanced Analytics</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-2xl font-bold text-foreground">Advanced Analytics</h1>
+          <p className="text-muted-foreground mt-1">
             Comprehensive platform insights and metrics
           </p>
         </div>
@@ -153,27 +153,27 @@ const AdminAnalyticsPage: React.FC = () => {
           <button
             onClick={loadDashboard}
             disabled={isLoading}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-muted transition-colors"
           >
             <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
           
           <div className="relative group">
-            <button className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+            <button className="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-lg hover:bg-primary/90 transition-colors">
               <Download className="h-4 w-4" />
               Export
             </button>
-            <div className="absolute right-0 top-full mt-2 w-32 bg-white border border-gray-200 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+            <div className="absolute right-0 top-full mt-2 w-32 bg-card border border-border rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
               <button
                 onClick={() => handleExport('csv')}
-                className="w-full px-4 py-2 text-left text-sm hover:bg-gray-50 rounded-t-lg"
+                className="w-full px-4 py-2 text-left text-sm hover:bg-muted rounded-t-lg"
               >
                 Export CSV
               </button>
               <button
                 onClick={() => handleExport('excel')}
-                className="w-full px-4 py-2 text-left text-sm hover:bg-gray-50 rounded-b-lg"
+                className="w-full px-4 py-2 text-left text-sm hover:bg-muted rounded-b-lg"
               >
                 Export Excel
               </button>
@@ -186,7 +186,7 @@ const AdminAnalyticsPage: React.FC = () => {
       <JumboStatsGrid stats={dashboard.jumboStats} />
 
       {/* Tabs */}
-      <div className="border-b border-gray-200">
+      <div className="border-b border-border">
         <nav className="flex space-x-8">
           {[
             { key: 'overview', label: 'Overview', icon: TrendingUp },
@@ -200,7 +200,7 @@ const AdminAnalyticsPage: React.FC = () => {
               className={`flex items-center gap-2 py-2 px-1 border-b-2 font-medium text-sm transition-colors ${
                 activeTab === key
                   ? 'border-primary text-primary'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -221,8 +221,8 @@ const AdminAnalyticsPage: React.FC = () => {
         {activeTab === 'overview' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Donations Over Time */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Donations Trend</h3>
+            <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-4">Donations Trend</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <AreaChart data={dashboard.donations.donationsOverTime}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -241,8 +241,8 @@ const AdminAnalyticsPage: React.FC = () => {
             </div>
 
             {/* Claims vs Completions */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Claims vs Completions</h3>
+            <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-4">Claims vs Completions</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={dashboard.donations.claimsOverTime}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -270,8 +270,8 @@ const AdminAnalyticsPage: React.FC = () => {
             </div>
 
             {/* User Registrations */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">User Registrations</h3>
+            <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-4">User Registrations</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={dashboard.users.registrationsOverTime}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -284,8 +284,8 @@ const AdminAnalyticsPage: React.FC = () => {
             </div>
 
             {/* Platform Health */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Daily Active Users</h3>
+            <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-4">Daily Active Users</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <AreaChart data={dashboard.platformHealth.dailyActiveUsers}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -308,8 +308,8 @@ const AdminAnalyticsPage: React.FC = () => {
         {activeTab === 'donations' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Top Categories */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Top Categories</h3>
+            <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-4">Top Categories</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
                   <Pie
@@ -331,8 +331,8 @@ const AdminAnalyticsPage: React.FC = () => {
             </div>
 
             {/* Urgency Distribution */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Urgency Distribution</h3>
+            <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-4">Urgency Distribution</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={dashboard.donations.urgencyDistribution}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -345,8 +345,8 @@ const AdminAnalyticsPage: React.FC = () => {
             </div>
 
             {/* Status Distribution */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Status Distribution</h3>
+            <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-4">Status Distribution</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
                   <Pie
@@ -368,8 +368,8 @@ const AdminAnalyticsPage: React.FC = () => {
             </div>
 
             {/* Cancellations Over Time */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Cancellations Trend</h3>
+            <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-4">Cancellations Trend</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={dashboard.donations.cancellationsOverTime}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -391,8 +391,8 @@ const AdminAnalyticsPage: React.FC = () => {
         {activeTab === 'users' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Users by Role */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Users by Role</h3>
+            <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-4">Users by Role</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={dashboard.users.usersByRole}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -405,8 +405,8 @@ const AdminAnalyticsPage: React.FC = () => {
             </div>
 
             {/* Users by Type */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Users by Type</h3>
+            <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-4">Users by Type</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
                   <Pie
@@ -428,8 +428,8 @@ const AdminAnalyticsPage: React.FC = () => {
             </div>
 
             {/* Active Users Trend */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Active Users Trend</h3>
+            <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-4">Active Users Trend</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <AreaChart data={dashboard.users.activeUsersOverTime}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -448,8 +448,8 @@ const AdminAnalyticsPage: React.FC = () => {
             </div>
 
             {/* Top Cities */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Top Cities</h3>
+            <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-4">Top Cities</h3>
               <div className="space-y-3">
                 {dashboard.users.topCities?.slice(0, 10).map((city, index) => (
                   <div key={`${city.city}-${city.state}`} className="flex items-center justify-between">
@@ -458,11 +458,11 @@ const AdminAnalyticsPage: React.FC = () => {
                         {index + 1}
                       </div>
                       <div>
-                        <div className="font-medium text-gray-900">{city.city}, {city.state}</div>
-                        <div className="text-sm text-gray-500">{city.donationCount} donations</div>
+                        <div className="font-medium text-foreground">{city.city}, {city.state}</div>
+                        <div className="text-sm text-muted-foreground">{city.donationCount} donations</div>
                       </div>
                     </div>
-                    <div className="text-lg font-semibold text-gray-900">
+                    <div className="text-lg font-semibold text-foreground">
                       {city.userCount}
                     </div>
                   </div>
@@ -475,14 +475,14 @@ const AdminAnalyticsPage: React.FC = () => {
         {activeTab === 'health' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Key Health Metrics */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Health Metrics</h3>
+            <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-4">Health Metrics</h3>
               <JumboStatsGrid stats={dashboard.platformHealth.keyMetrics || []} />
             </div>
 
             {/* System Load */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">System Load</h3>
+            <div className="bg-card rounded-xl p-6 shadow-sm border border-border">
+              <h3 className="text-lg font-semibold text-foreground mb-4">System Load</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={dashboard.platformHealth.systemLoad}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -500,18 +500,18 @@ const AdminAnalyticsPage: React.FC = () => {
             </div>
 
             {/* Error Tracking */}
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 lg:col-span-2">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Errors</h3>
+            <div className="bg-card rounded-xl p-6 shadow-sm border border-border lg:col-span-2">
+              <h3 className="text-lg font-semibold text-foreground mb-4">Recent Errors</h3>
               <div className="space-y-3">
                 {dashboard.platformHealth.topErrors?.map((error, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
+                  <div key={index} className="flex items-center justify-between p-3 bg-destructive/10 rounded-lg">
                     <div>
-                      <div className="font-medium text-red-900">{error.error}</div>
-                      <div className="text-sm text-red-600">
+                      <div className="font-medium text-destructive">{error.error}</div>
+                      <div className="text-sm text-destructive">
                         Last occurred: {new Date(error.lastOccurred).toLocaleString()}
                       </div>
                     </div>
-                    <div className="bg-red-100 text-red-800 px-2 py-1 rounded-full text-sm font-medium">
+                    <div className="bg-destructive/20 text-destructive px-2 py-1 rounded-full text-sm font-medium">
                       {error.count} times
                     </div>
                   </div>

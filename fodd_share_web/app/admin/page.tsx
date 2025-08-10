@@ -78,7 +78,7 @@ const AdminDashboard: React.FC = () => {
           <div className="text-muted-foreground mb-2">Failed to load dashboard data</div>
           <button
             onClick={refreshAll}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="px-4 py-2 bg-primary text-on-primary rounded-lg hover:bg-primary/90 transition-colors"
           >
             Try Again
           </button>
@@ -114,8 +114,8 @@ const AdminDashboard: React.FC = () => {
           className="bg-card rounded-lg p-4 border border-border hover:shadow-md transition-all duration-200 group"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-100 rounded-lg group-hover:bg-blue-200 transition-colors dark:bg-blue-900/30 dark:group-hover:bg-blue-900/50">
-              <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <div className="p-2 bg-info/20 rounded-lg group-hover:bg-info/30 transition-colors">
+              <Users className="h-5 w-5 text-info" />
             </div>
             <div>
               <div className="text-sm font-medium text-foreground">Manage Users</div>
@@ -129,8 +129,8 @@ const AdminDashboard: React.FC = () => {
           className="bg-card rounded-lg p-4 border border-border hover:shadow-md transition-all duration-200 group"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-green-100 rounded-lg group-hover:bg-green-200 transition-colors dark:bg-green-900/30 dark:group-hover:bg-green-900/50">
-              <Gift className="h-5 w-5 text-green-600 dark:text-green-400" />
+            <div className="p-2 bg-success/20 rounded-lg group-hover:bg-success/30 transition-colors">
+              <Gift className="h-5 w-5 text-success" />
             </div>
             <div>
               <div className="text-sm font-medium text-foreground">Manage Donations</div>
@@ -144,8 +144,8 @@ const AdminDashboard: React.FC = () => {
           className="bg-card rounded-lg p-4 border border-border hover:shadow-md transition-all duration-200 group"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-purple-100 rounded-lg group-hover:bg-purple-200 transition-colors dark:bg-purple-900/30 dark:group-hover:bg-purple-900/50">
-              <BarChart3 className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+            <div className="p-2 bg-warning/20 rounded-lg group-hover:bg-warning/30 transition-colors">
+              <BarChart3 className="h-5 w-5 text-warning" />
             </div>
             <div>
               <div className="text-sm font-medium text-foreground">Manage Claims</div>
@@ -159,8 +159,8 @@ const AdminDashboard: React.FC = () => {
           className="bg-card rounded-lg p-4 border border-border hover:shadow-md transition-all duration-200 group"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-orange-100 rounded-lg group-hover:bg-orange-200 transition-colors dark:bg-orange-900/30 dark:group-hover:bg-orange-900/50">
-              <TrendingUp className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+            <div className="p-2 bg-primary/20 rounded-lg group-hover:bg-primary/30 transition-colors">
+              <TrendingUp className="h-5 w-5 text-primary" />
             </div>
             <div>
               <div className="text-sm font-medium text-foreground">View Analytics</div>

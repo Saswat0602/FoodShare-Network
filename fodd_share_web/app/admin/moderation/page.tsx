@@ -55,21 +55,21 @@ const AdminModerationPage: React.FC = () => {
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'approved': return <CheckCircle className="w-4 h-4 text-green-600" />;
-      case 'rejected': return <XCircle className="w-4 h-4 text-red-600" />;
-      case 'flagged': return <Flag className="w-4 h-4 text-orange-600" />;
-      case 'pending': return <Clock className="w-4 h-4 text-yellow-600" />;
-      default: return <Clock className="w-4 h-4 text-gray-600" />;
+      case 'approved': return <CheckCircle className="w-4 h-4 text-success" />;
+      case 'rejected': return <XCircle className="w-4 h-4 text-destructive" />;
+      case 'flagged': return <Flag className="w-4 h-4 text-warning" />;
+      case 'pending': return <Clock className="w-4 h-4 text-warning" />;
+      default: return <Clock className="w-4 h-4 text-muted-foreground" />;
     }
   };
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
-      case 'critical': return 'bg-red-100 text-red-800 border-red-200';
-      case 'high': return 'bg-orange-100 text-orange-800 border-orange-200';
-      case 'medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      case 'low': return 'bg-green-100 text-green-800 border-green-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      case 'critical': return 'bg-destructive/10 text-destructive border-destructive/20';
+      case 'high': return 'bg-warning/10 text-warning border-warning/20';
+      case 'medium': return 'bg-warning/10 text-warning border-warning/20';
+      case 'low': return 'bg-success/10 text-success border-success/20';
+      default: return 'bg-muted text-muted-foreground border-border';
     }
   };
 
@@ -132,7 +132,7 @@ const AdminModerationPage: React.FC = () => {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-center h-64">
-          <RefreshCw className="w-8 h-8 animate-spin text-gray-400" />
+          <RefreshCw className="w-8 h-8 animate-spin text-muted-foreground" />
         </div>
       </div>
     );
@@ -143,8 +143,8 @@ const AdminModerationPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Content Moderation</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-2xl font-bold text-foreground">Content Moderation</h1>
+          <p className="text-muted-foreground mt-1">
             Review and moderate platform content for community standards
           </p>
         </div>
@@ -154,8 +154,8 @@ const AdminModerationPage: React.FC = () => {
             onClick={() => setShowFilters(!showFilters)}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
               showFilters 
-                ? 'bg-primary text-white'
-                : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
+                ? 'bg-primary text-on-primary'
+                : 'border border-border text-foreground hover:bg-muted'
             }`}
           >
             <Filter className="w-4 h-4" />
@@ -165,7 +165,7 @@ const AdminModerationPage: React.FC = () => {
           <button
             onClick={refreshItems}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -175,62 +175,62 @@ const AdminModerationPage: React.FC = () => {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+        <div className="bg-card p-4 rounded-lg shadow-sm border border-border">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-yellow-100 rounded-lg">
-              <Clock className="w-5 h-5 text-yellow-600" />
+            <div className="p-2 bg-warning/10 rounded-lg">
+              <Clock className="w-5 h-5 text-warning" />
             </div>
             <div>
-              <div className="text-xl font-bold text-gray-900">{stats.pending}</div>
-              <div className="text-sm text-gray-600">Pending</div>
+              <div className="text-xl font-bold text-foreground">{stats.pending}</div>
+              <div className="text-sm text-muted-foreground">Pending</div>
             </div>
           </div>
         </div>
         
-        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+        <div className="bg-card p-4 rounded-lg shadow-sm border border-border">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <CheckCircle className="w-5 h-5 text-green-600" />
+            <div className="p-2 bg-success/10 rounded-lg">
+              <CheckCircle className="w-5 h-5 text-success" />
             </div>
             <div>
-              <div className="text-xl font-bold text-green-600">{stats.approved}</div>
-              <div className="text-sm text-gray-600">Approved</div>
+              <div className="text-xl font-bold text-success">{stats.approved}</div>
+              <div className="text-sm text-muted-foreground">Approved</div>
             </div>
           </div>
         </div>
         
-        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+        <div className="bg-card p-4 rounded-lg shadow-sm border border-border">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-red-100 rounded-lg">
-              <XCircle className="w-5 h-5 text-red-600" />
+            <div className="p-2 bg-destructive/10 rounded-lg">
+              <XCircle className="w-5 h-5 text-destructive" />
             </div>
             <div>
-              <div className="text-xl font-bold text-red-600">{stats.rejected}</div>
-              <div className="text-sm text-gray-600">Rejected</div>
+              <div className="text-xl font-bold text-destructive">{stats.rejected}</div>
+              <div className="text-sm text-muted-foreground">Rejected</div>
             </div>
           </div>
         </div>
         
-        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+        <div className="bg-card p-4 rounded-lg shadow-sm border border-border">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-orange-100 rounded-lg">
-              <Flag className="w-5 h-5 text-orange-600" />
+            <div className="p-2 bg-warning/10 rounded-lg">
+              <Flag className="w-5 h-5 text-warning" />
             </div>
             <div>
-              <div className="text-xl font-bold text-orange-600">{stats.flagged}</div>
-              <div className="text-sm text-gray-600">Flagged</div>
+              <div className="text-xl font-bold text-warning">{stats.flagged}</div>
+              <div className="text-sm text-muted-foreground">Flagged</div>
             </div>
           </div>
         </div>
         
-        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+        <div className="bg-card p-4 rounded-lg shadow-sm border border-border">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <Shield className="w-5 h-5 text-blue-600" />
+            <div className="p-2 bg-info/10 rounded-lg">
+              <Shield className="w-5 h-5 text-info" />
             </div>
             <div>
-              <div className="text-xl font-bold text-blue-600">{stats.processed}</div>
-              <div className="text-sm text-gray-600">Processed</div>
+              <div className="text-xl font-bold text-info">{stats.processed}</div>
+              <div className="text-sm text-muted-foreground">Processed</div>
             </div>
           </div>
         </div>
@@ -242,7 +242,7 @@ const AdminModerationPage: React.FC = () => {
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
           exit={{ opacity: 0, height: 0 }}
-          className="bg-white rounded-lg shadow-sm border border-gray-200 p-6"
+          className="bg-card rounded-lg shadow-sm border border-border p-6"
         >
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>

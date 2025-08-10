@@ -69,19 +69,19 @@ const TimePeriodFilter: React.FC<TimePeriodFilterProps> = ({
     <div className={`relative ${className}`}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+        className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg shadow-sm hover:bg-muted focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
       >
-        <Clock className="h-4 w-4 text-gray-500" />
-        <span className="text-sm font-medium text-gray-700">
+        <Clock className="h-4 w-4 text-muted-foreground" />
+        <span className="text-sm font-medium text-foreground">
           {getSelectedLabel()}
         </span>
-        <ChevronDown className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-2 w-64 bg-white border border-gray-200 rounded-lg shadow-lg z-50">
+        <div className="absolute top-full left-0 mt-2 w-64 bg-card border border-border rounded-lg shadow-lg z-50">
           <div className="p-2">
-            <div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            <div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
               <Filter className="h-3 w-3" />
               Time Period
             </div>
@@ -94,8 +94,8 @@ const TimePeriodFilter: React.FC<TimePeriodFilterProps> = ({
                     onClick={() => handlePeriodSelect(period.value)}
                     className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded-md transition-colors duration-150 ${
                       selectedPeriod === period.value
-                        ? 'bg-primary text-white'
-                        : 'text-gray-700 hover:bg-gray-100'
+                        ? 'bg-primary text-on-primary'
+                        : 'text-foreground hover:bg-muted'
                     }`}
                   >
                     <span className="text-base">{period.icon}</span>
@@ -106,7 +106,7 @@ const TimePeriodFilter: React.FC<TimePeriodFilterProps> = ({
                 {showCustomRange && (
                   <button
                     onClick={() => setShowCustomInput(true)}
-                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-150"
+                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-foreground hover:bg-muted rounded-md transition-colors duration-150"
                   >
                     <Calendar className="h-4 w-4" />
                     <span>Custom Range</span>
@@ -115,30 +115,30 @@ const TimePeriodFilter: React.FC<TimePeriodFilterProps> = ({
               </div>
             ) : (
               <div className="space-y-3 p-3">
-                <div className="text-sm font-medium text-gray-700">Custom Date Range</div>
+                <div className="text-sm font-medium text-foreground">Custom Date Range</div>
                 
                 <div className="space-y-2">
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                    <label className="block text-xs font-medium text-muted-foreground mb-1">
                       Start Date
                     </label>
                     <input
                       type="date"
                       value={tempStartDate}
                       onChange={(e) => setTempStartDate(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                      className="w-full px-3 py-2 border border-border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
                     />
                   </div>
                   
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                    <label className="block text-xs font-medium text-muted-foreground mb-1">
                       End Date
                     </label>
                     <input
                       type="date"
                       value={tempEndDate}
                       onChange={(e) => setTempEndDate(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                      className="w-full px-3 py-2 border border-border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
                     />
                   </div>
                 </div>
@@ -146,14 +146,14 @@ const TimePeriodFilter: React.FC<TimePeriodFilterProps> = ({
                 <div className="flex gap-2 pt-2">
                   <button
                     onClick={() => setShowCustomInput(false)}
-                    className="flex-1 px-3 py-2 text-sm text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 transition-colors duration-150"
+                    className="flex-1 px-3 py-2 text-sm text-muted-foreground border border-border rounded-md hover:bg-muted transition-colors duration-150"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleCustomDateApply}
                     disabled={!tempStartDate || !tempEndDate}
-                    className="flex-1 px-3 py-2 text-sm bg-primary text-white rounded-md hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150"
+                    className="flex-1 px-3 py-2 text-sm bg-primary text-on-primary rounded-md hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150"
                   >
                     Apply
                   </button>

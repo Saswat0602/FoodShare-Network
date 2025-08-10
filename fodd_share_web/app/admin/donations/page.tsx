@@ -148,20 +148,20 @@ const AdminDonationsPage: React.FC = () => {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <div className="w-48 h-8 bg-gray-200 rounded animate-pulse"></div>
+          <div className="w-48 h-8 bg-muted rounded animate-pulse"></div>
           <div className="flex gap-4">
-            <div className="w-32 h-10 bg-gray-200 rounded animate-pulse"></div>
-            <div className="w-24 h-10 bg-gray-200 rounded animate-pulse"></div>
+            <div className="w-32 h-10 bg-muted rounded animate-pulse"></div>
+            <div className="w-24 h-10 bg-muted rounded animate-pulse"></div>
           </div>
         </div>
         <div className="space-y-4">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-lg p-6 h-32 animate-pulse">
+            <div key={i} className="bg-card rounded-lg p-6 h-32 animate-pulse">
               <div className="flex items-center justify-between mb-4">
-                <div className="w-48 h-6 bg-gray-200 rounded"></div>
-                <div className="w-20 h-6 bg-gray-200 rounded"></div>
+                <div className="w-48 h-6 bg-muted rounded"></div>
+                <div className="w-20 h-6 bg-muted rounded"></div>
               </div>
-              <div className="w-full h-16 bg-gray-100 rounded"></div>
+              <div className="w-full h-16 bg-muted/50 rounded"></div>
             </div>
           ))}
         </div>
@@ -174,8 +174,8 @@ const AdminDonationsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Donations Management</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-2xl font-bold text-foreground">Donations Management</h1>
+          <p className="text-muted-foreground mt-1">
             Manage and review all platform donations
           </p>
         </div>
@@ -183,7 +183,7 @@ const AdminDonationsPage: React.FC = () => {
         <div className="flex items-center gap-4">
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-muted transition-colors"
           >
             <Filter className="h-4 w-4" />
             Filters
@@ -191,7 +191,7 @@ const AdminDonationsPage: React.FC = () => {
           
           <button
             onClick={handleExport}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-muted transition-colors"
           >
             <Download className="h-4 w-4" />
             Export
@@ -200,7 +200,7 @@ const AdminDonationsPage: React.FC = () => {
           <button
             onClick={loadDonations}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-lg hover:bg-primary/90 transition-colors"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -209,17 +209,17 @@ const AdminDonationsPage: React.FC = () => {
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
+      <div className="bg-card rounded-lg p-6 shadow-sm border border-border">
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
                 type="text"
                 placeholder="Search donations by title, description, or donor..."
                 value={filters.search || ''}
                 onChange={(e) => handleSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
               />
             </div>
           </div>
@@ -229,7 +229,7 @@ const AdminDonationsPage: React.FC = () => {
               <select
                 value={filters.status || ''}
                 onChange={(e) => handleFilterChange('status', e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
               >
                 <option value="">All Statuses</option>
                 {statusOptions.map(status => (
@@ -240,7 +240,7 @@ const AdminDonationsPage: React.FC = () => {
               <select
                 value={filters.category || ''}
                 onChange={(e) => handleFilterChange('category', e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
               >
                 <option value="">All Categories</option>
                 {categoryOptions.map(category => (
@@ -253,7 +253,7 @@ const AdminDonationsPage: React.FC = () => {
               <select
                 value={filters.urgency || ''}
                 onChange={(e) => handleFilterChange('urgency', e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
               >
                 <option value="">All Urgencies</option>
                 {urgencyOptions.map(urgency => (
@@ -265,7 +265,7 @@ const AdminDonationsPage: React.FC = () => {
                 type="date"
                 value={filters.startDate || ''}
                 onChange={(e) => handleFilterChange('startDate', e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
               />
             </div>
           )}
@@ -274,69 +274,69 @@ const AdminDonationsPage: React.FC = () => {
 
       {/* Stats Summary */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
-          <div className="text-2xl font-bold text-gray-900">{pagination.total}</div>
-          <div className="text-sm text-gray-600">Total Donations</div>
+        <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
+          <div className="text-2xl font-bold text-foreground">{pagination.total}</div>
+          <div className="text-sm text-muted-foreground">Total Donations</div>
         </div>
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
-          <div className="text-2xl font-bold text-green-600">
+        <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
+          <div className="text-2xl font-bold text-success">
             {donations.filter(d => d.status === 'ACTIVE').length}
           </div>
-          <div className="text-sm text-gray-600">Active</div>
+          <div className="text-sm text-muted-foreground">Active</div>
         </div>
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
-          <div className="text-2xl font-bold text-blue-600">
+        <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
+          <div className="text-2xl font-bold text-info">
             {donations.filter(d => d.status === 'COMPLETED').length}
           </div>
-          <div className="text-sm text-gray-600">Completed</div>
+          <div className="text-sm text-muted-foreground">Completed</div>
         </div>
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
-          <div className="text-2xl font-bold text-red-600">
+        <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
+          <div className="text-2xl font-bold text-destructive">
             {donations.filter(d => d.status === 'CANCELLED').length}
           </div>
-          <div className="text-sm text-gray-600">Cancelled</div>
+          <div className="text-sm text-muted-foreground">Cancelled</div>
         </div>
       </div>
 
       {/* Donations List */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-card rounded-lg shadow-sm border border-border overflow-hidden">
         {/* Table Header */}
-        <div className="border-b border-gray-200 bg-gray-50 px-6 py-3">
+        <div className="border-b border-border bg-muted px-6 py-3">
           <div className="flex items-center gap-4">
             <input
               type="checkbox"
               checked={selectedDonations.length === donations.length && donations.length > 0}
               onChange={handleSelectAll}
-              className="rounded border-gray-300 text-primary focus:ring-primary"
+              className="rounded border-border text-primary focus:ring-primary"
             />
-            <span className="text-sm font-medium text-gray-700">
+            <span className="text-sm font-medium text-foreground">
               {selectedDonations.length > 0 ? `${selectedDonations.length} selected` : 'Select all'}
             </span>
           </div>
         </div>
 
         {/* Table Body */}
-        <div className="divide-y divide-gray-200">
+        <div className="divide-y divide-border">
           {donations.map((donation) => (
             <motion.div
               key={donation.id}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="p-6 hover:bg-gray-50 transition-colors"
+              className="p-6 hover:bg-muted transition-colors"
             >
               <div className="flex items-start gap-4">
-                <input
-                  type="checkbox"
-                  checked={selectedDonations.includes(donation.id)}
-                  onChange={() => handleSelectDonation(donation.id)}
-                  className="mt-1 rounded border-gray-300 text-primary focus:ring-primary"
-                />
+                                  <input
+                    type="checkbox"
+                    checked={selectedDonations.includes(donation.id)}
+                    onChange={() => handleSelectDonation(donation.id)}
+                    className="mt-1 rounded border-border text-primary focus:ring-primary"
+                  />
                 
                 <div className="flex-1">
                   <div className="flex items-start justify-between mb-3">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900">{donation.title}</h3>
-                      <p className="text-gray-600 mt-1 line-clamp-2">{donation.description}</p>
+                      <h3 className="text-lg font-semibold text-foreground">{donation.title}</h3>
+                      <p className="text-muted-foreground mt-1 line-clamp-2">{donation.description}</p>
                     </div>
                     
                     <div className="flex items-center gap-2 ml-4">
@@ -356,48 +356,48 @@ const AdminDonationsPage: React.FC = () => {
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                     <div className="flex items-center gap-2">
-                      <Package className="h-4 w-4 text-gray-400" />
-                      <span className="text-gray-600">
+                      <Package className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">
                         {donation.quantity || 0} {donation.unit || 'units'} • {formatCategoryName(donation.category || 'unknown')}
                       </span>
                     </div>
                     
                     <div className="flex items-center gap-2">
-                      <User className="h-4 w-4 text-gray-400" />
-                      <span className="text-gray-600">
+                      <User className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">
                         {donation.donor?.name || 'Unknown Donor'}
                         {donation.donor?.isVerified && (
-                          <span className="ml-1 text-green-600">✓</span>
+                          <span className="ml-1 text-success">✓</span>
                         )}
                       </span>
                     </div>
                     
                     <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-gray-400" />
-                      <span className="text-gray-600">
+                      <MapPin className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">
                         {donation.address?.city || 'Unknown'}, {donation.address?.state || 'Unknown'}
                       </span>
                     </div>
                     
                     <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4 text-gray-400" />
-                      <span className="text-gray-600">
+                      <Calendar className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">
                         Created {formatDate(donation.createdAt)}
                       </span>
                     </div>
                   </div>
                   
                   <div className="flex items-center justify-between mt-4">
-                    <div className="flex items-center gap-4 text-sm text-gray-600">
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
                       <span>{donation.claimsCount || 0} claims</span>
                       <span>{donation.viewsCount || 0} views</span>
                       {donation.claimedBy && (
-                        <span className="text-blue-600">
+                        <span className="text-info">
                           Claimed by {typeof donation.claimedBy === 'string' ? donation.claimedBy : donation.claimedBy?.name || 'Unknown'}
                         </span>
                       )}
                       {donation.expiryDate && new Date(donation.expiryDate) < new Date() && (
-                        <span className="flex items-center gap-1 text-red-600">
+                        <span className="flex items-center gap-1 text-destructive">
                           <AlertCircle className="h-4 w-4" />
                           Expired
                         </span>
@@ -405,7 +405,7 @@ const AdminDonationsPage: React.FC = () => {
                     </div>
                     
                     <div className="flex items-center gap-2">
-                      <button className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors">
+                      <button className="p-2 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-colors">
                         <Eye className="h-4 w-4" />
                       </button>
                       
@@ -415,12 +415,12 @@ const AdminDonationsPage: React.FC = () => {
                           donationId: donation.id,
                           donationTitle: donation.title
                         })}
-                        className="p-2 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                        className="p-2 text-muted-foreground hover:text-destructive rounded-lg hover:bg-destructive/10 transition-colors"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
                       
-                      <button className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors">
+                      <button className="p-2 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-colors">
                         <MoreHorizontal className="h-4 w-4" />
                       </button>
                     </div>
@@ -433,9 +433,9 @@ const AdminDonationsPage: React.FC = () => {
 
         {/* Pagination */}
         {pagination.totalPages > 1 && (
-          <div className="border-t border-gray-200 px-6 py-4">
+          <div className="border-t border-border px-6 py-4">
             <div className="flex items-center justify-between">
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-muted-foreground">
                 Page {pagination.currentPage} of {pagination.totalPages} • {pagination.total} total
               </div>
               
@@ -443,7 +443,7 @@ const AdminDonationsPage: React.FC = () => {
                 <button
                   onClick={() => handlePageChange(pagination.currentPage - 1)}
                   disabled={!pagination.hasPrev}
-                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="px-3 py-2 border border-border rounded-lg text-sm hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   Previous
                 </button>
@@ -451,7 +451,7 @@ const AdminDonationsPage: React.FC = () => {
                 <button
                   onClick={() => handlePageChange(pagination.currentPage + 1)}
                   disabled={!pagination.hasNext}
-                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="px-3 py-2 border border-border rounded-lg text-sm hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   Next
                 </button>
@@ -464,24 +464,24 @@ const AdminDonationsPage: React.FC = () => {
       {/* Delete Modal */}
       {deleteModal.isOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+          <div className="bg-card rounded-lg p-6 w-full max-w-md">
+            <h3 className="text-lg font-semibold text-foreground mb-4">
               Delete Donation
             </h3>
             
-            <p className="text-gray-600 mb-4">
+            <p className="text-muted-foreground mb-4">
               Are you sure you want to delete &quot;{deleteModal.donationTitle}&quot;? This action cannot be undone.
             </p>
             
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Reason for deletion *
               </label>
               <textarea
                 value={deleteReason}
                 onChange={(e) => setDeleteReason(e.target.value)}
                 placeholder="Enter reason for deletion..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="w-full px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
                 rows={3}
                 required
               />
@@ -493,7 +493,7 @@ const AdminDonationsPage: React.FC = () => {
                   setDeleteModal({ isOpen: false, donationId: '', donationTitle: '' });
                   setDeleteReason('');
                 }}
-                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                className="px-4 py-2 text-muted-foreground border border-border rounded-lg hover:bg-muted transition-colors"
               >
                 Cancel
               </button>
@@ -501,7 +501,7 @@ const AdminDonationsPage: React.FC = () => {
               <button
                 onClick={handleDeleteDonation}
                 disabled={!deleteReason.trim()}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="px-4 py-2 bg-destructive text-destructive-foreground rounded-lg hover:bg-destructive/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 Delete Donation
               </button>

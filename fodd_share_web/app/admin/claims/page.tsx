@@ -156,20 +156,20 @@ const AdminClaimsPage: React.FC = () => {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <div className="w-48 h-8 bg-gray-200 rounded animate-pulse"></div>
+          <div className="w-48 h-8 bg-muted rounded animate-pulse"></div>
           <div className="flex gap-4">
-            <div className="w-32 h-10 bg-gray-200 rounded animate-pulse"></div>
-            <div className="w-24 h-10 bg-gray-200 rounded animate-pulse"></div>
+            <div className="w-32 h-10 bg-muted rounded animate-pulse"></div>
+            <div className="w-24 h-10 bg-muted rounded animate-pulse"></div>
           </div>
         </div>
         <div className="space-y-4">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="bg-white rounded-lg p-6 h-32 animate-pulse">
+            <div key={i} className="bg-card rounded-lg p-6 h-32 animate-pulse">
               <div className="flex items-center justify-between mb-4">
-                <div className="w-48 h-6 bg-gray-200 rounded"></div>
-                <div className="w-20 h-6 bg-gray-200 rounded"></div>
+                <div className="w-48 h-6 bg-muted rounded"></div>
+                <div className="w-20 h-6 bg-muted rounded"></div>
               </div>
-              <div className="w-full h-16 bg-gray-100 rounded"></div>
+              <div className="w-full h-16 bg-muted/50 rounded"></div>
             </div>
           ))}
         </div>
@@ -182,8 +182,8 @@ const AdminClaimsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Claims Management</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-2xl font-bold text-foreground">Claims Management</h1>
+          <p className="text-muted-foreground mt-1">
             Monitor and manage donation claims across the platform
           </p>
         </div>
@@ -191,7 +191,7 @@ const AdminClaimsPage: React.FC = () => {
         <div className="flex items-center gap-4">
           <button
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-muted transition-colors"
           >
             <Filter className="h-4 w-4" />
             Filters
@@ -200,7 +200,7 @@ const AdminClaimsPage: React.FC = () => {
           <button
             onClick={loadClaims}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-lg hover:bg-primary/90 transition-colors"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -210,12 +210,12 @@ const AdminClaimsPage: React.FC = () => {
 
       {/* Filters */}
       {showFilters && (
-        <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
+        <div className="bg-card rounded-lg p-6 shadow-sm border border-border">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <select
               value={filters.status || ''}
               onChange={(e) => handleFilterChange('status', e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
             >
               <option value="">All Statuses</option>
               {statusOptions.map(status => (
@@ -228,7 +228,7 @@ const AdminClaimsPage: React.FC = () => {
               value={filters.startDate || ''}
               onChange={(e) => handleFilterChange('startDate', e.target.value)}
               placeholder="Start Date"
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
             />
             
             <input
@@ -236,7 +236,7 @@ const AdminClaimsPage: React.FC = () => {
               value={filters.endDate || ''}
               onChange={(e) => handleFilterChange('endDate', e.target.value)}
               placeholder="End Date"
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
             />
             
             <input
@@ -244,7 +244,7 @@ const AdminClaimsPage: React.FC = () => {
               value={filters.claimantId || ''}
               onChange={(e) => handleFilterChange('claimantId', e.target.value)}
               placeholder="Claimant ID"
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+              className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
             />
           </div>
         </div>
@@ -252,48 +252,48 @@ const AdminClaimsPage: React.FC = () => {
 
       {/* Stats Summary */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
-          <div className="text-2xl font-bold text-gray-900">{pagination.total}</div>
-          <div className="text-sm text-gray-600">Total Claims</div>
+        <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
+          <div className="text-2xl font-bold text-foreground">{pagination.total}</div>
+          <div className="text-sm text-muted-foreground">Total Claims</div>
         </div>
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
-          <div className="text-2xl font-bold text-yellow-600">
+        <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
+          <div className="text-2xl font-bold text-warning">
             {claims.filter(c => c.status === 'PENDING').length}
           </div>
-          <div className="text-sm text-gray-600">Pending</div>
+          <div className="text-sm text-muted-foreground">Pending</div>
         </div>
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
-          <div className="text-2xl font-bold text-blue-600">
+        <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
+          <div className="text-2xl font-bold text-info">
             {claims.filter(c => c.status === 'IN_PROGRESS').length}
           </div>
-          <div className="text-sm text-gray-600">In Progress</div>
+          <div className="text-sm text-muted-foreground">In Progress</div>
         </div>
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
-          <div className="text-2xl font-bold text-green-600">
+        <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
+          <div className="text-2xl font-bold text-success">
             {claims.filter(c => c.status === 'COMPLETED').length}
           </div>
-          <div className="text-sm text-gray-600">Completed</div>
+          <div className="text-sm text-muted-foreground">Completed</div>
         </div>
-        <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
-          <div className="text-2xl font-bold text-red-600">
+        <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
+          <div className="text-2xl font-bold text-destructive">
             {claims.filter(c => c.status === 'CANCELLED').length}
           </div>
-          <div className="text-sm text-gray-600">Cancelled</div>
+          <div className="text-sm text-muted-foreground">Cancelled</div>
         </div>
       </div>
 
       {/* Claims List */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+      <div className="bg-card rounded-lg shadow-sm border border-border overflow-hidden">
         {/* Table Header */}
-        <div className="border-b border-gray-200 bg-gray-50 px-6 py-3">
+        <div className="border-b border-border bg-muted px-6 py-3">
           <div className="flex items-center gap-4">
             <input
               type="checkbox"
               checked={selectedClaims.length === claims.length && claims.length > 0}
               onChange={handleSelectAll}
-              className="rounded border-gray-300 text-primary focus:ring-primary"
+              className="rounded border-border text-primary focus:ring-primary"
             />
-            <span className="text-sm font-medium text-gray-700">
+            <span className="text-sm font-medium text-foreground">
               {selectedClaims.length > 0 ? `${selectedClaims.length} selected` : 'Select all'}
             </span>
           </div>

@@ -62,25 +62,25 @@ export class AdminErrorBoundary extends Component<Props, State> {
 
       // Default error UI
       return (
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-6 text-center">
+        <div className="min-h-screen bg-background flex items-center justify-center p-4">
+          <div className="max-w-md w-full bg-card rounded-lg shadow-lg p-6 text-center">
             <div className="mb-4">
-              <div className="mx-auto w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
-                <AlertTriangle className="w-8 h-8 text-red-600" />
+              <div className="mx-auto w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mb-4">
+                <AlertTriangle className="w-8 h-8 text-destructive" />
               </div>
-              <h1 className="text-xl font-semibold text-gray-900 mb-2">
+              <h1 className="text-xl font-semibold text-foreground mb-2">
                 Something went wrong
               </h1>
-              <p className="text-gray-600 mb-4">
+              <p className="text-muted-foreground mb-4">
                 The admin panel encountered an unexpected error. This has been reported to our team.
               </p>
             </div>
 
             {/* Error details in development */}
             {process.env.NODE_ENV === 'development' && this.state.error && (
-              <div className="mb-4 p-4 bg-red-50 rounded-lg text-left">
-                <h3 className="text-sm font-medium text-red-800 mb-2">Error Details:</h3>
-                <pre className="text-xs text-red-700 overflow-auto max-h-32">
+              <div className="mb-4 p-4 bg-destructive/10 rounded-lg text-left">
+                <h3 className="text-sm font-medium text-destructive mb-2">Error Details:</h3>
+                <pre className="text-xs text-destructive overflow-auto max-h-32">
                   {this.state.error.toString()}
                   {this.state.errorInfo?.componentStack}
                 </pre>
@@ -90,7 +90,7 @@ export class AdminErrorBoundary extends Component<Props, State> {
             <div className="space-y-3">
               <button
                 onClick={this.handleRefresh}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-lg hover:bg-primary/90 transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
                 Try Again
@@ -98,7 +98,7 @@ export class AdminErrorBoundary extends Component<Props, State> {
               
               <button
                 onClick={this.handleReload}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 border border-border text-foreground rounded-lg hover:bg-muted transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
                 Reload Page
@@ -106,7 +106,7 @@ export class AdminErrorBoundary extends Component<Props, State> {
               
               <Link
                 href="/admin"
-                className="w-full flex items-center justify-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 text-muted-foreground hover:text-foreground transition-colors"
               >
                 <Home className="w-4 h-4" />
                 Back to Dashboard
