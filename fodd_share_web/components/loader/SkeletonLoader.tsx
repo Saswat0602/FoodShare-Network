@@ -9,7 +9,7 @@ export function Skeleton({ className, children }: SkeletonProps) {
   return (
     <div
       className={cn(
-        "animate-pulse rounded-md bg-gray-200 dark:bg-gray-700",
+        "animate-pulse rounded-md bg-muted",
         className
       )}
     >
@@ -71,7 +71,7 @@ export function SkeletonCard({
   children?: React.ReactNode
 }) {
   return (
-    <div className={cn("rounded-lg border bg-white p-6 shadow-sm", className)}>
+    <div className={cn("rounded-lg border border-border bg-card p-6 shadow-sm", className)}>
       {children}
     </div>
   )

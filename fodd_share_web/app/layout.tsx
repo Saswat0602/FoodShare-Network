@@ -8,6 +8,7 @@ import { RealTimeProvider } from "@/components/RealTimeProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { ConditionalLayout } from "@/components/layout/conditional-layout";
 import { AuthWrapper } from "@/components/auth/AuthWrapper";
+import { ThemeWrapper } from "@/components/providers/theme-wrapper";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -60,17 +61,19 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <ToastProvider>
-              <ErrorBoundary>
-                <RealTimeProvider>
-                  <AuthWrapper>
-                    <ConditionalLayout>
-                      {children}
-                    </ConditionalLayout>
-                  </AuthWrapper>
-                </RealTimeProvider>
-              </ErrorBoundary>
-            </ToastProvider>
+            <ThemeWrapper>
+              <ToastProvider>
+                <ErrorBoundary>
+                  <RealTimeProvider>
+                    <AuthWrapper>
+                      <ConditionalLayout>
+                        {children}
+                      </ConditionalLayout>
+                    </AuthWrapper>
+                  </RealTimeProvider>
+                </ErrorBoundary>
+              </ToastProvider>
+            </ThemeWrapper>
           </ThemeProvider>
         </ReduxProvider>
       </body>

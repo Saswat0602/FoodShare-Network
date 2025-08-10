@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @layer base {
-  :root {
+  /* Main App Light Theme (Green) */
+  :root.main-theme {
     /* Primary Colors */
     --color-primary: #2E7D32;
     --color-primary-light: #4CAF50;
@@ -36,7 +37,44 @@
     --color-placeholder: #9E9E9E;
   }
 
-  .dark {
+  /* Admin Light Theme (Blue) */
+  :root.admin-theme {
+    /* Primary Colors */
+    --color-primary: #1976D2;
+    --color-primary-light: #2196F3;
+    --color-primary-dark: #0D47A1;
+    --color-secondary: #FF6F00;
+    --color-secondary-light: #FFB74D;
+
+    /* Background & Surface */
+    --color-background: #F8FAFF;
+    --color-surface: #FFFFFF;
+    --color-card: #FFFFFF;
+    --color-input: #F5F8FF;
+
+    /* Text Colors */
+    --color-text-primary: #212121;
+    --color-text-secondary: #757575;
+    --color-text-hint: #BDBDBD;
+    --color-on-primary: #FFFFFF;
+
+    /* Status Colors */
+    --color-success: #4CAF50;
+    --color-warning: #FF9800;
+    --color-error: #F44336;
+    --color-info: #2196F3;
+
+    /* Additional Colors */
+    --color-border: #E3F2FD;
+    --color-divider: #F0F7FF;
+    --color-overlay: rgba(0, 0, 0, 0.5);
+    --color-shadow: rgba(25, 118, 210, 0.1);
+    --color-disabled: #BDBDBD;
+    --color-placeholder: #9E9E9E;
+  }
+
+  /* Main App Dark Theme (Green) */
+  .dark.main-theme {
     /* Primary Colors */
     --color-primary: #4CAF50;
     --color-primary-light: #81C784;
@@ -45,10 +83,10 @@
     --color-secondary-light: #FFCC02;
 
     /* Background & Surface */
-    --color-background: #121212;
-    --color-surface: #1E1E1E;
-    --color-card: #2D2D2D;
-    --color-input: #3C3C3C;
+    --color-background: #0A0F0A;
+    --color-surface: #1A1F1A;
+    --color-card: #262B26;
+    --color-input: #2A3A2A;
 
     /* Text Colors */
     --color-text-primary: #E0E0E0;
@@ -63,11 +101,75 @@
     --color-info: #42A5F5;
 
     /* Additional Colors */
-    --color-border: #424242;
-    --color-divider: #2D2D2D;
+    --color-border: #3A4A3A;
+    --color-divider: #2A352A;
     --color-overlay: rgba(0, 0, 0, 0.7);
     --color-shadow: rgba(0, 0, 0, 0.3);
     --color-disabled: #757575;
+    --color-placeholder: #9E9E9E;
+  }
+
+  /* Admin Dark Theme (Blue) */
+  .dark.admin-theme {
+    /* Primary Colors */
+    --color-primary: #42A5F5;
+    --color-primary-light: #64B5F6;
+    --color-primary-dark: #1976D2;
+    --color-secondary: #FFB74D;
+    --color-secondary-light: #FFCC02;
+
+    /* Background & Surface */
+    --color-background: #0A0F1A;
+    --color-surface: #1A1F2E;
+    --color-card: #242B3D;
+    --color-input: #2A3142;
+
+    /* Text Colors */
+    --color-text-primary: #E0E0E0;
+    --color-text-secondary: #BDBDBD;
+    --color-text-hint: #757575;
+    --color-on-primary: #000000;
+
+    /* Status Colors */
+    --color-success: #66BB6A;
+    --color-warning: #FFB74D;
+    --color-error: #EF5350;
+    --color-info: #42A5F5;
+
+    /* Additional Colors */
+    --color-border: #3A4A5A;
+    --color-divider: #2A3545;
+    --color-overlay: rgba(0, 0, 0, 0.7);
+    --color-shadow: rgba(0, 0, 0, 0.3);
+    --color-disabled: #757575;
+    --color-placeholder: #9E9E9E;
+  }
+
+  /* Fallback for no theme class */
+  :root {
+    /* Default to main app theme */
+    --color-primary: #2E7D32;
+    --color-primary-light: #4CAF50;
+    --color-primary-dark: #1B5E20;
+    --color-secondary: #FF6F00;
+    --color-secondary-light: #FFB74D;
+    --color-background: #FAFAFA;
+    --color-surface: #FFFFFF;
+    --color-card: #FFFFFF;
+    --color-input: #F5F5F5;
+    --color-text-primary: #212121;
+    --color-text-secondary: #757575;
+    --color-text-hint: #BDBDBD;
+    --color-on-primary: #FFFFFF;
+    --color-success: #4CAF50;
+    --color-warning: #FF9800;
+    --color-error: #F44336;
+    --color-info: #2196F3;
+    --color-border: #E0E0E0;
+    --color-divider: #EEEEEE;
+    --color-overlay: rgba(0, 0, 0, 0.5);
+    --color-shadow: rgba(0, 0, 0, 0.1);
+    --color-disabled: #BDBDBD;
     --color-placeholder: #9E9E9E;
   }
 }

@@ -1,6 +1,6 @@
-// Light Theme Colors
-export const lightColors = {
-  // Primary Colors
+// Main App Light Theme Colors (Green Theme)
+export const mainLightColors = {
+  // Primary Colors (Green)
   primary: '#2E7D32',
   primaryLight: '#4CAF50',
   primaryDark: '#1B5E20',
@@ -34,9 +34,48 @@ export const lightColors = {
   placeholder: '#9E9E9E',
 };
 
-// Dark Theme Colors
-export const darkColors = {
-  // Primary Colors
+// Admin Light Theme Colors (Blue Theme)
+export const adminLightColors = {
+  // Primary Colors (Blue)
+  primary: '#1976D2',
+  primaryLight: '#2196F3',
+  primaryDark: '#0D47A1',
+  secondary: '#FF6F00',
+  secondaryLight: '#FFB74D',
+
+  // Background & Surface
+  background: '#F8FAFF',
+  surface: '#FFFFFF',
+  card: '#FFFFFF',
+  input: '#F5F8FF',
+
+  // Text Colors
+  textPrimary: '#212121',
+  textSecondary: '#757575',
+  textHint: '#BDBDBD',
+  onPrimary: '#FFFFFF',
+
+  // Status Colors
+  success: '#4CAF50',
+  warning: '#FF9800',
+  error: '#F44336',
+  info: '#2196F3',
+
+  // Additional Colors
+  border: '#E3F2FD',
+  divider: '#F0F7FF',
+  overlay: 'rgba(0, 0, 0, 0.5)',
+  shadow: 'rgba(25, 118, 210, 0.1)',
+  disabled: '#BDBDBD',
+  placeholder: '#9E9E9E',
+};
+
+// Legacy export for backward compatibility
+export const lightColors = mainLightColors;
+
+// Main App Dark Theme Colors (Green Theme)
+export const mainDarkColors = {
+  // Primary Colors (Green)
   primary: '#4CAF50',
   primaryLight: '#81C784',
   primaryDark: '#2E7D32',
@@ -44,10 +83,10 @@ export const darkColors = {
   secondaryLight: '#FFCC02',
 
   // Background & Surface
-  background: '#121212',
-  surface: '#1E1E1E',
-  card: '#2D2D2D',
-  input: '#3C3C3C',
+  background: '#0A0F0A',
+  surface: '#1A1F1A',
+  card: '#262B26',
+  input: '#2A3A2A',
 
   // Text Colors
   textPrimary: '#E0E0E0',
@@ -62,13 +101,52 @@ export const darkColors = {
   info: '#42A5F5',
 
   // Additional Colors
-  border: '#424242',
-  divider: '#2D2D2D',
+  border: '#3A4A3A',
+  divider: '#2A352A',
   overlay: 'rgba(0, 0, 0, 0.7)',
   shadow: 'rgba(0, 0, 0, 0.3)',
   disabled: '#757575',
   placeholder: '#9E9E9E',
 };
+
+// Admin Dark Theme Colors (Blue Theme)
+export const adminDarkColors = {
+  // Primary Colors (Blue)
+  primary: '#42A5F5',
+  primaryLight: '#64B5F6',
+  primaryDark: '#1976D2',
+  secondary: '#FFB74D',
+  secondaryLight: '#FFCC02',
+
+  // Background & Surface
+  background: '#0A0F1A',
+  surface: '#1A1F2E',
+  card: '#242B3D',
+  input: '#2A3142',
+
+  // Text Colors
+  textPrimary: '#E0E0E0',
+  textSecondary: '#BDBDBD',
+  textHint: '#757575',
+  onPrimary: '#000000',
+
+  // Status Colors
+  success: '#66BB6A',
+  warning: '#FFB74D',
+  error: '#EF5350',
+  info: '#42A5F5',
+
+  // Additional Colors
+  border: '#3A4A5A',
+  divider: '#2A3545',
+  overlay: 'rgba(0, 0, 0, 0.7)',
+  shadow: 'rgba(0, 0, 0, 0.3)',
+  disabled: '#757575',
+  placeholder: '#9E9E9E',
+};
+
+// Legacy export for backward compatibility
+export const darkColors = mainDarkColors;
 
 // Food Category Colors
 export const foodCategoryColors = {

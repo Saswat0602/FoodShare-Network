@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { 
   Menu,
-  Shield,
   ChevronDown,
   LogOut
 } from 'lucide-react';
@@ -33,27 +32,27 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       {/* Sidebar Component */}
       <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
       {/* Main content */}
       <div className="lg:ml-64">
         {/* Header */}
-        <header className="bg-white shadow-sm border-b sticky top-0 z-30">
+        <header className="bg-surface shadow-sm border-b border-border sticky top-0 z-30">
           <div className="flex items-center justify-between h-16 px-6">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="lg:hidden p-2 rounded-md hover:bg-gray-100"
+                className="lg:hidden p-2 rounded-md hover:bg-muted"
               >
                 <Menu className="h-5 w-5" />
               </button>
               
-              <nav className="hidden md:flex items-center space-x-2 text-sm text-gray-500">
+              <nav className="hidden md:flex items-center space-x-2 text-sm text-muted-foreground">
                 <span>Admin</span>
                 <span>/</span>
-                <span className="text-gray-900 font-medium">
+                <span className="text-foreground font-medium">
                   {pathname === '/admin' 
                     ? 'Dashboard' 
                     : pathname.split('/')[2]?.charAt(0).toUpperCase() + pathname.split('/')[2]?.slice(1) || 'Dashboard'
@@ -67,36 +66,36 @@ export function AdminLayout({ children }: AdminLayoutProps) {
               <div className="relative">
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                  className="flex items-center gap-2 p-2 rounded-lg hover:bg-muted transition-colors"
                 >
                   <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
                     <span className="text-sm font-medium text-primary">
                       {user?.fullName?.charAt(0) || user?.email?.charAt(0) || 'A'}
                     </span>
                   </div>
-                  <span className="hidden md:block text-sm font-medium">
+                  <span className="hidden md:block text-sm font-medium text-foreground">
                     {user?.fullName || user?.email}
                   </span>
                   <ChevronDown className="h-4 w-4" />
                 </button>
 
                 {userMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border z-50">
+                  <div className="absolute right-0 mt-2 w-48 bg-surface rounded-lg shadow-lg border border-border z-50">
                     <div className="py-1">
-                      <div className="px-4 py-2 border-b">
-                        <p className="text-sm font-medium">{user?.fullName || user?.email}</p>
-                        <p className="text-xs text-gray-500 capitalize">{user?.role} Access</p>
+                      <div className="px-4 py-2 border-b border-border">
+                        <p className="text-sm font-medium text-foreground">{user?.fullName || user?.email}</p>
+                        <p className="text-xs text-muted-foreground capitalize">{user?.role} Access</p>
                       </div>
                       <Link
                         href="/profile"
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        className="block px-4 py-2 text-sm text-foreground hover:bg-muted"
                         onClick={() => setUserMenuOpen(false)}
                       >
                         Profile Settings
                       </Link>
                       <button
                         onClick={handleLogout}
-                        className="flex items-center gap-2 w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                        className="flex items-center gap-2 w-full px-4 py-2 text-sm text-destructive hover:bg-destructive/10"
                       >
                         <LogOut className="h-4 w-4" />
                         Sign Out
@@ -110,7 +109,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         </header>
 
         {/* Page content */}
-        <main className="p-6 bg-gray-50 min-h-[calc(100vh-64px)]">
+        <main className="p-6 bg-background min-h-[calc(100vh-64px)]">
           <div className="max-w-7xl mx-auto">
             {children}
           </div>
