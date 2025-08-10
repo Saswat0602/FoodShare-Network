@@ -109,7 +109,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         </header>
 
         {/* Page content */}
-        <main className="p-6 bg-background min-h-[calc(100vh-64px)]">
+        <main className="p-6 bg-background min-h-[calc(100vh-64px)] pt-24">
           <div className="max-w-7xl mx-auto">
             {children}
           </div>
