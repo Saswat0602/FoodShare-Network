@@ -7,6 +7,7 @@ import {
   RealTimeAchievement, 
   RealTimeBadge, 
   RealTimeStreak,
+  RealTimeImpactStat,
 } from '../types';
 
 export const useRealTimeDataWeb = () => {
@@ -15,7 +16,7 @@ export const useRealTimeDataWeb = () => {
   const [achievements, setAchievements] = useState<RealTimeAchievement[]>([]);
   const [badges, setBadges] = useState<RealTimeBadge[]>([]);
   const [streaks, setStreaks] = useState<RealTimeStreak[]>([]);
-  const [impactStats, setImpactStats] = useState<Record<string, unknown>[]>([]);
+  const [impactStats, setImpactStats] = useState<RealTimeImpactStat[]>([]);
   
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

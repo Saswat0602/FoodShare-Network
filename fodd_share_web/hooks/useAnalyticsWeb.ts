@@ -11,7 +11,7 @@ import {
   PersonalAnalytics,
   CommunityAnalytics,
   AnalyticsFilters,
-  
+  AnalyticsSettings
 } from '../types';
 
 export const useAnalyticsWeb = () => {
@@ -417,7 +417,7 @@ export const useAnalyticsWeb = () => {
     }
   }, []);
 
-  const updateAnalyticsSettings = useCallback(async (settings: Record<string, unknown>) => {
+  const updateAnalyticsSettings = useCallback(async (settings: AnalyticsSettings) => {
     try {
       setLoading(true);
       setError(null);

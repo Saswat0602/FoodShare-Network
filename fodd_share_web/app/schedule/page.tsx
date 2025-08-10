@@ -20,7 +20,7 @@ import { AppDispatch } from "@/redux/store"
 import { fetchPickups, setFilters } from "@/redux/slices/scheduleSlice"
 import { useToast } from "@/hooks/useToast"
 import { SchedulePageSkeleton } from "@/components/loader"
-import type { SearchFilters } from "@/types/api"
+import type { PickupFilters, PickupStatus } from "@/types/pickups"
 
 const scheduleFilters = [
   { value: 'all', label: 'All Events' },
@@ -48,12 +48,12 @@ export default function SchedulePage() {
 
   // Handle filtering
   useEffect(() => {
-    const filters: SearchFilters = {};
+    const filters: PickupFilters = {};
     if (selectedFilter !== 'all') {
       if (['pickup', 'delivery', 'donation'].includes(selectedFilter)) {
-        filters.type = selectedFilter;
+        // Note: PickupFilters doesn't have a type field, so we'll skip this for now
       } else {
-        filters.status = selectedFilter;
+        filters.status = selectedFilter as PickupStatus;
       }
     }
     dispatch(setFilters(filters));

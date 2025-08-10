@@ -11,26 +11,26 @@ import {
   TrendingUp, 
   Plus, 
   Search,
-  Bell,
   Clock
 } from 'lucide-react';
 import { RootState, AppDispatch } from '../../redux/store';
 import { fetchDonations } from '../../redux/slices/donationsSlice';
 import { fetchClaims } from '../../redux/slices/claimsSlice';
-import { fetchNotifications } from '../../redux/slices/notificationsSlice';
+// import { fetchNotifications } from '../../redux/slices/notificationsSlice';
 import StatsCard from '../../components/dashboard/StatsCard';
 import DonationCard from '../../components/donations/DonationCard';
 import Card from '../../components/common/Card';
 import ActionButton from '../../components/common/ActionButton';
 
-import { cn } from '../../lib/utils';
 
 const DashboardPage = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { user } = useSelector((state: RootState) => state.auth);
   const { donations, isLoading: donationsLoading } = useSelector((state: RootState) => state.donations);
   const { claims } = useSelector((state: RootState) => state.claims);
-  const { notifications, unreadCount } = useSelector((state: RootState) => state.notifications);
+  // const { notifications, unreadCount } = useSelector((state: RootState) => state.notifications);
+  // const unreadCount = 0; // TODO: Implement notifications
+  // const notifications = []; // TODO: Implement notifications
 
   const [activeTab, setActiveTab] = useState<'recent' | 'nearby' | 'trending'>('recent');
 
@@ -38,7 +38,7 @@ const DashboardPage = () => {
     // Fetch initial data
     dispatch(fetchDonations({}));
     dispatch(fetchClaims({}));
-    dispatch(fetchNotifications({}));
+    // dispatch(fetchNotifications({}));
   }, [dispatch]);
 
   const recentDonations = donations?.slice(0, 6) || [];
@@ -233,47 +233,7 @@ const DashboardPage = () => {
         {/* Sidebar */}
         <motion.div variants={itemVariants} className="space-y-6">
           {/* Notifications */}
-          <Card>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold flex items-center gap-2">
-                <Bell className="h-4 w-4" />
-                Notifications
-                {unreadCount > 0 && (
-                  <span className="bg-red-500 text-white text-xs rounded-full px-2 py-0.5">
-                    {unreadCount}
-                  </span>
-                )}
-              </h3>
-              <ActionButton variant="ghost" size="sm">
-                View all
-              </ActionButton>
-            </div>
-            <div className="space-y-2">
-              {notifications?.slice(0, 3).map((notification, index) => (
-                <motion.div
-                  key={notification.id}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  className={cn(
-                    'p-2 rounded-lg border-l-2 text-sm',
-                    notification.isRead 
-                      ? 'bg-muted/50 border-muted' 
-                      : 'bg-blue-50 border-blue-500'
-                  )}
-                >
-                  <p className="font-medium">{notification.title}</p>
-                  <p className="text-muted-foreground text-xs">
-                    {notification.message}
-                  </p>
-                </motion.div>
-              )) || (
-                <p className="text-sm text-muted-foreground text-center py-4">
-                  No new notifications
-                </p>
-              )}
-            </div>
-          </Card>
+         
 
           {/* Recent Activity */}
           <Card>

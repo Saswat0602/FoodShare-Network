@@ -81,13 +81,14 @@ export function hasServiceMethod<K extends keyof AdminServiceMethods>(
 }
 
 // Safe service method caller
-export async function callServiceMethod<K extends keyof AdminServiceMethods>(
+export async function callServiceMethod(
   service: unknown,
-  methodName: K,
-  ...args: Parameters<AdminServiceMethods[K]>
-): Promise<ReturnType<AdminServiceMethods[K]>> {
-  if (hasServiceMethod(service, methodName)) {
-    return await service[methodName](...args);
+  methodName: string,
+  ...args: unknown[]
+): Promise<unknown> {
+  if (hasServiceMethod(service, methodName as keyof AdminServiceMethods)) {
+    const typedService = service as Record<string, (...args: unknown[]) => Promise<unknown>>;
+    return await typedService[methodName](...args);
   }
   throw new Error(`Service method '${methodName}' is not available`);
 }

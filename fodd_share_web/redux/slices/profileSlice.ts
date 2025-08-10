@@ -1,11 +1,19 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { User, UserNotificationPreferences } from '../../types';
+import { UserNotificationPreferences } from '../../types';
+import { UserProfile } from '../../types/auth';
 import userService, { UserPreferences } from '../../services/userService';
 import { getErrorMessage } from '../../utils/errorUtils';
 
+// Extended User type that includes UserProfile properties plus additional Redux state properties
+interface ExtendedUser extends UserProfile {
+  isVerified: boolean;
+  preferences?: UserPreferences;
+  role?: string;
+}
+
 // State interface
 interface ProfileState {
-  profile: User | null;
+  profile: ExtendedUser | null;
   preferences: {
     notifications: UserNotificationPreferences;
     serviceRadius: number;
@@ -38,13 +46,23 @@ const initialState: ProfileState = {
   error: null,
 };
 
+// Helper function to convert UserProfile to ExtendedUser
+const convertToExtendedUser = (userProfile: UserProfile): ExtendedUser => {
+  return {
+    ...userProfile,
+    isVerified: false, // Default value, should be updated from auth state or API
+    preferences: undefined,
+    role: undefined,
+  };
+};
+
 // Async thunks
 export const fetchProfile = createAsyncThunk(
   'profile/fetchProfile',
   async (_, { rejectWithValue }) => {
     try {
-      const user = await userService.getProfile();
-      return user;
+      const userProfile = await userService.getProfile();
+      return convertToExtendedUser(userProfile);
     } catch (error: unknown) {
       return rejectWithValue(getErrorMessage(error, 'Failed to fetch profile'));
     }
@@ -53,10 +71,10 @@ export const fetchProfile = createAsyncThunk(
 
 export const updateProfile = createAsyncThunk(
   'profile/updateProfile',
-  async (updates: Partial<User>, { rejectWithValue }) => {
+  async (updates: Partial<UserProfile>, { rejectWithValue }) => {
     try {
-      const user = await userService.updateProfile(updates);
-      return user;
+      const userProfile = await userService.updateProfile(updates);
+      return convertToExtendedUser(userProfile);
     } catch (error: unknown) {
       return rejectWithValue(getErrorMessage(error, 'Failed to update profile'));
     }
@@ -145,10 +163,10 @@ export const verifyAccount = createAsyncThunk(
     try {
       // For now, we'll just update the profile to mark as verified
       // In a real app, this would be handled by a verification service
-      const user = await userService.updateProfile({ 
+      const userProfile = await userService.updateProfile({ 
         // Add verification fields when available
       });
-      return { ...user, isVerified: true };
+      return { ...convertToExtendedUser(userProfile), isVerified: true };
     } catch (error: unknown) {
       return rejectWithValue(getErrorMessage(error, 'Failed to verify account'));
     }
@@ -175,11 +193,11 @@ const profileSlice = createSlice({
     clearError: (state) => {
       state.error = null;
     },
-    setProfile: (state, action: PayloadAction<User>) => {
+    setProfile: (state, action: PayloadAction<ExtendedUser>) => {
       state.profile = action.payload;
       state.isVerified = action.payload.isVerified;
     },
-    updateProfileField: (state, action: PayloadAction<Partial<User>>) => {
+    updateProfileField: (state, action: PayloadAction<Partial<ExtendedUser>>) => {
       if (state.profile) {
         state.profile = { ...state.profile, ...action.payload };
       }
@@ -215,9 +233,6 @@ const profileSlice = createSlice({
         state.isLoading = false;
         state.profile = action.payload;
         state.isVerified = action.payload.isVerified;
-        if (action.payload.preferences) {
-          state.preferences = action.payload.preferences;
-        }
       })
       .addCase(fetchProfile.rejected, (state, action) => {
         state.isLoading = false;
@@ -295,7 +310,7 @@ const profileSlice = createSlice({
       .addCase(uploadAvatar.fulfilled, (state, action) => {
         state.isLoading = false;
         if (state.profile) {
-          state.profile.profilePhoto = action.payload;
+          state.profile.avatar = action.payload;
         }
       })
       .addCase(uploadAvatar.rejected, (state, action) => {

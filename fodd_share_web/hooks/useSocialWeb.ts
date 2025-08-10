@@ -200,7 +200,7 @@ export const useSocialWeb = () => {
   }, []);
 
   // Share activity
-  const shareUserActivity = useCallback(async (activityData: { type: string; title: string; description: string; metadata?: unknown }) => {
+  const shareUserActivity = useCallback(async (activityData: { type: string; title: string; description: string; metadata?: Record<string, unknown> }) => {
     try {
       setError(null);
       const response = await socialService.shareActivity(activityData);

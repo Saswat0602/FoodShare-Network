@@ -25,15 +25,18 @@ import { fetchPickups, setFilters } from "@/redux/slices/pickupsSlice"
 import { useToast } from "@/hooks/useToast"
 import { PickupsPageSkeleton } from "@/components/loader"
 import { PickupMapView } from "@/components/ui/MapView"
-import type { SearchFilters } from "@/types/api"
+import type { PickupFilters, PickupStatus } from "@/types/pickups"
 
 const statusFilters = [
   { value: 'all', label: 'All Pickups' },
-  { value: 'scheduled', label: 'Scheduled' },
-  { value: 'confirmed', label: 'Confirmed' },
-  { value: 'in_progress', label: 'In Progress' },
-  { value: 'completed', label: 'Completed' },
-  { value: 'cancelled', label: 'Cancelled' },
+  { value: 'ASSIGNED', label: 'Assigned' },
+  { value: 'ACCEPTED', label: 'Accepted' },
+  { value: 'EN_ROUTE', label: 'En Route' },
+  { value: 'ARRIVED', label: 'Arrived' },
+  { value: 'PICKED_UP', label: 'Picked Up' },
+  { value: 'DELIVERED', label: 'Delivered' },
+  { value: 'COMPLETED', label: 'Completed' },
+  { value: 'CANCELLED', label: 'Cancelled' },
 ];
 
 export default function PickupsPage() {
@@ -53,9 +56,9 @@ export default function PickupsPage() {
 
   // Handle search and filtering
   useEffect(() => {
-    const filters: SearchFilters = {};
+    const filters: PickupFilters = {};
     if (statusFilter !== 'all') {
-      filters.status = statusFilter;
+      filters.status = statusFilter as PickupStatus;
     }
     if (searchQuery) {
       filters.search = searchQuery;
@@ -97,15 +100,21 @@ export default function PickupsPage() {
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'scheduled':
+      case 'ASSIGNED':
         return <Calendar className="w-4 h-4 text-blue-500" />;
-      case 'confirmed':
+      case 'ACCEPTED':
         return <CheckCircle className="w-4 h-4 text-green-500" />;
-      case 'in_progress':
+      case 'EN_ROUTE':
         return <Clock className="w-4 h-4 text-yellow-500" />;
-      case 'completed':
+      case 'ARRIVED':
+        return <MapPin className="w-4 h-4 text-orange-500" />;
+      case 'PICKED_UP':
+        return <Package className="w-4 h-4 text-purple-500" />;
+      case 'DELIVERED':
         return <CheckCircle className="w-4 h-4 text-blue-500" />;
-      case 'cancelled':
+      case 'COMPLETED':
+        return <CheckCircle className="w-4 h-4 text-green-500" />;
+      case 'CANCELLED':
         return <XCircle className="w-4 h-4 text-red-500" />;
       default:
         return <AlertCircle className="w-4 h-4 text-gray-500" />;
@@ -114,15 +123,21 @@ export default function PickupsPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'scheduled':
+      case 'ASSIGNED':
         return 'bg-blue-100 text-blue-800';
-      case 'confirmed':
+      case 'ACCEPTED':
         return 'bg-green-100 text-green-800';
-      case 'in_progress':
+      case 'EN_ROUTE':
         return 'bg-yellow-100 text-yellow-800';
-      case 'completed':
+      case 'ARRIVED':
+        return 'bg-orange-100 text-orange-800';
+      case 'PICKED_UP':
+        return 'bg-purple-100 text-purple-800';
+      case 'DELIVERED':
         return 'bg-blue-100 text-blue-800';
-      case 'cancelled':
+      case 'COMPLETED':
+        return 'bg-green-100 text-green-800';
+      case 'CANCELLED':
         return 'bg-red-100 text-red-800';
       default:
         return 'bg-gray-100 text-gray-800';

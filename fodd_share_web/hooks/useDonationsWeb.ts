@@ -5,6 +5,7 @@ import { AppDispatch } from '../redux/store';
 import donationsService from '../services/donationsService';
 import { addDonation, updateDonationInState, removeDonation } from '../redux/slices/donationsSlice';
 import { getErrorMessage } from '../utils/errorUtils';
+import type { CreateDonationData, UpdateDonationData } from '../types/donations';
 
 export const useDonationsWeb = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -29,7 +30,7 @@ export const useDonationsWeb = () => {
   }, []);
 
   // Create donation
-  const createDonation = useCallback(async (donationData: Record<string, unknown>) => {
+  const createDonation = useCallback(async (donationData: CreateDonationData) => {
     setLoading(true);
     setError(null);
     try {
@@ -60,11 +61,11 @@ export const useDonationsWeb = () => {
   }, []);
 
   // Update donation
-  const updateDonationById = useCallback(async (id: string, updateData: Record<string, unknown>) => {
+  const updateDonationById = useCallback(async (id: string, updateData: Omit<UpdateDonationData, 'id'>) => {
     setLoading(true);
     setError(null);
     try {
-      const response = await donationsService.updateDonation(id, updateData);
+      const response = await donationsService.updateDonation(id, { ...updateData, id });
       dispatch(updateDonationInState({ ...response.donation, id }));
       return response;
     } catch (err: unknown) {

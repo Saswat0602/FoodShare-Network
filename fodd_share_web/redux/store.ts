@@ -8,7 +8,7 @@ import scheduleSlice from './slices/scheduleSlice';
 import profileSlice from './slices/profileSlice';
 import uiSlice from './slices/uiSlice';
 import analyticsSlice from './slices/analyticsSlice';
-import notificationsSlice from './slices/notificationsSlice';
+// import notificationsSlice from './slices/notificationsSlice';
 import socialSlice from './slices/socialSlice';
 import ratingsSlice from './slices/ratingsSlice';
 import claimsSlice from './slices/claimsSlice';
@@ -23,7 +23,7 @@ const rootReducer = combineReducers({
   profile: profileSlice,
   ui: uiSlice,
   analytics: analyticsSlice,
-  notifications: notificationsSlice,
+  // notifications: notificationsSlice,
   social: socialSlice,
   ratings: ratingsSlice,
   claims: claimsSlice,

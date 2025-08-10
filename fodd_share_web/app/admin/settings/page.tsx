@@ -15,7 +15,7 @@ import {
   CheckCircle,
   RotateCcw
 } from 'lucide-react';
-import { useAdminSettings } from '../../../hooks/admin/useAdminSettings';
+import { useAdminSettings, SystemSetting } from '../../../hooks/admin/useAdminSettings';
 
 export default function AdminSettings() {
   const {
@@ -87,11 +87,11 @@ export default function AdminSettings() {
 
 
 
-  const getSettingValue = (setting: { key: string; value: string | number | boolean }) => {
+  const getSettingValue = (setting: SystemSetting) => {
     return localChanges[setting.key] !== undefined ? localChanges[setting.key] : setting.value;
   };
 
-  const renderSettingInput = (setting: { key: string; value: string | number | boolean; type: string; options?: string[]; validation?: Record<string, unknown>; required?: boolean }) => {
+  const renderSettingInput = (setting: SystemSetting) => {
     const value = getSettingValue(setting);
     const commonClasses = "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent";
 
