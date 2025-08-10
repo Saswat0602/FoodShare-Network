@@ -39,7 +39,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       {/* Main content */}
       <div className="lg:ml-64">
         {/* Header */}
-        <header className="bg-surface shadow-sm border-b border-border sticky top-0 z-30">
+        <header className="bg-card shadow-sm border-b border-border sticky top-0 z-30 backdrop-blur-sm">
           <div className="flex items-center justify-between h-16 px-6">
             <div className="flex items-center gap-4">
               <button

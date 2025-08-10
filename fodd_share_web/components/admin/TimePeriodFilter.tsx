@@ -79,7 +79,7 @@ const TimePeriodFilter: React.FC<TimePeriodFilterProps> = ({
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-2 w-64 bg-card border border-border rounded-lg shadow-lg z-50">
+        <div className="absolute top-full right-0 mt-2 w-64 bg-card border border-border rounded-lg shadow-lg z-[9999] max-h-80 overflow-y-auto">
           <div className="p-2">
             <div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
               <Filter className="h-3 w-3" />
