@@ -3,90 +3,21 @@
 import { useState, ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { 
-  LayoutDashboard, 
-  Users, 
-  FileText, 
-  Settings, 
   Menu,
-  X,
   Shield,
   ChevronDown,
-  LogOut,
-  Gift,
-  Star,
-  AlertTriangle,
-  TrendingUp,
-  Activity
+  LogOut
 } from 'lucide-react';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../../redux/store';
 import { resetAuth } from '../../redux/slices/authSlice';
 import { useRouter } from 'next/navigation';
+import AdminSidebar from './AdminSidebar';
 
 interface AdminLayoutProps {
   children: ReactNode;
 }
-
-const sidebarItems = [
-  {
-    label: 'Dashboard',
-    href: '/admin',
-    icon: LayoutDashboard,
-  },
-  {
-    label: 'Advanced Analytics',
-    href: '/admin/analytics',
-    icon: TrendingUp,
-  },
-  {
-    label: 'User Management',
-    href: '/admin/users',
-    icon: Users,
-  },
-  {
-    label: 'Donations',
-    href: '/admin/donations',
-    icon: Gift,
-  },
-  {
-    label: 'Claims',
-    href: '/admin/claims',
-    icon: FileText,
-  },
-  {
-    label: 'Ratings',
-    href: '/admin/ratings',
-    icon: Star,
-  },
-  {
-    label: 'Reports',
-    href: '/admin/reports',
-    icon: AlertTriangle,
-  },
-  {
-    label: 'Moderation',
-    href: '/admin/moderation',
-    icon: Shield,
-  },
-  {
-    label: 'System Health',
-    href: '/admin/health',
-    icon: Activity,
-  },
-  {
-    label: 'Settings',
-    href: '/admin/settings',
-    icon: Settings,
-  },
-  // Development testing (only show in development)
-  ...(process.env.NODE_ENV === 'development' ? [{
-    label: 'API Tests',
-    href: '/admin/test',
-    icon: Shield,
-  }] : []),
-];
 
 export function AdminLayout({ children }: AdminLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -101,80 +32,15 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     router.push('/auth/login');
   };
 
-  const sidebarVariants = {
-    open: { x: 0 },
-    closed: { x: '-100%' },
-  };
-
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Sidebar */}
-      <motion.div
-        initial="closed"
-        animate={sidebarOpen ? 'open' : 'closed'}
-        variants={sidebarVariants}
-        className="fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0"
-      >
-        <div className="flex items-center justify-between h-16 px-6 border-b">
-          <div className="flex items-center gap-2">
-            <Shield className="h-8 w-8 text-primary" />
-            <span className="text-xl font-bold">Admin Panel</span>
-          </div>
-          <button
-            onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-2 rounded-md hover:bg-gray-100"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <nav className="mt-6">
-          {sidebarItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
-            
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-3 px-6 py-3 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'text-primary bg-primary/10 border-r-2 border-primary'
-                    : 'text-gray-700 hover:text-primary hover:bg-gray-50'
-                }`}
-                onClick={() => setSidebarOpen(false)}
-              >
-                <Icon className="h-5 w-5" />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Return to Main App */}
-        <div className="absolute bottom-6 left-6 right-6">
-          <Link
-            href="/dashboard"
-            className="flex items-center gap-2 w-full px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
-          >
-            <LayoutDashboard className="h-4 w-4" />
-            Return to Main App
-          </Link>
-        </div>
-      </motion.div>
-
-      {/* Overlay for mobile */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
+      {/* Sidebar Component */}
+      <AdminSidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
       {/* Main content */}
       <div className="lg:ml-64">
         {/* Header */}
-        <header className="bg-white shadow-sm border-b">
+        <header className="bg-white shadow-sm border-b sticky top-0 z-30">
           <div className="flex items-center justify-between h-16 px-6">
             <div className="flex items-center gap-4">
               <button
@@ -244,8 +110,10 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         </header>
 
         {/* Page content */}
-        <main className="p-6">
-          {children}
+        <main className="p-6 bg-gray-50 min-h-[calc(100vh-64px)]">
+          <div className="max-w-7xl mx-auto">
+            {children}
+          </div>
         </main>
       </div>
     </div>

@@ -1,0 +1,230 @@
+'use client';
+
+import { useState } from 'react';
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { 
+  LayoutDashboard, 
+  Users, 
+  FileText, 
+  Settings, 
+  Menu,
+  X,
+  Shield,
+  Gift,
+  Star,
+  AlertTriangle,
+  TrendingUp,
+  Activity
+} from 'lucide-react';
+
+interface AdminSidebarProps {
+  sidebarOpen: boolean;
+  setSidebarOpen: (open: boolean) => void;
+}
+
+const sidebarItems = [
+  {
+    label: 'Dashboard',
+    href: '/admin',
+    icon: LayoutDashboard,
+  },
+  {
+    label: 'Advanced Analytics',
+    href: '/admin/analytics',
+    icon: TrendingUp,
+  },
+  {
+    label: 'User Management',
+    href: '/admin/users',
+    icon: Users,
+  },
+  {
+    label: 'Donations',
+    href: '/admin/donations',
+    icon: Gift,
+  },
+  {
+    label: 'Claims',
+    href: '/admin/claims',
+    icon: FileText,
+  },
+  {
+    label: 'Ratings',
+    href: '/admin/ratings',
+    icon: Star,
+  },
+  {
+    label: 'Reports',
+    href: '/admin/reports',
+    icon: AlertTriangle,
+  },
+  {
+    label: 'Moderation',
+    href: '/admin/moderation',
+    icon: Shield,
+  },
+  {
+    label: 'System Health',
+    href: '/admin/health',
+    icon: Activity,
+  },
+  {
+    label: 'Settings',
+    href: '/admin/settings',
+    icon: Settings,
+  },
+  // Development testing (only show in development)
+  ...(process.env.NODE_ENV === 'development' ? [{
+    label: 'API Tests',
+    href: '/admin/test',
+    icon: Shield,
+  }] : []),
+];
+
+export function AdminSidebar({ sidebarOpen, setSidebarOpen }: AdminSidebarProps) {
+  const pathname = usePathname();
+
+  const sidebarVariants = {
+    open: { x: 0 },
+    closed: { x: '-100%' },
+  };
+
+  return (
+    <>
+      {/* Desktop Sidebar - Fixed */}
+      <div className="hidden lg:block">
+        <div className="w-64 bg-white shadow-lg border-r border-gray-200 h-screen flex flex-col fixed left-0 top-0 z-40">
+          {/* Header */}
+          <div className="flex items-center h-16 px-6 border-b border-gray-200 bg-gradient-to-r from-blue-600 to-blue-700 text-white">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-white/10 rounded-lg">
+                <Shield className="h-5 w-5" />
+              </div>
+              <span className="text-lg font-semibold">Admin Panel</span>
+            </div>
+          </div>
+
+          {/* Navigation */}
+          <nav className="flex-1 pt-4 pb-20 overflow-y-auto">
+            {sidebarItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = pathname === item.href || (item.href !== '/admin' && pathname.startsWith(item.href + '/'));
+              
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-3 mx-3 px-3 py-2.5 mb-1 rounded-lg text-sm font-medium transition-all duration-200 group relative border border-transparent ${
+                    isActive
+                      ? 'text-blue-700 bg-blue-50 border-blue-200 shadow-sm'
+                      : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50/50 hover:border-blue-100'
+                  }`}
+                >
+                  <Icon className={`h-4 w-4 transition-colors duration-200 ${
+                    isActive 
+                      ? 'text-blue-600' 
+                      : 'text-gray-500 group-hover:text-blue-500'
+                  }`} />
+                  <span className="transition-colors duration-200">{item.label}</span>
+                  {isActive && (
+                    <div className="absolute right-2 w-2 h-2 bg-blue-500 rounded-full"></div>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Return to Main App */}
+          <div className="p-3 border-t border-gray-200">
+            <Link
+              href="/dashboard"
+              className="flex items-center justify-center gap-2 w-full px-3 py-2 text-xs font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-all duration-200 shadow-sm"
+            >
+              <LayoutDashboard className="h-3 w-3" />
+              <span>Return to Main App</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Sidebar */}
+      <motion.div
+        initial="closed"
+        animate={sidebarOpen ? 'open' : 'closed'}
+        variants={sidebarVariants}
+        className="fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-xl transform transition-transform duration-300 ease-in-out lg:hidden border-r border-gray-200 flex flex-col"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between h-16 px-6 border-b border-gray-200 bg-gradient-to-r from-blue-600 to-blue-700 text-white">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-white/10 rounded-lg">
+              <Shield className="h-5 w-5" />
+            </div>
+            <span className="text-lg font-semibold">Admin Panel</span>
+          </div>
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="p-1 rounded-lg hover:bg-white/10 transition-colors"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 pt-4 pb-20 overflow-y-auto">
+          {sidebarItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = pathname === item.href || (item.href !== '/admin' && pathname.startsWith(item.href + '/'));
+            
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center gap-3 mx-3 px-3 py-2.5 mb-1 rounded-lg text-sm font-medium transition-all duration-200 group relative border border-transparent ${
+                  isActive
+                    ? 'text-blue-700 bg-blue-50 border-blue-200 shadow-sm'
+                    : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50/50 hover:border-blue-100'
+                }`}
+                onClick={() => setSidebarOpen(false)}
+              >
+                <Icon className={`h-4 w-4 transition-colors duration-200 ${
+                  isActive 
+                    ? 'text-blue-600' 
+                    : 'text-gray-500 group-hover:text-blue-500'
+                }`} />
+                <span className="transition-colors duration-200">{item.label}</span>
+                {isActive && (
+                  <div className="absolute right-2 w-2 h-2 bg-blue-500 rounded-full"></div>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Return to Main App */}
+        <div className="p-3 border-t border-gray-200">
+          <Link
+            href="/dashboard"
+            className="flex items-center justify-center gap-2 w-full px-3 py-2 text-xs font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-all duration-200 shadow-sm"
+            onClick={() => setSidebarOpen(false)}
+          >
+            <LayoutDashboard className="h-3 w-3" />
+            <span>Return to Main App</span>
+          </Link>
+        </div>
+      </motion.div>
+
+      {/* Mobile Overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+    </>
+  );
+}
+
+export default AdminSidebar;
