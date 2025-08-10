@@ -14,9 +14,14 @@ export interface GoogleUserInfo {
   accessToken?: string;
 }
 
+// Google OAuth2 client type
+interface GoogleOAuth2Client {
+  requestAccessToken: (request: { prompt?: string }) => void;
+}
+
 class GoogleSignInService {
   private configured = false;
-  private googleAuth: any = null; // Google OAuth2 client type
+  private googleAuth: GoogleOAuth2Client | null = null;
 
   constructor() {
     this.configure();

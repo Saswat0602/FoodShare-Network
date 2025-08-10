@@ -5,8 +5,6 @@ import {
   SocialActivity,
   SocialFeed,
   SocialProfile,
-  FollowRequest,
-  UnfollowRequest,
   SocialFilters,
   SocialRecommendation,
   SocialNotification,
@@ -85,7 +83,7 @@ class SocialService {
   // Get social profile
   async getSocialProfile(userId: string): Promise<SocialProfile> {
     try {
-      const [user, followStats, followers, following] = await Promise.all([
+      const [user, followStats] = await Promise.all([
         axiosInstance.get(`${API_ENDPOINTS.USERS.PROFILE}/${userId}/public`),
         this.getFollowStats(userId),
         this.getFollowers(userId),

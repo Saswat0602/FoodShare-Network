@@ -1,4 +1,4 @@
-import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
+import axiosInstance from './axiosInstance';
 import { 
   RealTimeActivity, 
   RealTimeAnalytics, 

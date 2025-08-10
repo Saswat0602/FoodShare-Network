@@ -7,7 +7,6 @@ import {
   UserSearchResult,
   ClaimSearchResult,
   SearchSuggestion,
-  PopularSearch,
   SavedSearch,
   SearchAnalytics
 } from '../types';
