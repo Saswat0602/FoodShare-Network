@@ -40,21 +40,22 @@ axiosInstance.interceptors.request.use(
         }
       }
 
+      // TEMPORARILY DISABLED CACHING - Prevent potential issues
       // Handle caching for GET requests
-      const extendedConfig = config as ExtendedAxiosRequestConfig;
-      if (config.method === 'get' && extendedConfig.cache !== false) {
-        const cacheKey = createApiCacheKey(config.url!, config.params);
-        const cachedData = cacheManager.get(cacheKey);
-        
-        if (cachedData) {
-          // Return cached data immediately
-          return Promise.reject({
-            __cached: true,
-            data: cachedData,
-            config
-          });
-        }
-      }
+      // const extendedConfig = config as ExtendedAxiosRequestConfig;
+      // if (config.method === 'get' && extendedConfig.cache !== false) {
+      //   const cacheKey = createApiCacheKey(config.url!, config.params);
+      //   const cachedData = cacheManager.get(cacheKey);
+      //   
+      //   if (cachedData) {
+      //     // Return cached data immediately
+      //     return Promise.reject({
+      //       __cached: true,
+      //       data: cachedData,
+      //       config
+      //     });
+      //   }
+      // }
     } catch (error) {
       console.error('Error in request interceptor:', error);
     }
@@ -68,12 +69,13 @@ axiosInstance.interceptors.request.use(
 // Response interceptor with caching and retry
 axiosInstance.interceptors.response.use(
   (response: AxiosResponse) => {
+    // TEMPORARILY DISABLED CACHING - Prevent potential issues
     // Cache successful GET responses
-    if (response.config.method === 'get' && (response.config as ExtendedAxiosRequestConfig).cache !== false) {
-      const cacheKey = createApiCacheKey(response.config.url!, response.config.params);
-      const extendedConfig = response.config as ExtendedAxiosRequestConfig;
-      cacheManager.set(cacheKey, response.data, extendedConfig.cacheTTL || 5 * 60 * 1000); // 5 minutes default
-    }
+    // if (response.config.method === 'get' && (response.config as ExtendedAxiosRequestConfig).cache !== false) {
+    //   const cacheKey = createApiCacheKey(response.config.url!, response.config.params);
+    //   const extendedConfig = response.config as ExtendedAxiosRequestConfig;
+    //   cacheManager.set(cacheKey, response.data, extendedConfig.cacheTTL || 5 * 60 * 1000); // 5 minutes default
+    // }
     
     return response;
   },
@@ -90,41 +92,9 @@ axiosInstance.interceptors.response.use(
       });
     }
 
-    // Retry logic for network errors and 5xx responses
-    if (error.config && !error.config.__isRetryRequest) {
-      const retryResult = await retryManager.execute(
-        () => axiosInstance.request(error.config),
-        {
-          maxAttempts: 3,
-          baseDelay: 1000,
-          retryCondition: (retryError: unknown) => {
-            // Retry on network errors, 5xx server errors, and rate limiting
-            if (retryError && typeof retryError === 'object' && 'response' in retryError) {
-              const response = (retryError as { response?: { status?: number } }).response;
-              if (response?.status) {
-                const status = response.status;
-                return status >= 500 || status === 429 || status === 408;
-              }
-            }
-            // Retry on network errors (no response)
-            return !(retryError && typeof retryError === 'object' && 'response' in retryError);
-          },
-          onRetry: (attempt, retryError: unknown) => {
-            const message = retryError instanceof Error ? retryError.message : 'Unknown error';
-            console.log(`Retrying request (attempt ${attempt}):`, message);
-          },
-          onMaxAttemptsReached: (finalError: unknown) => {
-            const message = finalError instanceof Error ? finalError.message : 'Unknown error';
-            console.error('Max retry attempts reached:', message);
-          }
-        }
-      );
-
-      if (retryResult.success) {
-        return retryResult.data;
-      }
-    }
-
+    // TEMPORARILY DISABLED RETRY LOGIC - Prevent infinite retries
+    console.log('🚫 Axios retry logic disabled - preventing infinite retries');
+    
     // Handle 401 errors - redirect to login
     if (error.response?.status === 401) {
       // Clear storage and redirect to login

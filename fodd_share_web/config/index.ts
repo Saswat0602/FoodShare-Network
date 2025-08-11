@@ -1,8 +1,8 @@
 // API Configuration for web
 export const API_CONFIG = {
-  BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001/api',
+  BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5500/api/v1',
   TIMEOUT: 30000,
-  WS_URL: process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:3001',
+  WS_URL: process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:5500',
   VERSION: '1.0.0',
 };
 

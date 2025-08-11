@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
+import { createContext, useContext, useEffect, useState, ReactNode, useCallback, useRef } from 'react';
 
 import { useToast } from '@/hooks/useToast';
 import { realTimeService } from '@/services/realTimeService';
@@ -31,6 +31,10 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
   const [isConnected, setIsConnected] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'disconnected' | 'error'>('disconnected');
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+  const maxRetries = 3;
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const isCancelledRef = useRef(false);
 
   const handleConnect = () => {
     setConnectionStatus('connecting');
@@ -38,13 +42,15 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
     setLastUpdate(new Date());
   };
 
-
-
   const handleError = (error: Event) => {
     setConnectionStatus('error');
     setIsConnected(false);
-    console.error('WebSocket error:', error);
-    // Don't show error toast to user - fallback to API data
+    console.error('Real-time service error:', error);
+    // Clear any existing interval to prevent further polling
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
   };
 
   const handleMessage = useCallback((data: { type: string; payload?: unknown; message?: string; notificationType?: string }) => {
@@ -84,10 +90,12 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
     }
   }, [showToast]);
 
-  const reconnect = () => {
+  const reconnect = useCallback(() => {
     if (connectionStatus === 'error' || connectionStatus === 'disconnected') {
-      // Fallback: just refetch real-time data silently
+      // Reset retry count and try again
+      setRetryCount(0);
       setConnectionStatus('connecting');
+      
       Promise.all([
         realTimeService.getRealTimeActivities(),
         realTimeService.getRealTimeAnalytics(),
@@ -96,39 +104,31 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
           setIsConnected(true);
           setConnectionStatus('connected');
           setLastUpdate(new Date());
+          setRetryCount(0); // Reset retry count on success
         })
         .catch(() => {
           setIsConnected(false);
           setConnectionStatus('error');
         });
     }
-  };
+  }, [connectionStatus]);
 
+  // COMPLETELY DISABLED - No polling to stop infinite API calls
   useEffect(() => {
-    // No WebSocket in service; poll as a soft real-time approach
-    handleConnect();
-    let isCancelled = false;
-    const poll = async () => {
-      try {
-        await realTimeService.getRealTimeActivities();
-        if (!isCancelled) {
-          setConnectionStatus('connected');
-          setIsConnected(true);
-          setLastUpdate(new Date());
-        }
-      } catch (e) {
-        if (!isCancelled) {
-          handleError(e instanceof Event ? e : new Event('error'));
-        }
+    console.log('RealTimeProvider: COMPLETELY DISABLED - No polling to prevent infinite API calls');
+    setConnectionStatus('disconnected');
+    setIsConnected(false);
+    
+    // Cleanup function
+    return () => {
+      console.log('RealTimeProvider: Cleanup - No active polling');
+      isCancelledRef.current = true;
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
       }
     };
-    const intervalId = window.setInterval(poll, 30000);
-    poll();
-    return () => {
-      isCancelled = true;
-      window.clearInterval(intervalId);
-    };
-  }, [handleMessage]);
+  }, []);
 
   const value: RealTimeContextType = {
     isConnected,

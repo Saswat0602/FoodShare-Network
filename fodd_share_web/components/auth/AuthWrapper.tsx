@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '../../redux/store';
@@ -20,14 +20,25 @@ export function AuthWrapper({ children }: AuthWrapperProps) {
   
   const { isAuthenticated, isLoading } = useSelector((state: RootState) => state.auth);
   const [isInitializing, setIsInitializing] = useState(true);
+  const hasInitialized = useRef(false);
 
   useEffect(() => {
+    // Prevent multiple initializations
+    if (hasInitialized.current) {
+      setIsInitializing(false);
+      return;
+    }
+
     const initializeAuth = async () => {
       try {
+        console.log('🔐 Initializing authentication...');
+        
         // Check if we have a refresh token in localStorage
         const refreshTokenFromStorage = localStorage.getItem('refreshToken');
         
         if (refreshTokenFromStorage) {
+          console.log('🔄 Found refresh token, attempting to fetch user data...');
+          
           // Try to fetch user data using refresh token
           const result = await dispatch(fetchUserWithToken(refreshTokenFromStorage));
           
@@ -39,11 +50,14 @@ export function AuthWrapper({ children }: AuthWrapperProps) {
             localStorage.removeItem('refreshToken');
             console.log('❌ Token refresh failed, clearing storage');
           }
+        } else {
+          console.log('📝 No refresh token found');
         }
       } catch (error) {
-        console.error('Auth initialization error:', error);
+        console.error('🚨 Auth initialization error:', error);
         localStorage.removeItem('refreshToken');
       } finally {
+        hasInitialized.current = true;
         setIsInitializing(false);
       }
     };
@@ -58,9 +72,11 @@ export function AuthWrapper({ children }: AuthWrapperProps) {
     
     if (!isAuthenticated && !isPublicRoute) {
       // User is not authenticated and trying to access a protected route
+      console.log('🚫 Redirecting to login - not authenticated');
       router.push('/auth/login');
     } else if (isAuthenticated && isPublicRoute && pathname !== '/') {
       // User is authenticated and trying to access auth pages, redirect to dashboard
+      console.log('✅ Redirecting to dashboard - already authenticated');
       router.push('/dashboard');
     }
   }, [isAuthenticated, pathname, isInitializing, router]);

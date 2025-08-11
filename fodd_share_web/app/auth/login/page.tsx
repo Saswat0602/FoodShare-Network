@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Eye, EyeOff, Mail, Lock, ArrowLeft } from "lucide-react"
+import { Eye, EyeOff, Mail, Lock, ArrowLeft, ChevronDown, ChevronUp, Copy, Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -19,11 +19,45 @@ export default function LoginPage() {
   const { user } = useSelector((state: RootState) => state.auth)
   const { login, loading, error, clearError } = useAuthWeb()
   const [showPassword, setShowPassword] = useState(false)
+  const [showDevCredentials, setShowDevCredentials] = useState(false)
+  const [copiedField, setCopiedField] = useState<string | null>(null)
   const [formErrors, setFormErrors] = useState<{ email?: string; password?: string }>({})
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   })
+
+  // Development credentials for testing
+  const devCredentials = [
+    {
+      name: "Admin User",
+      email: "admin@foodshare.app",
+      password: "password123",
+      role: "ADMIN",
+      description: "System administrator with full access"
+    },
+    {
+      name: "Sarah Johnson (Donor)",
+      email: "sarah.johnson@example.com", 
+      password: "password123",
+      role: "DONOR",
+      description: "Active food donor with 45 donations"
+    },
+    {
+      name: "Community Food Bank",
+      email: "info@communityfoodbank.org",
+      password: "password123", 
+      role: "CHARITY",
+      description: "Food bank organization"
+    },
+    {
+      name: "Emma (Volunteer)",
+      email: "volunteer@foodshare.app",
+      password: "password123",
+      role: "VOLUNTEER", 
+      description: "Community volunteer"
+    }
+  ]
 
   // Redirect if already logged in
   useEffect(() => {
@@ -83,6 +117,22 @@ export default function LoginPage() {
     // This is a placeholder for now
     console.log("Google login clicked")
     // You can integrate with Google OAuth here
+  }
+
+  const copyToClipboard = async (text: string, field: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopiedField(field)
+      setTimeout(() => setCopiedField(null), 2000)
+    } catch (err) {
+      console.error('Failed to copy:', err)
+    }
+  }
+
+  const fillCredentials = (email: string, password: string) => {
+    setFormData({ email, password })
+    setFormErrors({})
+    if (error) clearError()
   }
 
   return (
@@ -185,6 +235,98 @@ export default function LoginPage() {
                 {loading ? "Signing in..." : "Sign in"}
               </Button>
             </form>
+
+            {/* Development Credentials Section - Only show in development */}
+            {process.env.NODE_ENV === 'development' && (
+              <div className="space-y-4">
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t border-border" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-background px-2 text-text-secondary">Development</span>
+                  </div>
+                </div>
+                
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowDevCredentials(!showDevCredentials)}
+                    className="w-full flex items-center justify-between p-3 text-sm border border-dashed border-gray-300 rounded-lg hover:border-gray-400 transition-colors"
+                  >
+                    <span className="text-gray-600">Test Credentials</span>
+                    {showDevCredentials ? (
+                      <ChevronUp className="h-4 w-4 text-gray-500" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-gray-500" />
+                    )}
+                  </button>
+                  
+                  {showDevCredentials && (
+                    <div className="space-y-3 p-4 bg-gray-50 rounded-lg border">
+                      <div className="text-xs text-gray-600 bg-yellow-50 p-2 rounded border-l-4 border-yellow-400">
+                        <strong>Note:</strong> All test users use the same password: <code className="bg-yellow-100 px-1 rounded">password123</code>
+                      </div>
+                      {devCredentials.map((cred, index) => (
+                        <div key={index} className="p-3 bg-white rounded border space-y-2">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <h4 className="font-medium text-sm text-gray-900">{cred.name}</h4>
+                              <p className="text-xs text-gray-500">{cred.description}</p>
+                              <span className="inline-block px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded mt-1">
+                                {cred.role}
+                              </span>
+                            </div>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => fillCredentials(cred.email, cred.password)}
+                              className="text-xs"
+                            >
+                              Fill
+                            </Button>
+                          </div>
+                          
+                          <div className="grid grid-cols-2 gap-2 text-xs">
+                            <div className="flex items-center space-x-1">
+                              <span className="text-gray-500">Email:</span>
+                              <span className="font-mono text-gray-700 truncate">{cred.email}</span>
+                              <button
+                                type="button"
+                                onClick={() => copyToClipboard(cred.email, `email-${index}`)}
+                                className="text-blue-600 hover:text-blue-800"
+                              >
+                                {copiedField === `email-${index}` ? (
+                                  <Check className="h-3 w-3" />
+                                ) : (
+                                  <Copy className="h-3 w-3" />
+                                )}
+                              </button>
+                            </div>
+                            <div className="flex items-center space-x-1">
+                              <span className="text-gray-500">Password:</span>
+                              <span className="font-mono text-gray-700">••••••••</span>
+                              <button
+                                type="button"
+                                onClick={() => copyToClipboard(cred.password, `password-${index}`)}
+                                className="text-blue-600 hover:text-blue-800"
+                              >
+                                {copiedField === `password-${index}` ? (
+                                  <Check className="h-3 w-3" />
+                                ) : (
+                                  <Copy className="h-3 w-3" />
+                                )}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">

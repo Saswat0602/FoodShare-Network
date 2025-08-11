@@ -1,5 +1,5 @@
 import { configureStore, combineReducers } from '@reduxjs/toolkit';
-import { createLogger } from 'redux-logger';
+// import { createLogger } from 'redux-logger';
 
 // Import slices
 import authSlice from './slices/authSlice';
@@ -39,7 +39,7 @@ export const store = configureStore({
       serializableCheck: {
         ignoredActions: ['persist/PERSIST', 'persist/REHYDRATE'],
       },
-    }).concat(createLogger()),
+    }), // Temporarily removed logger
   devTools: process.env.NODE_ENV !== 'production',
 });
 

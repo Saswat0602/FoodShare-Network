@@ -11,10 +11,23 @@ async function bootstrap() {
   // Global prefix
   app.setGlobalPrefix(configService.get('API_PREFIX') || 'api/v1');
 
-  // CORS
+  // CORS - Allow multiple origins for development
+  const corsOrigins = configService.get('CORS_ORIGIN') 
+    ? configService.get('CORS_ORIGIN').split(',') 
+    : [
+        'http://localhost:3000',  // Next.js default
+        'http://localhost:3001',  // Alternative Next.js port
+        'http://localhost:3002',  // Another alternative
+        'http://127.0.0.1:3000',  // IP version
+        'http://127.0.0.1:3001',  // IP version
+        'http://127.0.0.1:3002',  // IP version
+      ];
+
   app.enableCors({
-    origin: configService.get('CORS_ORIGIN') || 'http://localhost:3001',
+    origin: corsOrigins,
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   });
 
   // Global validation pipe
@@ -42,5 +55,6 @@ async function bootstrap() {
   await app.listen(port);
   console.log(`Application is running on: http://localhost:${port}`);
   console.log(`Swagger documentation: http://localhost:${port}/api/docs`);
+  console.log(`CORS enabled for origins:`, corsOrigins);
 }
 bootstrap();
