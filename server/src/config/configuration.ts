@@ -25,9 +25,9 @@ export default () => ({
     url: process.env.REDIS_URL || 'redis://localhost:6379',
   },
   email: {
-    service: process.env.EMAIL_SERVICE || 'sendgrid',
-    apiKey: process.env.SENDGRID_API_KEY,
-    from: process.env.EMAIL_FROM || 'noreply@foodshare.app',
+    service: 'gmail',
+    gmailUser: process.env.GMAIL_USER,
+    gmailAppPassword: process.env.GMAIL_APP_PASSWORD,
   },
   firebase: {
     projectId: process.env.FIREBASE_PROJECT_ID,

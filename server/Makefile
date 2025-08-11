@@ -69,6 +69,9 @@ dev-seed:
 dev-seed-fresh:
 	docker compose -p $(PROJECT) -f docker-compose.yml exec backend npx prisma migrate reset --force && docker compose -p $(PROJECT) -f docker-compose.yml exec backend npx prisma db seed
 
+dev-test-email:
+	docker compose -p $(PROJECT) -f docker-compose.yml exec backend node test-email.js
+
 dev-shell:
 	docker compose -p $(PROJECT) -f docker-compose.yml exec backend sh
 

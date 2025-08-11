@@ -12,28 +12,14 @@ export class EmailNotificationService {
   }
 
   private initializeTransporter() {
-    const emailService = this.configService.get('EMAIL_SERVICE');
-    
-    if (emailService === 'sendgrid') {
-      this.transporter = nodemailer.createTransporter({
-        service: 'SendGrid',
-        auth: {
-          user: 'apikey',
-          pass: this.configService.get('SENDGRID_API_KEY'),
-        },
-      });
-    } else {
-      // Default SMTP configuration
-      this.transporter = nodemailer.createTransporter({
-        host: this.configService.get('SMTP_HOST'),
-        port: this.configService.get('SMTP_PORT'),
-        secure: true,
-        auth: {
-          user: this.configService.get('SMTP_USER'),
-          pass: this.configService.get('SMTP_PASS'),
-        },
-      });
-    }
+    // Gmail SMTP configuration
+    this.transporter = nodemailer.createTransporter({
+      service: 'gmail',
+      auth: {
+        user: this.configService.get('GMAIL_USER'),
+        pass: this.configService.get('GMAIL_APP_PASSWORD'),
+      },
+    });
   }
 
   async sendNotificationEmail(notification: any) {
@@ -51,7 +37,7 @@ export class EmailNotificationService {
     });
 
     const mailOptions = {
-      from: this.configService.get('EMAIL_FROM'),
+      from: this.configService.get('GMAIL_USER'),
       to: user.email,
       subject: notification.title,
       html,
@@ -73,7 +59,7 @@ export class EmailNotificationService {
     });
 
     const mailOptions = {
-      from: this.configService.get('EMAIL_FROM'),
+      from: this.configService.get('GMAIL_USER'),
       to: user.email,
       subject: 'Welcome to FoodShare Network!',
       html,
@@ -90,7 +76,7 @@ export class EmailNotificationService {
     });
 
     const mailOptions = {
-      from: this.configService.get('EMAIL_FROM'),
+      from: this.configService.get('GMAIL_USER'),
       to: user.email,
       subject: 'Reset Your Password - FoodShare Network',
       html,
@@ -113,7 +99,7 @@ export class EmailNotificationService {
     });
 
     const mailOptions = {
-      from: this.configService.get('EMAIL_FROM'),
+      from: this.configService.get('GMAIL_USER'),
       to: donor.email,
       subject: `Your donation "${donation.title}" has been claimed!`,
       html,
