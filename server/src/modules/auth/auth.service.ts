@@ -390,7 +390,8 @@ export class AuthService {
   }
 
   private async generateTokens(userId: string, deviceInfo?: any) {
-    const payload = { sub: userId };
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+    const payload = { sub: userId, role: user?.role };
 
     const accessToken = this.jwtService.sign(payload, {
       expiresIn: this.configService.get('JWT_EXPIRES_IN'),

@@ -282,9 +282,9 @@ export class EnhancedAdminAnalyticsService {
       where: {
         createdAt: { gte: dateRange.start, lte: dateRange.end }
       },
-      _sum: { co2Saved: true }
+      _sum: { carbonSaved: true }
     });
-    return Math.round(result._sum.co2Saved || 0);
+    return Math.round(result._sum.carbonSaved || 0);
   }
 
   private async getPeopleHelped(dateRange: { start: Date; end: Date }): Promise<number> {

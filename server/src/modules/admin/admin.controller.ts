@@ -1,8 +1,7 @@
 import { Controller, Get, Put, Post, Body, Param, UseGuards, Request, Query, Delete } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { AdminService } from './admin.service';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { AdminRoleGuard } from './guards/admin-role.guard';
+import { AdminJwtGuard } from './guards/admin-jwt.guard';
 import { AdminOnly } from './decorators/admin-only.decorator';
 import { AdminAnalyticsService } from './services/analytics.service';
 import { AdminReportsService } from './services/reports.service';
@@ -41,7 +40,7 @@ import {
 
 @ApiTags('Admin')
 @Controller('admin')
-@UseGuards(JwtAuthGuard, AdminRoleGuard)
+@UseGuards(AdminJwtGuard)
 @AdminOnly()
 @ApiBearerAuth()
 export class AdminController {

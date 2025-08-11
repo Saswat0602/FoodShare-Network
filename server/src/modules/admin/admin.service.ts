@@ -68,7 +68,7 @@ export class AdminService {
         _sum: { quantity: true }
       }),
       this.prisma.impactStat.aggregate({
-        _sum: { co2Saved: true }
+        _sum: { carbonSaved: true }
       }),
       this.prisma.claim.count({
         where: { status: 'COMPLETED' }
@@ -86,7 +86,7 @@ export class AdminService {
     });
 
     // Count completed pickups
-    const completedPickups = await this.prisma.pickupLog.count({
+    const completedPickups = await this.prisma.pickupAssignment.count({
       where: { status: 'COMPLETED' }
     });
 
@@ -100,7 +100,7 @@ export class AdminService {
       pendingVerifications,
       impactMetrics: {
         foodSaved: Math.round(foodSavedData._sum.quantity || 0),
-        co2Reduced: Math.round(co2Data._sum.co2Saved || 0),
+        co2Reduced: Math.round(co2Data._sum.carbonSaved || 0),
         peopleHelped: peopleHelpedData
       }
     };

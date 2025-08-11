@@ -8,6 +8,7 @@ import { AdminUserManagementService } from './services/user-management.service';
 import { EnhancedAdminAnalyticsService } from './services/enhanced-analytics.service';
 import { AdminManagementService } from './services/admin-management.service';
 import { AdminRoleGuard } from './guards/admin-role.guard';
+import { AdminJwtGuard } from './guards/admin-jwt.guard';
 import { DatabaseModule } from '../../shared/database/database.module';
 
 @Module({
@@ -22,6 +23,7 @@ import { DatabaseModule } from '../../shared/database/database.module';
     EnhancedAdminAnalyticsService,
     AdminManagementService,
     AdminRoleGuard,
+    AdminJwtGuard,
   ],
   exports: [
     AdminService,

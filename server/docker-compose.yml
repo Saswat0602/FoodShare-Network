@@ -10,6 +10,8 @@ services:
       - PORT=5500
       - DATABASE_URL=postgresql://foodshare:password@postgres:5432/foodshare_db
       - JWT_SECRET=dev-jwt-secret-key
+      - JWT_EXPIRES_IN=15m
+      - REFRESH_TOKEN_EXPIRES_IN=7d
       - CORS_ORIGIN=http://localhost:3000,http://localhost:3001,http://localhost:3002,http://127.0.0.1:3000,http://127.0.0.1:3001,http://127.0.0.1:3002
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
