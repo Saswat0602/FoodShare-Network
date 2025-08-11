@@ -81,8 +81,8 @@ class AuthService {
   }
 
   // Logout
-  async logout(): Promise<void> {
-    await axiosInstance.post(API_ENDPOINTS.AUTH.LOGOUT);
+  async logout(refreshToken: string): Promise<void> {
+    await axiosInstance.post(API_ENDPOINTS.AUTH.LOGOUT, { refreshToken });
   }
 
   // Forgot Password

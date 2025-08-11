@@ -98,7 +98,24 @@ const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
                 className="w-12 h-12 rounded-lg flex items-center justify-center text-xl"
                 style={{ backgroundColor: `${stat.color}20` }}
               >
-                {stat.icon && React.createElement(stat.icon, { className: `w-6 h-6 text-[${stat.color}]` })}
+                {(() => {
+                  try {
+                    if (!stat.icon) return null;
+                    // If icon is a React component/function
+                    if (typeof stat.icon === 'function' || typeof stat.icon === 'object') {
+                      // @ts-expect-error - runtime icon component
+                      return React.createElement(stat.icon, { className: 'w-6 h-6', style: { color: stat.color } });
+                    }
+                    // If icon is a string (emoji or name)
+                    if (typeof stat.icon === 'string') {
+                      return <span aria-hidden>{stat.icon}</span>;
+                    }
+                  } catch (e) {
+                    // Fallback silently if icon rendering fails
+                    return null;
+                  }
+                  return null;
+                })()}
               </div>
               
               {comparison && (

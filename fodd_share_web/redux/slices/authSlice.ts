@@ -60,7 +60,7 @@ export const logoutUser = createAsyncThunk(
     try {
       const refreshToken = localStorage.getItem('refreshToken');
       if (refreshToken) {
-        await authService.logout();
+        await authService.logout(refreshToken);
       }
       return true;
     } catch (error: unknown) {
@@ -166,6 +166,8 @@ const authSlice = createSlice({
         state.token = action.payload.token;
         state.isAuthenticated = true;
         state.error = null;
+        console.log('✅ Login successful - Token stored:', action.payload.token ? 'Yes' : 'No');
+        console.log('✅ User role:', action.payload.user.role);
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.isLoading = false;

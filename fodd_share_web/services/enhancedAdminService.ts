@@ -206,7 +206,7 @@ class EnhancedAdminService {
   formatComparisonValue(comparison: { change: number; changePercent: number; trend: string }): {
     text: string;
     color: string;
-    icon: string;
+    icon: 'up' | 'down' | 'stable';
   } {
     const isPositive = comparison.change > 0;
     const isNegative = comparison.change < 0;
@@ -214,7 +214,7 @@ class EnhancedAdminService {
     return {
       text: `${isPositive ? '+' : ''}${comparison.changePercent.toFixed(1)}%`,
       color: isPositive ? 'text-green-600' : isNegative ? 'text-red-600' : 'text-gray-600',
-      icon: comparison.trend === 'up' ? '📈' : comparison.trend === 'down' ? '📉' : '➡️'
+      icon: comparison.trend === 'up' ? 'up' : comparison.trend === 'down' ? 'down' : 'stable'
     };
   }
 

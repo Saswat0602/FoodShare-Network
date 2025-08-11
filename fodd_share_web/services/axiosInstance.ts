@@ -32,8 +32,11 @@ export const setTokenGetter = (tokenGetter: () => string | null) => {
 axiosInstance.interceptors.request.use(
   async (config: InternalAxiosRequestConfig) => {
     try {
+      // Do NOT attach Authorization for auth endpoints
+      const isAuthEndpoint = (config.url || '').startsWith('/auth/');
+
       // Get token from Redux store
-      if (getTokenFromStore) {
+      if (!isAuthEndpoint && getTokenFromStore) {
         const token = getTokenFromStore();
         if (token && config.headers) {
           config.headers.Authorization = `Bearer ${token}`;
@@ -66,17 +69,27 @@ axiosInstance.interceptors.request.use(
   }
 );
 
-// Response interceptor with caching and retry
+// ===== Single-flight token refresh with queued requests =====
+let isRefreshing = false;
+let failedQueue: Array<{ resolve: (value: unknown) => void; reject: (reason?: any) => void } & { config: any }> = [];
+
+function processQueue(error: unknown, token: string | null = null) {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      if (token) {
+        prom.config.headers.Authorization = `Bearer ${token}`;
+      }
+      prom.resolve(axiosInstance(prom.config));
+    }
+  });
+  failedQueue = [];
+}
+
+// Response interceptor with automatic token refresh
 axiosInstance.interceptors.response.use(
   (response: AxiosResponse) => {
-    // TEMPORARILY DISABLED CACHING - Prevent potential issues
-    // Cache successful GET responses
-    // if (response.config.method === 'get' && (response.config as ExtendedAxiosRequestConfig).cache !== false) {
-    //   const cacheKey = createApiCacheKey(response.config.url!, response.config.params);
-    //   const extendedConfig = response.config as ExtendedAxiosRequestConfig;
-    //   cacheManager.set(cacheKey, response.data, extendedConfig.cacheTTL || 5 * 60 * 1000); // 5 minutes default
-    // }
-    
     return response;
   },
   async (error) => {
@@ -92,14 +105,51 @@ axiosInstance.interceptors.response.use(
       });
     }
 
-    // TEMPORARILY DISABLED RETRY LOGIC - Prevent infinite retries
-    console.log('🚫 Axios retry logic disabled - preventing infinite retries');
-    
-    // Handle 401 errors - redirect to login
-    if (error.response?.status === 401) {
-      // Clear storage and redirect to login
-      localStorage.removeItem('refreshToken');
-      // You can dispatch a logout action here if using Redux
+    // Handle 401 errors - try to refresh token (but prevent infinite loops)
+    const originalRequest = error.config;
+    const isAuthRefreshCall = originalRequest?.url?.includes('/auth/refresh');
+    if (error.response?.status === 401 && !originalRequest._retry && !isAuthRefreshCall) {
+      originalRequest._retry = true;
+
+      const refreshToken = localStorage.getItem('refreshToken');
+      if (!refreshToken) {
+        return Promise.reject(error);
+      }
+
+      if (isRefreshing) {
+        // Queue subsequent requests until refresh finishes
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject, config: originalRequest });
+        });
+      }
+
+      isRefreshing = true;
+      try {
+        const refreshResponse = await axios.post(`${API_BASE_URL}/auth/refresh`, { refreshToken }, {
+          headers: { 'Content-Type': 'application/json' }
+        });
+
+        const { accessToken, refreshToken: newRefreshToken, user } = refreshResponse.data;
+        localStorage.setItem('refreshToken', newRefreshToken);
+
+        const store = require('../redux/store').store;
+        store.dispatch({
+          type: 'auth/refreshToken/fulfilled',
+          payload: { user, token: accessToken, refreshToken: newRefreshToken }
+        });
+
+        processQueue(null, accessToken);
+
+        // Retry the original request
+        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+        return axiosInstance(originalRequest);
+      } catch (refreshError) {
+        localStorage.removeItem('refreshToken');
+        processQueue(refreshError, null);
+        return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
+      }
     }
     
     return Promise.reject(error);

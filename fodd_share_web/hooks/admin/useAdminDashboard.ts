@@ -1,8 +1,10 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useSelector } from 'react-redux';
 import { completeAdminService, AdminDashboardStats } from '../../services/completeAdminService';
 import { AdvancedDashboard, AdvancedAnalyticsQuery, AdminStatsOverview, TimePeriod } from '../../types/admin';
+import { RootState } from '../../redux/store';
 
 export interface UseAdminDashboardReturn {
   // Basic dashboard
@@ -37,6 +39,7 @@ export function useAdminDashboard(
     includeComparison: true 
   }
 ): UseAdminDashboardReturn {
+  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
   // Basic dashboard state
   const [dashboardStats, setDashboardStats] = useState<AdminDashboardStats | null>(null);
   const [dashboardLoading, setDashboardLoading] = useState(false);
@@ -118,10 +121,21 @@ export function useAdminDashboard(
     ]);
   }, [loadDashboard, loadAdvancedDashboard, loadStatsOverview]);
 
-  // Initial load
+  // Initial load - only run once on mount and when authenticated
   useEffect(() => {
-    refreshAll();
-  }, []);
+    if (!isAuthenticated || !user || user.role !== 'ADMIN') {
+      return;
+    }
+    
+    const loadInitialData = async () => {
+      await Promise.all([
+        loadDashboard(),
+        loadAdvancedDashboard(),
+        loadStatsOverview()
+      ]);
+    };
+    loadInitialData();
+  }, [isAuthenticated, user]); // Only run when authentication state changes
 
   return {
     dashboardStats,

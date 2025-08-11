@@ -38,6 +38,7 @@ export function AuthWrapper({ children }: AuthWrapperProps) {
         
         if (refreshTokenFromStorage) {
           console.log('🔄 Found refresh token, attempting to fetch user data...');
+          console.log('🔍 Refresh token length:', refreshTokenFromStorage.length);
           
           // Try to fetch user data using refresh token
           const result = await dispatch(fetchUserWithToken(refreshTokenFromStorage));
@@ -45,10 +46,13 @@ export function AuthWrapper({ children }: AuthWrapperProps) {
           if (fetchUserWithToken.fulfilled.match(result)) {
             // User data fetched successfully, user is authenticated
             console.log('✅ User data fetched successfully');
+            console.log('🔍 User role:', result.payload.user.role);
+            console.log('🔍 Token stored:', result.payload.token ? 'Yes' : 'No');
           } else {
             // Token refresh failed, clear storage
             localStorage.removeItem('refreshToken');
             console.log('❌ Token refresh failed, clearing storage');
+            console.log('❌ Error:', result.error);
           }
         } else {
           console.log('📝 No refresh token found');

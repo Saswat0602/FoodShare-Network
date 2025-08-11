@@ -180,7 +180,20 @@ const AdminDashboard: React.FC = () => {
           {dashboard.platformHealth.keyMetrics?.map((metric, index) => (
             <div key={index} className="text-center">
               <div className="text-2xl mb-1">
-                {metric.icon && React.createElement(metric.icon, { className: "w-6 h-6" })}
+                {(() => {
+                  try {
+                    if (!metric.icon) return null;
+                    if (typeof metric.icon === 'function' || typeof metric.icon === 'object') {
+                      return React.createElement(metric.icon, { className: 'w-6 h-6' });
+                    }
+                    if (typeof metric.icon === 'string') {
+                      return <span aria-hidden>{metric.icon}</span>;
+                    }
+                  } catch (e) {
+                    return null;
+                  }
+                  return null;
+                })()}
               </div>
               <div className="text-xl font-bold" style={{ color: metric.color }}>
                 {metric.formattedValue}
