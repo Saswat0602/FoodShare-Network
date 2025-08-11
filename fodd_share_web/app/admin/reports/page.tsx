@@ -35,7 +35,10 @@ export default function AdminReports() {
       const response = await adminService.getReports(
         pagination.page,
         pagination.limit,
-        filters
+        {
+          type: filters.type || undefined,
+          status: filters.status || undefined,
+        }
       );
       setReports(response.reports);
       setPagination(prev => ({

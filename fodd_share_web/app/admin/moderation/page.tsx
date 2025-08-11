@@ -35,12 +35,20 @@ const AdminModerationPage: React.FC = () => {
     getStats
   } = useAdminModeration();
 
+  // Compute stats safely to avoid undefined access
+  const statsRaw = getStats();
+  const stats = {
+    pending: statsRaw?.pending ?? 0,
+    processed: statsRaw?.processed ?? 0,
+    approved: statsRaw?.approved ?? 0,
+    rejected: statsRaw?.rejected ?? 0,
+    flagged: statsRaw?.flagged ?? 0,
+  };
+
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
 
-
-  const stats = getStats();
 
   const getTypeIcon = (type: string) => {
     switch (type) {

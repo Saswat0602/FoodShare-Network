@@ -153,7 +153,10 @@ const AdminHealthPage: React.FC = () => {
             {getStatusIcon(health.overall)}
             <div className="flex-1">
               <h2 className="text-xl font-semibold">
-                System Status: {health.overall.charAt(0).toUpperCase() + health.overall.slice(1)}
+                {(() => {
+                  const overall = health?.overall || 'healthy';
+                  return `System Status: ${overall.charAt(0).toUpperCase()}${overall.slice(1)}`;
+                })()}
               </h2>
               <p className="text-sm opacity-80">
                 Uptime: {formatUptime(health.uptime)} • Version: {health.version} • Environment: {health.environment}

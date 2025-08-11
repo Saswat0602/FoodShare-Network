@@ -146,7 +146,7 @@ const AdminUsersPage: React.FC = () => {
   };
 
   const handleSelectAll = () => {
-    const currentUsers = activeTab === 'active' ? users : deletedUsers;
+    const currentUsers = (activeTab === 'active' ? users : deletedUsers) || [];
     setSelectedUsers(
       selectedUsers.length === currentUsers.length
         ? []
@@ -496,7 +496,10 @@ const AdminUsersPage: React.FC = () => {
           <div className="flex items-center gap-4">
             <input
               type="checkbox"
-              checked={selectedUsers.length === (activeTab === 'active' ? users : deletedUsers).length && (activeTab === 'active' ? users : deletedUsers).length > 0}
+              checked={(() => {
+                const current = (activeTab === 'active' ? users : deletedUsers) || [];
+                return selectedUsers.length === current.length && current.length > 0;
+              })()}
               onChange={handleSelectAll}
               className="rounded border-gray-300 text-primary focus:ring-primary"
             />
@@ -509,7 +512,7 @@ const AdminUsersPage: React.FC = () => {
         {/* Users List */}
         <div className="divide-y divide-gray-200">
           <AnimatePresence>
-            {(activeTab === 'active' ? users : deletedUsers).map((user) => (
+            {(((activeTab === 'active' ? users : deletedUsers) || [])).map((user) => (
               <motion.div
                 key={user.id}
                 initial={{ opacity: 0 }}

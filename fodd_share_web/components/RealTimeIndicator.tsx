@@ -90,10 +90,10 @@ export const RealTimeIndicator = ({ className, showDetails = false }: RealTimeIn
   if (!showDetails) {
     return (
       <div className={cn("flex items-center gap-2", className)}>
-        <div className="flex items-center gap-1">
+        {/* <div className="flex items-center gap-1">
           {getStatusIcon()}
           <span className="text-sm font-medium">{getStatusText()}</span>
-        </div>
+        </div> */}
         {connectionStatus === 'error' && (
           <Button
             variant="ghost"

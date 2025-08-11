@@ -106,7 +106,7 @@ axiosInstance.interceptors.response.use(
     }
 
     // Handle 401 errors - try to refresh token (but prevent infinite loops)
-    const originalRequest = error.config;
+    const originalRequest = error.config || {};
     const isAuthRefreshCall = originalRequest?.url?.includes('/auth/refresh');
     if (error.response?.status === 401 && !originalRequest._retry && !isAuthRefreshCall) {
       originalRequest._retry = true;

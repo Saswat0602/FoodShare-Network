@@ -340,8 +340,13 @@ class CompleteAdminService {
     page: number;
     limit: number;
   }> {
+    // Avoid sending empty strings which cause 400s on the backend
+    const params: Record<string, string | number> = { page, limit };
+    if (filters?.type) params.type = filters.type;
+    if (filters?.status) params.status = filters.status;
+
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.REPORTS, {
-      params: { page, limit, ...filters }
+      params
     });
     return response.data;
   }

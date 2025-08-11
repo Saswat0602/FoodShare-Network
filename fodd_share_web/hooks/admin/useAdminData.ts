@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 export interface UseAdminDataProps<T, Q extends Record<string, unknown> & { page?: number; limit?: number } = Record<string, unknown> & { page?: number; limit?: number }> {
   fetchFn: (query: Q) => Promise<{ data: T[]; total: number; totalPages: number }>;
@@ -25,6 +25,12 @@ export function useAdminData<T, Q extends Record<string, unknown> & { page?: num
   initialQuery = {} as Partial<Q>,
   dependencies = []
 }: UseAdminDataProps<T, Q>): UseAdminDataReturn<T, Q> {
+  // Keep a stable reference to fetchFn to avoid infinite re-renders/fetch loops
+  const fetchFnRef = useRef(fetchFn);
+  useEffect(() => {
+    fetchFnRef.current = fetchFn;
+  }, [fetchFn]);
+
   const [data, setData] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +43,7 @@ export function useAdminData<T, Q extends Record<string, unknown> & { page?: num
       setLoading(true);
       setError(null);
       
-      const response = await fetchFn(query);
+      const response = await fetchFnRef.current(query);
       
       setData(response.data);
       setTotal(response.total);
@@ -48,7 +54,7 @@ export function useAdminData<T, Q extends Record<string, unknown> & { page?: num
     } finally {
       setLoading(false);
     }
-  }, [fetchFn, query, ...dependencies]);
+  }, [query, ...dependencies]);
 
   const updateQuery = useCallback((updates: Partial<Q>) => {
     setQuery(prev => ({

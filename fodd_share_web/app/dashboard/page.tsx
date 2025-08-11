@@ -43,7 +43,7 @@ const DashboardPage = () => {
       return;
     }
     
-    // Fetch initial data
+
     dispatch(fetchDonations({}));
     dispatch(fetchClaims({}));
     // dispatch(fetchNotifications({}));
