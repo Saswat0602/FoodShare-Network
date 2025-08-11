@@ -16,7 +16,7 @@ export function AdminGuard({ children, fallback }: AdminGuardProps) {
   const { user, isAuthenticated, isLoading } = useSelector((state: RootState) => state.auth);
 
   useEffect(() => {
-    if (!isLoading && isAuthenticated && user && user.role !== 'admin') {
+    if (!isLoading && isAuthenticated && user && user.role !== 'ADMIN') {
       // User is authenticated but not an admin, redirect to dashboard
       router.push('/dashboard');
     } else if (!isLoading && !isAuthenticated) {
@@ -47,7 +47,7 @@ export function AdminGuard({ children, fallback }: AdminGuardProps) {
   }
 
   // Show fallback if user is not admin
-  if (user?.role !== 'admin') {
+  if (user?.role !== 'ADMIN') {
     return fallback || (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">

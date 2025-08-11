@@ -79,7 +79,7 @@ export function Navigation() {
             {isAuthenticated ? (
               <>
                 {/* Admin Panel Access - Only show for admin users */}
-                {user?.role === 'admin' && (
+                {user?.role === 'ADMIN' && (
                   <Link href="/admin">
                     <Button variant="ghost" size="sm" className="hover:scale-105 transition-transform duration-200 hover:bg-red-50 hover:text-red-600 border border-red-200">
                       <Shield className="mr-2 h-4 w-4" />

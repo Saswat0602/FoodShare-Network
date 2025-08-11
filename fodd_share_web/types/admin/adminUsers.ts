@@ -4,7 +4,7 @@ export interface AdminUser {
   id: string;
   email: string;
   name: string;
-  role: 'admin' | 'super_admin';
+  role: 'ADMIN' | 'SUPER_ADMIN';
   createdAt: string;
   lastLogin?: string;
   isActive: boolean;

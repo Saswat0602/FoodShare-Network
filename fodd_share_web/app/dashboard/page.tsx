@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { useRouter } from 'next/navigation';
 import { ProtectedRoute } from '../../components/auth/ProtectedRoute';
 import { 
   Package, 
@@ -24,6 +25,7 @@ import ActionButton from '../../components/common/ActionButton';
 
 
 const DashboardPage = () => {
+  const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
   const { user } = useSelector((state: RootState) => state.auth);
   const { donations, isLoading: donationsLoading } = useSelector((state: RootState) => state.donations);
@@ -35,11 +37,17 @@ const DashboardPage = () => {
   const [activeTab, setActiveTab] = useState<'recent' | 'nearby' | 'trending'>('recent');
 
   useEffect(() => {
+    // Redirect admin users to admin panel
+    if (user?.role === 'ADMIN') {
+      router.push('/admin');
+      return;
+    }
+    
     // Fetch initial data
     dispatch(fetchDonations({}));
     dispatch(fetchClaims({}));
     // dispatch(fetchNotifications({}));
-  }, [dispatch]);
+  }, [dispatch, user, router]);
 
   const recentDonations = donations?.slice(0, 6) || [];
   const recentClaims = claims?.slice(0, 3) || [];

@@ -1,5 +1,5 @@
 // Authentication Types
-export type UserRole = 'donor' | 'recipient' | 'organization' | 'charity' | 'volunteer' | 'admin';
+export type UserRole = 'DONOR' | 'CHARITY' | 'VOLUNTEER' | 'ADMIN';
 
 export interface AuthState {
   user: User | null;

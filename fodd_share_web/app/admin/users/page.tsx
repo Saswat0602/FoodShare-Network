@@ -108,7 +108,7 @@ const AdminUsersPage: React.FC = () => {
   
   const [bulkReason, setBulkReason] = useState('');
 
-  const roleOptions = ['donor', 'recipient', 'organization', 'charity', 'volunteer', 'admin'];
+  const roleOptions = ['DONOR', 'CHARITY', 'VOLUNTEER', 'ADMIN'];
   const userTypeOptions = ['individual', 'organization', 'business'];
 
   // Load users is handled by the useAdminUsers hook
@@ -536,8 +536,8 @@ const AdminUsersPage: React.FC = () => {
                       
                       <div className="flex items-center gap-2 ml-4">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          user.role === 'admin' ? 'bg-purple-100 text-purple-800' :
-                          user.role === 'volunteer' ? 'bg-blue-100 text-blue-800' :
+                          user.role === 'ADMIN' ? 'bg-purple-100 text-purple-800' :
+                                                      user.role === 'VOLUNTEER' ? 'bg-blue-100 text-blue-800' :
                           'bg-gray-100 text-gray-800'
                         }`}>
                           {user.role}
