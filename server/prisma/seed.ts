@@ -64,7 +64,7 @@ async function main() {
   console.log(`📧 Notifications: ${notifications.length}`);
   console.log(`📊 Activity Logs: ${activityLogs.length}`);
   console.log(`⚙️ System Settings: ${systemSettings.length}`);
-  console.log(`📄 Verification Documents: ${verificationDocuments.length}`);
+  console.log(`📄 Verification Documents: ${verificationDocuments?.length || 0}`);
   console.log('');
   console.log('👤 Test Users Created:');
   console.log('   - Sarah Johnson (sarah.johnson@example.com) - Active Donor');

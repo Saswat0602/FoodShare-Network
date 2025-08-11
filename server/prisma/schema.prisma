@@ -91,6 +91,14 @@ model User {
   oauthRefreshToken String?             // OAuth refresh token
   oauthExpiresAt    DateTime?           // OAuth token expiry
 
+  // Admin & Analytics Fields
+  loginCount        Int                 @default(0) // Login frequency
+  isSuspended       Boolean             @default(false) // Admin suspension
+  suspensionReason  String?             // Why suspended
+  suspensionEndsAt  DateTime?           // When suspension ends
+  apiUsageCount     Int                 @default(0) // API rate limiting
+  lastApiCallAt     DateTime?           // Last API usage
+
   // Profile Information
   profile           UserProfile?
 
@@ -158,6 +166,11 @@ model User {
   matchFeedback     MatchFeedback[]
   matchInteractions MatchInteraction[]
   matchingReports   MatchingReport[]
+  
+  // NEW: Audit & Analytics
+  auditLogs         AuditLog[]
+  apiUsage          ApiUsage[]
+  userAnalytics     UserAnalytics[]
 
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
@@ -595,6 +608,10 @@ model Donation {
   pickupInstructions String?
   availableFrom     DateTime
   availableUntil    DateTime
+  
+  // Geographic coordinates for location-based queries
+  latitude          Float?
+  longitude         Float?
 
   // Status & Urgency
   status            DonationStatus      @default(ACTIVE)
@@ -635,6 +652,8 @@ model Donation {
   // Activity tracking
   viewCount         Int                 @default(0)
   claimCount        Int                 @default(0)
+  shareCount        Int                 @default(0) // Social sharing
+  matchScore        Float?              // Matching algorithm score
 
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
@@ -653,6 +672,10 @@ model Donation {
   @@index([isFree])
   @@index([price])
   @@index([targetRecipients])
+  @@index([donorId, status]) // For user's donations
+  @@index([category, status]) // For category filtering
+  @@index([createdAt, status]) // For recent donations
+  @@index([latitude, longitude]) // Geographic queries
 }
 
 model DonationImage {
@@ -730,6 +753,8 @@ model Claim {
   @@index([status])
   @@index([scheduledPickupTime])
   @@index([createdAt])
+  @@index([claimantId, status]) // For user's claims
+  @@index([donationId, status]) // For donation's claims
 }
 
 enum PickupStatus {
@@ -1083,6 +1108,8 @@ model ActivityLog {
   @@index([entity, entityId])
   @@index([action])
   @@index([createdAt])
+  @@index([userId, createdAt]) // For user activity timeline
+  @@index([entity, action, createdAt]) // For entity action tracking
 }
 
 // ============================================
@@ -1325,5 +1352,186 @@ model MatchingReport {
   @@map("matching_reports")
   @@index([userId])
   @@index([reportType])
+  @@index([createdAt])
+}
+
+// ============================================
+// AUDIT TRAIL & TRACKING
+// ============================================
+
+model AuditLog {
+  id                String              @id @default(cuid())
+  
+  // What was changed
+  entity            String              // 'user', 'donation', 'claim', etc.
+  entityId          String              // ID of the changed record
+  action            String              // 'created', 'updated', 'deleted'
+  
+  // Who made the change
+  userId            String?             // User who made the change
+  user              User?               @relation(fields: [userId], references: [id])
+  
+  // Change details
+  oldValues         Json?               // Previous values
+  newValues         Json?               // New values
+  changedFields     String[]            // Which fields were changed
+  
+  // Context
+  ipAddress         String?
+  userAgent         String?
+  requestId         String?             // For tracing API requests
+  
+  createdAt         DateTime            @default(now())
+
+  @@map("audit_logs")
+  @@index([entity, entityId])
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+// ============================================
+// API RATE LIMITING
+// ============================================
+
+model ApiUsage {
+  id                String              @id @default(cuid())
+  userId            String?
+  user              User?               @relation(fields: [userId], references: [id])
+  
+  endpoint          String              // API endpoint
+  method            String              // HTTP method
+  statusCode        Int                 // Response status
+  
+  // Rate limiting
+  rateLimitKey      String              // Rate limit identifier
+  rateLimitPeriod   String              // 'minute', 'hour', 'day'
+  
+  // Performance tracking
+  responseTime      Int?                // Response time in ms
+  requestSize       Int?                // Request size in bytes
+  responseSize      Int?                // Response size in bytes
+  
+  // Context
+  ipAddress         String?
+  userAgent         String?
+  requestId         String?
+  
+  createdAt         DateTime            @default(now())
+
+  @@map("api_usage")
+  @@index([userId])
+  @@index([endpoint])
+  @@index([rateLimitKey])
+  @@index([createdAt])
+}
+
+// ============================================
+// ENHANCED ANALYTICS
+// ============================================
+
+model DonationAnalytics {
+  id                String              @id @default(cuid())
+  date              DateTime            @default(now())
+  
+  // Daily metrics
+  totalDonations    Int                 @default(0)
+  totalClaims       Int                 @default(0)
+  totalCompletions  Int                 @default(0)
+  totalExpired      Int                 @default(0)
+  totalCancelled    Int                 @default(0)
+  
+  // Quality metrics
+  averageRating     Float               @default(0)
+  totalRatings      Int                 @default(0)
+  
+  // User engagement
+  activeUsers       Int                 @default(0)
+  newUsers          Int                 @default(0)
+  returningUsers    Int                 @default(0)
+  
+  // Geographic metrics
+  topCities         Json?               // { city: count }
+  topStates         Json?               // { state: count }
+  
+  // Category metrics
+  categoryBreakdown Json?               // { category: count }
+  
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@unique([date])
+  @@map("donation_analytics")
+  @@index([date])
+}
+
+model UserAnalytics {
+  id                String              @id @default(cuid())
+  userId            String
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  date              DateTime            @default(now())
+  
+  // User activity
+  loginCount        Int                 @default(0)
+  donationCount     Int                 @default(0)
+  claimCount        Int                 @default(0)
+  ratingCount       Int                 @default(0)
+  
+  // Engagement metrics
+  sessionDuration   Int?                // Average session duration in minutes
+  pageViews         Int                 @default(0)
+  apiCalls          Int                 @default(0)
+  
+  // Impact metrics
+  totalDonations    Int                 @default(0)
+  totalClaims       Int                 @default(0)
+  totalVolunteerHours Float             @default(0)
+  carbonSaved       Float               @default(0)
+  
+  createdAt         DateTime            @default(now())
+
+  @@unique([userId, date])
+  @@map("user_analytics")
+  @@index([userId])
+  @@index([date])
+}
+
+// ============================================
+// SEARCH OPTIMIZATION
+// ============================================
+
+model SearchIndex {
+  id                String              @id @default(cuid())
+  
+  // Searchable content
+  entity            String              // 'donation', 'user', 'organization'
+  entityId          String              // ID of the searchable item
+  
+  // Searchable text
+  title             String?
+  description       String?
+  tags              String[]            @default([])
+  categories        String[]            @default([])
+  
+  // Location data
+  city              String?
+  state             String?
+  country           String?
+  latitude          Float?
+  longitude         Float?
+  
+  // Metadata
+  status            String?             // 'active', 'inactive'
+  priority          Int                 @default(0)
+  
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@map("search_index")
+  @@index([entity, entityId])
+  @@index([status])
+  @@index([city, state])
+  @@index([latitude, longitude])
   @@index([createdAt])
 } 

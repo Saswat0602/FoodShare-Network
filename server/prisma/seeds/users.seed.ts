@@ -1,5 +1,5 @@
 import { PrismaClient, UserRole, UserType, VerificationStatus } from '@prisma/client';
-import * as bcrypt from 'bcrypt';
+const bcrypt = require('bcryptjs');
 
 export async function seedUsers(prisma: PrismaClient) {
   console.log('👤 Seeding users...');
