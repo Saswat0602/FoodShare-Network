@@ -70,10 +70,10 @@ export class AdminUserManagementService {
       profile: user.profile ? {
         firstName: user.profile.firstName,
         lastName: user.profile.lastName,
-        organizationName: user.profile.organizationName
+        organizationName: user.profile.organizationName || undefined
       } : undefined,
       createdAt: user.createdAt,
-      lastLoginAt: user.lastLoginAt,
+      lastLoginAt: user.lastLoginAt || undefined,
       totalDonations: user.profile?.totalDonations || 0,
       totalClaims: user.profile?.totalClaims || 0,
       impactScore: user.profile?.impactScore || 0
@@ -183,10 +183,10 @@ export class AdminUserManagementService {
       profile: updatedUser.profile ? {
         firstName: updatedUser.profile.firstName,
         lastName: updatedUser.profile.lastName,
-        organizationName: updatedUser.profile.organizationName
+        organizationName: updatedUser.profile.organizationName || undefined
       } : undefined,
       createdAt: updatedUser.createdAt,
-      lastLoginAt: updatedUser.lastLoginAt,
+      lastLoginAt: updatedUser.lastLoginAt || undefined,
       totalDonations: updatedUser.profile?.totalDonations || 0,
       totalClaims: updatedUser.profile?.totalClaims || 0,
       impactScore: updatedUser.profile?.impactScore || 0
@@ -269,10 +269,10 @@ export class AdminUserManagementService {
       profile: user.profile ? {
         firstName: user.profile.firstName,
         lastName: user.profile.lastName,
-        organizationName: user.profile.organizationName
+        organizationName: user.profile.organizationName || undefined
       } : undefined,
       createdAt: user.createdAt,
-      lastLoginAt: user.lastLoginAt,
+      lastLoginAt: user.lastLoginAt || undefined,
       totalDonations: user.profile?.totalDonations || 0,
       totalClaims: user.profile?.totalClaims || 0,
       impactScore: user.profile?.impactScore || 0
@@ -306,7 +306,7 @@ export class AdminUserManagementService {
           title,
           message,
           isRead: false,
-          metadata: {
+          data: {
             source: 'admin_action',
             adminId,
             updates

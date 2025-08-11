@@ -65,6 +65,8 @@ export class UpdateUserStatusDto {
   @IsOptional()
   @IsEnum(UserRole)
   role?: UserRole;
+
+  [key: string]: any; // Add index signature for JSON compatibility
 }
 
 export class AdminUserDto {

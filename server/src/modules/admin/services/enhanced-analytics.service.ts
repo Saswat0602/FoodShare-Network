@@ -22,8 +22,8 @@ export class EnhancedAdminAnalyticsService {
     
     const [jumboStats, donations, users, platformHealth] = await Promise.all([
       this.getJumboStats(dateRange, includeComparison),
-      this.getDetailedDonationAnalytics(dateRange, includeComparison),
-      this.getDetailedUserAnalytics(dateRange, includeComparison),
+      this.getDetailedDonationAnalytics(dateRange, includeComparison || false),
+      this.getDetailedUserAnalytics(dateRange, includeComparison || false),
       this.getPlatformHealth(dateRange)
     ]);
 
@@ -54,7 +54,7 @@ export class EnhancedAdminAnalyticsService {
     ]);
 
     // Previous period stats for comparison
-    let previousStats = null;
+    let previousStats: number[] | null = null;
     if (compareRange) {
       previousStats = await Promise.all([
         this.getTotalUsers(compareRange),

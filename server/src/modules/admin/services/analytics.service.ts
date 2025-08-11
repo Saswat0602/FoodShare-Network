@@ -147,7 +147,7 @@ export class AdminAnalyticsService {
     })));
 
     // Calculate average pickup time
-    const pickupTimes = await this.prisma.pickupLog.aggregate({
+    const pickupTimes = await this.prisma.pickupAssignment.aggregate({
       where: { 
         createdAt: { gte: startDate },
         status: 'COMPLETED'

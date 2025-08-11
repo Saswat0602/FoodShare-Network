@@ -909,6 +909,9 @@ model Rating {
   isFlagged         Boolean             @default(false)
   moderatedBy       String?
   moderatedAt       DateTime?
+  flagReason        String?
+  relatedDonationId String?
+  relatedClaimId    String?
 
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
@@ -942,6 +945,10 @@ enum NotificationType {
   BADGE_EARNED
   STREAK_MILESTONE
   SOCIAL_INTERACTION
+  ACCOUNT_SUSPENDED
+  ACCOUNT_RESTORED
+  DONATION_REMOVED
+  CLAIM_CANCELLED
 }
 
 enum NotificationPriority {
@@ -962,6 +969,7 @@ model Notification {
   title             String
   message           String
   data              Json?               // Additional structured data
+  metadata          Json?               // Additional metadata
 
   // Deep linking
   actionUrl         String?
@@ -1100,6 +1108,7 @@ model ActivityLog {
 
   // Additional context
   metadata          Json?
+  description       String?
 
   createdAt         DateTime            @default(now())
 

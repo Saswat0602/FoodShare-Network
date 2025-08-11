@@ -51,7 +51,7 @@ export class AdminNotificationsService {
             title,
             message,
             isRead: false,
-            metadata: {
+            data: {
               source: 'admin_broadcast',
               adminId,
               broadcastType: type
@@ -140,11 +140,11 @@ export class AdminNotificationsService {
       title: 'Scheduled Maintenance',
       message,
       isRead: false,
-      metadata: {
-        source: 'admin_maintenance',
-        adminId,
-        scheduledTime: scheduledTime.toISOString()
-      }
+                data: {
+            source: 'admin_maintenance',
+            adminId,
+            scheduledTime: scheduledTime.toISOString()
+          }
     }));
 
     await this.prisma.notification.createMany({

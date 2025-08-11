@@ -183,8 +183,8 @@ export class AdminReportsService {
       reportedUserName: this.getUserDisplayName(updatedReport.reportedUser),
       description: updatedReport.description,
       createdAt: updatedReport.createdAt,
-      resolvedAt: updatedReport.resolvedAt,
-      resolution: updatedReport.resolution
+      resolvedAt: updatedReport.resolvedAt || undefined,
+      resolution: updatedReport.resolution || undefined
     };
   }
 
@@ -233,8 +233,8 @@ export class AdminReportsService {
       reportedUserName: this.getUserDisplayName(report.reportedUser),
       description: report.description,
       createdAt: report.createdAt,
-      resolvedAt: report.resolvedAt,
-      resolution: report.resolution
+      resolvedAt: report.resolvedAt || undefined,
+      resolution: report.resolution || undefined
     };
   }
 

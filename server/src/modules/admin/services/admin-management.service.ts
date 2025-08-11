@@ -189,7 +189,7 @@ export class AdminManagementService {
           profile: user.profile ? {
             firstName: user.profile.firstName,
             lastName: user.profile.lastName,
-            organizationName: user.profile.organizationName
+            organizationName: user.profile.organizationName || undefined
           } : undefined,
           deletedAt: user.deletedAt!,
           deletedBy: user.deletedBy!,
@@ -259,7 +259,7 @@ export class AdminManagementService {
       return {
         id: donation.id,
         title: donation.title,
-        description: donation.description,
+        description: donation.description || '',
         category: donation.category,
         urgency: donation.urgency,
         status: donation.status,
@@ -420,9 +420,9 @@ export class AdminManagementService {
         email: claim.donation.donor.email
       },
       createdAt: claim.createdAt,
-      scheduledPickupTime: claim.scheduledPickupTime,
+      scheduledPickupTime: claim.scheduledPickupTime || undefined,
       completedAt: claim.completedAt,
-      notes: claim.notes
+      notes: claim.notes || undefined
     }));
 
     return {
@@ -540,7 +540,7 @@ export class AdminManagementService {
       id: rating.id,
       type: rating.type,
       score: rating.score,
-      comment: rating.comment,
+      comment: rating.review,
       fromUser: {
         id: rating.fromUser.id,
         name: rating.fromUser.profile ? 
@@ -652,7 +652,7 @@ export class AdminManagementService {
 
   async performBulkAction(bulkAction: BulkActionDto, adminId: string) {
     const { ids, action, reason } = bulkAction;
-    const results = [];
+    const results: Array<{ id: string; success: boolean; result?: any; error?: string }> = [];
 
     for (const id of ids) {
       try {
