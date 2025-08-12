@@ -4,10 +4,9 @@ import { usePathname } from 'next/navigation';
 import { useMemo } from 'react';
 import { useTheme } from 'next-themes';
 import { 
-  mainLightColors, 
-  mainDarkColors, 
-  adminLightColors, 
-  adminDarkColors 
+  baseColors, 
+  darkColors, 
+  adminColors 
 } from '../lib/colors';
 
 export function useAdminTheme() {
@@ -20,10 +19,14 @@ export function useAdminTheme() {
   const isDark = currentTheme === 'dark';
   
   const colors = useMemo(() => {
+    const baseColorSet = isDark ? darkColors : baseColors;
+    
     if (isAdminRoute) {
-      return isDark ? adminDarkColors : adminLightColors;
+      const adminOverrides = isDark ? adminColors.dark : adminColors.light;
+      return { ...baseColorSet, ...adminOverrides };
     }
-    return isDark ? mainDarkColors : mainLightColors;
+    
+    return baseColorSet;
   }, [isAdminRoute, isDark]);
 
   const themeClasses = useMemo(() => {

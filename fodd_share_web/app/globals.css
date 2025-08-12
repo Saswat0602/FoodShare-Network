@@ -1,33 +1,37 @@
 @import "tailwindcss";
 
 @layer base {
-  /* Main App Light Theme (Green) */
-  :root.main-theme {
-    /* Primary Colors */
+  /* Base Theme Variables - Single Source of Truth */
+  :root {
+    /* Primary Colors - Green Theme */
     --color-primary: #2E7D32;
     --color-primary-light: #4CAF50;
     --color-primary-dark: #1B5E20;
+    --color-primary-lighter: #81C784;
+    --color-primary-lightest: #A5D6A7;
+    
+    /* Secondary Colors - Complementary */
     --color-secondary: #FF6F00;
     --color-secondary-light: #FFB74D;
-
+    
     /* Background & Surface */
     --color-background: #FAFAFA;
     --color-surface: #FFFFFF;
     --color-card: #FFFFFF;
     --color-input: #F5F5F5;
-
+    
     /* Text Colors */
     --color-text-primary: #212121;
     --color-text-secondary: #757575;
     --color-text-hint: #BDBDBD;
     --color-on-primary: #FFFFFF;
-
+    
     /* Status Colors */
     --color-success: #4CAF50;
     --color-warning: #FF9800;
     --color-error: #F44336;
     --color-info: #2196F3;
-
+    
     /* Additional Colors */
     --color-border: #E0E0E0;
     --color-divider: #EEEEEE;
@@ -35,8 +39,8 @@
     --color-shadow: rgba(0, 0, 0, 0.1);
     --color-disabled: #BDBDBD;
     --color-placeholder: #9E9E9E;
-
-    /* Achievement & Quick Action Colors */
+    
+    /* Achievement & Quick Action Colors - Green Theme Variants */
     --color-achievement-earned: #4CAF50;
     --color-achievement-locked: #BDBDBD;
     --color-achievement-bg-earned: #E8F5E8;
@@ -44,80 +48,41 @@
     --color-quick-action-primary: #2E7D32;
     --color-quick-action-secondary: #4CAF50;
     --color-quick-action-accent: #81C784;
+    
+    /* Stats Card Colors - Green Theme Variants */
+    --color-stats-donations: #2E7D32;
+    --color-stats-claims: #4CAF50;
+    --color-stats-food: #66BB6A;
+    --color-stats-rating: #81C784;
   }
 
-  /* Admin Light Theme (Green) */
-  :root.admin-theme {
-    /* Primary Colors */
-    --color-primary: #2E7D32;
-    --color-primary-light: #4CAF50;
-    --color-primary-dark: #1B5E20;
-    --color-secondary: #FF6F00;
-    --color-secondary-light: #FFB74D;
-
-    /* Background & Surface */
-    --color-background: #F8FFF8;
-    --color-surface: #FFFFFF;
-    --color-card: #FFFFFF;
-    --color-input: #F5FFF5;
-
-    /* Text Colors */
-    --color-text-primary: #212121;
-    --color-text-secondary: #757575;
-    --color-text-hint: #BDBDBD;
-    --color-on-primary: #FFFFFF;
-
-    /* Status Colors */
-    --color-success: #4CAF50;
-    --color-warning: #FF9800;
-    --color-error: #F44336;
-    --color-info: #2196F3;
-
-    /* Additional Colors */
-    --color-border: #E8F5E8;
-    --color-divider: #F0FFF0;
-    --color-overlay: rgba(0, 0, 0, 0.5);
-    --color-shadow: rgba(46, 125, 50, 0.1);
-    --color-disabled: #BDBDBD;
-    --color-placeholder: #9E9E9E;
-
-    /* Achievement & Quick Action Colors */
-    --color-achievement-earned: #4CAF50;
-    --color-achievement-locked: #BDBDBD;
-    --color-achievement-bg-earned: #E8F5E8;
-    --color-achievement-bg-locked: #F5FFF5;
-    --color-quick-action-primary: #2E7D32;
-    --color-quick-action-secondary: #4CAF50;
-    --color-quick-action-accent: #81C784;
-  }
-
-  /* Main App Dark Theme (Green) */
-  .dark.main-theme {
-    /* Primary Colors */
+  /* Dark Theme Overrides */
+  .dark {
+    /* Primary Colors - Green Theme (Dark) */
     --color-primary: #4CAF50;
     --color-primary-light: #81C784;
     --color-primary-dark: #2E7D32;
-    --color-secondary: #FFB74D;
-    --color-secondary-light: #FFCC02;
-
+    --color-primary-lighter: #A5D6A7;
+    --color-primary-lightest: #C8E6C9;
+    
     /* Background & Surface */
     --color-background: #0A0F0A;
     --color-surface: #1A1F1A;
     --color-card: #262B26;
     --color-input: #2A3A2A;
-
+    
     /* Text Colors */
     --color-text-primary: #E0E0E0;
     --color-text-secondary: #BDBDBD;
     --color-text-hint: #757575;
     --color-on-primary: #000000;
-
+    
     /* Status Colors */
     --color-success: #66BB6A;
     --color-warning: #FFB74D;
     --color-error: #EF5350;
     --color-info: #42A5F5;
-
+    
     /* Additional Colors */
     --color-border: #3A4A3A;
     --color-divider: #2A352A;
@@ -125,8 +90,8 @@
     --color-shadow: rgba(0, 0, 0, 0.3);
     --color-disabled: #757575;
     --color-placeholder: #9E9E9E;
-
-    /* Achievement & Quick Action Colors */
+    
+    /* Achievement & Quick Action Colors - Green Theme Variants (Dark) */
     --color-achievement-earned: #66BB6A;
     --color-achievement-locked: #757575;
     --color-achievement-bg-earned: #1A3A1A;
@@ -134,86 +99,31 @@
     --color-quick-action-primary: #4CAF50;
     --color-quick-action-secondary: #81C784;
     --color-quick-action-accent: #A5D6A7;
+    
+    /* Stats Card Colors - Green Theme Variants (Dark) */
+    --color-stats-donations: #4CAF50;
+    --color-stats-claims: #66BB6A;
+    --color-stats-food: #81C784;
+    --color-stats-rating: #A5D6A7;
   }
 
-  /* Admin Dark Theme (Green) */
-  .dark.admin-theme {
-    /* Primary Colors */
-    --color-primary: #4CAF50;
-    --color-primary-light: #81C784;
-    --color-primary-dark: #2E7D32;
-    --color-secondary: #FFB74D;
-    --color-secondary-light: #FFCC02;
+  /* Admin Theme Overrides - Slightly different green tint */
+  .admin-theme {
+    --color-background: #F8FFF8;
+    --color-input: #F5FFF5;
+    --color-border: #E8F5E8;
+    --color-divider: #F0FFF0;
+    --color-shadow: rgba(46, 125, 50, 0.1);
+  }
 
-    /* Background & Surface */
+  .dark.admin-theme {
     --color-background: #0A1A0A;
     --color-surface: #1A2E1A;
     --color-card: #243D24;
     --color-input: #2A422A;
-
-    /* Text Colors */
-    --color-text-primary: #E0E0E0;
-    --color-text-secondary: #BDBDBD;
-    --color-text-hint: #757575;
-    --color-on-primary: #000000;
-
-    /* Status Colors */
-    --color-success: #66BB6A;
-    --color-warning: #FFB74D;
-    --color-error: #EF5350;
-    --color-info: #42A5F5;
-
-    /* Additional Colors */
     --color-border: #3A5A3A;
     --color-divider: #2A452A;
-    --color-overlay: rgba(0, 0, 0, 0.7);
-    --color-shadow: rgba(0, 0, 0, 0.3);
-    --color-disabled: #757575;
-    --color-placeholder: #9E9E9E;
-
-    /* Achievement & Quick Action Colors */
-    --color-achievement-earned: #66BB6A;
-    --color-achievement-locked: #757575;
-    --color-achievement-bg-earned: #1A3A1A;
     --color-achievement-bg-locked: #2A422A;
-    --color-quick-action-primary: #4CAF50;
-    --color-quick-action-secondary: #81C784;
-    --color-quick-action-accent: #A5D6A7;
-  }
-
-  /* Fallback for no theme class */
-  :root {
-    /* Default to main app theme */
-    --color-primary: #2E7D32;
-    --color-primary-light: #4CAF50;
-    --color-primary-dark: #1B5E20;
-    --color-secondary: #FF6F00;
-    --color-secondary-light: #FFB74D;
-    --color-background: #FAFAFA;
-    --color-surface: #FFFFFF;
-    --color-card: #FFFFFF;
-    --color-input: #F5F5F5;
-    --color-text-primary: #212121;
-    --color-text-secondary: #757575;
-    --color-text-hint: #BDBDBD;
-    --color-on-primary: #FFFFFF;
-    --color-success: #4CAF50;
-    --color-warning: #FF9800;
-    --color-error: #F44336;
-    --color-info: #2196F3;
-    --color-border: #E0E0E0;
-    --color-divider: #EEEEEE;
-    --color-overlay: rgba(0, 0, 0, 0.5);
-    --color-shadow: rgba(0, 0, 0, 0.1);
-    --color-disabled: #BDBDBD;
-    --color-placeholder: #9E9E9E;
-    --color-achievement-earned: #4CAF50;
-    --color-achievement-locked: #BDBDBD;
-    --color-achievement-bg-earned: #E8F5E8;
-    --color-achievement-bg-locked: #F5F5F5;
-    --color-quick-action-primary: #2E7D32;
-    --color-quick-action-secondary: #4CAF50;
-    --color-quick-action-accent: #81C784;
   }
 }
 
@@ -455,6 +365,27 @@
 
   .quick-action-icon {
     background-color: var(--color-quick-action-primary);
+    color: var(--color-on-primary);
+  }
+
+  /* Stats Card specific styles - Green Theme */
+  .stats-card-donations {
+    background-color: var(--color-stats-donations);
+    color: var(--color-on-primary);
+  }
+
+  .stats-card-claims {
+    background-color: var(--color-stats-claims);
+    color: var(--color-on-primary);
+  }
+
+  .stats-card-food {
+    background-color: var(--color-stats-food);
+    color: var(--color-on-primary);
+  }
+
+  .stats-card-rating {
+    background-color: var(--color-stats-rating);
     color: var(--color-on-primary);
   }
 

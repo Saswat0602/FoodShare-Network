@@ -39,7 +39,7 @@ export default function ProfilePhotoMenu({ isOpen, onClose, onUpload, onView, on
           {onRemove && (
             <Button onClick={onRemove} variant="destructive" className="w-full">Remove photo</Button>
           )}
-          <Button onClick={onClose} variant="secondary" className="w-full">Close</Button>
+          <Button onClick={onClose} className="w-full">Close</Button>
         </div>
       </Card>
     </div>

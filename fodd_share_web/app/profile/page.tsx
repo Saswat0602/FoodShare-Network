@@ -139,33 +139,25 @@ export default function ProfilePage() {
       label: "Donations Made", 
       value: currentUser.totalDonations, 
       icon: Package,
-      color: "text-green-600 dark:text-green-400",
-      bgColor: "bg-green-50 dark:bg-green-900/40",
-      hoverColor: "hover:bg-green-100 dark:hover:bg-green-900/60"
+      className: "stats-card-donations"
     },
     { 
       label: "Claims Received", 
       value: currentUser.totalClaims, 
       icon: Heart,
-      color: "text-red-600 dark:text-red-400",
-      bgColor: "bg-red-50 dark:bg-red-900/40",
-      hoverColor: "hover:bg-red-100 dark:hover:bg-red-900/60"
+      className: "stats-card-claims"
     },
     { 
       label: "Food Saved", 
       value: currentUser.totalFoodSaved, 
       icon: Award,
-      color: "text-orange-600 dark:text-orange-400",
-      bgColor: "bg-orange-50 dark:bg-orange-900/40",
-      hoverColor: "hover:bg-orange-100 dark:hover:bg-orange-900/60"
+      className: "stats-card-food"
     },
     { 
       label: "Rating", 
       value: `${currentUser.rating}/5`, 
       icon: Star,
-      color: "text-yellow-600 dark:text-yellow-400",
-      bgColor: "bg-yellow-50 dark:bg-yellow-900/40",
-      hoverColor: "hover:bg-yellow-100 dark:hover:bg-yellow-900/60"
+      className: "stats-card-rating"
     },
   ]
 
@@ -304,13 +296,12 @@ export default function ProfilePage() {
                       <div key={index} className="text-center group">
                         <div className={cn(
                           "flex items-center justify-center space-x-2 mb-2 p-3 rounded-lg transition-all duration-200",
-                          stat.bgColor,
-                          stat.hoverColor
+                          stat.className
                         )}>
-                          <stat.icon className={cn("h-5 w-5", stat.color)} />
-                          <span className="text-lg font-bold text-gray-900 dark:text-white">{stat.value}</span>
+                          <stat.icon className="h-5 w-5" />
+                          <span className="text-lg font-bold">{stat.value}</span>
                         </div>
-                        <p className="text-xs text-gray-600 dark:text-gray-300 font-medium">{stat.label}</p>
+                        <p className="text-xs opacity-90 font-medium">{stat.label}</p>
                       </div>
                     ))}
                   </div>
