@@ -141,8 +141,16 @@ export const useDonations = () => {
 
   // Load initial donations
   useEffect(() => {
-    fetchDonations();
-  }, [fetchDonations]);
+    // Call fetchDonations directly without dependency to prevent infinite loop
+    if (user) {
+      donationsService.getDonations().then(response => {
+        setDonations(response.donations);
+        setPagination(response.pagination);
+      }).catch(err => {
+        setError(err.message || 'Failed to fetch donations');
+      });
+    }
+  }, [user]); // Only depend on user, not on fetchDonations
 
   return {
     donations,

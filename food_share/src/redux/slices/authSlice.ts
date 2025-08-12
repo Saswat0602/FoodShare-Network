@@ -48,7 +48,8 @@ export const logoutUser = createAsyncThunk(
   'auth/logout',
   async (_, { rejectWithValue }) => {
     try {
-      await authService.logout();
+      // Local logout only - no backend API call
+      console.log('🔐 Redux logoutUser - local logout only');
       return true;
     } catch (error: any) {
       return rejectWithValue('Logout failed');

@@ -91,9 +91,10 @@ export const useNotifications = () => {
   // Auto-fetch notifications on mount
   useEffect(() => {
     if (notifications.length === 0 && !isLoading) {
-      getNotifications();
+      // Call dispatch directly instead of using getNotifications to prevent infinite loop
+      dispatch(fetchNotifications({}));
     }
-  }, [notifications.length, isLoading, getNotifications]);
+  }, [notifications.length, isLoading, dispatch]); // Remove getNotifications dependency
 
   return {
     // State

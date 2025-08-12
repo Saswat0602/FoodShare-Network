@@ -111,9 +111,10 @@ export const useSocial = () => {
   // Auto-fetch social feed on mount
   useEffect(() => {
     if (feed.length === 0 && !isLoading) {
-      getSocialFeed();
+      // Call dispatch directly instead of using getSocialFeed to prevent infinite loop
+      dispatch(fetchSocialFeed({}));
     }
-  }, [feed.length, isLoading, getSocialFeed]);
+  }, [feed.length, isLoading, dispatch]); // Remove getSocialFeed dependency
 
   return {
     // State

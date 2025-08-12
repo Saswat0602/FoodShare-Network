@@ -201,10 +201,11 @@ export const usePickups = () => {
   // Load initial data
   useEffect(() => {
     if (user) {
-      fetchPickups();
-      fetchStats();
+      // Call functions directly instead of using dependencies to prevent infinite loop
+      pickupService.getPickupAssignments().then(setPickups).catch(console.error);
+      pickupService.getPickupStats().then(setStats).catch(console.error);
     }
-  }, [user, fetchPickups, fetchStats]);
+  }, [user]); // Only depend on user, not on functions
 
   return {
     pickups,

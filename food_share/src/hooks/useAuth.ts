@@ -14,6 +14,7 @@ import authService, {
 import googleSignInService from '../services/googleSignInService';
 import { setUser, resetAuth } from '../redux/slices/authSlice';
 import { AppDispatch } from '../redux/store';
+import { performLocalLogout } from '../utils/authUtils';
 
 export const useAuth = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -22,22 +23,51 @@ export const useAuth = () => {
 
   // Login
   const login = useCallback(async (credentials: LoginCredentials): Promise<boolean> => {
+    console.log('🔐 useAuth.login called with credentials:', {
+      email: credentials.email,
+      password: credentials.password ? '***' : 'undefined',
+    });
+
     setLoading(true);
     setError(null);
+    
     try {
+      console.log('🔐 Calling authService.login...');
       const { user, accessToken, refreshToken } = await authService.login(credentials);
+      
+      console.log('✅ Login successful, storing tokens and user data:', {
+        hasUser: !!user,
+        hasAccessToken: !!accessToken,
+        hasRefreshToken: !!refreshToken,
+        userData: user,
+      });
+
       await AsyncStorage.multiSet([
         ['accessToken', accessToken],
         ['refreshToken', refreshToken],
         ['user', JSON.stringify(user)],
       ]);
+
+      console.log('✅ Tokens and user data stored in AsyncStorage');
       dispatch(setUser(user));
+      console.log('✅ User dispatched to Redux store');
+      
       return true;
     } catch (err: any) {
+      console.error('❌ Login failed in useAuth hook:', {
+        message: err.message,
+        response: err.response?.data,
+        status: err.response?.status,
+        statusText: err.response?.statusText,
+        stack: err.stack,
+      });
+
       const errorMessage = err.response?.data?.message || 'Login failed. Please try again.';
+      console.log('❌ Setting error message:', errorMessage);
       setError(errorMessage);
       return false;
     } finally {
+      console.log('🔐 Login process completed, setting loading to false');
       setLoading(false);
     }
   }, [dispatch]);
@@ -67,26 +97,9 @@ export const useAuth = () => {
   // Logout
   const logout = useCallback(async (): Promise<void> => {
     try {
-      // Logout from backend
-      await authService.logout();
+      await performLocalLogout(dispatch);
     } catch (error) {
-      console.error('Logout API error:', error);
-    }
-
-    try {
-      // Sign out from Google if signed in
-      const isGoogleSignedIn = await googleSignInService.isSignedIn();
-      if (isGoogleSignedIn) {
-        await googleSignInService.signOut();
-        console.log('✅ Signed out from Google');
-      }
-    } catch (error) {
-      console.error('Google sign out error:', error);
-    } finally {
-      // Clear local storage and reset state
-      await AsyncStorage.multiRemove(['accessToken', 'refreshToken', 'user']);
-      dispatch(resetAuth());
-      console.log('✅ Logout completed');
+      console.error('Logout error:', error);
     }
   }, [dispatch]);
 

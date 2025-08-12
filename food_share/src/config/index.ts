@@ -1,10 +1,65 @@
 import Config from 'react-native-config';
 
+// Debug flag - set to false to disable debug logging
+const DEBUG_MODE = false;
+
+// Debug logging for configuration
+if (DEBUG_MODE) {
+  console.log('🔧 Config Debug Info:');
+  console.log('  - Config.API_BASE_URL:', Config.API_BASE_URL);
+  console.log('  - Config.API_TIMEOUT:', Config.API_TIMEOUT);
+  console.log('  - Config.ENVIRONMENT:', Config.ENVIRONMENT);
+}
+
+// App Configuration
+export const APP_CONFIG = {
+  NAME: Config.APP_NAME || 'FoodShare Network',
+  VERSION: Config.APP_VERSION || '1.0.0',
+  ENVIRONMENT: Config.ENVIRONMENT || 'development',
+};
+
+// Development vs Production
+export const IS_DEVELOPMENT = APP_CONFIG.ENVIRONMENT === 'development';
+export const IS_STAGING = APP_CONFIG.ENVIRONMENT === 'staging';
+export const IS_PRODUCTION = APP_CONFIG.ENVIRONMENT === 'production';
+
+if (DEBUG_MODE) {
+  console.log('🔧 Environment Info:');
+  console.log('  - IS_DEVELOPMENT:', IS_DEVELOPMENT);
+  console.log('  - IS_STAGING:', IS_STAGING);
+  console.log('  - IS_PRODUCTION:', IS_PRODUCTION);
+  console.log('  - APP_CONFIG.ENVIRONMENT:', APP_CONFIG.ENVIRONMENT);
+}
+
+// API URLs for different environments
+export const getApiUrl = () => {
+  if (IS_DEVELOPMENT) {
+    // Development: Use local IP for React Native
+    return 'http://172.16.6.5:5500/api/v1';
+  } else if (IS_STAGING) {
+    // Staging: Use staging server
+    return 'https://staging-api.foodshare.app/api/v1';
+  } else {
+    // Production: Use production server
+    return 'https://api.foodshare.app/api/v1';
+  }
+};
+
+if (DEBUG_MODE) {
+  console.log('🔧 API URL:', getApiUrl());
+}
+
 // API Configuration
 export const API_CONFIG = {
-  BASE_URL: Config.API_BASE_URL || 'http://localhost:5500/api/v1',
+  BASE_URL: Config.API_BASE_URL || getApiUrl(),
   TIMEOUT: parseInt(Config.API_TIMEOUT || '10000', 10),
 };
+
+if (DEBUG_MODE) {
+  console.log('🔧 Final API Config:');
+  console.log('  - BASE_URL:', API_CONFIG.BASE_URL);
+  console.log('  - TIMEOUT:', API_CONFIG.TIMEOUT);
+}
 
 // Authentication Configuration
 export const AUTH_CONFIG = {
@@ -54,25 +109,6 @@ export const UPLOAD_CONFIG = {
   ],
 };
 
-// App Configuration
-export const APP_CONFIG = {
-  NAME: Config.APP_NAME || 'FoodShare Network',
-  VERSION: Config.APP_VERSION || '1.0.0',
-  ENVIRONMENT: Config.ENVIRONMENT || 'development',
-};
-
-// Development vs Production
-export const IS_DEVELOPMENT = APP_CONFIG.ENVIRONMENT === 'development';
-export const IS_PRODUCTION = APP_CONFIG.ENVIRONMENT === 'production';
-
-// API URLs for different environments
-export const getApiUrl = () => {
-  if (IS_DEVELOPMENT) {
-    return 'http://localhost:5500/api/v1';
-  }
-  return 'https://your-production-api.com/api/v1';
-};
-
 // Default export with all configurations
 export default {
   API: API_CONFIG,
@@ -84,6 +120,7 @@ export default {
   UPLOAD: UPLOAD_CONFIG,
   APP: APP_CONFIG,
   IS_DEVELOPMENT,
+  IS_STAGING,
   IS_PRODUCTION,
   getApiUrl,
 }; 

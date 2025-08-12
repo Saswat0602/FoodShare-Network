@@ -269,10 +269,11 @@ export const useSearch = () => {
   // Load initial data
   useEffect(() => {
     if (user) {
-      getPopularSearches();
-      getSavedSearches();
+      // Call service functions directly instead of using hook functions to prevent infinite loop
+      searchService.getPopularSearches().then(setPopularSearches).catch(console.error);
+      searchService.getSavedSearches().then(setSavedSearches).catch(console.error);
     }
-  }, [user, getPopularSearches, getSavedSearches]);
+  }, [user]); // Only depend on user, not on functions
 
   return {
     // Results

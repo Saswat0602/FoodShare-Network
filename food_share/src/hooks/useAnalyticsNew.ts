@@ -119,9 +119,12 @@ export const useAnalyticsNew = () => {
   // Auto-fetch analytics on mount
   useEffect(() => {
     if (!overview && !isLoading) {
-      fetchAllAnalytics(timeRange);
+      // Call dispatch functions directly instead of using fetchAllAnalytics to prevent infinite loop
+      dispatch(fetchAnalyticsOverview({ timeRange }));
+      dispatch(fetchPersonalAnalytics({ timeRange }));
+      dispatch(fetchCommunityAnalytics({ timeRange }));
     }
-  }, [overview, isLoading, timeRange, fetchAllAnalytics]);
+  }, [overview, isLoading, timeRange, dispatch]); // Remove fetchAllAnalytics dependency
 
   return {
     // State

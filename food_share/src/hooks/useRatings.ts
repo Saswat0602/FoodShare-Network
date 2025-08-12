@@ -93,9 +93,10 @@ export const useRatings = () => {
   // Auto-fetch ratings on mount
   useEffect(() => {
     if (ratings.length === 0 && !isLoading) {
-      getRatings();
+      // Call dispatch directly instead of using getRatings to prevent infinite loop
+      dispatch(fetchRatings({}));
     }
-  }, [ratings.length, isLoading, getRatings]);
+  }, [ratings.length, isLoading, dispatch]); // Remove getRatings dependency
 
   return {
     // State

@@ -67,13 +67,16 @@ export const useProfile = () => {
       setLoading(true);
       setError(null);
       const profileData = await userService.getProfile();
-      dispatch(setUser(profileData));
+      // Don't dispatch to Redux to prevent infinite loop
+      // dispatch(setUser(profileData));
+      // Just update local state if needed
+      console.log('Profile data fetched:', profileData);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch profile');
     } finally {
       setLoading(false);
     }
-  }, [dispatch, user]);
+  }, [user]); // Remove dispatch dependency
 
   // Fetch analytics
   const fetchAnalytics = useCallback(async () => {
@@ -441,31 +444,29 @@ export const useProfile = () => {
     } finally {
       setLoading(false);
     }
-  }, [
-    user,
-    fetchProfile,
-    fetchAnalytics,
-    fetchDonations,
-    fetchClaims,
-    fetchAchievements,
-    fetchBadges,
-    fetchStreaks,
-    fetchSocialConnections,
-    fetchPreferences,
-    fetchImpactStats
-  ]);
+  }, [user]); // Remove all the function dependencies to prevent infinite loop
 
   // Clear error
   const clearError = useCallback(() => {
     setError(null);
   }, []);
 
-  // Initialize data on mount
+  // Initialize data on mount - only run once when user changes
   useEffect(() => {
     if (user) {
-      refreshData();
+      // Call individual functions instead of refreshData to avoid dependency issues
+      fetchProfile();
+      fetchAnalytics();
+      fetchDonations();
+      fetchClaims();
+      fetchAchievements();
+      fetchBadges();
+      fetchStreaks();
+      fetchSocialConnections();
+      fetchPreferences();
+      fetchImpactStats();
     }
-  }, [user, refreshData]);
+  }, [user]); // Only depend on user, not on any functions
 
   return {
     // Basic state

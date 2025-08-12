@@ -130,14 +130,21 @@ export const useRealTimeData = () => {
 
   // Auto-refresh data every 30 seconds
   useEffect(() => {
-    fetchAllData();
+    // Call service functions directly to prevent infinite loop
+    realTimeService.getRealTimeActivities().then(setActivities).catch(console.error);
+    realTimeService.getRealTimeAnalytics().then(setAnalytics).catch(console.error);
+    realTimeService.getRealTimeAchievements().then(setAchievements).catch(console.error);
+    realTimeService.getRealTimeBadges().then(setBadges).catch(console.error);
+    realTimeService.getRealTimeStreaks().then(setStreaks).catch(console.error);
+    realTimeService.getRealTimeImpactStats(30).then(setImpactStats).catch(console.error);
     
     const interval = setInterval(() => {
-      fetchActivities(); // Only refresh activities frequently
+      // Only refresh activities frequently
+      realTimeService.getRealTimeActivities().then(setActivities).catch(console.error);
     }, 30000); // 30 seconds
 
     return () => clearInterval(interval);
-  }, [fetchAllData, fetchActivities]);
+  }, []); // No dependencies to prevent infinite loop
 
   return {
     // Data

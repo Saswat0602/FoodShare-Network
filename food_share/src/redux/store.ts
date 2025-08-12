@@ -72,7 +72,7 @@ export const store = configureStore({
       serializableCheck: {
         ignoredActions: ['persist/PERSIST', 'persist/REHYDRATE'],
       },
-    }).concat(logger, errorHandlingMiddleware),
+    }).concat(errorHandlingMiddleware), // Remove logger temporarily
   devTools: __DEV__,
 });
 

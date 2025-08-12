@@ -99,9 +99,10 @@ export const useClaims = () => {
   // Auto-fetch claims on mount
   useEffect(() => {
     if (claims.length === 0 && !isLoading) {
-      getClaims();
+      // Call dispatch directly instead of using getClaims to prevent infinite loop
+      dispatch(fetchClaims({}));
     }
-  }, [claims.length, isLoading, getClaims]);
+  }, [claims.length, isLoading, dispatch]); // Remove getClaims dependency
 
   return {
     // State

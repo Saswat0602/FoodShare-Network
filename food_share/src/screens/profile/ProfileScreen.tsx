@@ -1,11 +1,21 @@
-import React, { useEffect } from 'react';
-import { View, TouchableOpacity, Text, Alert, ScrollView, Image, ActivityIndicator } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+  Image,
+  Dimensions,
+} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useProfile } from '../../hooks/useProfile';
 import { useRealTimeData } from '../../hooks/useRealTimeData';
-import { useDispatch } from 'react-redux';
-import { logoutUser } from '../../redux/slices/authSlice';
+import { useAuth } from '../../hooks/useAuth';
+import { RootState } from '../../redux/store';
 import { AppDispatch } from '../../redux/store';
 import Header from '../../components/common/Header';
 import ProfileHeader from '../../components/profile/ProfileHeader';
@@ -20,61 +30,15 @@ import Feather from 'react-native-vector-icons/Feather';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import ProfileEditModal from '../../components/profile/ProfileEditModal';
 
-const ProfileScreen: React.FC<any> = ({ navigation }) => {
+const ProfileScreen: React.FC = () => {
   const { theme } = useTheme();
+  const navigation = useNavigation();
   const dispatch = useDispatch<AppDispatch>();
-  const { user, loading: profileLoading, error: profileError, fetchAnalytics } = useProfile();
-  const { 
-    analytics, 
-    achievements, 
-    badges, 
-    streaks,
-    loading: realTimeLoading, 
-    error: realTimeError,
-    refreshData 
-  } = useRealTimeData();
-  const [editModalVisible, setEditModalVisible] = React.useState(false);
-  const [showAnalytics, setShowAnalytics] = React.useState(false);
-
-  // Load analytics on mount
-  useEffect(() => {
-    fetchAnalytics();
-  }, [fetchAnalytics]);
-
-  // Show loading state
-  if (profileLoading || realTimeLoading) {
-    return (
-      <View style={[styles.container, { backgroundColor: theme.colors.background, justifyContent: 'center', alignItems: 'center' }]}>
-        <ActivityIndicator size="large" color={theme.colors.primary} />
-        <Text style={[styles.loadingText, { color: theme.colors.textSecondary }]}>
-          Loading profile...
-        </Text>
-      </View>
-    );
-  }
-
-  // Show error state
-  if (profileError || realTimeError) {
-    return (
-      <View style={[styles.container, { backgroundColor: theme.colors.background, justifyContent: 'center', alignItems: 'center' }]}>
-        <MaterialIcons name="error" size={64} color={theme.colors.error} />
-        <Text style={[styles.errorText, { color: theme.colors.error }]}>
-          {profileError || realTimeError}
-        </Text>
-        <TouchableOpacity
-          style={[styles.retryButton, { backgroundColor: theme.colors.primary }]}
-          onPress={() => {
-            fetchAnalytics();
-            refreshData();
-          }}
-        >
-          <Text style={[styles.retryButtonText, { color: theme.colors.onPrimary }]}>
-            Retry
-          </Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
+  const { logout } = useAuth();
+  const { user } = useSelector((state: RootState) => state.auth);
+  const { badges, achievements, impactStats } = useRealTimeData();
+  const [editModalVisible, setEditModalVisible] = useState(false);
+  const [showAnalytics, setShowAnalytics] = useState(false);
 
   // Show profile content
   if (!user) {
@@ -88,7 +52,7 @@ const ProfileScreen: React.FC<any> = ({ navigation }) => {
     );
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     Alert.alert(
       'Logout',
       'Are you sure you want to logout?',
@@ -100,8 +64,15 @@ const ProfileScreen: React.FC<any> = ({ navigation }) => {
         {
           text: 'Logout',
           style: 'destructive',
-          onPress: () => {
-            dispatch(logoutUser());
+          onPress: async () => {
+            try {
+              await logout();
+              // RootNavigator will automatically navigate to AuthNavigator when auth state changes
+              console.log('✅ Logout completed - RootNavigator will handle navigation');
+            } catch (error) {
+              console.error('Logout failed:', error);
+              Alert.alert('Error', 'Failed to logout. Please try again.');
+            }
           },
         },
       ]
