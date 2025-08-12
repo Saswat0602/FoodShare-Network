@@ -53,7 +53,7 @@ export const baseColors = {
   statsRating: '#81C784',
 };
 
-// Dark Theme Colors (Muted Green Theme)
+// Dark Theme Colors (Proper Dark UI)
 export const darkColors = {
   // Primary Colors (Muted Green)
   primary: '#4A7C59',
@@ -66,16 +66,16 @@ export const darkColors = {
   secondary: '#B8860B',
   secondaryLight: '#DAA520',
   
-  // Background & Surface
+  // Background & Surface - Proper Dark
   background: '#0A0F0A',
   surface: '#1A1F1A',
-  card: '#262B26',
-  input: '#2A3A2A',
+  card: '#1F1F1F',
+  input: '#2A2A2A',
   
   // Text Colors
-  textPrimary: '#E0E0E0',
-  textSecondary: '#BDBDBD',
-  textHint: '#757575',
+  textPrimary: '#FFFFFF',
+  textSecondary: '#E0E0E0',
+  textHint: '#BDBDBD',
   onPrimary: '#000000',
   
   // Status Colors
@@ -85,27 +85,27 @@ export const darkColors = {
   info: '#4682B4',
   
   // Additional Colors
-  border: '#3A4A3A',
-  divider: '#2A352A',
+  border: '#333333',
+  divider: '#2A2A2A',
   overlay: 'rgba(0, 0, 0, 0.7)',
   shadow: 'rgba(0, 0, 0, 0.3)',
-  disabled: '#757575',
-  placeholder: '#9E9E9E',
+  disabled: '#666666',
+  placeholder: '#888888',
   
-  // Achievement & Quick Action Colors - Muted Green Theme Variants
+  // Achievement & Quick Action Colors - Dark Theme
   achievementEarned: '#4A7C59',
-  achievementLocked: '#5A5A5A',
+  achievementLocked: '#666666',
   achievementBgEarned: '#1A2A1A',
-  achievementBgLocked: '#2A3A2A',
+  achievementBgLocked: '#2A2A2A',
   quickActionPrimary: '#4A7C59',
   quickActionSecondary: '#5A8A6A',
   quickActionAccent: '#6B9A7B',
   
-  // Stats Card Colors - Muted Green Theme Variants
-  statsDonations: '#3A5A47',
-  statsClaims: '#4A7C59',
-  statsFood: '#5A8A6A',
-  statsRating: '#6B9A7B',
+  // Stats Card Colors - Pure Dark Theme
+  statsDonations: '#1A1A1A',
+  statsClaims: '#1A1A1A',
+  statsFood: '#1A1A1A',
+  statsRating: '#1A1A1A',
 };
 
 // Admin Theme Overrides
@@ -120,11 +120,11 @@ export const adminColors = {
   dark: {
     background: '#0A1A0A',
     surface: '#1A2E1A',
-    card: '#243D24',
-    input: '#2A422A',
-    border: '#3A5A3A',
-    divider: '#2A452A',
-    achievementBgLocked: '#2A422A',
+    card: '#1F2A1F',
+    input: '#2A3A2A',
+    border: '#3A4A3A',
+    divider: '#2A352A',
+    achievementBgLocked: '#2A3A2A',
   }
 };
 

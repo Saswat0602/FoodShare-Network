@@ -114,17 +114,17 @@ export default function ClaimsPage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400';
       case 'approved':
-        return 'bg-green-100 text-green-800';
+        return 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400';
       case 'rejected':
-        return 'bg-red-100 text-red-800';
+        return 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400';
       case 'completed':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400';
       case 'cancelled':
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400';
     }
   };
 
@@ -153,8 +153,8 @@ export default function ClaimsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">My Claims</h1>
-          <p className="text-gray-600 mt-2">Manage your food donation claims</p>
+          <h1 className="text-3xl font-bold text-foreground">My Claims</h1>
+          <p className="text-muted-foreground mt-2">Manage your food donation claims</p>
         </div>
         <Link href="/claims/create">
           <Button className="flex items-center gap-2">
@@ -165,12 +165,12 @@ export default function ClaimsPage() {
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-lg shadow-sm border p-6 mb-6">
+              <div className="bg-card rounded-lg shadow-sm border p-6 mb-6">
         <div className="flex flex-col lg:flex-row gap-4">
           {/* Search */}
           <div className="flex-1">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
               <Input
                 placeholder="Search claims..."
                 value={searchQuery}
@@ -212,9 +212,9 @@ export default function ClaimsPage() {
         {sortedClaims.length === 0 ? (
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12">
-              <Package className="w-12 h-12 text-gray-400 mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No claims found</h3>
-              <p className="text-gray-600 text-center mb-4">
+                                <Package className="w-12 h-12 text-muted-foreground mb-4" />
+                  <h3 className="text-lg font-medium text-foreground mb-2">No claims found</h3>
+                  <p className="text-muted-foreground text-center mb-4">
                 {searchQuery || statusFilter !== 'all' 
                   ? "Try adjusting your search or filters"
                   : "You haven't made any claims yet. Start by browsing available donations!"
@@ -241,8 +241,8 @@ export default function ClaimsPage() {
                         className="w-full h-full"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gray-200 rounded-lg flex items-center justify-center">
-                        <Package className="w-8 h-8 text-gray-400" />
+                                              <div className="w-full h-full bg-muted rounded-lg flex items-center justify-center">
+                          <Package className="w-8 h-8 text-muted-foreground" />
                       </div>
                     )}
                   </div>
@@ -251,23 +251,23 @@ export default function ClaimsPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-semibold text-gray-900 truncate">
+                        <h3 className="text-lg font-semibold text-foreground truncate">
                           {claim.donationTitle}
                         </h3>
-                        <p className="text-gray-600 text-sm mt-1 line-clamp-2">
+                        <p className="text-muted-foreground text-sm mt-1 line-clamp-2">
                           {claim.donation?.description || 'No description available'}
                         </p>
                         
                         {/* Donor Info */}
                         <div className="flex items-center gap-2 mt-2">
-                          <span className="text-sm text-gray-500">Donor:</span>
-                          <span className="text-sm font-medium text-gray-900">
+                          <span className="text-sm text-muted-foreground">Donor:</span>
+                          <span className="text-sm font-medium text-foreground">
                             {claim.donor?.name || 'Unknown'}
                           </span>
                           {claim.donor?.rating && (
                             <div className="flex items-center gap-1">
                               <Star className="w-3 h-3 text-yellow-400 fill-current" />
-                              <span className="text-xs text-gray-600">
+                              <span className="text-xs text-muted-foreground">
                                 {claim.donor.rating}
                               </span>
                             </div>
@@ -275,7 +275,7 @@ export default function ClaimsPage() {
                         </div>
 
                         {/* Location and Time */}
-                        <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                        <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                           <div className="flex items-center gap-1">
                             <MapPin className="w-3 h-3" />
                             <span>{claim.pickupAddress?.city || 'Location not specified'}</span>

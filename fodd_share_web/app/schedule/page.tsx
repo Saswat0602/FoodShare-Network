@@ -108,15 +108,15 @@ export default function SchedulePage() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'scheduled':
-        return 'bg-blue-100 text-blue-800';
+        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400';
       case 'in-progress':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400';
       case 'completed':
-        return 'bg-green-100 text-green-800';
+        return 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400';
       case 'cancelled':
-        return 'bg-red-100 text-red-800';
+        return 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400';
     }
   };
 
@@ -168,8 +168,8 @@ export default function SchedulePage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Schedule</h1>
-          <p className="text-gray-600 mt-2">Manage your food sharing schedule</p>
+          <h1 className="text-3xl font-bold text-foreground">Schedule</h1>
+          <p className="text-muted-foreground mt-2">Manage your food sharing schedule</p>
         </div>
         <Button className="flex items-center gap-2">
           <Plus className="w-4 h-4" />
@@ -178,7 +178,7 @@ export default function SchedulePage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border p-6 mb-6">
+      <div className="bg-card rounded-lg shadow-sm border p-6 mb-6">
         <div className="flex flex-col lg:flex-row gap-4">
           {/* Type/Status Filter */}
           <div className="flex gap-2 flex-wrap">
@@ -198,7 +198,7 @@ export default function SchedulePage() {
           <select
             value={sortBy}
             onChange={(e) => handleSortChange(e.target.value as 'date' | 'type' | 'status')}
-            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary bg-background text-foreground"
           >
             <option value="date">Sort by Date</option>
             <option value="type">Sort by Type</option>
@@ -211,14 +211,14 @@ export default function SchedulePage() {
       <div className="space-y-8">
         {/* Upcoming Events */}
         <div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Upcoming Events</h2>
+          <h2 className="text-xl font-semibold text-foreground mb-4">Upcoming Events</h2>
           <div className="space-y-4">
             {getUpcomingSchedules().length === 0 ? (
               <Card>
                 <CardContent className="flex flex-col items-center justify-center py-8">
-                  <Calendar className="w-12 h-12 text-gray-400 mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">No upcoming events</h3>
-                  <p className="text-gray-600 text-center">
+                  <Calendar className="w-12 h-12 text-muted-foreground mb-4" />
+                  <h3 className="text-lg font-medium text-foreground mb-2">No upcoming events</h3>
+                  <p className="text-muted-foreground text-center">
                     You don&apos;t have any scheduled events coming up.
                   </p>
                 </CardContent>
@@ -230,14 +230,14 @@ export default function SchedulePage() {
                     <div className="flex flex-col lg:flex-row gap-4">
                       {/* Icon and Type */}
                       <div className="flex items-start gap-3 flex-shrink-0">
-                        <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                        <div className="w-12 h-12 bg-muted rounded-lg flex items-center justify-center">
                           {getTypeIcon('pickup')}
                         </div>
                         <div className="min-w-0">
-                          <div className="font-medium text-gray-900 capitalize">
+                          <div className="font-medium text-foreground capitalize">
                             Pickup
                           </div>
-                          <div className="text-sm text-gray-500">
+                          <div className="text-sm text-muted-foreground">
                             {'Pickup Assignment'}
                           </div>
                         </div>
@@ -247,18 +247,18 @@ export default function SchedulePage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                           <div className="flex-1 min-w-0">
-                            <h3 className="text-lg font-semibold text-gray-900 truncate">
+                            <h3 className="text-lg font-semibold text-foreground truncate">
                               {'Pickup Assignment'}
                             </h3>
                             
                             {/* Location */}
-                            <div className="flex items-center gap-2 mt-2 text-sm text-gray-500">
+                            <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
                               <MapPin className="w-3 h-3" />
                               <span>Location not specified</span>
                             </div>
 
                             {/* Date and Time */}
-                            <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                            <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                               <div className="flex items-center gap-1">
                                 <Calendar className="w-3 h-3" />
                                 <span>{formatDateTime(schedule.assignedAt).date}</span>
@@ -300,14 +300,14 @@ export default function SchedulePage() {
 
         {/* Past Events */}
         <div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Past Events</h2>
+          <h2 className="text-xl font-semibold text-foreground mb-4">Past Events</h2>
           <div className="space-y-4">
             {getPastSchedules().length === 0 ? (
               <Card>
                 <CardContent className="flex flex-col items-center justify-center py-8">
-                  <Calendar className="w-12 h-12 text-gray-400 mb-4" />
-                  <h3 className="text-lg font-medium text-gray-900 mb-2">No past events</h3>
-                  <p className="text-gray-600 text-center">
+                  <Calendar className="w-12 h-12 text-muted-foreground mb-4" />
+                  <h3 className="text-lg font-medium text-foreground mb-2">No past events</h3>
+                  <p className="text-muted-foreground text-center">
                     You haven&apos;t completed any events yet.
                   </p>
                 </CardContent>
@@ -319,14 +319,14 @@ export default function SchedulePage() {
                     <div className="flex flex-col lg:flex-row gap-4">
                       {/* Icon and Type */}
                       <div className="flex items-start gap-3 flex-shrink-0">
-                        <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                        <div className="w-12 h-12 bg-muted rounded-lg flex items-center justify-center">
                           {getTypeIcon('pickup')}
                         </div>
                         <div className="min-w-0">
-                          <div className="font-medium text-gray-900 capitalize">
+                          <div className="font-medium text-foreground capitalize">
                             Pickup
                           </div>
-                          <div className="text-sm text-gray-500">
+                          <div className="text-sm text-muted-foreground">
                             {'Pickup Assignment'}
                           </div>
                         </div>
