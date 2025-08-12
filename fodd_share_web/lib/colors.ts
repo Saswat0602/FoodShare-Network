@@ -53,18 +53,18 @@ export const baseColors = {
   statsRating: '#81C784',
 };
 
-// Dark Theme Colors (Green Theme)
+// Dark Theme Colors (Muted Green Theme)
 export const darkColors = {
-  // Primary Colors (Green)
-  primary: '#4CAF50',
-  primaryLight: '#81C784',
-  primaryDark: '#2E7D32',
-  primaryLighter: '#A5D6A7',
-  primaryLightest: '#C8E6C9',
+  // Primary Colors (Muted Green)
+  primary: '#4A7C59',
+  primaryLight: '#5A8A6A',
+  primaryDark: '#3A5A47',
+  primaryLighter: '#6B9A7B',
+  primaryLightest: '#7CAA8C',
   
   // Secondary Colors (Complementary)
-  secondary: '#FFB74D',
-  secondaryLight: '#FFCC02',
+  secondary: '#B8860B',
+  secondaryLight: '#DAA520',
   
   // Background & Surface
   background: '#0A0F0A',
@@ -79,10 +79,10 @@ export const darkColors = {
   onPrimary: '#000000',
   
   // Status Colors
-  success: '#66BB6A',
-  warning: '#FFB74D',
-  error: '#EF5350',
-  info: '#42A5F5',
+  success: '#4A7C59',
+  warning: '#B8860B',
+  error: '#8B4513',
+  info: '#4682B4',
   
   // Additional Colors
   border: '#3A4A3A',
@@ -92,20 +92,20 @@ export const darkColors = {
   disabled: '#757575',
   placeholder: '#9E9E9E',
   
-  // Achievement & Quick Action Colors - Green Theme Variants
-  achievementEarned: '#66BB6A',
-  achievementLocked: '#757575',
-  achievementBgEarned: '#1A3A1A',
+  // Achievement & Quick Action Colors - Muted Green Theme Variants
+  achievementEarned: '#4A7C59',
+  achievementLocked: '#5A5A5A',
+  achievementBgEarned: '#1A2A1A',
   achievementBgLocked: '#2A3A2A',
-  quickActionPrimary: '#4CAF50',
-  quickActionSecondary: '#81C784',
-  quickActionAccent: '#A5D6A7',
+  quickActionPrimary: '#4A7C59',
+  quickActionSecondary: '#5A8A6A',
+  quickActionAccent: '#6B9A7B',
   
-  // Stats Card Colors - Green Theme Variants
-  statsDonations: '#4CAF50',
-  statsClaims: '#66BB6A',
-  statsFood: '#81C784',
-  statsRating: '#A5D6A7',
+  // Stats Card Colors - Muted Green Theme Variants
+  statsDonations: '#3A5A47',
+  statsClaims: '#4A7C59',
+  statsFood: '#5A8A6A',
+  statsRating: '#6B9A7B',
 };
 
 // Admin Theme Overrides

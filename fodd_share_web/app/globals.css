@@ -56,14 +56,14 @@
     --color-stats-rating: #81C784;
   }
 
-  /* Dark Theme Overrides */
+  /* Dark Theme Overrides - Softer, More Muted Colors */
   .dark {
-    /* Primary Colors - Green Theme (Dark) */
-    --color-primary: #4CAF50;
-    --color-primary-light: #81C784;
-    --color-primary-dark: #2E7D32;
-    --color-primary-lighter: #A5D6A7;
-    --color-primary-lightest: #C8E6C9;
+    /* Primary Colors - Muted Green Theme (Dark) */
+    --color-primary: #4A7C59;
+    --color-primary-light: #5A8A6A;
+    --color-primary-dark: #3A5A47;
+    --color-primary-lighter: #6B9A7B;
+    --color-primary-lightest: #7CAA8C;
     
     /* Background & Surface */
     --color-background: #0A0F0A;
@@ -78,10 +78,10 @@
     --color-on-primary: #000000;
     
     /* Status Colors */
-    --color-success: #66BB6A;
-    --color-warning: #FFB74D;
-    --color-error: #EF5350;
-    --color-info: #42A5F5;
+    --color-success: #4A7C59;
+    --color-warning: #B8860B;
+    --color-error: #8B4513;
+    --color-info: #4682B4;
     
     /* Additional Colors */
     --color-border: #3A4A3A;
@@ -91,20 +91,20 @@
     --color-disabled: #757575;
     --color-placeholder: #9E9E9E;
     
-    /* Achievement & Quick Action Colors - Green Theme Variants (Dark) */
-    --color-achievement-earned: #66BB6A;
-    --color-achievement-locked: #757575;
-    --color-achievement-bg-earned: #1A3A1A;
+    /* Achievement & Quick Action Colors - Muted Green Theme Variants (Dark) */
+    --color-achievement-earned: #4A7C59;
+    --color-achievement-locked: #5A5A5A;
+    --color-achievement-bg-earned: #1A2A1A;
     --color-achievement-bg-locked: #2A3A2A;
-    --color-quick-action-primary: #4CAF50;
-    --color-quick-action-secondary: #81C784;
-    --color-quick-action-accent: #A5D6A7;
+    --color-quick-action-primary: #4A7C59;
+    --color-quick-action-secondary: #5A8A6A;
+    --color-quick-action-accent: #6B9A7B;
     
-    /* Stats Card Colors - Green Theme Variants (Dark) */
-    --color-stats-donations: #4CAF50;
-    --color-stats-claims: #66BB6A;
-    --color-stats-food: #81C784;
-    --color-stats-rating: #A5D6A7;
+    /* Stats Card Colors - Muted Green Theme Variants (Dark) */
+    --color-stats-donations: #3A5A47;
+    --color-stats-claims: #4A7C59;
+    --color-stats-food: #5A8A6A;
+    --color-stats-rating: #6B9A7B;
   }
 
   /* Admin Theme Overrides - Slightly different green tint */
@@ -368,7 +368,7 @@
     color: var(--color-on-primary);
   }
 
-  /* Stats Card specific styles - Green Theme */
+  /* Stats Card specific styles - Muted Green Theme */
   .stats-card-donations {
     background-color: var(--color-stats-donations);
     color: var(--color-on-primary);
