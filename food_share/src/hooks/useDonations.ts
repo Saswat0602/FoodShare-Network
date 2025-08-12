@@ -1,8 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useSelector } from 'react-redux';
 import donationsService, { DonationsResponse, DonationStats } from '../services/donationsService';
 import { Donation, DonationFilters } from '../types/donations';
+import { RootState } from '../redux/store';
 
 export const useDonations = () => {
+  const user = useSelector((state: RootState) => state.auth.user);
   const [donations, setDonations] = useState<Donation[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -148,6 +151,16 @@ export const useDonations = () => {
         setPagination(response.pagination);
       }).catch(err => {
         setError(err.message || 'Failed to fetch donations');
+        console.error('Error fetching donations:', err);
+      });
+    } else {
+      // Clear donations when user is not available
+      setDonations([]);
+      setPagination({
+        page: 1,
+        limit: 20,
+        total: 0,
+        totalPages: 0,
       });
     }
   }, [user]); // Only depend on user, not on fetchDonations

@@ -1,10 +1,19 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import { lightColors } from '../../styles/colors';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+  Alert,
+} from 'react-native';
+import { useTheme } from '../../contexts/ThemeContext';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
+  onError?: (error: Error, errorInfo: ErrorInfo) => void;
 }
 
 interface State {
@@ -13,8 +22,8 @@ interface State {
   errorInfo: ErrorInfo | null;
 }
 
-class ErrorBoundary extends Component<Props, State> {
-  constructor(props: Props) {
+class ErrorBoundaryClass extends Component<Props & { theme: any }, State> {
+  constructor(props: Props & { theme: any }) {
     super(props);
     this.state = {
       hasError: false,
@@ -32,21 +41,27 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.error('ErrorBoundary caught an error:', error, errorInfo);
+    
     this.setState({
       error,
       errorInfo,
     });
 
-    // Log error to console in development
-    if (__DEV__) {
-      console.error('ErrorBoundary caught an error:', error, errorInfo);
+    // Call the onError callback if provided
+    if (this.props.onError) {
+      this.props.onError(error, errorInfo);
     }
 
-    // In production, you would log this to an error reporting service
-    // Example: Sentry.captureException(error, { extra: errorInfo });
+    // Log to console for debugging
+    console.group('🚨 ErrorBoundary Error Details');
+    console.error('Error:', error);
+    console.error('Error Info:', errorInfo);
+    console.error('Component Stack:', errorInfo.componentStack);
+    console.groupEnd();
   }
 
-  handleReset = () => {
+  handleRetry = () => {
     this.setState({
       hasError: false,
       error: null,
@@ -56,53 +71,113 @@ class ErrorBoundary extends Component<Props, State> {
 
   handleReportError = () => {
     const { error, errorInfo } = this.state;
-    
-    // In a real app, you would send this to your error reporting service
-    Alert.alert(
-      'Error Report',
-      'Error details have been logged. Thank you for your patience.',
-      [{ text: 'OK' }]
-    );
+    if (error) {
+      Alert.alert(
+        'Report Error',
+        'Would you like to report this error?',
+        [
+          {
+            text: 'Cancel',
+            style: 'cancel',
+          },
+          {
+            text: 'Report',
+            onPress: () => {
+              // Here you could send the error to your error reporting service
+              console.log('Error reported:', { error, errorInfo });
+              Alert.alert('Thank you', 'Error has been reported.');
+            },
+          },
+        ]
+      );
+    }
   };
 
   render() {
+    const { theme } = this.props;
+    
     if (this.state.hasError) {
-      // Custom fallback UI
+      // If a custom fallback is provided, use it
       if (this.props.fallback) {
         return this.props.fallback;
       }
 
       // Default error UI
       return (
-        <View style={styles.container}>
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorTitle}>Oops! Something went wrong</Text>
-            <Text style={styles.errorMessage}>
-              We're sorry, but something unexpected happened. Please try again.
+        <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+          <ScrollView 
+            style={styles.scrollView}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            {/* Error Icon */}
+            <View style={styles.iconContainer}>
+              <View style={[styles.iconBackground, { backgroundColor: theme.colors.error + '20' }]}>
+                <MaterialIcons 
+                  name="error-outline" 
+                  size={64} 
+                  color={theme.colors.error} 
+                />
+              </View>
+            </View>
+
+            {/* Error Title */}
+            <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
+              Oops! Something went wrong
             </Text>
-            
+
+            {/* Error Message */}
+            <Text style={[styles.message, { color: theme.colors.textSecondary }]}>
+              We encountered an unexpected error. Please try again or contact support if the problem persists.
+            </Text>
+
+            {/* Error Details (only in development) */}
             {__DEV__ && this.state.error && (
-              <View style={styles.devInfo}>
-                <Text style={styles.devTitle}>Development Info:</Text>
-                <Text style={styles.devError}>{this.state.error.toString()}</Text>
+              <View style={[styles.errorDetails, { backgroundColor: theme.colors.surface }]}>
+                <Text style={[styles.errorDetailsTitle, { color: theme.colors.textPrimary }]}>
+                  Error Details (Development):
+                </Text>
+                <Text style={[styles.errorText, { color: theme.colors.error }]}>
+                  {this.state.error.message}
+                </Text>
                 {this.state.errorInfo && (
-                  <Text style={styles.devStack}>
+                  <Text style={[styles.errorStack, { color: theme.colors.textSecondary }]}>
                     {this.state.errorInfo.componentStack}
                   </Text>
                 )}
               </View>
             )}
 
+            {/* Action Buttons */}
             <View style={styles.buttonContainer}>
-              <TouchableOpacity style={styles.button} onPress={this.handleReset}>
-                <Text style={styles.buttonText}>Try Again</Text>
+              <TouchableOpacity
+                style={[styles.retryButton, { backgroundColor: theme.colors.primary }]}
+                onPress={this.handleRetry}
+                activeOpacity={0.8}
+              >
+                <MaterialIcons name="refresh" size={20} color={theme.colors.onPrimary} />
+                <Text style={[styles.retryButtonText, { color: theme.colors.onPrimary }]}>
+                  Try Again
+                </Text>
               </TouchableOpacity>
-              
-              <TouchableOpacity style={styles.reportButton} onPress={this.handleReportError}>
-                <Text style={styles.reportButtonText}>Report Issue</Text>
+
+              <TouchableOpacity
+                style={[styles.reportButton, { borderColor: theme.colors.primary }]}
+                onPress={this.handleReportError}
+                activeOpacity={0.8}
+              >
+                <MaterialIcons name="bug-report" size={20} color={theme.colors.primary} />
+                <Text style={[styles.reportButtonText, { color: theme.colors.primary }]}>
+                  Report Error
+                </Text>
               </TouchableOpacity>
             </View>
-          </View>
+
+            {/* Help Text */}
+            <Text style={[styles.helpText, { color: theme.colors.textSecondary }]}>
+              If this problem continues, please restart the app or contact support.
+            </Text>
+          </ScrollView>
         </View>
       );
     }
@@ -111,98 +186,102 @@ class ErrorBoundary extends Component<Props, State> {
   }
 }
 
+// Wrapper component to provide theme context
+export const ErrorBoundary: React.FC<Props> = (props) => {
+  const { theme } = useTheme();
+  return <ErrorBoundaryClass {...props} theme={theme} />;
+};
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: lightColors.background,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
   },
-  errorContainer: {
-    backgroundColor: lightColors.surface,
-    borderRadius: 12,
-    padding: 24,
-    alignItems: 'center',
-    shadowColor: lightColors.shadow,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
-    maxWidth: 400,
-    width: '100%',
+  iconContainer: {
+    marginBottom: 24,
   },
-  errorTitle: {
+  iconBackground: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: lightColors.error,
-    marginBottom: 12,
     textAlign: 'center',
+    marginBottom: 12,
   },
-  errorMessage: {
+  message: {
     fontSize: 16,
-    color: lightColors.textSecondary,
     textAlign: 'center',
     lineHeight: 24,
-    marginBottom: 24,
+    marginBottom: 32,
+    paddingHorizontal: 20,
   },
-  devInfo: {
-    backgroundColor: lightColors.error + '20',
-    borderRadius: 8,
-    padding: 16,
-    marginBottom: 24,
+  errorDetails: {
     width: '100%',
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 24,
   },
-  devTitle: {
+  errorDetailsTitle: {
     fontSize: 14,
-    fontWeight: 'bold',
-    color: lightColors.error,
+    fontWeight: '600',
     marginBottom: 8,
   },
-  devError: {
+  errorText: {
     fontSize: 12,
-    color: lightColors.error,
+    fontFamily: 'monospace',
     marginBottom: 8,
   },
-  devStack: {
+  errorStack: {
     fontSize: 10,
-    color: lightColors.textSecondary,
     fontFamily: 'monospace',
   },
   buttonContainer: {
     flexDirection: 'row',
     gap: 12,
+    marginBottom: 24,
   },
-  button: {
-    backgroundColor: lightColors.primary,
-    borderRadius: 8,
-    paddingVertical: 12,
+  retryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 24,
-    minWidth: 120,
+    paddingVertical: 12,
+    borderRadius: 8,
+    gap: 8,
   },
-  buttonText: {
-    color: '#FFFFFF',
+  retryButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    textAlign: 'center',
   },
   reportButton: {
-    backgroundColor: lightColors.surface,
-    borderWidth: 1,
-    borderColor: lightColors.primary,
-    borderRadius: 8,
-    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 24,
-    minWidth: 120,
+    paddingVertical: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    gap: 8,
   },
   reportButtonText: {
-    color: lightColors.primary,
     fontSize: 16,
     fontWeight: '600',
+  },
+  helpText: {
+    fontSize: 14,
     textAlign: 'center',
+    lineHeight: 20,
   },
 });
 

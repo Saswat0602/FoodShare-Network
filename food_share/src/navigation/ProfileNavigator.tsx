@@ -10,7 +10,7 @@ const ProfileNavigator: React.FC = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen 
-        name="Profile" 
+        name="ProfileMain" 
         component={ProfileScreen}
       />
       <Stack.Screen 

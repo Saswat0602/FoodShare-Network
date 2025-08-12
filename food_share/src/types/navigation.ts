@@ -26,12 +26,7 @@ export type MainTabParamList = {
   Donations: undefined;
   Claims: undefined;
   Pickups: undefined;
-  Ratings: undefined;
-  Search: undefined;
-  Social: undefined;
-  Analytics: undefined;
   Matching: undefined;
-  Schedule: undefined;
   Profile: undefined;
 };
 
@@ -58,7 +53,7 @@ export type ScheduleStackParamList = {
 };
 
 export type ProfileStackParamList = {
-  Profile: undefined;
+  ProfileMain: undefined;
   EditProfile: undefined;
   Settings: undefined;
   Verification: undefined;

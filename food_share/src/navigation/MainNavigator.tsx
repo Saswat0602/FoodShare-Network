@@ -2,22 +2,56 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useTheme } from '../contexts/ThemeContext';
 import { MainTabParamList } from '../types';
+import ErrorBoundary from '../components/common/ErrorBoundary';
 
 // Import screens (we'll create these later)
 import HomeNavigator from './HomeNavigator';
 import DonationsNavigator from './DonationsNavigator';
 import ClaimsNavigator from './ClaimsNavigator';
 import PickupNavigator from './PickupNavigator';
-import RatingsNavigator from './RatingsNavigator';
-import SearchNavigator from './SearchNavigator';
-import SocialNavigator from './SocialNavigator';
-import AnalyticsNavigator from './AnalyticsNavigator';
 import MatchingNavigator from './MatchingNavigator';
 import ScheduleNavigator from './ScheduleNavigator';
 import ProfileNavigator from './ProfileNavigator';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
+
+// Wrapper components with error boundaries
+const HomeNavigatorWithErrorBoundary = () => (
+  <ErrorBoundary>
+    <HomeNavigator />
+  </ErrorBoundary>
+);
+
+const DonationsNavigatorWithErrorBoundary = () => (
+  <ErrorBoundary>
+    <DonationsNavigator />
+  </ErrorBoundary>
+);
+
+const ClaimsNavigatorWithErrorBoundary = () => (
+  <ErrorBoundary>
+    <ClaimsNavigator />
+  </ErrorBoundary>
+);
+
+const PickupNavigatorWithErrorBoundary = () => (
+  <ErrorBoundary>
+    <PickupNavigator />
+  </ErrorBoundary>
+);
+
+const MatchingNavigatorWithErrorBoundary = () => (
+  <ErrorBoundary>
+    <MatchingNavigator />
+  </ErrorBoundary>
+);
+
+const ProfileNavigatorWithErrorBoundary = () => (
+  <ErrorBoundary>
+    <ProfileNavigator />
+  </ErrorBoundary>
+);
 
 const MainNavigator: React.FC = () => {
   const { theme } = useTheme();
@@ -49,7 +83,7 @@ const MainNavigator: React.FC = () => {
     >
       <Tab.Screen 
         name="Home" 
-        component={HomeNavigator}
+        component={HomeNavigatorWithErrorBoundary}
         options={{
           tabBarLabel: 'Home',
           tabBarIcon: ({ color, size }) => (
@@ -59,7 +93,7 @@ const MainNavigator: React.FC = () => {
       />
       <Tab.Screen 
         name="Donations" 
-        component={DonationsNavigator}
+        component={DonationsNavigatorWithErrorBoundary}
         options={{
           tabBarLabel: 'Donations',
           tabBarIcon: ({ color, size }) => (
@@ -67,89 +101,39 @@ const MainNavigator: React.FC = () => {
           ),
         }}
       />
-                        <Tab.Screen
-                    name="Claims"
-                    component={ClaimsNavigator}
-                    options={{
-                      tabBarLabel: 'Claims',
-                      tabBarIcon: ({ color, size }) => (
-                        <MaterialCommunityIcons name="package-variant" size={size} color={color} />
-                      ),
-                    }}
-                  />
-                  <Tab.Screen
-                    name="Pickups"
-                    component={PickupNavigator}
-                    options={{
-                      tabBarLabel: 'Pickups',
-                      tabBarIcon: ({ color, size }) => (
-                        <MaterialCommunityIcons name="truck-delivery" size={size} color={color} />
-                      ),
-                    }}
-                  />
-                  <Tab.Screen
-                    name="Ratings"
-                    component={RatingsNavigator}
-                    options={{
-                      tabBarLabel: 'Ratings',
-                      tabBarIcon: ({ color, size }) => (
-                        <MaterialCommunityIcons name="star" size={size} color={color} />
-                      ),
-                    }}
-                  />
-                  <Tab.Screen
-                    name="Search"
-                    component={SearchNavigator}
-                    options={{
-                      tabBarLabel: 'Search',
-                      tabBarIcon: ({ color, size }) => (
-                        <MaterialCommunityIcons name="magnify" size={size} color={color} />
-                      ),
-                    }}
-                  />
-                  <Tab.Screen
-                    name="Social"
-                    component={SocialNavigator}
-                    options={{
-                      tabBarLabel: 'Social',
-                      tabBarIcon: ({ color, size }) => (
-                        <MaterialCommunityIcons name="account-group" size={size} color={color} />
-                      ),
-                    }}
-                  />
-                  <Tab.Screen
-                    name="Analytics"
-                    component={AnalyticsNavigator}
-                    options={{
-                      tabBarLabel: 'Analytics',
-                      tabBarIcon: ({ color, size }) => (
-                        <MaterialCommunityIcons name="chart-line" size={size} color={color} />
-                      ),
-                    }}
-                  />
-                  <Tab.Screen
-                    name="Matching"
-                    component={MatchingNavigator}
-                    options={{
-                      tabBarLabel: 'Matching',
-                      tabBarIcon: ({ color, size }) => (
-                        <MaterialCommunityIcons name="target" size={size} color={color} />
-                      ),
-                    }}
-                  />
-      <Tab.Screen 
-        name="Schedule" 
-        component={ScheduleNavigator}
+      <Tab.Screen
+        name="Claims"
+        component={ClaimsNavigatorWithErrorBoundary}
         options={{
-          tabBarLabel: 'Schedule',
+          tabBarLabel: 'Claims',
           tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="calendar-clock" size={size} color={color} />
+            <MaterialCommunityIcons name="package-variant" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Pickups"
+        component={PickupNavigatorWithErrorBoundary}
+        options={{
+          tabBarLabel: 'Pickups',
+          tabBarIcon: ({ color, size }) => (
+            <MaterialCommunityIcons name="truck-delivery" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Matching"
+        component={MatchingNavigatorWithErrorBoundary}
+        options={{
+          tabBarLabel: 'Matching',
+          tabBarIcon: ({ color, size }) => (
+            <MaterialCommunityIcons name="target" size={size} color={color} />
           ),
         }}
       />
       <Tab.Screen 
         name="Profile" 
-        component={ProfileNavigator}
+        component={ProfileNavigatorWithErrorBoundary}
         options={{
           tabBarLabel: 'Profile',
           tabBarIcon: ({ color, size }) => (

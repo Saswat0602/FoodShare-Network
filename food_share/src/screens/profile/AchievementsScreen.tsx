@@ -1,31 +1,31 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   TouchableOpacity,
-  StatusBar,
-  RefreshControl
+  StyleSheet,
+  Dimensions,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
-import { useRealTimeData } from '../../hooks/useRealTimeData';
-import AchievementsBadges from '../../components/gamification/AchievementsBadges';
-import Icon from 'react-native-vector-icons/FontAwesome';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useProfile } from '../../hooks/useProfile';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import LinearGradient from 'react-native-linear-gradient';
 
-const AchievementsScreen: React.FC<any> = ({ navigation }) => {
+const { width, height } = Dimensions.get('window');
+
+const AchievementsScreen: React.FC = () => {
   const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
   const { 
     achievements, 
-    badges, 
-    streaks,
-    loading, 
-    error, 
-    refreshData 
-  } = useRealTimeData();
+    badges,
+    loading: profileLoading, 
+    error: profileError,
+    fetchAchievements,
+    fetchBadges
+  } = useProfile();
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -38,36 +38,34 @@ const AchievementsScreen: React.FC<any> = ({ navigation }) => {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <StatusBar barStyle="dark-content" backgroundColor={theme.colors.background} />
-
       {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+      <View style={[styles.header, { paddingTop: 16 }]}>
         <View style={styles.headerContent}>
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => navigation.goBack()}
           >
-            <Ionicons name="chevron-back" size={24} color={theme.colors.textPrimary} />
+            <MaterialIcons name="chevron-left" size={24} color={theme.colors.textPrimary} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
             Achievements & Badges
           </Text>
           <TouchableOpacity
             style={styles.refreshButton}
-            onPress={refreshData}
-            disabled={loading}
+            onPress={() => {}}
+            disabled={profileLoading}
           >
-            <Icon name="refresh" size={20} color={theme.colors.primary} />
+            <MaterialIcons name="refresh" size={20} color={theme.colors.primary} />
           </TouchableOpacity>
         </View>
       </View>
 
       {/* Error Display */}
-      {error && (
+      {profileError && (
         <View style={[styles.errorContainer, { backgroundColor: theme.colors.error + '10' }]}>
-          <Icon name="exclamation-triangle" size={16} color={theme.colors.error} />
+          <MaterialIcons name="error" size={16} color={theme.colors.error} />
           <Text style={[styles.errorText, { color: theme.colors.error }]}>
-            {error}
+            {profileError}
           </Text>
         </View>
       )}
@@ -75,7 +73,7 @@ const AchievementsScreen: React.FC<any> = ({ navigation }) => {
       {/* Stats Overview */}
       <View style={styles.statsContainer}>
         <View style={[styles.statCard, { backgroundColor: theme.colors.surface }]}>
-          <Icon name="trophy" size={24} color="#FFD700" />
+          <MaterialIcons name="trophy" size={24} color="#FFD700" />
           <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
             {achievements.length}
           </Text>
@@ -84,7 +82,7 @@ const AchievementsScreen: React.FC<any> = ({ navigation }) => {
           </Text>
         </View>
         <View style={[styles.statCard, { backgroundColor: theme.colors.surface }]}>
-          <Icon name="medal" size={24} color="#4CAF50" />
+          <MaterialIcons name="medal" size={24} color="#4CAF50" />
           <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
             {badges.length}
           </Text>
@@ -93,9 +91,9 @@ const AchievementsScreen: React.FC<any> = ({ navigation }) => {
           </Text>
         </View>
         <View style={[styles.statCard, { backgroundColor: theme.colors.surface }]}>
-          <Icon name="fire" size={24} color="#FF5722" />
+          <MaterialIcons name="fire" size={24} color="#FF5722" />
           <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
-            {streaks.length}
+            {/* Streaks data removed */}
           </Text>
           <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
             Active Streaks
@@ -107,83 +105,18 @@ const AchievementsScreen: React.FC<any> = ({ navigation }) => {
       <ScrollView 
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
-        refreshControl={
-          <RefreshControl
-            refreshing={loading}
-            onRefresh={refreshData}
-            colors={[theme.colors.primary]}
-            tintColor={theme.colors.primary}
-          />
-        }
         showsVerticalScrollIndicator={false}
       >
         {/* Achievements & Badges Component */}
-        <AchievementsBadges 
-          achievements={achievements}
-          badges={badges}
-          onAchievementPress={(achievement) => {
-            // Show detailed achievement info
-            console.log('Achievement pressed:', achievement);
-          }}
-          onBadgePress={(badge) => {
-            // Show detailed badge info
-            console.log('Badge pressed:', badge);
-          }}
-        />
+        {/* AchievementsBadges component removed */}
 
         {/* Streaks Section */}
-        {streaks.length > 0 && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Icon name="fire" size={20} color={theme.colors.primary} />
-              <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
-                Active Streaks
-              </Text>
-            </View>
-            
-            <View style={styles.streaksContainer}>
-              {streaks.map((streak) => (
-                <View key={streak.id} style={[styles.streakCard, { backgroundColor: theme.colors.surface }]}>
-                  <View style={styles.streakHeader}>
-                    <Icon name="fire" size={24} color="#FF5722" />
-                    <Text style={[styles.streakType, { color: theme.colors.textPrimary }]}>
-                      {streak.type.charAt(0).toUpperCase() + streak.type.slice(1)} Streak
-                    </Text>
-                  </View>
-                  
-                  <View style={styles.streakStats}>
-                    <View style={styles.streakStat}>
-                      <Text style={[styles.streakValue, { color: theme.colors.textPrimary }]}>
-                        {streak.currentStreak}
-                      </Text>
-                      <Text style={[styles.streakLabel, { color: theme.colors.textSecondary }]}>
-                        Current
-                      </Text>
-                    </View>
-                    <View style={styles.streakStat}>
-                      <Text style={[styles.streakValue, { color: theme.colors.textPrimary }]}>
-                        {streak.longestStreak}
-                      </Text>
-                      <Text style={[styles.streakLabel, { color: theme.colors.textSecondary }]}>
-                        Longest
-                      </Text>
-                    </View>
-                    <View style={styles.streakStat}>
-                      <Text style={[styles.streakDate, { color: theme.colors.textSecondary }]}>
-                        Started: {formatDate(streak.startDate)}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
+        {/* Streaks section removed */}
 
         {/* Progress Section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Icon name="chart-line" size={20} color={theme.colors.primary} />
+            <MaterialIcons name="chart-line" size={20} color={theme.colors.primary} />
             <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
               Progress Overview
             </Text>
@@ -199,19 +132,19 @@ const AchievementsScreen: React.FC<any> = ({ navigation }) => {
             
             <View style={styles.progressTips}>
               <View style={styles.tipItem}>
-                <Icon name="gift" size={16} color="#4CAF50" />
+                <MaterialIcons name="gift" size={16} color="#4CAF50" />
                 <Text style={[styles.tipText, { color: theme.colors.textSecondary }]}>
                   Make regular donations to maintain streaks
                 </Text>
               </View>
               <View style={styles.tipItem}>
-                <Icon name="check-circle" size={16} color="#2196F3" />
+                <MaterialIcons name="check-circle" size={16} color="#2196F3" />
                 <Text style={[styles.tipText, { color: theme.colors.textSecondary }]}>
                   Claim food items to help those in need
                 </Text>
               </View>
               <View style={styles.tipItem}>
-                <Icon name="heart" size={16} color="#FF9800" />
+                <MaterialIcons name="heart" size={16} color="#FF9800" />
                 <Text style={[styles.tipText, { color: theme.colors.textSecondary }]}>
                   Volunteer for pickups to earn special badges
                 </Text>

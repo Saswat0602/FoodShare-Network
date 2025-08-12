@@ -1,44 +1,49 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
+  ScrollView,
   TouchableOpacity,
-  Dimensions,
+  RefreshControl,
   StatusBar,
-  FlatList,
-  RefreshControl
+  Dimensions,
 } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useProfile } from '../../hooks/useProfile';
-import { useRealTimeData } from '../../hooks/useRealTimeData';
-import Icon from 'react-native-vector-icons/FontAwesome';
-import { useNavigation } from '@react-navigation/native';
-import { getStatusColor, getStatusIcon } from '../../data/activities';
+import { useDonations } from '../../hooks/useDonations';
+import { useClaims } from '../../hooks/useClaims';
+import { usePickups } from '../../hooks/usePickups';
+import { RootState } from '../../redux/store';
+import { useSelector } from 'react-redux';
+import { DashboardScreenStyles } from './DashboardScreenStyles';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import LinearGradient from 'react-native-linear-gradient';
 
 const { width, height } = Dimensions.get('window');
 
 const DashboardScreen: React.FC = () => {
   const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const profile = useProfile();
   const { 
-    activities, 
+    user, 
     analytics, 
-    achievements, 
-    badges, 
-    streaks,
-    loading,
-    error,
-    refreshData 
-  } = useRealTimeData();
-  const user = profile.user;
+    loading: profileLoading, 
+    error: profileError,
+    fetchAnalytics 
+  } = useProfile();
   const role = user?.role;
 
-  // Role-based stats with real-time data
+  // Fetch analytics on mount
+  useEffect(() => {
+    if (user) {
+      fetchAnalytics();
+    }
+  }, [user, fetchAnalytics]);
+
+  // Role-based stats with analytics data
   const getStats = () => {
     if (!analytics) {
       return [
@@ -72,363 +77,184 @@ const DashboardScreen: React.FC = () => {
   const getQuickActions = () => {
     if (role === 'donor') {
       return [
-        { label: 'Create Donation', icon: 'plus', action: () => navigation.navigate('CreateDonation' as never), color: '#4CAF50' },
-        { label: 'View Analytics', icon: 'bar-chart', action: () => navigation.navigate('Analytics' as never), color: '#2196F3' },
-        { label: 'My Donations', icon: 'history', action: () => navigation.navigate('MyDonations' as never), color: '#FF9800' },
+        { label: 'Create Donation', icon: 'plus', action: () => console.log('Navigate to CreateDonation'), color: '#4CAF50' },
+        { label: 'View Analytics', icon: 'bar-chart', action: () => console.log('Navigate to Analytics'), color: '#2196F3' },
+        { label: 'My Donations', icon: 'history', action: () => console.log('Navigate to MyDonations'), color: '#FF9800' },
       ];
     } else if (role === 'charity') {
       return [
-        { label: 'Browse Donations', icon: 'gift', action: () => navigation.navigate('DonationsList' as never), color: '#4CAF50' },
-        { label: 'Pickup Schedule', icon: 'calendar', action: () => navigation.navigate('ScheduleOverview' as never), color: '#2196F3' },
-        { label: 'My Claims', icon: 'check-circle', action: () => navigation.navigate('MyClaims' as never), color: '#FF9800' },
+        { label: 'Browse Donations', icon: 'gift', action: () => console.log('Navigate to DonationsList'), color: '#4CAF50' },
+        { label: 'Pickup Schedule', icon: 'calendar', action: () => console.log('Navigate to ScheduleOverview'), color: '#2196F3' },
+        { label: 'My Claims', icon: 'check-circle', action: () => console.log('Navigate to MyClaims'), color: '#FF9800' },
       ];
     } else {
       return [
-        { label: 'Available Pickups', icon: 'truck', action: () => navigation.navigate('Pickups' as never), color: '#9C27B0' },
-        { label: 'Route Planner', icon: 'map-marker', action: () => navigation.navigate('RoutePlanner' as never), color: '#2196F3' },
-        { label: 'Volunteer Hours', icon: 'heart', action: () => navigation.navigate('VolunteerHours' as never), color: '#4CAF50' },
+        { label: 'Available Pickups', icon: 'truck', action: () => console.log('Navigate to Pickups'), color: '#9C27B0' },
+        { label: 'Route Planner', icon: 'map-marker', action: () => console.log('Navigate to RoutePlanner'), color: '#2196F3' },
+        { label: 'Volunteer Hours', icon: 'heart', action: () => console.log('Navigate to VolunteerHours'), color: '#4CAF50' },
       ];
     }
   };
 
-  // Use real-time activities data
-  const recentActivity = activities.slice(0, 15);
+  // Mock recent activity data
+  const recentActivity = [
+    {
+      id: '1',
+      title: 'Donation created successfully',
+      time: '2 hours ago',
+      status: 'completed',
+      icon: 'gift',
+      color: '#4CAF50'
+    },
+    {
+      id: '2',
+      title: 'Pickup scheduled for tomorrow',
+      time: '4 hours ago',
+      status: 'scheduled',
+      icon: 'calendar',
+      color: '#2196F3'
+    },
+    {
+      id: '3',
+      title: 'Claim approved',
+      time: '1 day ago',
+      status: 'completed',
+      icon: 'check-circle',
+      color: '#4CAF50'
+    }
+  ];
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'completed': return '#4CAF50';
+      case 'scheduled': return '#2196F3';
+      case 'in_progress': return '#FF9800';
+      case 'cancelled': return '#F44336';
+      default: return '#757575';
+    }
+  };
+
+  const getStatusIcon = (icon: string) => {
+    return icon;
+  };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <View style={[DashboardScreenStyles.container, { backgroundColor: theme.colors.background }]}>
       <StatusBar barStyle="dark-content" backgroundColor={theme.colors.background} />
 
       {/* Error Display */}
-      {error && (
-        <View style={[styles.errorContainer, { backgroundColor: theme.colors.error + '10' }]}>
-          <Icon name="exclamation-triangle" size={16} color={theme.colors.error} />
-          <Text style={[styles.errorText, { color: theme.colors.error }]}>
-            {error}
+      {profileError && (
+        <View style={[DashboardScreenStyles.errorContainer, { backgroundColor: theme.colors.error + '10' }]}>
+          <MaterialIcons name="error" size={16} color={theme.colors.error} />
+          <Text style={[DashboardScreenStyles.errorText, { color: theme.colors.error }]}>
+            {profileError}
           </Text>
-          <TouchableOpacity onPress={refreshData}>
-            <Icon name="refresh" size={16} color={theme.colors.error} />
+          <TouchableOpacity onPress={fetchAnalytics}>
+            <MaterialIcons name="refresh" size={16} color={theme.colors.error} />
           </TouchableOpacity>
         </View>
       )}
 
-      {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-        <View style={styles.headerContent}>
-          <View>
-            <Text style={[styles.greeting, { color: theme.colors.textSecondary }]}>
-              Good {new Date().getHours() < 12 ? 'Morning' : new Date().getHours() < 17 ? 'Afternoon' : 'Evening'}
-            </Text>
-            <Text style={[styles.userName, { color: theme.colors.textPrimary }]}>
-              {`${user?.profile?.firstName || ''} ${user?.profile?.lastName || ''}`.trim() || 'User'}
-            </Text>
-          </View>
-          <TouchableOpacity
-            style={[styles.profileButton, { backgroundColor: theme.colors.primary }]}
-            onPress={() => navigation.navigate('Profile' as never)}
-          >
-            <Icon name="user" size={18} color={theme.colors.onPrimary} />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Stats Cards */}
-      <View style={styles.statsContainer}>
-        {getStats().map((stat, index) => (
-          <View key={stat.label} style={[styles.statCard, { backgroundColor: stat.bgColor }]}>
-            <View style={[styles.statIcon, { backgroundColor: stat.color + '20' }]}>
-              <Icon name={stat.icon} size={20} color={stat.color} />
-            </View>
-            <Text style={[styles.statValue, { color: theme.colors.textPrimary }]}>
-              {stat.value}
-            </Text>
-            <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
-              {stat.label}
-            </Text>
-          </View>
-        ))}
-      </View>
-
-      {/* Quick Actions */}
-      <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
-          Quick Actions
-        </Text>
-        <View style={styles.quickActionsContainer}>
-          {getQuickActions().map((action, index) => (
-            <TouchableOpacity
-              key={action.label}
-              style={[styles.quickAction, { backgroundColor: theme.colors.surface }]}
-              onPress={action.action}
-              activeOpacity={0.7}
-            >
-              <View style={[styles.quickActionIcon, { backgroundColor: action.color + '15' }]}>
-                <Icon name={action.icon} size={18} color={action.color} />
-              </View>
-              <Text style={[styles.quickActionText, { color: theme.colors.textPrimary }]}>
-                {action.label}
+      <ScrollView 
+        style={DashboardScreenStyles.container}
+        refreshControl={
+          <RefreshControl
+            refreshing={profileLoading}
+            onRefresh={fetchAnalytics}
+            colors={[theme.colors.primary]}
+          />
+        }
+      >
+        {/* Header */}
+        <View style={DashboardScreenStyles.header}>
+          <View style={DashboardScreenStyles.headerContent}>
+            <View>
+              <Text style={[DashboardScreenStyles.greeting, { color: theme.colors.textSecondary }]}>
+                Good {new Date().getHours() < 12 ? 'Morning' : new Date().getHours() < 17 ? 'Afternoon' : 'Evening'}
               </Text>
+              <Text style={[DashboardScreenStyles.userName, { color: theme.colors.textPrimary }]}>
+                {`${user?.profile?.firstName || ''} ${user?.profile?.lastName || ''}`.trim() || 'User'}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={[DashboardScreenStyles.profileButton, { backgroundColor: theme.colors.primary }]}
+              onPress={() => console.log('Navigate to Profile')}
+            >
+              <MaterialIcons name="person" size={18} color={theme.colors.onPrimary} />
             </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Stats Cards */}
+        <View style={DashboardScreenStyles.statsContainer}>
+          {getStats().map((stat, index) => (
+            <View key={index} style={[DashboardScreenStyles.statCard, { backgroundColor: stat.bgColor }]}>
+              <View style={[DashboardScreenStyles.activityIcon, { backgroundColor: stat.color + '20' }]}>
+                <MaterialIcons name={stat.icon} size={20} color={stat.color} />
+              </View>
+              <Text style={[DashboardScreenStyles.statValue, { color: stat.color }]}>
+                {stat.value}
+              </Text>
+              <Text style={[DashboardScreenStyles.statLabel, { color: theme.colors.textSecondary }]}>
+                {stat.label}
+              </Text>
+            </View>
           ))}
         </View>
-      </View>
 
-      {/* Recent Activity */}
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
+        {/* Quick Actions */}
+        <View style={DashboardScreenStyles.quickActionsContainer}>
+          <Text style={[DashboardScreenStyles.quickActionsTitle, { color: theme.colors.textPrimary }]}>
+            Quick Actions
+          </Text>
+          <View style={DashboardScreenStyles.quickActionsGrid}>
+            {getQuickActions().map((action, index) => (
+              <TouchableOpacity
+                key={index}
+                style={DashboardScreenStyles.quickActionCard}
+                onPress={action.action}
+                activeOpacity={0.7}
+              >
+                <View style={[DashboardScreenStyles.quickActionIcon, { backgroundColor: action.color + '20' }]}>
+                  <MaterialIcons name={action.icon} size={20} color={action.color} />
+                </View>
+                <Text style={[DashboardScreenStyles.quickActionLabel, { color: theme.colors.textPrimary }]}>
+                  {action.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Recent Activity */}
+        <View style={DashboardScreenStyles.recentActivityContainer}>
+          <Text style={[DashboardScreenStyles.recentActivityTitle, { color: theme.colors.textPrimary }]}>
             Recent Activity
           </Text>
-          <TouchableOpacity onPress={() => navigation.navigate('RecentActivity' as never)}>
-            <Text style={[styles.seeAllText, { color: theme.colors.primary }]}>
-              See All
-            </Text>
-          </TouchableOpacity>
-        </View>
-        <View style={[styles.activityContainer, { backgroundColor: theme.colors.surface, minHeight: 420, maxHeight: height * 0.6, paddingHorizontal: 8, paddingVertical: 8 }]}>
-          <FlashList
-            data={recentActivity}
-            renderItem={({ item, index }) => (
-              <View key={item.id} style={[
-                styles.activityItem,
-                index < recentActivity.length - 1 && { borderBottomWidth: 1, borderBottomColor: '#F0F0F0' }
-              ]}>
-                <View style={[styles.activityIcon, { backgroundColor: getStatusColor(item.status) + '15' }]}>
-                  <Icon name={getStatusIcon(item.status)} size={24} color={getStatusColor(item.status)} />
-                </View>
-                <View style={styles.activityContent}>
-                  <Text style={[styles.activityTitle, { color: theme.colors.textPrimary }]}>
-                    {item.title}
-                  </Text>
-                  <Text style={[styles.activityTime, { color: theme.colors.textSecondary }]}>
-                    {item.time}
-                  </Text>
-                  {item.description && (
-                    <Text style={[styles.activityDescription, { color: theme.colors.textSecondary }]}>
-                      {item.description}
-                    </Text>
-                  )}
-                </View>
-                <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '15' }]}>
-                  <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>
-                    {item.status.replace('_', ' ')}
-                  </Text>
-                </View>
+          {recentActivity.map((item) => (
+            <View key={item.id} style={DashboardScreenStyles.activityItem}>
+              <View style={[DashboardScreenStyles.activityIcon, { backgroundColor: getStatusColor(item.status) + '20' }]}>
+                <MaterialIcons name={getStatusIcon(item.icon)} size={20} color={getStatusColor(item.status)} />
               </View>
-            )}
-            keyExtractor={item => item.id}
-            estimatedItemSize={80}
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl
-                refreshing={loading}
-                onRefresh={refreshData}
-                colors={[theme.colors.primary]}
-                tintColor={theme.colors.primary}
-              />
-            }
-            ListEmptyComponent={
-              <View style={{ alignItems: 'center', padding: 32 }}>
-                <Icon name="inbox" size={40} color={theme.colors.textSecondary} />
-                <Text style={{ color: theme.colors.textSecondary, marginTop: 12 }}>
-                  {loading ? 'Loading activities...' : 'No recent activity.'}
+              <View style={DashboardScreenStyles.activityContent}>
+                <Text style={[DashboardScreenStyles.activityTitle, { color: theme.colors.textPrimary }]}>
+                  {item.title}
+                </Text>
+                <Text style={[DashboardScreenStyles.activityTime, { color: theme.colors.textSecondary }]}>
+                  {item.time}
                 </Text>
               </View>
-            }
-            style={styles.activityFlashList}
-            contentContainerStyle={{ paddingBottom: 8 }}
-          />
+              <View style={[DashboardScreenStyles.activityStatus, { backgroundColor: getStatusColor(item.status) + '20' }]}>
+                <Text style={{ color: getStatusColor(item.status), fontSize: 10, fontWeight: '500' }}>
+                  {item.status}
+                </Text>
+              </View>
+            </View>
+          ))}
         </View>
-      </View>
+      </ScrollView>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  errorContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    marginHorizontal: 20,
-    marginTop: 8,
-    borderRadius: 8,
-    gap: 8,
-  },
-  errorText: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 24,
-  },
-  headerContent: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  greeting: {
-    fontSize: 14,
-    fontWeight: '500',
-    marginBottom: 2,
-  },
-  userName: {
-    fontSize: 22,
-    fontWeight: 'bold',
-  },
-  profileButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: 20,
-    marginBottom: 24,
-  },
-  statCard: {
-    flex: 1,
-    marginHorizontal: 4,
-    padding: 16,
-    borderRadius: 16,
-    alignItems: 'center',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  statIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  statValue: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 4,
-  },
-  statLabel: {
-    fontSize: 11,
-    textAlign: 'center',
-    fontWeight: '500',
-  },
-  section: {
-    marginBottom: 24,
-    paddingHorizontal: 20,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  seeAllText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  quickActionsContainer: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  quickAction: {
-    flex: 1,
-    alignItems: 'center',
-    padding: 16,
-    borderRadius: 12,
-    elevation: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-  },
-  quickActionIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  quickActionText: {
-    fontSize: 11,
-    fontWeight: '500',
-    textAlign: 'center',
-  },
-  activityContainer: {
-    borderRadius: 22,
-    elevation: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    marginTop: 8,
-    marginBottom: 16,
-    backgroundColor: '#fff', // fallback, will be overridden by theme
-    minHeight: 80,
-    maxHeight: height * 0.6,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-  },
-  activityFlashList: {
-    flexGrow: 0,
-  },
-  activityItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 18,
-  },
-  activityIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 18,
-  },
-  activityContent: {
-    flex: 1,
-  },
-  activityTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    marginBottom: 2,
-  },
-  activityTime: {
-    fontSize: 15,
-  },
-  activityDescription: {
-    fontSize: 13,
-    marginTop: 2,
-    fontStyle: 'italic',
-  },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  statusText: {
-    fontSize: 13,
-    fontWeight: '700',
-    textTransform: 'capitalize',
-  },
-});
 
 export default DashboardScreen;

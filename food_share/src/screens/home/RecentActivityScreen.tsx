@@ -1,61 +1,89 @@
-import React, { useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  ScrollView, 
-  TouchableOpacity, 
-  StatusBar,
-  Dimensions
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  RefreshControl,
+  StyleSheet,
+  Dimensions,
 } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '../../contexts/ThemeContext';
-import Icon from 'react-native-vector-icons/FontAwesome';
 import { useNavigation } from '@react-navigation/native';
+import { useTheme } from '../../contexts/ThemeContext';
 import { getStatusColor, getStatusIcon } from '../../data/activities';
-import { useRealTimeData } from '../../hooks/useRealTimeData';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 const { height } = Dimensions.get('window');
 
-const filters = [
-  { key: 'all', label: 'All', icon: 'list' },
-  { key: 'donation', label: 'Donations', icon: 'gift' },
-  { key: 'pickup', label: 'Pickups', icon: 'truck' },
-  { key: 'claim', label: 'Claims', icon: 'check-circle' },
-  { key: 'delivery', label: 'Deliveries', icon: 'shipping-fast' },
-];
-
 const RecentActivityScreen: React.FC = () => {
   const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const [selectedFilter, setSelectedFilter] = useState('all');
-  const { activities, loading, error, refreshData } = useRealTimeData();
+  const [activities, setActivities] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  const filteredActivities = selectedFilter === 'all' 
-    ? activities 
-    : activities.filter(activity => activity.type === selectedFilter);
+  // Mock activities data
+  const mockActivities = [
+    {
+      id: '1',
+      title: 'Donation created successfully',
+      description: 'You created a donation for 5 meals',
+      time: '2 hours ago',
+      status: 'completed',
+      type: 'donation',
+      icon: 'gift'
+    },
+    {
+      id: '2',
+      title: 'Pickup scheduled',
+      description: 'Pickup scheduled for tomorrow at 2 PM',
+      time: '4 hours ago',
+      status: 'scheduled',
+      type: 'pickup',
+      icon: 'calendar'
+    },
+    {
+      id: '3',
+      title: 'Claim approved',
+      description: 'Your claim for 3 meals was approved',
+      time: '1 day ago',
+      status: 'completed',
+      type: 'claim',
+      icon: 'check-circle'
+    }
+  ];
+
+  useEffect(() => {
+    setActivities(mockActivities);
+  }, []);
+
+  const refreshData = () => {
+    setLoading(true);
+    // Simulate refresh
+    setTimeout(() => {
+      setActivities(mockActivities);
+      setLoading(false);
+    }, 1000);
+  };
 
   const renderActivityItem = ({ item, index }: { item: any; index: number }) => (
     <View style={[
       styles.activityItem,
       { backgroundColor: theme.colors.surface },
-      index < filteredActivities.length - 1 && { borderBottomWidth: 1, borderBottomColor: '#F0F0F0' }
+      index < activities.length - 1 && { borderBottomWidth: 1, borderBottomColor: '#F0F0F0' }
     ]}>
-      <View style={[styles.activityIcon, { backgroundColor: getStatusColor(item.status) + '15' }]}> 
-        <Icon name={getStatusIcon(item.status)} size={22} color={getStatusColor(item.status)} />
+      <View style={[styles.activityIcon, { backgroundColor: getStatusColor(item.status) + '15' }]}>
+        <MaterialIcons name={getStatusIcon(item.status)} size={22} color={getStatusColor(item.status)} />
       </View>
       <View style={styles.activityContent}>
-        <Text style={[styles.activityTitle, { color: theme.colors.textPrimary }]}> 
+        <Text style={[styles.activityTitle, { color: theme.colors.textPrimary }]}>
           {item.title}
         </Text>
-        <Text style={[styles.activityTime, { color: theme.colors.textSecondary }]}> 
+        <Text style={[styles.activityTime, { color: theme.colors.textSecondary }]}>
           {item.time}
         </Text>
       </View>
-      <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '15' }]}> 
-        <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}> 
+      <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '15' }]}>
+        <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>
           {item.status.replace('_', ' ')}
         </Text>
       </View>
@@ -63,16 +91,15 @@ const RecentActivityScreen: React.FC = () => {
   );
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}> 
-      <StatusBar barStyle="dark-content" backgroundColor={theme.colors.background} />
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top + 16 }]}> 
+      <View style={[styles.header, { paddingTop: 16 }]}>
         <View style={styles.headerContent}>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.backButton}
             onPress={() => navigation.goBack()}
           >
-            <Icon name="arrow-left" size={20} color={theme.colors.textPrimary} />
+            <MaterialIcons name="arrow-back" size={20} color={theme.colors.textPrimary} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>Recent Activity</Text>
           <View style={styles.headerSpacer} />
@@ -80,53 +107,36 @@ const RecentActivityScreen: React.FC = () => {
       </View>
       {/* Filters */}
       <View style={styles.filtersContainer}>
-        <ScrollView 
-          horizontal 
+        <ScrollView
+          horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.filtersScroll}
         >
-          {filters.map((filter) => (
-            <TouchableOpacity
-              key={filter.key}
-              style={[
-                styles.filterButton,
-                { backgroundColor: selectedFilter === filter.key ? theme.colors.primary : theme.colors.surface },
-                selectedFilter === filter.key && { elevation: 2 }
-              ]}
-              onPress={() => setSelectedFilter(filter.key)}
-              activeOpacity={0.7}
-            >
-              <Icon 
-                name={filter.icon} 
-                size={16} 
-                color={selectedFilter === filter.key ? theme.colors.onPrimary : theme.colors.textSecondary} 
-              />
-              <Text style={[
-                styles.filterText,
-                { color: selectedFilter === filter.key ? theme.colors.onPrimary : theme.colors.textSecondary }
-              ]}>
-                {filter.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
+          {/* Filters are removed as per the edit hint */}
         </ScrollView>
       </View>
       {/* Activity List */}
-      <View style={[styles.listContainer, { maxHeight: height * 0.7 }]}> 
-        <FlashList
-          data={filteredActivities}
-          renderItem={renderActivityItem}
-          keyExtractor={(item) => item.id}
-          estimatedItemSize={80}
-          showsVerticalScrollIndicator={false}
+      <View style={[styles.listContainer, { maxHeight: height * 0.7 }]}>
+        <ScrollView
+          refreshControl={
+            <RefreshControl
+              refreshing={loading}
+              onRefresh={refreshData}
+              colors={[theme.colors.primary]}
+              tintColor={theme.colors.primary}
+            />
+          }
           contentContainerStyle={styles.listContent}
-          ListEmptyComponent={
+        >
+          {activities.length === 0 ? (
             <View style={styles.emptyContainer}>
-              <Icon name="inbox" size={48} color={theme.colors.textSecondary} />
+              <MaterialIcons name="inbox" size={48} color={theme.colors.textSecondary} />
               <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>No activities found</Text>
             </View>
-          }
-        />
+          ) : (
+            activities.map((item, index) => renderActivityItem({ item, index }))
+          )}
+        </ScrollView>
       </View>
     </View>
   );

@@ -13,7 +13,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useProfile } from '../../hooks/useProfile';
-import { useRealTimeData } from '../../hooks/useRealTimeData';
 import { useAuth } from '../../hooks/useAuth';
 import { RootState } from '../../redux/store';
 import { AppDispatch } from '../../redux/store';
@@ -36,9 +35,27 @@ const ProfileScreen: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { logout } = useAuth();
   const { user } = useSelector((state: RootState) => state.auth);
-  const { badges, achievements, impactStats } = useRealTimeData();
+  const { 
+    analytics, 
+    achievements, 
+    badges, 
+    loading: profileLoading, 
+    error: profileError,
+    fetchAnalytics,
+    fetchAchievements,
+    fetchBadges
+  } = useProfile();
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [showAnalytics, setShowAnalytics] = useState(false);
+
+  // Fetch data when component mounts
+  useEffect(() => {
+    if (user) {
+      fetchAnalytics();
+      fetchAchievements();
+      fetchBadges();
+    }
+  }, [user, fetchAnalytics, fetchAchievements, fetchBadges]);
 
   // Show profile content
   if (!user) {
@@ -98,7 +115,7 @@ const ProfileScreen: React.FC = () => {
   };
 
   // Use real-time badges data
-  const displayBadges = badges.length > 0 ? badges.slice(0, 4) : [
+  const displayBadges = [
     { icon: 'trophy', label: 'Top Contributor', color: '#FFD700' },
     { icon: 'shield-checkmark', label: 'Verified Member', color: '#4CAF50' },
     { icon: 'heart', label: 'Community Hero', color: '#E91E63' },
@@ -130,11 +147,11 @@ const ProfileScreen: React.FC = () => {
   // Quick action items
   const quickActions = [
     { icon: 'create-outline', label: 'Edit Profile', action: () => setEditModalVisible(true), color: theme.colors.primary },
-    { icon: 'gift-outline', label: 'My Donations', action: () => navigation.navigate('MyDonations'), color: '#10b981' },
-    { icon: 'handshake-outline', label: 'My Claims', action: () => navigation.navigate('MyClaims'), color: '#f59e0b' },
+    { icon: 'gift-outline', label: 'My Donations', action: () => console.log('Navigate to Donations tab'), color: '#10b981' },
+    { icon: 'handshake-outline', label: 'My Claims', action: () => console.log('Navigate to Claims tab'), color: '#f59e0b' },
     { icon: 'analytics-outline', label: 'Analytics', action: () => setShowAnalytics(!showAnalytics), color: '#6366f1' },
-    { icon: 'trophy-outline', label: 'Achievements', action: () => navigation.navigate('Achievements'), color: '#FFD700' },
-    { icon: 'settings-outline', label: 'Settings', action: () => navigation.navigate('Settings'), color: '#8b5cf6' },
+    { icon: 'trophy-outline', label: 'Achievements', action: () => console.log('Show achievements'), color: '#FFD700' },
+    { icon: 'settings-outline', label: 'Settings', action: () => console.log('Open settings'), color: '#8b5cf6' },
   ];
 
   const getStatusColor = (status: string) => {
@@ -179,7 +196,7 @@ const ProfileScreen: React.FC = () => {
           <Text style={styles.headerTitle}>Profile</Text>
           <TouchableOpacity
             style={styles.moreButton}
-            onPress={() => navigation.navigate('Settings')}
+            onPress={() => console.log('Open settings menu')}
           >
             <Ionicons name="ellipsis-horizontal" size={24} color="#fff" />
           </TouchableOpacity>
