@@ -162,25 +162,28 @@ const AdminHealthPage: React.FC = () => {
                 Uptime: {formatUptime(health.uptime)} • Version: {health.version} • Environment: {health.environment}
               </p>
             </div>
-            <div className="text-right">
-              <div className="text-lg font-bold">{getUnhealthyMetrics().length}</div>
-              <div className="text-sm opacity-80">Issues</div>
-            </div>
+                          <div className="text-right">
+                <div className="text-lg font-bold">{getUnhealthyMetrics()?.length || 0}</div>
+                <div className="text-sm opacity-80">Issues</div>
+              </div>
           </div>
         </motion.div>
       )}
 
       {/* System Metrics */}
-      {health && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {Object.entries(health.metrics).map(([key, metric], index) => (
-            <motion.div
-              key={key}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-              className="bg-card rounded-lg shadow-sm border border-border p-6"
-            >
+      {health && health.metrics && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {(() => {
+            try {
+              const metrics = health.metrics || {};
+              return Object.entries(metrics).map(([key, metric], index) => (
+                <motion.div
+                  key={key}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                  className="bg-card rounded-lg shadow-sm border border-border p-6"
+                >
               <div className="flex items-center gap-3 mb-4">
                 {key === 'database' && <Database className="w-6 h-6 text-info" />}
                 {key === 'memory' && <Cpu className="w-6 h-6 text-success" />}
@@ -224,12 +227,17 @@ const AdminHealthPage: React.FC = () => {
                 Last checked: {metric.lastChecked ? new Date(metric.lastChecked).toLocaleTimeString() : 'Unknown'}
               </div>
             </motion.div>
-          ))}
+          ));
+            } catch (error) {
+              console.error('Error rendering metrics:', error);
+              return <div className="text-muted-foreground">Failed to load metrics</div>;
+            }
+          })()}
         </div>
       )}
 
       {/* Services Status */}
-      {health && health.services && health.services.length > 0 && (
+      {health && health.services && Array.isArray(health.services) && health.services.length > 0 && (
         <div className="bg-card rounded-lg shadow-sm border border-border">
           <div className="p-6 border-b border-border">
             <h2 className="text-lg font-semibold text-foreground">Services Status</h2>
@@ -274,7 +282,7 @@ const AdminHealthPage: React.FC = () => {
       )}
 
       {/* System Statistics */}
-      {stats && (
+      {stats && stats.requests && stats.resources && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Requests */}
           <div className="bg-card rounded-lg shadow-sm border border-border p-6">
@@ -347,7 +355,7 @@ const AdminHealthPage: React.FC = () => {
       )}
 
       {/* Error Summary */}
-      {stats && stats.errors && (
+      {stats && stats.errors && Array.isArray(stats.errors.criticalErrors) && (
         <div className="bg-card rounded-lg shadow-sm border border-border p-6">
           <h3 className="text-lg font-semibold text-foreground mb-4">Error Summary</h3>
           

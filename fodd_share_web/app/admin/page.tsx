@@ -189,7 +189,7 @@ const AdminDashboard: React.FC = () => {
                     if (typeof metric.icon === 'string') {
                       return <span aria-hidden>{metric.icon}</span>;
                     }
-                  } catch (e) {
+                  } catch {
                     return null;
                   }
                   return null;

@@ -110,7 +110,7 @@ const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
                     if (typeof stat.icon === 'string') {
                       return <span aria-hidden>{stat.icon}</span>;
                     }
-                  } catch (e) {
+                  } catch {
                     // Fallback silently if icon rendering fails
                     return null;
                   }

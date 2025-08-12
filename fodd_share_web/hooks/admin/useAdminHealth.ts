@@ -94,7 +94,7 @@ export function useAdminHealth(
 
   // Get unhealthy metrics
   const getUnhealthyMetrics = useCallback((): HealthMetric[] => {
-    if (!health) return [];
+    if (!health || !health.metrics) return [];
     
     return Object.values(health.metrics).filter(
       metric => metric.status === 'warning' || metric.status === 'critical'
@@ -103,7 +103,7 @@ export function useAdminHealth(
 
   // Get services with issues
   const getServiceIssues = useCallback(() => {
-    if (!health) return [];
+    if (!health || !health.services) return [];
     
     return health.services.filter(
       service => service.status !== 'running' || service.health !== 'healthy'

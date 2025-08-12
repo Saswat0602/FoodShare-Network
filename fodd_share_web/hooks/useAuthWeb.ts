@@ -60,8 +60,12 @@ export const useAuthWeb = () => {
   // Logout
   const logout = useCallback(async (): Promise<void> => {
     try {
-      // Logout from backend
-      await authService.logout();
+      // Get refresh token from localStorage
+      const refreshToken = localStorage.getItem('refreshToken');
+      if (refreshToken) {
+        // Logout from backend
+        await authService.logout(refreshToken);
+      }
     } catch (error) {
       console.error('Logout API error:', error);
     } finally {

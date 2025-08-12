@@ -31,28 +31,12 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
   const [isConnected, setIsConnected] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'disconnected' | 'error'>('disconnected');
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
-  const [retryCount, setRetryCount] = useState(0);
-  const maxRetries = 3;
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const isCancelledRef = useRef(false);
 
-  const handleConnect = () => {
-    setConnectionStatus('connecting');
-    setIsConnected(true);
-    setLastUpdate(new Date());
-  };
-
-  const handleError = (error: Event) => {
-    setConnectionStatus('error');
-    setIsConnected(false);
-    console.error('Real-time service error:', error);
-    // Clear any existing interval to prevent further polling
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-  };
-
+  // Note: handleMessage is currently disabled to prevent infinite API calls
+  // Will be re-enabled when real-time functionality is properly implemented
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleMessage = useCallback((data: { type: string; payload?: unknown; message?: string; notificationType?: string }) => {
     setLastUpdate(new Date());
     
@@ -92,8 +76,6 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
 
   const reconnect = useCallback(() => {
     if (connectionStatus === 'error' || connectionStatus === 'disconnected') {
-      // Reset retry count and try again
-      setRetryCount(0);
       setConnectionStatus('connecting');
       
       Promise.all([
@@ -104,7 +86,6 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
           setIsConnected(true);
           setConnectionStatus('connected');
           setLastUpdate(new Date());
-          setRetryCount(0); // Reset retry count on success
         })
         .catch(() => {
           setIsConnected(false);

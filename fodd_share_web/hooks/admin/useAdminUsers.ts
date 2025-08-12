@@ -56,18 +56,21 @@ export function useAdminUsers(
 ): UseAdminUsersReturn {
   // Active users data
   const activeUsersData = useAdminData<AdminUser, UserFilters>({
-    fetchFn: (query) => completeAdminService.getUsers(
-      query.page,
-      query.limit,
-      {
-        role: query.role,
-        userType: query.userType,
-        verificationStatus: query.verificationStatus,
-        isActive: query.isActive,
-        isVerified: query.isVerified,
-        search: query.search
-      }
-    ),
+    fetchFn: async (query) => {
+      const res = await completeAdminService.getUsers(
+        query.page,
+        query.limit,
+        {
+          role: query.role,
+          userType: query.userType,
+          verificationStatus: query.verificationStatus,
+          isActive: query.isActive,
+          isVerified: query.isVerified,
+          search: query.search
+        }
+      );
+      return { data: res.users || res.data || [], total: res.total, totalPages: res.totalPages };
+    },
     initialQuery: {
       page: 1,
       limit: 10,
