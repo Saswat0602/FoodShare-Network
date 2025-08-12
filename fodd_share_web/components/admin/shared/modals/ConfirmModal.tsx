@@ -1,10 +1,9 @@
 'use client';
 
-import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertTriangle, X, Trash2, Check } from 'lucide-react';
+import { AlertTriangle, Check, X } from 'lucide-react';
 
-export interface ConfirmModalProps {
+interface ConfirmModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -27,33 +26,34 @@ export function ConfirmModal({
   type = 'danger',
   loading = false
 }: ConfirmModalProps) {
+
   const typeConfig = {
     danger: {
-      icon: Trash2,
-      iconBg: 'bg-red-100',
-      iconColor: 'text-red-600',
-      buttonBg: 'bg-red-600 hover:bg-red-700',
+      icon: AlertTriangle,
+      iconBg: 'bg-red-100 dark:bg-red-900/20',
+      iconColor: 'text-red-600 dark:text-red-400',
+      buttonBg: 'bg-red-600 hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600',
       buttonText: 'text-white'
     },
     warning: {
       icon: AlertTriangle,
-      iconBg: 'bg-yellow-100',
-      iconColor: 'text-yellow-600',
-      buttonBg: 'bg-yellow-600 hover:bg-yellow-700',
+      iconBg: 'bg-yellow-100 dark:bg-yellow-900/20',
+      iconColor: 'text-yellow-600 dark:text-yellow-400',
+      buttonBg: 'bg-yellow-600 hover:bg-yellow-700 dark:bg-yellow-500 dark:hover:bg-yellow-600',
       buttonText: 'text-white'
     },
     info: {
       icon: AlertTriangle,
-      iconBg: 'bg-blue-100',
-      iconColor: 'text-blue-600',
-      buttonBg: 'bg-blue-600 hover:bg-blue-700',
+      iconBg: 'bg-blue-100 dark:bg-blue-900/20',
+      iconColor: 'text-blue-600 dark:text-blue-400',
+      buttonBg: 'bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600',
       buttonText: 'text-white'
     },
     success: {
       icon: Check,
-      iconBg: 'bg-green-100',
-      iconColor: 'text-green-600',
-      buttonBg: 'bg-green-600 hover:bg-green-700',
+      iconBg: 'bg-green-100 dark:bg-green-900/20',
+      iconColor: 'text-green-600 dark:text-green-400',
+      buttonBg: 'bg-green-600 hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-600',
       buttonText: 'text-white'
     }
   };
@@ -64,13 +64,13 @@ export function ConfirmModal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 modal-backdrop flex items-center justify-center z-50">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
             transition={{ duration: 0.2 }}
-            className="bg-white rounded-lg shadow-xl w-full max-w-md mx-4"
+            className="modal-content rounded-lg shadow-xl w-full max-w-md mx-4"
           >
             <div className="p-6">
               <div className="flex items-center gap-4 mb-4">
@@ -78,19 +78,19 @@ export function ConfirmModal({
                   <Icon className={`h-6 w-6 ${config.iconColor}`} />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-gray-900">
+                  <h3 className="text-lg font-semibold text-foreground">
                     {title}
                   </h3>
                 </div>
                 <button
                   onClick={onClose}
-                  className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                  className="p-1 text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
               
-              <p className="text-gray-600 mb-6">
+              <p className="text-muted-foreground mb-6">
                 {message}
               </p>
               
@@ -98,7 +98,7 @@ export function ConfirmModal({
                 <button
                   onClick={onClose}
                   disabled={loading}
-                  className="px-4 py-2 text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  className="px-4 py-2 text-muted-foreground border border-border rounded-lg hover:bg-muted transition-colors disabled:opacity-50"
                 >
                   {cancelText}
                 </button>

@@ -105,6 +105,25 @@ export class UsersService {
     });
   }
 
+  async updateAddress(userId: string, addressId: string, addressData: Partial<CreateAddressDto>) {
+    const address = await this.prisma.address.findUnique({ where: { id: addressId } });
+    if (!address || address.userId !== userId) {
+      throw new NotFoundException('Address not found');
+    }
+    return this.prisma.address.update({
+      where: { id: addressId },
+      data: addressData
+    });
+  }
+
+  async deleteAddress(userId: string, addressId: string) {
+    const address = await this.prisma.address.findUnique({ where: { id: addressId } });
+    if (!address || address.userId !== userId) {
+      throw new NotFoundException('Address not found');
+    }
+    return this.prisma.address.delete({ where: { id: addressId } });
+  }
+
   async updateProfile(userId: string, profileData: UpdateProfileDto) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },

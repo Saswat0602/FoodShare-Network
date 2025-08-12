@@ -35,6 +35,15 @@
     --color-shadow: rgba(0, 0, 0, 0.1);
     --color-disabled: #BDBDBD;
     --color-placeholder: #9E9E9E;
+
+    /* Achievement & Quick Action Colors */
+    --color-achievement-earned: #4CAF50;
+    --color-achievement-locked: #BDBDBD;
+    --color-achievement-bg-earned: #E8F5E8;
+    --color-achievement-bg-locked: #F5F5F5;
+    --color-quick-action-primary: #2E7D32;
+    --color-quick-action-secondary: #4CAF50;
+    --color-quick-action-accent: #81C784;
   }
 
   /* Admin Light Theme (Green) */
@@ -71,6 +80,15 @@
     --color-shadow: rgba(46, 125, 50, 0.1);
     --color-disabled: #BDBDBD;
     --color-placeholder: #9E9E9E;
+
+    /* Achievement & Quick Action Colors */
+    --color-achievement-earned: #4CAF50;
+    --color-achievement-locked: #BDBDBD;
+    --color-achievement-bg-earned: #E8F5E8;
+    --color-achievement-bg-locked: #F5FFF5;
+    --color-quick-action-primary: #2E7D32;
+    --color-quick-action-secondary: #4CAF50;
+    --color-quick-action-accent: #81C784;
   }
 
   /* Main App Dark Theme (Green) */
@@ -107,6 +125,15 @@
     --color-shadow: rgba(0, 0, 0, 0.3);
     --color-disabled: #757575;
     --color-placeholder: #9E9E9E;
+
+    /* Achievement & Quick Action Colors */
+    --color-achievement-earned: #66BB6A;
+    --color-achievement-locked: #757575;
+    --color-achievement-bg-earned: #1A3A1A;
+    --color-achievement-bg-locked: #2A3A2A;
+    --color-quick-action-primary: #4CAF50;
+    --color-quick-action-secondary: #81C784;
+    --color-quick-action-accent: #A5D6A7;
   }
 
   /* Admin Dark Theme (Green) */
@@ -143,6 +170,15 @@
     --color-shadow: rgba(0, 0, 0, 0.3);
     --color-disabled: #757575;
     --color-placeholder: #9E9E9E;
+
+    /* Achievement & Quick Action Colors */
+    --color-achievement-earned: #66BB6A;
+    --color-achievement-locked: #757575;
+    --color-achievement-bg-earned: #1A3A1A;
+    --color-achievement-bg-locked: #2A422A;
+    --color-quick-action-primary: #4CAF50;
+    --color-quick-action-secondary: #81C784;
+    --color-quick-action-accent: #A5D6A7;
   }
 
   /* Fallback for no theme class */
@@ -171,6 +207,13 @@
     --color-shadow: rgba(0, 0, 0, 0.1);
     --color-disabled: #BDBDBD;
     --color-placeholder: #9E9E9E;
+    --color-achievement-earned: #4CAF50;
+    --color-achievement-locked: #BDBDBD;
+    --color-achievement-bg-earned: #E8F5E8;
+    --color-achievement-bg-locked: #F5F5F5;
+    --color-quick-action-primary: #2E7D32;
+    --color-quick-action-secondary: #4CAF50;
+    --color-quick-action-accent: #81C784;
   }
 }
 
@@ -196,6 +239,27 @@
   --color-input: var(--color-input);
   --color-ring: var(--color-primary);
   --radius: 0.5rem;
+  
+  /* Additional mappings for shadcn/ui components */
+  --background: var(--color-background);
+  --foreground: var(--color-foreground);
+  --card: var(--color-card);
+  --card-foreground: var(--color-card-foreground);
+  --popover: var(--color-popover);
+  --popover-foreground: var(--color-popover-foreground);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-primary-foreground);
+  --secondary: var(--color-secondary);
+  --secondary-foreground: var(--color-secondary-foreground);
+  --muted: var(--color-muted);
+  --muted-foreground: var(--color-muted-foreground);
+  --accent: var(--color-accent);
+  --accent-foreground: var(--color-accent-foreground);
+  --destructive: var(--color-destructive);
+  --destructive-foreground: var(--color-destructive-foreground);
+  --border: var(--color-border);
+  --input: var(--color-input);
+  --ring: var(--color-ring);
 }
 
 @layer base {
@@ -350,5 +414,67 @@
     border-radius: 9999px;
     font-size: 0.75rem;
     font-weight: 500;
+  }
+
+  /* Achievement and Quick Action specific styles */
+  .achievement-card-earned {
+    background-color: var(--color-achievement-bg-earned);
+    border-color: var(--color-achievement-earned);
+    color: var(--color-text-primary);
+  }
+
+  .achievement-card-locked {
+    background-color: var(--color-achievement-bg-locked);
+    border-color: var(--color-achievement-locked);
+    color: var(--color-text-secondary);
+    opacity: 0.6;
+  }
+
+  .achievement-icon-earned {
+    background-color: var(--color-achievement-earned);
+    color: var(--color-on-primary);
+  }
+
+  .achievement-icon-locked {
+    background-color: var(--color-achievement-locked);
+    color: var(--color-text-hint);
+  }
+
+  .quick-action-card {
+    background-color: var(--color-card);
+    border-color: var(--color-border);
+    color: var(--color-text-primary);
+    transition: all 0.2s ease-in-out;
+  }
+
+  .quick-action-card:hover {
+    background-color: var(--color-quick-action-accent);
+    border-color: var(--color-quick-action-primary);
+    transform: scale(1.02);
+  }
+
+  .quick-action-icon {
+    background-color: var(--color-quick-action-primary);
+    color: var(--color-on-primary);
+  }
+
+  /* Modal specific styles */
+  .modal-backdrop {
+    background-color: var(--color-overlay);
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-content {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-text-primary);
+  }
+
+  .modal-header {
+    border-bottom-color: var(--color-divider);
+  }
+
+  .modal-footer {
+    border-top-color: var(--color-divider);
   }
 }

@@ -32,6 +32,9 @@ import { useToast } from "@/hooks/useToast"
 import { RootState } from "@/redux/store"
 import { cn } from "@/lib/utils"
 import { UserProfile } from "@/types/auth"
+import { UpdateProfileData } from "@/services/userService"
+import ProfileEditModal from "@/components/profile/ProfileEditModal"
+import ProfilePhotoMenu from "@/components/profile/ProfilePhotoMenu"
 
 interface ProfileDisplayData {
   name: string
@@ -52,10 +55,12 @@ export default function ProfilePage() {
   const router = useRouter()
   const { user } = useSelector((state: RootState) => state.auth)
   const { logout } = useAuthWeb()
-  const { getProfile, loading } = useProfileWeb()
+  const { getProfile, updateUserProfile, loading } = useProfileWeb()
   const { showToast } = useToast()
-  const [isEditing, setIsEditing] = useState(false)
+
   const [profileData, setProfileData] = useState<UserProfile | null>(null)
+  const [editOpen, setEditOpen] = useState(false)
+  const [photoMenuOpen, setPhotoMenuOpen] = useState(false)
 
   // Fetch profile data on component mount
   useEffect(() => {
@@ -63,8 +68,8 @@ export default function ProfilePage() {
       try {
         const data = await getProfile()
         setProfileData(data)
-      } catch (err) {
-        console.error('Failed to fetch profile:', err)
+      } catch {
+        console.error('Failed to fetch profile')
       }
     }
     fetchProfile()
@@ -79,11 +84,31 @@ export default function ProfilePage() {
         type: "success"
       })
       router.push("/auth/login")
-    } catch (err) {
-      showToast({
-        message: "Failed to sign out. Please try again.",
-        type: "error"
-      })
+          } catch {
+        showToast({
+          message: "Failed to sign out. Please try again.",
+          type: "error"
+        })
+      }
+  }
+
+  const handleSaveEdits = async (values: { name?: string; phone?: string; address?: string }) => {
+    try {
+      const payload: UpdateProfileData = {}
+      if (values.name) {
+        const [firstName, ...rest] = values.name.split(' ')
+        payload.firstName = firstName
+        payload.lastName = rest.join(' ')
+      }
+      if (values.phone) payload.contactPhone = values.phone
+      if (values.address) {
+        // If we had an address editor, we could push into addresses. For simplicity update default address via updateProfile if backed supports it
+      }
+      const updated = await updateUserProfile(payload)
+      setProfileData(prev => ({ ...(prev || updated), ...updated }))
+      showToast({ message: "Profile updated", type: "success" })
+    } catch {
+      showToast({ message: "Failed to update profile", type: "error" })
     }
   }
 
@@ -247,7 +272,7 @@ export default function ProfilePage() {
                     <div className="w-28 h-28 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-full flex items-center justify-center mx-auto border-4 border-primary/10 shadow-lg">
                       <User className="h-14 w-14 text-primary" />
                     </div>
-                    <button className="absolute bottom-2 right-2 bg-primary text-primary-foreground rounded-full p-3 shadow-lg transition-all duration-200 hover:bg-primary/90 hover:scale-110 hover:shadow-xl">
+                    <button onClick={() => setPhotoMenuOpen(true)} className="absolute bottom-2 right-2 bg-primary text-primary-foreground rounded-full p-3 shadow-lg transition-all duration-200 hover:bg-primary/90 hover:scale-110 hover:shadow-xl">
                       <Camera className="h-5 w-5" />
                     </button>
                   </div>
@@ -295,7 +320,7 @@ export default function ProfilePage() {
                     <Button 
                       variant="outline" 
                       className="w-full justify-start group transition-all duration-200 hover:bg-primary/5 hover:border-primary/20"
-                      onClick={() => setIsEditing(!isEditing)}
+                      onClick={() => setEditOpen(true)}
                     >
                       <Edit className="mr-2 h-4 w-4 group-hover:text-primary transition-colors" />
                       Edit Profile
@@ -379,25 +404,22 @@ export default function ProfilePage() {
                       className={cn(
                         "flex items-center space-x-4 p-6 rounded-xl border transition-all duration-200 hover:shadow-md hover:scale-[1.02]",
                         achievement.earned 
-                          ? "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-primary/20" 
-                          : "bg-gray-50 dark:bg-gray-900/50 border-gray-200 dark:border-gray-700 opacity-60"
+                          ? "achievement-card-earned" 
+                          : "achievement-card-locked"
                       )}
                     >
                       <div className={cn(
                         "p-3 rounded-lg transition-all duration-200",
-                        achievement.bgColor,
+                        achievement.earned ? "achievement-icon-earned" : "achievement-icon-locked",
                         achievement.earned && "hover:scale-110"
                       )}>
-                        <achievement.icon className={cn("h-6 w-6", achievement.color)} />
+                        <achievement.icon className="h-6 w-6" />
                       </div>
                       <div className="flex-1">
-                        <h3 className={cn(
-                          "font-semibold mb-1",
-                          achievement.earned ? "text-gray-900 dark:text-white" : "text-gray-500 dark:text-gray-400"
-                        )}>
+                        <h3 className="font-semibold mb-1">
                           {achievement.name}
                         </h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-300">{achievement.description}</p>
+                        <p className="text-sm">{achievement.description}</p>
                       </div>
                       {achievement.earned && (
                         <Badge variant="default" className="bg-green-500 hover:bg-green-600 text-white">
@@ -420,23 +442,15 @@ export default function ProfilePage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {quickActions.map((action, index) => (
                     <Link key={index} href={action.href}>
-                      <div className={cn(
-                        "flex items-center space-x-4 p-4 rounded-xl border border-gray-200 dark:border-gray-700 transition-all duration-200 cursor-pointer group",
-                        action.bgColor,
-                        action.hoverColor
-                      )}>
-                        <div className={cn(
-                          "p-2 rounded-lg transition-all duration-200",
-                          action.bgColor,
-                          "group-hover:scale-110"
-                        )}>
-                          <action.icon className={cn("h-5 w-5", action.color)} />
+                      <div className="quick-action-card flex items-center space-x-4 p-4 rounded-xl border transition-all duration-200 cursor-pointer group hover:shadow-md">
+                        <div className="quick-action-icon p-2 rounded-lg transition-all duration-200 group-hover:scale-110">
+                          <action.icon className="h-5 w-5" />
                         </div>
                         <div className="flex-1">
-                          <h3 className="font-semibold text-gray-900 dark:text-white group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors">
+                          <h3 className="font-semibold transition-colors">
                             {action.name}
                           </h3>
-                          <p className="text-sm text-gray-600 dark:text-gray-300">{action.description}</p>
+                          <p className="text-sm">{action.description}</p>
                         </div>
                       </div>
                     </Link>
@@ -447,6 +461,37 @@ export default function ProfilePage() {
           </div>
         </div>
       </main>
+      <ProfileEditModal
+        isOpen={editOpen}
+        onClose={() => setEditOpen(false)}
+        initial={{
+          name: currentUser.name,
+          phone: currentUser.phone,
+          address: currentUser.address
+        }}
+        onSave={handleSaveEdits}
+      />
+      <ProfilePhotoMenu
+        isOpen={photoMenuOpen}
+        onClose={() => setPhotoMenuOpen(false)}
+        onUpload={async (file) => {
+          try {
+            // Simple client preview upload placeholder; integrate with /uploads/image if desired
+            const formData = new FormData()
+            formData.append('image', file)
+            // TODO: connect to userService.uploadAvatar if available
+            showToast({ message: 'Photo selected. Implement upload hook next.', type: 'success' })
+          } catch {
+            showToast({ message: 'Failed to select photo', type: 'error' })
+          } finally {
+            setPhotoMenuOpen(false)
+          }
+        }}
+        onView={() => {
+          setPhotoMenuOpen(false)
+          // Could open a lightbox; skipped for brevity
+        }}
+      />
     </div>
   )
 } 

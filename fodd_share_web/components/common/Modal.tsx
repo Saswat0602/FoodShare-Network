@@ -75,7 +75,7 @@ const Modal = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            className="absolute inset-0 modal-backdrop"
             onClick={closeOnOverlayClick ? onClose : undefined}
           />
           
@@ -86,7 +86,7 @@ const Modal = ({
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
             className={cn(
-              'relative w-full bg-background rounded-lg shadow-xl border',
+              'relative w-full modal-content rounded-lg shadow-xl border',
               'max-h-[90vh] overflow-hidden flex flex-col',
               sizeClasses[size],
               className
@@ -95,7 +95,7 @@ const Modal = ({
           >
             {/* Header */}
             {(title || description || showCloseButton) && (
-              <div className="flex items-start justify-between p-6 border-b">
+              <div className="flex items-start justify-between p-6 modal-header border-b">
                 <div className="flex-1">
                   {title && (
                     <motion.h2

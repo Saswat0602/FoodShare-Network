@@ -6,48 +6,30 @@ import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 
 export function ThemeToggle() {
-  const { setTheme, theme } = useTheme()
+  const { setTheme, resolvedTheme } = useTheme()
 
+  // Toggle strictly between light and dark using the resolved theme to avoid system-induced bounce
   const toggleTheme = () => {
-    if (theme === "light") {
-      setTheme("dark")
-    } else if (theme === "dark") {
-      setTheme("system")
-    } else {
-      setTheme("light")
-    }
+    const next = resolvedTheme === "dark" ? "light" : "dark"
+    setTheme(next)
   }
 
-  const getThemeIcon = () => {
-    if (theme === "light") {
-      return <Sun className="h-[1.2rem] w-[1.2rem]" />
-    } else if (theme === "dark") {
-      return <Moon className="h-[1.2rem] w-[1.2rem]" />
-    } else {
-      return <Sun className="h-[1.2rem] w-[1.2rem]" />
-    }
-  }
-
-  const getThemeTitle = () => {
-    if (theme === "light") {
-      return "Switch to Dark Mode"
-    } else if (theme === "dark") {
-      return "Switch to System Mode"
-    } else {
-      return "Switch to Light Mode"
-    }
-  }
+  const isDark = resolvedTheme === "dark"
 
   return (
     <Button
       variant="ghost"
       size="icon"
       onClick={toggleTheme}
-      title={getThemeTitle()}
+      title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
       className="h-9 w-9"
     >
-      {getThemeIcon()}
+      {isDark ? (
+        <Sun className="h-[1.2rem] w-[1.2rem]" />
+      ) : (
+        <Moon className="h-[1.2rem] w-[1.2rem]" />
+      )}
       <span className="sr-only">Toggle theme</span>
     </Button>
   )
-} 
+}

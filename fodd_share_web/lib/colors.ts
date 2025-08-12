@@ -32,6 +32,15 @@ export const mainLightColors = {
   shadow: 'rgba(0, 0, 0, 0.1)',
   disabled: '#BDBDBD',
   placeholder: '#9E9E9E',
+
+  // Achievement & Quick Action Colors
+  achievementEarned: '#4CAF50',
+  achievementLocked: '#BDBDBD',
+  achievementBgEarned: '#E8F5E8',
+  achievementBgLocked: '#F5F5F5',
+  quickActionPrimary: '#2E7D32',
+  quickActionSecondary: '#4CAF50',
+  quickActionAccent: '#81C784',
 };
 
 // Admin Light Theme Colors (Green Theme)
@@ -68,6 +77,15 @@ export const adminLightColors = {
   shadow: 'rgba(46, 125, 50, 0.1)',
   disabled: '#BDBDBD',
   placeholder: '#9E9E9E',
+
+  // Achievement & Quick Action Colors
+  achievementEarned: '#4CAF50',
+  achievementLocked: '#BDBDBD',
+  achievementBgEarned: '#E8F5E8',
+  achievementBgLocked: '#F5FFF5',
+  quickActionPrimary: '#2E7D32',
+  quickActionSecondary: '#4CAF50',
+  quickActionAccent: '#81C784',
 };
 
 // Legacy export for backward compatibility
@@ -107,6 +125,15 @@ export const mainDarkColors = {
   shadow: 'rgba(0, 0, 0, 0.3)',
   disabled: '#757575',
   placeholder: '#9E9E9E',
+
+  // Achievement & Quick Action Colors
+  achievementEarned: '#66BB6A',
+  achievementLocked: '#757575',
+  achievementBgEarned: '#1A3A1A',
+  achievementBgLocked: '#2A3A2A',
+  quickActionPrimary: '#4CAF50',
+  quickActionSecondary: '#81C784',
+  quickActionAccent: '#A5D6A7',
 };
 
 // Admin Dark Theme Colors (Green Theme)
@@ -143,6 +170,15 @@ export const adminDarkColors = {
   shadow: 'rgba(0, 0, 0, 0.3)',
   disabled: '#757575',
   placeholder: '#9E9E9E',
+
+  // Achievement & Quick Action Colors
+  achievementEarned: '#66BB6A',
+  achievementLocked: '#757575',
+  achievementBgEarned: '#1A3A1A',
+  achievementBgLocked: '#2A422A',
+  quickActionPrimary: '#4CAF50',
+  quickActionSecondary: '#81C784',
+  quickActionAccent: '#A5D6A7',
 };
 
 // Legacy export for backward compatibility

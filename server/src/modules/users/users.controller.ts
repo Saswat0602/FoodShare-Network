@@ -3,6 +3,7 @@ import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CreateAddressDto } from './dto/create-address.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { UpdateAddressDto } from './dto/update-address.dto';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -64,6 +65,25 @@ export class UsersController {
   @Post('addresses')
   async addAddress(@Request() req, @Body() createAddressDto: CreateAddressDto) {
     return this.usersService.addAddress(req.user.id, createAddressDto);
+  }
+
+  // Update an existing address
+  @Put('addresses/:addressId')
+  async updateAddress(
+    @Request() req,
+    @Param('addressId') addressId: string,
+    @Body() updateAddressDto: UpdateAddressDto
+  ) {
+    return this.usersService.updateAddress(req.user.id, addressId, updateAddressDto);
+  }
+
+  // Delete an address
+  @Delete('addresses/:addressId')
+  async deleteAddress(
+    @Request() req,
+    @Param('addressId') addressId: string
+  ) {
+    return this.usersService.deleteAddress(req.user.id, addressId);
   }
 
   // NEW: Achievement endpoints

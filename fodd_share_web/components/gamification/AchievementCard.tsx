@@ -122,17 +122,17 @@ export const AchievementCard = ({
             <div className={cn(
               "p-3 rounded-full transition-transform duration-300",
               achievement.isUnlocked 
-                ? "bg-green-100 text-green-600" 
-                : "bg-gray-100 text-gray-400",
+                ? "achievement-icon-earned" 
+                : "achievement-icon-locked",
               isHovered && "scale-110"
             )}>
               <IconComponent className="w-6 h-6" />
             </div>
             <div className="flex-1 min-w-0">
-              <CardTitle className="text-lg font-semibold text-gray-900 truncate">
+              <CardTitle className="text-lg font-semibold truncate">
                 {achievement.title}
               </CardTitle>
-              <p className="text-sm text-gray-600 mt-1 line-clamp-2">
+              <p className="text-sm mt-1 line-clamp-2">
                 {achievement.description}
               </p>
             </div>
@@ -154,7 +154,7 @@ export const AchievementCard = ({
           {/* Progress Bar */}
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Progress</span>
+              <span>Progress</span>
               <span className="font-medium">
                 {achievement.progress} / {achievement.maxProgress}
               </span>
@@ -169,7 +169,7 @@ export const AchievementCard = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Star className="w-4 h-4 text-yellow-500 fill-current" />
-              <span className="text-sm font-medium text-gray-900">
+              <span className="text-sm font-medium">
                 {achievement.points} points
               </span>
             </div>
@@ -181,15 +181,15 @@ export const AchievementCard = ({
                   Unlocked
                 </span>
                 {achievement.unlockedAt && (
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-muted-foreground">
                     {new Date(achievement.unlockedAt).toLocaleDateString()}
                   </span>
                 )}
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                <Lock className="w-4 h-4 text-gray-400" />
-                <span className="text-sm text-gray-500">
+                <Lock className="w-4 h-4 text-muted-foreground" />
+                <span className="text-sm text-muted-foreground">
                   Locked
                 </span>
               </div>
