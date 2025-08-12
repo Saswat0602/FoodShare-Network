@@ -9,7 +9,7 @@ import authService, {
   GoogleLoginData,
 } from '../services/authService';
 import { getErrorMessage } from '../utils/errorUtils';
-import { setUser, resetAuth, fetchUserWithToken } from '../redux/slices/authSlice';
+import { setUser, resetAuth, fetchUserWithToken, loginUser, registerUser, setToken } from '../redux/slices/authSlice';
 import { AppDispatch } from '../redux/store';
 
 export const useAuthWeb = () => {
@@ -22,13 +22,12 @@ export const useAuthWeb = () => {
     setLoading(true);
     setError(null);
     try {
-      const { user, refreshToken } = await authService.login(credentials);
-      
-      // Store only refresh token in localStorage
-      localStorage.setItem('refreshToken', refreshToken);
-      
-      dispatch(setUser(user));
-      return true;
+      const result = await dispatch(loginUser(credentials));
+      if (loginUser.fulfilled.match(result)) {
+        return true;
+      }
+      setError((result.payload as string) || 'Login failed. Please try again.');
+      return false;
     } catch (err: unknown) {
       setError(getErrorMessage(err, 'Login failed. Please try again.'));
       return false;
@@ -42,13 +41,12 @@ export const useAuthWeb = () => {
     setLoading(true);
     setError(null);
     try {
-      const { user, refreshToken } = await authService.register(userData);
-      
-      // Store only refresh token in localStorage
-      localStorage.setItem('refreshToken', refreshToken);
-      
-      dispatch(setUser(user));
-      return true;
+      const result = await dispatch(registerUser(userData));
+      if (registerUser.fulfilled.match(result)) {
+        return true;
+      }
+      setError((result.payload as string) || 'Registration failed. Please try again.');
+      return false;
     } catch (err: unknown) {
       setError(getErrorMessage(err, 'Registration failed. Please try again.'));
       return false;
@@ -111,12 +109,15 @@ export const useAuthWeb = () => {
     setLoading(true);
     setError(null);
     try {
-      const { user, refreshToken } = await authService.verifyOTP({ email, otp });
+      const { user, refreshToken, accessToken } = await authService.verifyOTP({ email, otp });
       
       // Store only refresh token in localStorage
       localStorage.setItem('refreshToken', refreshToken);
       
       dispatch(setUser(user));
+      if (accessToken) {
+        dispatch(setToken(accessToken));
+      }
       return true;
     } catch (err: unknown) {
       setError(getErrorMessage(err, 'Invalid OTP. Please try again.'));
@@ -131,12 +132,15 @@ export const useAuthWeb = () => {
     setLoading(true);
     setError(null);
     try {
-      const { user, refreshToken, isNewUser } = await authService.googleLogin(googleData);
+      const { user, refreshToken, accessToken, isNewUser } = await authService.googleLogin(googleData);
 
       // Store only refresh token in localStorage
       localStorage.setItem('refreshToken', refreshToken);
 
       dispatch(setUser(user));
+      if (accessToken) {
+        dispatch(setToken(accessToken));
+      }
       
       console.log('✅ Google login successful:', {
         email: user.email,

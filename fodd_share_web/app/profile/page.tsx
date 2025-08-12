@@ -25,6 +25,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { useAuthWeb } from "@/hooks/useAuthWeb"
 import { useProfileWeb } from "@/hooks/useProfileWeb"
 import { useToast } from "@/hooks/useToast"
@@ -114,32 +115,32 @@ export default function ProfilePage() {
       value: currentUser.totalDonations, 
       icon: Package,
       color: "text-green-600 dark:text-green-400",
-      bgColor: "bg-green-50 dark:bg-green-900/30",
-      hoverColor: "hover:bg-green-100 dark:hover:bg-green-900/50"
+      bgColor: "bg-green-50 dark:bg-green-900/40",
+      hoverColor: "hover:bg-green-100 dark:hover:bg-green-900/60"
     },
     { 
       label: "Claims Received", 
       value: currentUser.totalClaims, 
       icon: Heart,
       color: "text-red-600 dark:text-red-400",
-      bgColor: "bg-red-50 dark:bg-red-900/30",
-      hoverColor: "hover:bg-red-100 dark:hover:bg-red-900/50"
+      bgColor: "bg-red-50 dark:bg-red-900/40",
+      hoverColor: "hover:bg-red-100 dark:hover:bg-red-900/60"
     },
     { 
       label: "Food Saved", 
       value: currentUser.totalFoodSaved, 
       icon: Award,
       color: "text-orange-600 dark:text-orange-400",
-      bgColor: "bg-orange-50 dark:bg-orange-900/30",
-      hoverColor: "hover:bg-orange-100 dark:hover:bg-orange-900/50"
+      bgColor: "bg-orange-50 dark:bg-orange-900/40",
+      hoverColor: "hover:bg-orange-100 dark:hover:bg-orange-900/60"
     },
     { 
       label: "Rating", 
       value: `${currentUser.rating}/5`, 
       icon: Star,
       color: "text-yellow-600 dark:text-yellow-400",
-      bgColor: "bg-yellow-50 dark:bg-yellow-900/30",
-      hoverColor: "hover:bg-yellow-100 dark:hover:bg-yellow-900/50"
+      bgColor: "bg-yellow-50 dark:bg-yellow-900/40",
+      hoverColor: "hover:bg-yellow-100 dark:hover:bg-yellow-900/60"
     },
   ]
 
@@ -151,7 +152,7 @@ export default function ProfilePage() {
       icon: Package, 
       earned: true,
       color: "text-green-600 dark:text-green-400",
-      bgColor: "bg-green-50 dark:bg-green-900/30"
+      bgColor: "bg-green-50 dark:bg-green-900/40"
     },
     { 
       id: 2, 
@@ -160,7 +161,7 @@ export default function ProfilePage() {
       icon: Heart, 
       earned: true,
       color: "text-red-600 dark:text-red-400",
-      bgColor: "bg-red-50 dark:bg-red-900/30"
+      bgColor: "bg-red-50 dark:bg-red-900/40"
     },
     { 
       id: 3, 
@@ -169,7 +170,7 @@ export default function ProfilePage() {
       icon: Star, 
       earned: true,
       color: "text-yellow-600 dark:text-yellow-400",
-      bgColor: "bg-yellow-50 dark:bg-yellow-900/30"
+      bgColor: "bg-yellow-50 dark:bg-yellow-900/40"
     },
     { 
       id: 4, 
@@ -189,8 +190,8 @@ export default function ProfilePage() {
       icon: Shield,
       href: "/settings/privacy",
       color: "text-blue-600 dark:text-blue-400",
-      bgColor: "bg-blue-50 dark:bg-blue-900/30",
-      hoverColor: "hover:bg-blue-100 dark:hover:bg-blue-900/50"
+      bgColor: "bg-blue-50 dark:bg-blue-900/40",
+      hoverColor: "hover:bg-blue-100 dark:hover:bg-blue-900/60"
     },
     {
       name: "Notifications",
@@ -198,8 +199,8 @@ export default function ProfilePage() {
       icon: Bell,
       href: "/settings/notifications",
       color: "text-purple-600 dark:text-purple-400",
-      bgColor: "bg-purple-50 dark:bg-purple-900/30",
-      hoverColor: "hover:bg-purple-100 dark:hover:bg-purple-900/50"
+      bgColor: "bg-purple-50 dark:bg-purple-900/40",
+      hoverColor: "hover:bg-purple-100 dark:hover:bg-purple-900/60"
     },
     {
       name: "Language & Region",
@@ -207,8 +208,8 @@ export default function ProfilePage() {
       icon: Globe,
       href: "/settings/language",
       color: "text-indigo-600 dark:text-indigo-400",
-      bgColor: "bg-indigo-50 dark:bg-indigo-900/30",
-      hoverColor: "hover:bg-indigo-100 dark:hover:bg-indigo-900/50"
+      bgColor: "bg-indigo-50 dark:bg-indigo-900/40",
+      hoverColor: "hover:bg-indigo-100 dark:hover:bg-indigo-900/60"
     },
     {
       name: "Security",
@@ -216,8 +217,8 @@ export default function ProfilePage() {
       icon: Shield,
       href: "/settings/security",
       color: "text-red-600 dark:text-red-400",
-      bgColor: "bg-red-50 dark:bg-red-900/30",
-      hoverColor: "hover:bg-red-100 dark:hover:bg-red-900/50"
+      bgColor: "bg-red-50 dark:bg-red-900/40",
+      hoverColor: "hover:bg-red-100 dark:hover:bg-red-900/60"
     },
   ]
 
@@ -226,8 +227,13 @@ export default function ProfilePage() {
       <main className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-foreground mb-2">Profile</h1>
-          <p className="text-muted-foreground text-lg">Manage your account and view your achievements</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-4xl font-bold text-foreground mb-2">Profile</h1>
+              <p className="text-muted-foreground text-lg">Manage your account and view your achievements</p>
+            </div>
+            <ThemeToggle />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -277,9 +283,9 @@ export default function ProfilePage() {
                           stat.hoverColor
                         )}>
                           <stat.icon className={cn("h-5 w-5", stat.color)} />
-                          <span className="text-lg font-bold text-foreground dark:text-white">{stat.value}</span>
+                          <span className="text-lg font-bold text-gray-900 dark:text-white">{stat.value}</span>
                         </div>
-                        <p className="text-xs text-muted-foreground dark:text-gray-300 font-medium">{stat.label}</p>
+                        <p className="text-xs text-gray-600 dark:text-gray-300 font-medium">{stat.label}</p>
                       </div>
                     ))}
                   </div>
@@ -373,8 +379,8 @@ export default function ProfilePage() {
                       className={cn(
                         "flex items-center space-x-4 p-6 rounded-xl border transition-all duration-200 hover:shadow-md hover:scale-[1.02]",
                         achievement.earned 
-                          ? "bg-card border-border hover:border-primary/20" 
-                          : "bg-muted/30 border-border/50 opacity-60"
+                          ? "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-primary/20" 
+                          : "bg-gray-50 dark:bg-gray-900/50 border-gray-200 dark:border-gray-700 opacity-60"
                       )}
                     >
                       <div className={cn(
@@ -387,14 +393,14 @@ export default function ProfilePage() {
                       <div className="flex-1">
                         <h3 className={cn(
                           "font-semibold mb-1",
-                          achievement.earned ? "text-foreground" : "text-muted-foreground"
+                          achievement.earned ? "text-gray-900 dark:text-white" : "text-gray-500 dark:text-gray-400"
                         )}>
                           {achievement.name}
                         </h3>
-                        <p className="text-sm text-muted-foreground">{achievement.description}</p>
+                        <p className="text-sm text-gray-600 dark:text-gray-300">{achievement.description}</p>
                       </div>
                       {achievement.earned && (
-                        <Badge variant="default" className="bg-green-500 hover:bg-green-600">
+                        <Badge variant="default" className="bg-green-500 hover:bg-green-600 text-white">
                           Earned
                         </Badge>
                       )}
@@ -415,7 +421,7 @@ export default function ProfilePage() {
                   {quickActions.map((action, index) => (
                     <Link key={index} href={action.href}>
                       <div className={cn(
-                        "flex items-center space-x-4 p-4 rounded-xl border border-border/50 transition-all duration-200 cursor-pointer group",
+                        "flex items-center space-x-4 p-4 rounded-xl border border-gray-200 dark:border-gray-700 transition-all duration-200 cursor-pointer group",
                         action.bgColor,
                         action.hoverColor
                       )}>
@@ -427,10 +433,10 @@ export default function ProfilePage() {
                           <action.icon className={cn("h-5 w-5", action.color)} />
                         </div>
                         <div className="flex-1">
-                          <h3 className="font-semibold text-foreground group-hover:text-foreground/80 transition-colors">
+                          <h3 className="font-semibold text-gray-900 dark:text-white group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors">
                             {action.name}
                           </h3>
-                          <p className="text-sm text-muted-foreground">{action.description}</p>
+                          <p className="text-sm text-gray-600 dark:text-gray-300">{action.description}</p>
                         </div>
                       </div>
                     </Link>

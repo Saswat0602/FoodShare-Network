@@ -12,6 +12,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '../../redux/store';
 import { resetAuth } from '../../redux/slices/authSlice';
 import { useRouter } from 'next/navigation';
+import { ThemeToggle } from '../ui/theme-toggle';
 import AdminSidebar from './AdminSidebar';
 
 interface AdminLayoutProps {
@@ -29,6 +30,16 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const handleLogout = () => {
     dispatch(resetAuth());
     router.push('/auth/login');
+  };
+
+  const handleReturnToMainApp = () => {
+    setUserMenuOpen(false);
+    // For admin users, go to a different route that doesn't redirect back to admin
+    if (user?.role === 'ADMIN') {
+      router.push('/donations'); // Go to donations page instead of dashboard
+    } else {
+      router.push('/dashboard');
+    }
   };
 
   return (
@@ -62,6 +73,9 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             </div>
 
             <div className="flex items-center gap-4">
+              {/* Theme Toggler */}
+              <ThemeToggle />
+
               {/* User Menu */}
               <div className="relative">
                 <button
@@ -86,6 +100,12 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                         <p className="text-sm font-medium text-foreground">{user?.fullName || user?.email}</p>
                         <p className="text-xs text-muted-foreground capitalize">{user?.role} Access</p>
                       </div>
+                      <button
+                        onClick={handleReturnToMainApp}
+                        className="block w-full text-left px-4 py-2 text-sm text-foreground hover:bg-muted"
+                      >
+                        Return to Main App
+                      </button>
                       <Link
                         href="/profile"
                         className="block px-4 py-2 text-sm text-foreground hover:bg-muted"

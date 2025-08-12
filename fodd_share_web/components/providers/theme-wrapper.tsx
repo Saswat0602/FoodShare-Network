@@ -14,13 +14,17 @@ export function ThemeWrapper({ children }: ThemeWrapperProps) {
     // Apply theme classes to the document root
     const root = document.documentElement;
     
-    // Remove all existing theme classes
-    root.classList.remove('main-theme', 'admin-theme', 'dark');
+    // Remove existing theme classes but keep the 'dark' class from next-themes
+    root.classList.remove('main-theme', 'admin-theme');
     
-    // Add current theme classes
+    // Add current theme classes (don't override 'dark' class from next-themes)
     if (themeClasses) {
       const classes = themeClasses.split(' ').filter(Boolean);
-      root.classList.add(...classes);
+      classes.forEach(className => {
+        if (className !== 'dark') { // Don't add dark class, let next-themes handle it
+          root.classList.add(className);
+        }
+      });
     }
   }, [themeClasses]);
 

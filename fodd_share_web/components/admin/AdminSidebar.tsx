@@ -1,8 +1,9 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { useSelector } from 'react-redux';
 import { 
   LayoutDashboard, 
   Users, 
@@ -16,6 +17,7 @@ import {
   TrendingUp,
   Activity
 } from 'lucide-react';
+import { RootState } from '../../redux/store';
 
 interface AdminSidebarProps {
   sidebarOpen: boolean;
@@ -83,6 +85,18 @@ const sidebarItems = [
 
 export function AdminSidebar({ sidebarOpen, setSidebarOpen }: AdminSidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user } = useSelector((state: RootState) => state.auth);
+
+  const handleReturnToMainApp = () => {
+    setSidebarOpen(false);
+    // For admin users, go to a different route that doesn't redirect back to admin
+    if (user?.role === 'ADMIN') {
+      router.push('/donations'); // Go to donations page instead of dashboard
+    } else {
+      router.push('/dashboard');
+    }
+  };
 
   const sidebarVariants = {
     open: { x: 0 },
@@ -136,13 +150,13 @@ export function AdminSidebar({ sidebarOpen, setSidebarOpen }: AdminSidebarProps)
 
           {/* Return to Main App */}
           <div className="p-3 border-t border-gray-200 dark:border-gray-700">
-            <Link
-              href="/dashboard"
+            <button
+              onClick={handleReturnToMainApp}
               className="flex items-center justify-center gap-2 w-full px-3 py-2 text-xs font-medium text-on-primary bg-primary rounded-md hover:bg-primary/90 transition-all duration-200 shadow-sm"
             >
               <LayoutDashboard className="h-3 w-3" />
               <span>Return to Main App</span>
-            </Link>
+            </button>
           </div>
         </div>
       </div>
@@ -203,14 +217,13 @@ export function AdminSidebar({ sidebarOpen, setSidebarOpen }: AdminSidebarProps)
 
         {/* Return to Main App */}
         <div className="p-3 border-t border-gray-200 dark:border-gray-700">
-          <Link
-            href="/dashboard"
+          <button
+            onClick={handleReturnToMainApp}
             className="flex items-center justify-center gap-2 w-full px-3 py-2 text-xs font-medium text-on-primary bg-primary rounded-md hover:bg-primary/90 transition-all duration-200 shadow-sm"
-            onClick={() => setSidebarOpen(false)}
           >
             <LayoutDashboard className="h-3 w-3" />
             <span>Return to Main App</span>
-          </Link>
+          </button>
         </div>
       </motion.div>
 

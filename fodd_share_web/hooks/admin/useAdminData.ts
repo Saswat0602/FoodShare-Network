@@ -37,6 +37,7 @@ export function useAdminData<T, Q extends Record<string, unknown> & { page?: num
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [query, setQuery] = useState<Q>({ page: 1, limit: 10, ...initialQuery } as Q);
+  const hasLoadedOnceRef = useRef(false);
 
   const loadData = useCallback(async () => {
     try {
@@ -70,6 +71,14 @@ export function useAdminData<T, Q extends Record<string, unknown> & { page?: num
   }, [loadData]);
 
   useEffect(() => {
+    // Prevent duplicate initial fetch in React 18 StrictMode during development
+    if (process.env.NODE_ENV === 'development') {
+      if (!hasLoadedOnceRef.current) {
+        hasLoadedOnceRef.current = true;
+        loadData();
+      }
+      return;
+    }
     loadData();
   }, [loadData]);
 

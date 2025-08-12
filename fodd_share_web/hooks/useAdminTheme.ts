@@ -12,10 +12,11 @@ import {
 
 export function useAdminTheme() {
   const pathname = usePathname();
-  const { theme, systemTheme } = useTheme();
+  const { theme, systemTheme, resolvedTheme } = useTheme();
   
   const isAdminRoute = pathname?.startsWith('/admin') || false;
-  const currentTheme = theme === 'system' ? systemTheme : theme;
+  // Use resolvedTheme which is the actual theme being applied
+  const currentTheme = resolvedTheme || 'light';
   const isDark = currentTheme === 'dark';
   
   const colors = useMemo(() => {
@@ -26,10 +27,10 @@ export function useAdminTheme() {
   }, [isAdminRoute, isDark]);
 
   const themeClasses = useMemo(() => {
-    const baseClasses = isDark ? 'dark' : '';
+    // Only add the theme-specific class, let next-themes handle the 'dark' class
     const adminClasses = isAdminRoute ? 'admin-theme' : 'main-theme';
-    return `${baseClasses} ${adminClasses}`.trim();
-  }, [isDark, isAdminRoute]);
+    return adminClasses;
+  }, [isAdminRoute]);
 
   return {
     colors,
@@ -37,6 +38,8 @@ export function useAdminTheme() {
     isDark,
     themeClasses,
     theme: currentTheme,
+    systemTheme,
+    userTheme: theme, // The user's selected theme preference
   };
 }
 
