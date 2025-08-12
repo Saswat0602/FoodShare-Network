@@ -236,8 +236,8 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            {/* Development Credentials Section - Only show in development */}
-            {process.env.NODE_ENV === 'development' && (
+            {/* Development Credentials Section */}
+            {(
               <div className="space-y-4">
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">

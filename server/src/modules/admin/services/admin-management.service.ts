@@ -55,9 +55,12 @@ export class AdminManagementService {
     // Log the deletion
     await this.prisma.activityLog.create({
       data: {
-        userId: adminId,
+        user: {
+          connect: { id: adminId }
+        },
+        entity: 'user',
+        entityId: userId,
         action: 'USER_SOFT_DELETED',
-        description: `Soft deleted user: ${user.email}`,
         metadata: {
           deletedUserId: userId,
           reason: deleteDto.reason,
@@ -66,23 +69,28 @@ export class AdminManagementService {
       }
     });
 
-    // Send notification to user if requested
+    // Send notification to user if requested (non-blocking)
     if (deleteDto.notifyUser) {
-      await this.prisma.notification.create({
-        data: {
-          userId: userId,
-          type: 'ACCOUNT_SUSPENDED',
-          priority: 'HIGH',
-          title: 'Account Suspended',
-          message: `Your account has been suspended. Reason: ${deleteDto.reason}. Contact support for assistance.`,
-          isRead: false,
-          metadata: {
-            source: 'admin_action',
-            adminId,
-            reason: deleteDto.reason
+      try {
+        await this.prisma.notification.create({
+          data: {
+            userId: userId,
+            type: 'ACCOUNT_SUSPENDED',
+            priority: 'HIGH',
+            title: 'Account Suspended',
+            message: `Your account has been suspended. Reason: ${deleteDto.reason}. Contact support for assistance.`,
+            isRead: false,
+            data: {
+              source: 'admin_action',
+              adminId,
+              reason: deleteDto.reason
+            }
           }
-        }
-      });
+        });
+      } catch (err) {
+        // Do not block the main action on notification failure
+        console.warn('Notification create failed (soft delete):', err);
+      }
     }
 
     return deletedUser;
@@ -121,9 +129,12 @@ export class AdminManagementService {
     // Log the recovery
     await this.prisma.activityLog.create({
       data: {
-        userId: adminId,
+        user: {
+          connect: { id: adminId }
+        },
+        entity: 'user',
+        entityId: userId,
         action: 'USER_RECOVERED',
-        description: `Recovered user: ${user.email}`,
         metadata: {
           recoveredUserId: userId,
           reason: recoverDto.recoveryReason,
@@ -133,23 +144,27 @@ export class AdminManagementService {
       }
     });
 
-    // Send notification to user if requested
+    // Send notification to user if requested (non-blocking)
     if (recoverDto.notifyUser) {
-      await this.prisma.notification.create({
-        data: {
-          userId: userId,
-          type: 'ACCOUNT_RESTORED',
-          priority: 'MEDIUM',
-          title: 'Account Restored',
-          message: 'Your account has been restored and is now active. Welcome back!',
-          isRead: false,
-          metadata: {
-            source: 'admin_action',
-            adminId,
-            reason: recoverDto.recoveryReason
+      try {
+        await this.prisma.notification.create({
+          data: {
+            userId: userId,
+            type: 'ACCOUNT_RESTORED',
+            priority: 'MEDIUM',
+            title: 'Account Restored',
+            message: 'Your account has been restored and is now active. Welcome back!',
+            isRead: false,
+            data: {
+              source: 'admin_action',
+              adminId,
+              reason: recoverDto.recoveryReason
+            }
           }
-        }
-      });
+        });
+      } catch (err) {
+        console.warn('Notification create failed (recover):', err);
+      }
     }
 
     return recoveredUser;
@@ -325,9 +340,12 @@ export class AdminManagementService {
     // Log the deletion
     await this.prisma.activityLog.create({
       data: {
-        userId: adminId,
+        user: {
+          connect: { id: adminId }
+        },
+        entity: 'donation',
+        entityId: donationId,
         action: 'DONATION_DELETED',
-        description: `Deleted donation: ${donation.title}`,
         metadata: {
           donationId,
           donorId: donation.donorId,
@@ -465,9 +483,12 @@ export class AdminManagementService {
     // Log the deletion
     await this.prisma.activityLog.create({
       data: {
-        userId: adminId,
+        user: {
+          connect: { id: adminId }
+        },
+        entity: 'claim',
+        entityId: claimId,
         action: 'CLAIM_DELETED',
-        description: `Deleted claim for donation: ${claim.donation.title}`,
         metadata: {
           claimId,
           claimantId: claim.claimantId,
@@ -605,9 +626,12 @@ export class AdminManagementService {
     // Log the deletion
     await this.prisma.activityLog.create({
       data: {
-        userId: adminId,
+        user: {
+          connect: { id: adminId }
+        },
+        entity: 'rating',
+        entityId: ratingId,
         action: 'RATING_DELETED',
-        description: `Deleted rating from ${rating.fromUser.email} to ${rating.toUser.email}`,
         metadata: {
           ratingId,
           fromUserId: rating.fromUserId,
@@ -635,9 +659,12 @@ export class AdminManagementService {
     // Log the flag action
     await this.prisma.activityLog.create({
       data: {
-        userId: adminId,
+        user: {
+          connect: { id: adminId }
+        },
+        entity: 'rating',
+        entityId: ratingId,
         action: 'RATING_FLAGGED',
-        description: `Flagged rating ${ratingId}`,
         metadata: {
           ratingId,
           flagReason
@@ -700,9 +727,12 @@ export class AdminManagementService {
     // Log bulk action
     await this.prisma.activityLog.create({
       data: {
-        userId: adminId,
+        user: {
+          connect: { id: adminId }
+        },
+        entity: 'bulk_action',
+        entityId: action,
         action: 'BULK_ACTION',
-        description: `Performed bulk ${action} on ${ids.length} items`,
         metadata: {
           action,
           targetIds: ids,

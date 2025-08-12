@@ -1,7 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useSelector } from "react-redux"
 import { 
   User, 
   Settings, 
@@ -17,109 +19,298 @@ import {
   LogOut,
   Shield,
   Bell,
-  Globe
+  Globe,
+  Calendar
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { useAuthWeb } from "@/hooks/useAuthWeb"
+import { useProfileWeb } from "@/hooks/useProfileWeb"
+import { useToast } from "@/hooks/useToast"
+import { RootState } from "@/redux/store"
+import { cn } from "@/lib/utils"
+import { UserProfile } from "@/types/auth"
 
-// Mock user data
-const user = {
-  name: "John Doe",
-  email: "john.doe@example.com",
-  phone: "+1 (555) 123-4567",
-  address: "123 Main St, Downtown, City, State 12345",
-  avatar: "/api/placeholder/120/120",
-  rating: 4.8,
-  memberSince: "March 2024",
-  totalDonations: 24,
-  totalClaims: 18,
-  totalFoodSaved: "156 lbs",
-  achievements: [
-    { id: 1, name: "First Donation", description: "Made your first food donation", icon: Package, earned: true },
-    { id: 2, name: "Community Helper", description: "Donated 10+ items", icon: Heart, earned: true },
-    { id: 3, name: "Top Rated", description: "Achieved 4.5+ star rating", icon: Star, earned: true },
-    { id: 4, name: "Food Hero", description: "Saved 100+ lbs of food", icon: Award, earned: false },
-  ]
+interface ProfileDisplayData {
+  name: string
+  email: string
+  phone: string
+  address: string
+  avatar: string
+  rating: number
+  memberSince: string
+  totalDonations: number
+  totalClaims: number
+  totalFoodSaved: string
+  role: string
+  isVerified: boolean
 }
 
-const stats = [
-  { label: "Donations Made", value: user.totalDonations, icon: Package },
-  { label: "Claims Received", value: user.totalClaims, icon: Heart },
-  { label: "Food Saved", value: user.totalFoodSaved, icon: Award },
-  { label: "Rating", value: `${user.rating}/5`, icon: Star },
-]
-
 export default function ProfilePage() {
+  const router = useRouter()
+  const { user } = useSelector((state: RootState) => state.auth)
+  const { logout } = useAuthWeb()
+  const { getProfile, loading } = useProfileWeb()
+  const { showToast } = useToast()
   const [isEditing, setIsEditing] = useState(false)
+  const [profileData, setProfileData] = useState<UserProfile | null>(null)
+
+  // Fetch profile data on component mount
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const data = await getProfile()
+        setProfileData(data)
+      } catch (err) {
+        console.error('Failed to fetch profile:', err)
+      }
+    }
+    fetchProfile()
+  }, [getProfile])
+
+  // Handle sign out
+  const handleSignOut = async () => {
+    try {
+      await logout()
+      showToast({
+        message: "Successfully signed out",
+        type: "success"
+      })
+      router.push("/auth/login")
+    } catch (err) {
+      showToast({
+        message: "Failed to sign out. Please try again.",
+        type: "error"
+      })
+    }
+  }
+
+  // Use real user data or fallback to mock data
+  const currentUser: ProfileDisplayData = {
+    name: profileData?.firstName && profileData?.lastName 
+      ? `${profileData.firstName} ${profileData.lastName}` 
+      : user?.email || "User",
+    email: user?.email || "user@example.com",
+    phone: profileData?.contactPhone || user?.phone || "+1 (555) 123-4567",
+    address: user?.address?.street 
+      ? `${user.address.street}, ${user.address.city}, ${user.address.state}`
+      : "123 Main St, Downtown, City, State 12345",
+    avatar: profileData?.avatar || user?.profilePhoto || "/api/placeholder/120/120",
+    rating: profileData?.averageRating || user?.rating || 4.8,
+    memberSince: user?.createdAt 
+      ? new Date(user.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+      : "March 2024",
+    totalDonations: profileData?.totalDonations || 24,
+    totalClaims: profileData?.totalClaims || 18,
+    totalFoodSaved: "156 lbs",
+    role: user?.role || "USER",
+    isVerified: user?.isVerified || false
+  }
+
+  const stats = [
+    { 
+      label: "Donations Made", 
+      value: currentUser.totalDonations, 
+      icon: Package,
+      color: "text-green-600 dark:text-green-400",
+      bgColor: "bg-green-50 dark:bg-green-900/30",
+      hoverColor: "hover:bg-green-100 dark:hover:bg-green-900/50"
+    },
+    { 
+      label: "Claims Received", 
+      value: currentUser.totalClaims, 
+      icon: Heart,
+      color: "text-red-600 dark:text-red-400",
+      bgColor: "bg-red-50 dark:bg-red-900/30",
+      hoverColor: "hover:bg-red-100 dark:hover:bg-red-900/50"
+    },
+    { 
+      label: "Food Saved", 
+      value: currentUser.totalFoodSaved, 
+      icon: Award,
+      color: "text-orange-600 dark:text-orange-400",
+      bgColor: "bg-orange-50 dark:bg-orange-900/30",
+      hoverColor: "hover:bg-orange-100 dark:hover:bg-orange-900/50"
+    },
+    { 
+      label: "Rating", 
+      value: `${currentUser.rating}/5`, 
+      icon: Star,
+      color: "text-yellow-600 dark:text-yellow-400",
+      bgColor: "bg-yellow-50 dark:bg-yellow-900/30",
+      hoverColor: "hover:bg-yellow-100 dark:hover:bg-yellow-900/50"
+    },
+  ]
+
+  const achievements = [
+    { 
+      id: 1, 
+      name: "First Donation", 
+      description: "Made your first food donation", 
+      icon: Package, 
+      earned: true,
+      color: "text-green-600 dark:text-green-400",
+      bgColor: "bg-green-50 dark:bg-green-900/30"
+    },
+    { 
+      id: 2, 
+      name: "Community Helper", 
+      description: "Donated 10+ items", 
+      icon: Heart, 
+      earned: true,
+      color: "text-red-600 dark:text-red-400",
+      bgColor: "bg-red-50 dark:bg-red-900/30"
+    },
+    { 
+      id: 3, 
+      name: "Top Rated", 
+      description: "Achieved 4.5+ star rating", 
+      icon: Star, 
+      earned: true,
+      color: "text-yellow-600 dark:text-yellow-400",
+      bgColor: "bg-yellow-50 dark:bg-yellow-900/30"
+    },
+    { 
+      id: 4, 
+      name: "Food Hero", 
+      description: "Saved 100+ lbs of food", 
+      icon: Award, 
+      earned: false,
+      color: "text-gray-400 dark:text-gray-500",
+      bgColor: "bg-gray-50 dark:bg-gray-800/50"
+    },
+  ]
+
+  const quickActions = [
+    {
+      name: "Privacy Settings",
+      description: "Manage your privacy preferences",
+      icon: Shield,
+      href: "/settings/privacy",
+      color: "text-blue-600 dark:text-blue-400",
+      bgColor: "bg-blue-50 dark:bg-blue-900/30",
+      hoverColor: "hover:bg-blue-100 dark:hover:bg-blue-900/50"
+    },
+    {
+      name: "Notifications",
+      description: "Configure notification settings",
+      icon: Bell,
+      href: "/settings/notifications",
+      color: "text-purple-600 dark:text-purple-400",
+      bgColor: "bg-purple-50 dark:bg-purple-900/30",
+      hoverColor: "hover:bg-purple-100 dark:hover:bg-purple-900/50"
+    },
+    {
+      name: "Language & Region",
+      description: "Set your language and region",
+      icon: Globe,
+      href: "/settings/language",
+      color: "text-indigo-600 dark:text-indigo-400",
+      bgColor: "bg-indigo-50 dark:bg-indigo-900/30",
+      hoverColor: "hover:bg-indigo-100 dark:hover:bg-indigo-900/50"
+    },
+    {
+      name: "Security",
+      description: "Manage account security",
+      icon: Shield,
+      href: "/settings/security",
+      color: "text-red-600 dark:text-red-400",
+      bgColor: "bg-red-50 dark:bg-red-900/30",
+      hoverColor: "hover:bg-red-100 dark:hover:bg-red-900/50"
+    },
+  ]
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
       <main className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-text-primary mb-2">Profile</h1>
-          <p className="text-text-secondary">Manage your account and view your achievements</p>
+          <h1 className="text-4xl font-bold text-foreground mb-2">Profile</h1>
+          <p className="text-muted-foreground text-lg">Manage your account and view your achievements</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Profile Card */}
           <div className="lg:col-span-1">
-            <Card>
-              <CardContent className="p-6">
-                <div className="text-center space-y-4">
+            <Card className="shadow-lg border-0 bg-card/80 backdrop-blur-sm">
+              <CardContent className="p-8">
+                <div className="text-center space-y-6">
                   {/* Avatar */}
                   <div className="relative inline-block">
-                    <div className="w-24 h-24 bg-divider rounded-full flex items-center justify-center mx-auto">
-                      <User className="h-12 w-12 text-text-secondary" />
+                    <div className="w-28 h-28 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-full flex items-center justify-center mx-auto border-4 border-primary/10 shadow-lg">
+                      <User className="h-14 w-14 text-primary" />
                     </div>
-                    <button className="absolute bottom-0 right-0 bg-primary text-on-primary rounded-full p-2">
-                      <Camera className="h-4 w-4" />
+                    <button className="absolute bottom-2 right-2 bg-primary text-primary-foreground rounded-full p-3 shadow-lg transition-all duration-200 hover:bg-primary/90 hover:scale-110 hover:shadow-xl">
+                      <Camera className="h-5 w-5" />
                     </button>
                   </div>
 
                   {/* User Info */}
-                  <div>
-                    <h2 className="text-xl font-semibold text-text-primary">{user.name}</h2>
-                    <p className="text-text-secondary">Member since {user.memberSince}</p>
-                    <div className="flex items-center justify-center space-x-1 mt-2">
-                      <Star className="h-4 w-4 text-warning fill-current" />
-                      <span className="text-sm text-text-secondary">{user.rating}</span>
+                  <div className="space-y-2">
+                    <h2 className="text-2xl font-bold text-foreground">{currentUser.name}</h2>
+                    <div className="flex items-center justify-center space-x-2">
+                      <Calendar className="h-4 w-4 text-muted-foreground" />
+                      <p className="text-muted-foreground">Member since {currentUser.memberSince}</p>
+                    </div>
+                    <div className="flex items-center justify-center space-x-2">
+                      <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                      <span className="text-sm text-muted-foreground">{currentUser.rating}</span>
+                    </div>
+                    <div className="flex items-center justify-center space-x-2">
+                      <Badge variant={currentUser.isVerified ? "default" : "secondary"}>
+                        {currentUser.isVerified ? "Verified" : "Unverified"}
+                      </Badge>
+                      <Badge variant="outline" className="capitalize">
+                        {currentUser.role.toLowerCase()}
+                      </Badge>
                     </div>
                   </div>
 
                   {/* Stats */}
-                  <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border">
+                  <div className="grid grid-cols-2 gap-4 pt-6 border-t border-border">
                     {stats.map((stat, index) => (
-                      <div key={index} className="text-center">
-                        <div className="flex items-center justify-center space-x-1 mb-1">
-                          <stat.icon className="h-4 w-4 text-primary" />
-                          <span className="text-lg font-semibold text-text-primary">{stat.value}</span>
+                      <div key={index} className="text-center group">
+                        <div className={cn(
+                          "flex items-center justify-center space-x-2 mb-2 p-3 rounded-lg transition-all duration-200",
+                          stat.bgColor,
+                          stat.hoverColor
+                        )}>
+                          <stat.icon className={cn("h-5 w-5", stat.color)} />
+                          <span className="text-lg font-bold text-foreground dark:text-white">{stat.value}</span>
                         </div>
-                        <p className="text-xs text-text-secondary">{stat.label}</p>
+                        <p className="text-xs text-muted-foreground dark:text-gray-300 font-medium">{stat.label}</p>
                       </div>
                     ))}
                   </div>
 
                   {/* Actions */}
-                  <div className="space-y-2 pt-4 border-t border-border">
+                  <div className="space-y-4 pt-6 border-t border-border">
                     <Button 
                       variant="outline" 
-                      className="w-full justify-start"
+                      className="w-full justify-start group transition-all duration-200 hover:bg-primary/5 hover:border-primary/20"
                       onClick={() => setIsEditing(!isEditing)}
                     >
-                      <Edit className="mr-2 h-4 w-4" />
+                      <Edit className="mr-2 h-4 w-4 group-hover:text-primary transition-colors" />
                       Edit Profile
                     </Button>
                     <Link href="/settings">
-                      <Button variant="outline" className="w-full justify-start">
-                        <Settings className="mr-2 h-4 w-4" />
+                      <Button variant="outline" className="w-full justify-start group transition-all duration-200 hover:bg-secondary/5 hover:border-secondary/20">
+                        <Settings className="mr-2 h-4 w-4 group-hover:text-secondary transition-colors" />
                         Settings
                       </Button>
                     </Link>
-                    <Button variant="outline" className="w-full justify-start text-error hover:text-error">
-                      <LogOut className="mr-2 h-4 w-4" />
-                      Sign Out
-                    </Button>
+                    <div className="pt-2">
+                      <Button 
+                        variant="outline" 
+                        className="w-full justify-start text-destructive border-destructive/20 hover:bg-destructive/5 hover:border-destructive/30 group transition-all duration-200"
+                        onClick={handleSignOut}
+                        disabled={loading}
+                      >
+                        <LogOut className="mr-2 h-4 w-4 group-hover:scale-110 transition-transform" />
+                        {loading ? "Signing out..." : "Sign Out"}
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -129,39 +320,39 @@ export default function ProfilePage() {
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
             {/* Personal Information */}
-            <Card>
+            <Card className="shadow-lg border-0 bg-card/80 backdrop-blur-sm">
               <CardHeader>
-                <CardTitle>Personal Information</CardTitle>
+                <CardTitle className="text-2xl font-bold">Personal Information</CardTitle>
                 <CardDescription>Your basic profile information</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-text-primary">Full Name</label>
-                    <div className="flex items-center space-x-2 p-3 bg-surface rounded-lg">
-                      <User className="h-4 w-4 text-text-secondary" />
-                      <span className="text-text-primary">{user.name}</span>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-3">
+                    <label className="text-sm font-semibold text-foreground">Full Name</label>
+                    <div className="flex items-center space-x-3 p-4 bg-muted/30 rounded-xl border border-border/50 transition-all duration-200 hover:bg-muted/50 hover:border-border">
+                      <User className="h-5 w-5 text-muted-foreground" />
+                      <span className="text-foreground font-medium">{currentUser.name}</span>
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-text-primary">Email</label>
-                    <div className="flex items-center space-x-2 p-3 bg-surface rounded-lg">
-                      <Mail className="h-4 w-4 text-text-secondary" />
-                      <span className="text-text-primary">{user.email}</span>
+                  <div className="space-y-3">
+                    <label className="text-sm font-semibold text-foreground">Email</label>
+                    <div className="flex items-center space-x-3 p-4 bg-muted/30 rounded-xl border border-border/50 transition-all duration-200 hover:bg-muted/50 hover:border-border">
+                      <Mail className="h-5 w-5 text-muted-foreground" />
+                      <span className="text-foreground font-medium">{currentUser.email}</span>
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-text-primary">Phone</label>
-                    <div className="flex items-center space-x-2 p-3 bg-surface rounded-lg">
-                      <Phone className="h-4 w-4 text-text-secondary" />
-                      <span className="text-text-primary">{user.phone}</span>
+                  <div className="space-y-3">
+                    <label className="text-sm font-semibold text-foreground">Phone</label>
+                    <div className="flex items-center space-x-3 p-4 bg-muted/30 rounded-xl border border-border/50 transition-all duration-200 hover:bg-muted/50 hover:border-border">
+                      <Phone className="h-5 w-5 text-muted-foreground" />
+                      <span className="text-foreground font-medium">{currentUser.phone}</span>
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-text-primary">Address</label>
-                    <div className="flex items-center space-x-2 p-3 bg-surface rounded-lg">
-                      <MapPin className="h-4 w-4 text-text-secondary" />
-                      <span className="text-text-primary">{user.address}</span>
+                  <div className="space-y-3">
+                    <label className="text-sm font-semibold text-foreground">Address</label>
+                    <div className="flex items-center space-x-3 p-4 bg-muted/30 rounded-xl border border-border/50 transition-all duration-200 hover:bg-muted/50 hover:border-border">
+                      <MapPin className="h-5 w-5 text-muted-foreground" />
+                      <span className="text-foreground font-medium">{currentUser.address}</span>
                     </div>
                   </div>
                 </div>
@@ -169,37 +360,44 @@ export default function ProfilePage() {
             </Card>
 
             {/* Achievements */}
-            <Card>
+            <Card className="shadow-lg border-0 bg-card/80 backdrop-blur-sm">
               <CardHeader>
-                <CardTitle>Achievements</CardTitle>
+                <CardTitle className="text-2xl font-bold">Achievements</CardTitle>
                 <CardDescription>Your milestones and accomplishments</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {user.achievements.map((achievement) => (
+                  {achievements.map((achievement) => (
                     <div
                       key={achievement.id}
-                      className={`flex items-center space-x-3 p-4 rounded-lg border ${
+                      className={cn(
+                        "flex items-center space-x-4 p-6 rounded-xl border transition-all duration-200 hover:shadow-md hover:scale-[1.02]",
                         achievement.earned 
-                          ? "bg-surface border-border" 
-                          : "bg-divider border-border opacity-50"
-                      }`}
+                          ? "bg-card border-border hover:border-primary/20" 
+                          : "bg-muted/30 border-border/50 opacity-60"
+                      )}
                     >
-                      <div className={`p-2 rounded-lg ${
-                        achievement.earned ? "bg-primary/10" : "bg-divider"
-                      }`}>
-                        <achievement.icon className={`h-5 w-5 ${
-                          achievement.earned ? "text-primary" : "text-text-secondary"
-                        }`} />
+                      <div className={cn(
+                        "p-3 rounded-lg transition-all duration-200",
+                        achievement.bgColor,
+                        achievement.earned && "hover:scale-110"
+                      )}>
+                        <achievement.icon className={cn("h-6 w-6", achievement.color)} />
                       </div>
-                      <div>
-                        <h3 className={`font-medium ${
-                          achievement.earned ? "text-text-primary" : "text-text-secondary"
-                        }`}>
+                      <div className="flex-1">
+                        <h3 className={cn(
+                          "font-semibold mb-1",
+                          achievement.earned ? "text-foreground" : "text-muted-foreground"
+                        )}>
                           {achievement.name}
                         </h3>
-                        <p className="text-sm text-text-secondary">{achievement.description}</p>
+                        <p className="text-sm text-muted-foreground">{achievement.description}</p>
                       </div>
+                      {achievement.earned && (
+                        <Badge variant="default" className="bg-green-500 hover:bg-green-600">
+                          Earned
+                        </Badge>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -207,37 +405,36 @@ export default function ProfilePage() {
             </Card>
 
             {/* Quick Actions */}
-            <Card>
+            <Card className="shadow-lg border-0 bg-card/80 backdrop-blur-sm">
               <CardHeader>
-                <CardTitle>Quick Actions</CardTitle>
+                <CardTitle className="text-2xl font-bold">Quick Actions</CardTitle>
                 <CardDescription>Common tasks and settings</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Link href="/settings/privacy">
-                    <Button variant="outline" className="w-full justify-start">
-                      <Shield className="mr-2 h-4 w-4" />
-                      Privacy Settings
-                    </Button>
-                  </Link>
-                  <Link href="/settings/notifications">
-                    <Button variant="outline" className="w-full justify-start">
-                      <Bell className="mr-2 h-4 w-4" />
-                      Notifications
-                    </Button>
-                  </Link>
-                  <Link href="/settings/language">
-                    <Button variant="outline" className="w-full justify-start">
-                      <Globe className="mr-2 h-4 w-4" />
-                      Language & Region
-                    </Button>
-                  </Link>
-                  <Link href="/settings/security">
-                    <Button variant="outline" className="w-full justify-start">
-                      <Shield className="mr-2 h-4 w-4" />
-                      Security
-                    </Button>
-                  </Link>
+                  {quickActions.map((action, index) => (
+                    <Link key={index} href={action.href}>
+                      <div className={cn(
+                        "flex items-center space-x-4 p-4 rounded-xl border border-border/50 transition-all duration-200 cursor-pointer group",
+                        action.bgColor,
+                        action.hoverColor
+                      )}>
+                        <div className={cn(
+                          "p-2 rounded-lg transition-all duration-200",
+                          action.bgColor,
+                          "group-hover:scale-110"
+                        )}>
+                          <action.icon className={cn("h-5 w-5", action.color)} />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-foreground group-hover:text-foreground/80 transition-colors">
+                            {action.name}
+                          </h3>
+                          <p className="text-sm text-muted-foreground">{action.description}</p>
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
               </CardContent>
             </Card>

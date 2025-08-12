@@ -29,8 +29,10 @@ import {
 } from '../../../types/admin';
 import { useAdminUsers, useAdminDashboard } from '../../../hooks/admin';
 import { enhancedAdminService } from '../../../services/enhancedAdminService';
+import { useToast } from '../../../hooks/useToast';
 
 const AdminUsersPage: React.FC = () => {
+  const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<'active' | 'deleted'>('active');
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
@@ -161,8 +163,17 @@ const AdminUsersPage: React.FC = () => {
       await softDeleteUser(deleteModal.userId, deleteData);
       setDeleteModal({ isOpen: false, userId: '', userName: '' });
       setDeleteData({ reason: '', notifyUser: true });
+      showToast({
+        message: `User "${deleteModal.userName}" has been soft deleted successfully`,
+        type: 'success'
+      });
+      refreshUsers();
     } catch (error) {
       console.error('Failed to delete user:', error);
+      showToast({
+        message: error instanceof Error ? error.message : 'Failed to delete user',
+        type: 'destructive'
+      });
     }
   };
 
@@ -171,8 +182,17 @@ const AdminUsersPage: React.FC = () => {
       await recoverUser(recoverModal.userId, recoverData);
       setRecoverModal({ isOpen: false, userId: '', userName: '' });
       setRecoverData({ recoveryReason: '', notifyUser: true });
+      showToast({
+        message: `User "${recoverModal.userName}" has been recovered successfully`,
+        type: 'success'
+      });
+      refreshDeletedUsers();
     } catch (error) {
       console.error('Failed to recover user:', error);
+      showToast({
+        message: error instanceof Error ? error.message : 'Failed to recover user',
+        type: 'destructive'
+      });
     }
   };
 
@@ -190,8 +210,17 @@ const AdminUsersPage: React.FC = () => {
       setBulkActionModal({ isOpen: false, action: '' });
       setBulkReason('');
       setSelectedUsers([]);
+      showToast({
+        message: `Bulk ${bulkActionModal.action} completed successfully for ${selectedUsers.length} users`,
+        type: 'success'
+      });
+      refreshUsers();
     } catch (error) {
       console.error('Failed to perform bulk action:', error);
+      showToast({
+        message: error instanceof Error ? error.message : 'Failed to perform bulk action',
+        type: 'destructive'
+      });
     }
   };
 
@@ -690,8 +719,8 @@ const AdminUsersPage: React.FC = () => {
 
       {/* Delete Modal */}
       {deleteModal.isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+        <div className="fixed inset-0 bg-black/20 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="bg-white/95 backdrop-blur-md rounded-lg p-6 w-full max-w-md shadow-xl border border-white/20">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
               Soft Delete User
             </h3>
@@ -754,8 +783,8 @@ const AdminUsersPage: React.FC = () => {
 
       {/* Recover Modal */}
       {recoverModal.isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+        <div className="fixed inset-0 bg-black/20 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="bg-white/95 backdrop-blur-md rounded-lg p-6 w-full max-w-md shadow-xl border border-white/20">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
               Recover User
             </h3>
@@ -816,8 +845,8 @@ const AdminUsersPage: React.FC = () => {
 
       {/* Bulk Action Modal */}
       {bulkActionModal.isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+        <div className="fixed inset-0 bg-black/20 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="bg-white/95 backdrop-blur-md rounded-lg p-6 w-full max-w-md shadow-xl border border-white/20">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
               Bulk {bulkActionModal.action}
             </h3>
