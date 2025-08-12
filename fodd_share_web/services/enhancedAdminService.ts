@@ -1,4 +1,5 @@
-import axios, { AxiosResponse } from 'axios';
+import { AxiosResponse } from 'axios';
+import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
 import {
   AdvancedDashboard,
   AdvancedAnalyticsQuery,
@@ -20,42 +21,7 @@ import {
   RecoverUserResponse
 } from '../types/admin';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5500';
-
 class EnhancedAdminService {
-  private api = axios.create({
-    baseURL: `${API_BASE_URL}/admin`,
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
-
-  constructor() {
-    // Add auth token to requests
-    this.api.interceptors.request.use((config) => {
-      if (typeof window !== 'undefined') {
-        const token = localStorage.getItem('token');
-        if (token) {
-          config.headers.Authorization = `Bearer ${token}`;
-        }
-      }
-      return config;
-    });
-
-    // Handle auth errors
-    this.api.interceptors.response.use(
-      (response) => response,
-      (error) => {
-        if (error.response?.status === 401) {
-          if (typeof window !== 'undefined') {
-            localStorage.removeItem('token');
-            window.location.href = '/auth/login';
-          }
-        }
-        return Promise.reject(error);
-      }
-    );
-  }
 
   // ===== ENHANCED ANALYTICS =====
 
@@ -69,14 +35,14 @@ class EnhancedAdminService {
       params.append('includeComparison', query.includeComparison.toString());
     }
 
-    const response: AxiosResponse<AdvancedDashboard> = await this.api.get(
-      `/dashboard/advanced?${params.toString()}`
+    const response: AxiosResponse<AdvancedDashboard> = await axiosInstance.get(
+      `${API_ENDPOINTS.ADMIN.DASHBOARD_ADVANCED}?${params.toString()}`
     );
     return response.data;
   }
 
   async getStatsOverview(): Promise<AdminStatsOverview> {
-    const response: AxiosResponse<AdminStatsOverview> = await this.api.get('/stats/overview');
+    const response: AxiosResponse<AdminStatsOverview> = await axiosInstance.get(API_ENDPOINTS.ADMIN.STATS_OVERVIEW);
     return response.data;
   }
 
@@ -91,14 +57,14 @@ class EnhancedAdminService {
       }
     });
 
-    const response: AxiosResponse<AdminDonationResponse> = await this.api.get(
-      `/donations?${params.toString()}`
+    const response: AxiosResponse<AdminDonationResponse> = await axiosInstance.get(
+      `${API_ENDPOINTS.ADMIN.DONATIONS}?${params.toString()}`
     );
     return response.data;
   }
 
   async deleteDonation(donationId: string, reason: string): Promise<{ success: boolean; message: string }> {
-    const response = await this.api.delete(`/donations/${donationId}`, {
+    const response = await axiosInstance.delete(API_ENDPOINTS.ADMIN.DONATION_DELETE(donationId), {
       data: { reason }
     });
     return response.data;
@@ -115,14 +81,14 @@ class EnhancedAdminService {
       }
     });
 
-    const response: AxiosResponse<AdminClaimResponse> = await this.api.get(
-      `/claims?${params.toString()}`
+    const response: AxiosResponse<AdminClaimResponse> = await axiosInstance.get(
+      `${API_ENDPOINTS.ADMIN.CLAIMS}?${params.toString()}`
     );
     return response.data;
   }
 
   async deleteClaim(claimId: string, reason: string): Promise<{ success: boolean; message: string }> {
-    const response = await this.api.delete(`/claims/${claimId}`, {
+    const response = await axiosInstance.delete(API_ENDPOINTS.ADMIN.CLAIM_DELETE(claimId), {
       data: { reason }
     });
     return response.data;
@@ -139,21 +105,21 @@ class EnhancedAdminService {
       }
     });
 
-    const response: AxiosResponse<AdminRatingResponse> = await this.api.get(
-      `/ratings?${params.toString()}`
+    const response: AxiosResponse<AdminRatingResponse> = await axiosInstance.get(
+      `${API_ENDPOINTS.ADMIN.RATINGS}?${params.toString()}`
     );
     return response.data;
   }
 
   async deleteRating(ratingId: string, reason: string): Promise<{ success: boolean; message: string }> {
-    const response = await this.api.delete(`/ratings/${ratingId}`, {
+    const response = await axiosInstance.delete(API_ENDPOINTS.ADMIN.RATING_DELETE(ratingId), {
       data: { reason }
     });
     return response.data;
   }
 
   async flagRating(ratingId: string, flagReason: string): Promise<FlagRatingResponse> {
-    const response = await this.api.put(`/ratings/${ratingId}/flag`, {
+    const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.RATING_FLAG(ratingId), {
       flagReason
     });
     return response.data;
@@ -162,20 +128,20 @@ class EnhancedAdminService {
   // ===== USER SOFT DELETE & RECOVERY =====
 
   async softDeleteUser(userId: string, deleteData: SoftDeleteUser): Promise<SoftDeleteUserResponse> {
-    const response = await this.api.delete(`/users/${userId}/soft`, {
+    const response = await axiosInstance.delete(API_ENDPOINTS.ADMIN.USER_SOFT_DELETE(userId), {
       data: deleteData
     });
     return response.data;
   }
 
   async recoverUser(userId: string, recoverData: RecoverUser): Promise<RecoverUserResponse> {
-    const response = await this.api.put(`/users/${userId}/recover`, recoverData);
+    const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.USER_RECOVER(userId), recoverData);
     return response.data;
   }
 
   async getDeletedUsers(page: number = 1, limit: number = 10): Promise<DeletedUserResponse> {
-    const response: AxiosResponse<DeletedUserResponse> = await this.api.get(
-      `/users/deleted?page=${page}&limit=${limit}`
+    const response: AxiosResponse<DeletedUserResponse> = await axiosInstance.get(
+      `${API_ENDPOINTS.ADMIN.USERS_DELETED}?page=${page}&limit=${limit}`
     );
     return response.data;
   }
@@ -183,7 +149,7 @@ class EnhancedAdminService {
   // ===== BULK ACTIONS =====
 
   async performBulkAction(bulkAction: BulkAction): Promise<BulkActionResult> {
-    const response: AxiosResponse<BulkActionResult> = await this.api.post('/bulk-action', bulkAction);
+    const response: AxiosResponse<BulkActionResult> = await axiosInstance.post(API_ENDPOINTS.ADMIN.BULK_ACTION, bulkAction);
     return response.data;
   }
 
@@ -261,14 +227,14 @@ class EnhancedAdminService {
     params.append('format', format);
     if (period) params.append('period', period);
 
-    const response = await this.api.get(`/export/donations?${params.toString()}`, {
+    const response = await axiosInstance.get(`${API_ENDPOINTS.ADMIN.EXPORT_DONATIONS}?${params.toString()}`, {
       responseType: 'blob'
     });
     return response.data;
   }
 
   async exportUsers(format: 'csv' | 'excel' = 'csv'): Promise<Blob> {
-    const response = await this.api.get(`/export/users?format=${format}`, {
+    const response = await axiosInstance.get(`${API_ENDPOINTS.ADMIN.EXPORT_USERS}?format=${format}`, {
       responseType: 'blob'
     });
     return response.data;
