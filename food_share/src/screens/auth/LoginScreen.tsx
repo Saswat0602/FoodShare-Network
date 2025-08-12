@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -20,6 +20,8 @@ import AuthHeader from '../../components/auth/AuthHeader';
 import AuthInput from '../../components/auth/AuthInput';
 import AuthButton from '../../components/auth/AuthButton';
 import AuthFooter from '../../components/auth/AuthFooter';
+import { testAsyncStorage, listAsyncStorageKeys, clearAllAsyncStorage } from '../../utils/testStorage';
+import { loadAuthData } from '../../utils/authPersistence';
 
 const LoginScreen: React.FC = () => {
   const { theme } = useTheme();
@@ -159,6 +161,46 @@ const LoginScreen: React.FC = () => {
     if (error) clearError();
   };
 
+  // Test AsyncStorage functionality
+  const testStorage = async () => {
+    try {
+      console.log('🧪 Testing AsyncStorage from LoginScreen...');
+      
+      // Test basic storage
+      const storageTest = await testAsyncStorage();
+      if (storageTest) {
+        Alert.alert('Storage Test', 'AsyncStorage is working correctly!');
+      } else {
+        Alert.alert('Storage Test', 'AsyncStorage test failed!');
+      }
+      
+      // List all keys
+      await listAsyncStorageKeys();
+      
+      // Test auth data loading
+      const authData = await loadAuthData();
+      if (authData) {
+        Alert.alert('Auth Data Test', `Auth data found:\n- User: ${authData.user ? 'Yes' : 'No'}\n- Token: ${authData.token ? 'Yes' : 'No'}\n- Refresh Token: ${authData.refreshToken ? 'Yes' : 'No'}`);
+      } else {
+        Alert.alert('Auth Data Test', 'No auth data found in storage');
+      }
+    } catch (error: any) {
+      console.error('❌ Storage test error:', error);
+      Alert.alert('Storage Test Error', error?.message || 'Unknown error');
+    }
+  };
+
+  // Clear all storage
+  const clearStorage = async () => {
+    try {
+      await clearAllAsyncStorage();
+      Alert.alert('Storage Cleared', 'All AsyncStorage data has been cleared');
+    } catch (error: any) {
+      console.error('❌ Clear storage error:', error);
+      Alert.alert('Clear Storage Error', error?.message || 'Unknown error');
+    }
+  };
+
   return (
     <View style={[
       LoginScreenStyles.container, 
@@ -252,6 +294,27 @@ const LoginScreen: React.FC = () => {
                       <Text style={[LoginScreenStyles.devNoteText, { color: theme.colors.warning }]}>
                         Note: All test users use password: password123
                       </Text>
+                    </View>
+                    
+                    {/* Storage Test Buttons */}
+                    <View style={LoginScreenStyles.devTestButtonsContainer}>
+                      <TouchableOpacity
+                        style={[LoginScreenStyles.devTestButton, { backgroundColor: theme.colors.primary }]}
+                        onPress={testStorage}
+                      >
+                        <Text style={[LoginScreenStyles.devTestButtonText, { color: theme.colors.onPrimary }]}>
+                          Test Storage
+                        </Text>
+                      </TouchableOpacity>
+                      
+                      <TouchableOpacity
+                        style={[LoginScreenStyles.devTestButton, { backgroundColor: theme.colors.error }]}
+                        onPress={clearStorage}
+                      >
+                        <Text style={[LoginScreenStyles.devTestButtonText, { color: theme.colors.onPrimary }]}>
+                          Clear Storage
+                        </Text>
+                      </TouchableOpacity>
                     </View>
                     
                     {devCredentials.map((cred, index) => (

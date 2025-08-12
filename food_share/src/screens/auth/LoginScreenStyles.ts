@@ -4,7 +4,7 @@ export const LoginScreenStyles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 24,
-    paddingVertical: 32,
+    paddingVertical: 20,
   },
   content: {
     flex: 1,
@@ -14,7 +14,7 @@ export const LoginScreenStyles = StyleSheet.create({
     marginTop: 32,
   },
   forgotPasswordContainer: {
-    alignItems: 'flex-end',
+    alignSelf: 'flex-end',
     marginTop: 8,
     marginBottom: 24,
   },
@@ -23,7 +23,16 @@ export const LoginScreenStyles = StyleSheet.create({
     fontWeight: '500',
   },
   buttonContainer: {
-    marginTop: 8,
+    marginBottom: 24,
+  },
+  socialButtonsContainer: {
+    marginTop: 16,
+  },
+  socialButton: {
+    marginBottom: 12,
+  },
+  footerContainer: {
+    paddingVertical: 16,
   },
   dividerContainer: {
     flexDirection: 'row',
@@ -35,30 +44,21 @@ export const LoginScreenStyles = StyleSheet.create({
     height: 1,
   },
   dividerText: {
-    marginHorizontal: 16,
     fontSize: 14,
+    marginHorizontal: 16,
   },
-  socialButtonsContainer: {
-    marginTop: 16,
-  },
-  socialButton: {
-    marginBottom: 12,
-  },
-  footerContainer: {
-    marginTop: 'auto',
-    paddingBottom: 16,
-  },
-  // Development Credentials Styles
+  // Development section styles
   devSection: {
-    marginTop: 16,
+    marginTop: 24,
+    marginBottom: 16,
   },
   devToggleButton: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderWidth: 1,
-    borderStyle: 'dashed',
     borderRadius: 8,
     marginBottom: 16,
   },
@@ -68,88 +68,99 @@ export const LoginScreenStyles = StyleSheet.create({
   },
   devToggleIcon: {
     fontSize: 12,
-    fontWeight: 'bold',
   },
   devCredentialsContainer: {
     padding: 16,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderRadius: 12,
     marginBottom: 16,
   },
   devNote: {
-    padding: 8,
-    borderRadius: 4,
-    borderLeftWidth: 4,
-    borderLeftColor: '#f59e0b',
-    marginBottom: 12,
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 16,
   },
   devNoteText: {
     fontSize: 12,
-    fontWeight: '500',
+    textAlign: 'center',
   },
   devCredentialCard: {
-    padding: 12,
-    borderRadius: 6,
+    padding: 16,
+    borderRadius: 8,
+    marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
-    marginBottom: 8,
+    borderColor: 'rgba(0, 0, 0, 0.1)',
   },
   devCredentialHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 8,
+    marginBottom: 12,
   },
   devCredentialInfo: {
     flex: 1,
-    marginRight: 12,
   },
   devCredentialName: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
-    marginBottom: 2,
+    marginBottom: 4,
   },
   devCredentialDesc: {
     fontSize: 12,
-    marginBottom: 4,
+    marginBottom: 8,
   },
   devCredentialRole: {
     alignSelf: 'flex-start',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: 4,
   },
   devCredentialRoleText: {
     fontSize: 10,
-    fontWeight: '600',
-    textTransform: 'uppercase',
+    fontWeight: '500',
   },
   devFillButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     borderWidth: 1,
-    borderRadius: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    borderRadius: 6,
   },
   devFillButtonText: {
     fontSize: 12,
     fontWeight: '500',
   },
   devCredentialDetails: {
-    gap: 4,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(0, 0, 0, 0.1)',
+    paddingTop: 12,
   },
   devCredentialRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 4,
   },
   devCredentialLabel: {
-    fontSize: 11,
-    marginRight: 4,
-    minWidth: 60,
+    fontSize: 12,
+    fontWeight: '500',
   },
   devCredentialValue: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: 'monospace',
+  },
+  // Test buttons styles
+  devTestButtonsContainer: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 16,
+  },
+  devTestButton: {
     flex: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  devTestButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
   },
 }); 

@@ -1,29 +1,43 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import React, { Component, ReactNode } from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
-  StyleSheet,
   ScrollView,
   Alert,
+  StyleSheet,
 } from 'react-native';
-import { useTheme } from '../../contexts/ThemeContext';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+
+// Fallback theme for when ThemeProvider is not available
+const fallbackTheme = {
+  colors: {
+    background: '#FFFFFF',
+    surface: '#F5F5F5',
+    primary: '#007AFF',
+    error: '#FF3B30',
+    textPrimary: '#000000',
+    textSecondary: '#666666',
+    onPrimary: '#FFFFFF',
+    border: '#E0E0E0',
+    shadow: '#000000',
+  },
+};
 
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
-  onError?: (error: Error, errorInfo: ErrorInfo) => void;
+  onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
 }
 
 interface State {
   hasError: boolean;
   error: Error | null;
-  errorInfo: ErrorInfo | null;
+  errorInfo: React.ErrorInfo | null;
 }
 
-class ErrorBoundaryClass extends Component<Props & { theme: any }, State> {
-  constructor(props: Props & { theme: any }) {
+class ErrorBoundaryClass extends Component<Props, State> {
+  constructor(props: Props) {
     super(props);
     this.state = {
       hasError: false,
@@ -40,7 +54,7 @@ class ErrorBoundaryClass extends Component<Props & { theme: any }, State> {
     };
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error('ErrorBoundary caught an error:', error, errorInfo);
     
     this.setState({
@@ -48,17 +62,10 @@ class ErrorBoundaryClass extends Component<Props & { theme: any }, State> {
       errorInfo,
     });
 
-    // Call the onError callback if provided
+    // Call external error handler if provided
     if (this.props.onError) {
       this.props.onError(error, errorInfo);
     }
-
-    // Log to console for debugging
-    console.group('🚨 ErrorBoundary Error Details');
-    console.error('Error:', error);
-    console.error('Error Info:', errorInfo);
-    console.error('Component Stack:', errorInfo.componentStack);
-    console.groupEnd();
   }
 
   handleRetry = () => {
@@ -70,113 +77,65 @@ class ErrorBoundaryClass extends Component<Props & { theme: any }, State> {
   };
 
   handleReportError = () => {
-    const { error, errorInfo } = this.state;
-    if (error) {
-      Alert.alert(
-        'Report Error',
-        'Would you like to report this error?',
-        [
-          {
-            text: 'Cancel',
-            style: 'cancel',
+    Alert.alert(
+      'Report Error',
+      'Would you like to report this error to our support team?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Report',
+          onPress: () => {
+            // Here you can implement error reporting logic
+            Alert.alert(
+              'Error Reported',
+              'Thank you for reporting this error. Our team will investigate.',
+              [{ text: 'OK' }]
+            );
           },
-          {
-            text: 'Report',
-            onPress: () => {
-              // Here you could send the error to your error reporting service
-              console.log('Error reported:', { error, errorInfo });
-              Alert.alert('Thank you', 'Error has been reported.');
-            },
-          },
-        ]
-      );
-    }
+        },
+      ]
+    );
   };
 
   render() {
-    const { theme } = this.props;
-    
     if (this.state.hasError) {
-      // If a custom fallback is provided, use it
       if (this.props.fallback) {
         return this.props.fallback;
       }
 
-      // Default error UI
+      const theme = fallbackTheme; // Use fallback theme instead of useTheme
+
       return (
         <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-          <ScrollView 
-            style={styles.scrollView}
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-          >
-            {/* Error Icon */}
+          <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
             <View style={styles.iconContainer}>
               <View style={[styles.iconBackground, { backgroundColor: theme.colors.error + '20' }]}>
-                <MaterialIcons 
-                  name="error-outline" 
-                  size={64} 
-                  color={theme.colors.error} 
-                />
+                <MaterialIcons name="error-outline" size={64} color={theme.colors.error} />
               </View>
             </View>
-
-            {/* Error Title */}
-            <Text style={[styles.title, { color: theme.colors.textPrimary }]}>
-              Oops! Something went wrong
-            </Text>
-
-            {/* Error Message */}
-            <Text style={[styles.message, { color: theme.colors.textSecondary }]}>
-              We encountered an unexpected error. Please try again or contact support if the problem persists.
-            </Text>
-
-            {/* Error Details (only in development) */}
+            <Text style={[styles.title, { color: theme.colors.textPrimary }]}>Oops! Something went wrong</Text>
+            <Text style={[styles.message, { color: theme.colors.textSecondary }]}>We encountered an unexpected error. Please try again or contact support if the problem persists.</Text>
             {__DEV__ && this.state.error && (
               <View style={[styles.errorDetails, { backgroundColor: theme.colors.surface }]}>
-                <Text style={[styles.errorDetailsTitle, { color: theme.colors.textPrimary }]}>
-                  Error Details (Development):
-                </Text>
-                <Text style={[styles.errorText, { color: theme.colors.error }]}>
-                  {this.state.error.message}
-                </Text>
-                {this.state.errorInfo && (
-                  <Text style={[styles.errorStack, { color: theme.colors.textSecondary }]}>
-                    {this.state.errorInfo.componentStack}
-                  </Text>
-                )}
+                <Text style={[styles.errorDetailsTitle, { color: theme.colors.textPrimary }]}>Error Details (Development):</Text>
+                <Text style={[styles.errorText, { color: theme.colors.error }]}>{this.state.error.message}</Text>
+                {this.state.errorInfo && (<Text style={[styles.errorStack, { color: theme.colors.textSecondary }]}>{this.state.errorInfo.componentStack}</Text>)}
               </View>
             )}
-
-            {/* Action Buttons */}
             <View style={styles.buttonContainer}>
-              <TouchableOpacity
-                style={[styles.retryButton, { backgroundColor: theme.colors.primary }]}
-                onPress={this.handleRetry}
-                activeOpacity={0.8}
-              >
+              <TouchableOpacity style={[styles.retryButton, { backgroundColor: theme.colors.primary }]} onPress={this.handleRetry} activeOpacity={0.8}>
                 <MaterialIcons name="refresh" size={20} color={theme.colors.onPrimary} />
-                <Text style={[styles.retryButtonText, { color: theme.colors.onPrimary }]}>
-                  Try Again
-                </Text>
+                <Text style={[styles.retryButtonText, { color: theme.colors.onPrimary }]}>Try Again</Text>
               </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[styles.reportButton, { borderColor: theme.colors.primary }]}
-                onPress={this.handleReportError}
-                activeOpacity={0.8}
-              >
+              <TouchableOpacity style={[styles.reportButton, { borderColor: theme.colors.primary }]} onPress={this.handleReportError} activeOpacity={0.8}>
                 <MaterialIcons name="bug-report" size={20} color={theme.colors.primary} />
-                <Text style={[styles.reportButtonText, { color: theme.colors.primary }]}>
-                  Report Error
-                </Text>
+                <Text style={[styles.reportButtonText, { color: theme.colors.primary }]}>Report Error</Text>
               </TouchableOpacity>
             </View>
-
-            {/* Help Text */}
-            <Text style={[styles.helpText, { color: theme.colors.textSecondary }]}>
-              If this problem continues, please restart the app or contact support.
-            </Text>
+            <Text style={[styles.helpText, { color: theme.colors.textSecondary }]}>If this problem continues, please restart the app or contact support.</Text>
           </ScrollView>
         </View>
       );
@@ -186,24 +145,27 @@ class ErrorBoundaryClass extends Component<Props & { theme: any }, State> {
   }
 }
 
-// Wrapper component to provide theme context
+// Export the class component directly to avoid useTheme hook
 export const ErrorBoundary: React.FC<Props> = (props) => {
-  const { theme } = useTheme();
-  return <ErrorBoundaryClass {...props} theme={theme} />;
+  return <ErrorBoundaryClass {...props} />;
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   scrollView: {
     flex: 1,
+    width: '100%',
   },
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+    paddingHorizontal: 24,
+    paddingVertical: 40,
   },
   iconContainer: {
     marginBottom: 24,
@@ -226,12 +188,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 24,
     marginBottom: 32,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
   },
   errorDetails: {
     width: '100%',
     padding: 16,
-    borderRadius: 12,
+    borderRadius: 8,
     marginBottom: 24,
   },
   errorDetailsTitle: {
@@ -247,6 +209,7 @@ const styles = StyleSheet.create({
   errorStack: {
     fontSize: 10,
     fontFamily: 'monospace',
+    lineHeight: 14,
   },
   buttonContainer: {
     flexDirection: 'row',
@@ -256,33 +219,35 @@ const styles = StyleSheet.create({
   retryButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 8,
-    gap: 8,
+    minWidth: 120,
+    justifyContent: 'center',
   },
   retryButtonText: {
     fontSize: 16,
     fontWeight: '600',
+    marginLeft: 8,
   },
   reportButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 8,
     borderWidth: 1,
-    gap: 8,
+    minWidth: 120,
+    justifyContent: 'center',
   },
   reportButtonText: {
     fontSize: 16,
     fontWeight: '600',
+    marginLeft: 8,
   },
   helpText: {
     fontSize: 14,
     textAlign: 'center',
     lineHeight: 20,
   },
-});
-
-export default ErrorBoundary; 
+}); 

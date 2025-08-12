@@ -2,7 +2,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useTheme } from '../contexts/ThemeContext';
 import { MainTabParamList } from '../types';
-import ErrorBoundary from '../components/common/ErrorBoundary';
+import { ErrorBoundary } from '../components/common/ErrorBoundary';
 
 // Import screens (we'll create these later)
 import HomeNavigator from './HomeNavigator';

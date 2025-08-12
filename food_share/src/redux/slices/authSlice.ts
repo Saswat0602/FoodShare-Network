@@ -1,6 +1,13 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { AuthState, User, LoginCredentials } from '../../types';
 import authService, { AuthResponse, RegisterData } from '../../services/authService';
+import { 
+  persistAuthData, 
+  clearAuthData, 
+  updateStoredUserData, 
+  updateStoredTokens,
+  loadAuthData 
+} from '../../utils/authPersistence';
 
 // Initial state - ensure user starts as not authenticated
 const initialState: AuthState = {
@@ -17,6 +24,10 @@ export const loginUser = createAsyncThunk(
   async (credentials: LoginCredentials, { rejectWithValue }) => {
     try {
       const response: AuthResponse = await authService.login(credentials);
+      
+      // Persist auth data to AsyncStorage
+      await persistAuthData(response.user, response.accessToken, response.refreshToken);
+      
       return {
         user: response.user,
         token: response.accessToken,
@@ -33,6 +44,10 @@ export const registerUser = createAsyncThunk(
   async (userData: RegisterData, { rejectWithValue }) => {
     try {
       const response: AuthResponse = await authService.register(userData);
+      
+      // Persist auth data to AsyncStorage
+      await persistAuthData(response.user, response.accessToken, response.refreshToken);
+      
       return {
         user: response.user,
         token: response.accessToken,
@@ -48,8 +63,9 @@ export const logoutUser = createAsyncThunk(
   'auth/logout',
   async (_, { rejectWithValue }) => {
     try {
-      // Local logout only - no backend API call
-      console.log('🔐 Redux logoutUser - local logout only');
+      // Clear auth data from AsyncStorage
+      await clearAuthData();
+      console.log('🔐 Redux logoutUser - local logout with storage clear');
       return true;
     } catch (error: any) {
       return rejectWithValue('Logout failed');
@@ -62,6 +78,10 @@ export const refreshToken = createAsyncThunk(
   async (refreshToken: string, { rejectWithValue }) => {
     try {
       const response: AuthResponse = await authService.refreshToken({ refreshToken });
+      
+      // Update stored tokens
+      await updateStoredTokens(response.accessToken, response.refreshToken);
+      
       return {
         user: response.user,
         token: response.accessToken,
@@ -78,9 +98,64 @@ export const getCurrentUser = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const user = await authService.getCurrentUser();
+      
+      // Update stored user data
+      await updateStoredUserData(user);
+      
       return user;
     } catch (error: any) {
       return rejectWithValue('Failed to get current user');
+    }
+  }
+);
+
+// New thunk to restore auth state from storage
+export const restoreAuthState = createAsyncThunk(
+  'auth/restoreAuthState',
+  async (_, { rejectWithValue }) => {
+    try {
+      const authData = await loadAuthData();
+      
+      if (!authData) {
+        return rejectWithValue('No stored auth data found');
+      }
+      
+      // If we have tokens but no user data, try to fetch user from server
+      if (authData.token && authData.refreshToken && !authData.user) {
+        console.log('🔄 Tokens found but user data missing, fetching user from server...');
+        try {
+          const user = await authService.getCurrentUser();
+          console.log('✅ User data fetched from server successfully');
+          
+          // Update stored user data
+          await updateStoredUserData(user);
+          
+          return {
+            user,
+            token: authData.token,
+            refreshToken: authData.refreshToken,
+          };
+        } catch (userFetchError) {
+          console.error('❌ Failed to fetch user data from server:', userFetchError);
+          // If we can't fetch user data, clear everything
+          await clearAuthData();
+          return rejectWithValue('Failed to fetch user data');
+        }
+      }
+      
+      // Validate token with server (optional but recommended)
+      try {
+        await authService.getCurrentUser();
+        console.log('✅ Stored token validated with server');
+      } catch (error) {
+        console.log('⚠️ Stored token is invalid, clearing auth state');
+        await clearAuthData();
+        return rejectWithValue('Stored token is invalid');
+      }
+      
+      return authData;
+    } catch (error: any) {
+      return rejectWithValue('Failed to restore auth state');
     }
   }
 );
@@ -201,6 +276,25 @@ const authSlice = createSlice({
       .addCase(getCurrentUser.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
+      });
+
+    // Restore Auth State
+    builder
+      .addCase(restoreAuthState.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(restoreAuthState.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.user = action.payload.user;
+        state.token = action.payload.token;
+        state.isAuthenticated = true;
+        state.error = null;
+      })
+      .addCase(restoreAuthState.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+        // Don't set isAuthenticated to false here as it might be a network error
       });
   },
 });

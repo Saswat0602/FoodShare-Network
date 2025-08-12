@@ -1,7 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import { Platform } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import DeviceInfo from 'react-native-device-info';
 import authService, {
   LoginCredentials,
@@ -12,9 +11,10 @@ import authService, {
   GoogleLoginData,
 } from '../services/authService';
 import googleSignInService from '../services/googleSignInService';
-import { setUser, resetAuth } from '../redux/slices/authSlice';
+import { setUser, resetAuth, setToken } from '../redux/slices/authSlice';
 import { AppDispatch } from '../redux/store';
 import { performLocalLogout } from '../utils/authUtils';
+import { persistAuthData } from '../utils/authPersistence';
 
 export const useAuth = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -35,22 +35,13 @@ export const useAuth = () => {
       console.log('🔐 Calling authService.login...');
       const { user, accessToken, refreshToken } = await authService.login(credentials);
       
-      console.log('✅ Login successful, storing tokens and user data:', {
-        hasUser: !!user,
-        hasAccessToken: !!accessToken,
-        hasRefreshToken: !!refreshToken,
-        userData: user,
-      });
+      console.log('✅ Login successful, persisting auth data');
+      await persistAuthData(user, accessToken, refreshToken);
 
-      await AsyncStorage.multiSet([
-        ['accessToken', accessToken],
-        ['refreshToken', refreshToken],
-        ['user', JSON.stringify(user)],
-      ]);
-
-      console.log('✅ Tokens and user data stored in AsyncStorage');
+      // Update Redux
       dispatch(setUser(user));
-      console.log('✅ User dispatched to Redux store');
+      dispatch(setToken(accessToken));
+      console.log('✅ User and token set in Redux');
       
       return true;
     } catch (err: any) {
@@ -63,11 +54,9 @@ export const useAuth = () => {
       });
 
       const errorMessage = err.response?.data?.message || 'Login failed. Please try again.';
-      console.log('❌ Setting error message:', errorMessage);
       setError(errorMessage);
       return false;
     } finally {
-      console.log('🔐 Login process completed, setting loading to false');
       setLoading(false);
     }
   }, [dispatch]);
@@ -78,12 +67,9 @@ export const useAuth = () => {
     setError(null);
     try {
       const { user, accessToken, refreshToken } = await authService.register(userData);
-      await AsyncStorage.multiSet([
-        ['accessToken', accessToken],
-        ['refreshToken', refreshToken],
-        ['user', JSON.stringify(user)],
-      ]);
+      await persistAuthData(user, accessToken, refreshToken);
       dispatch(setUser(user));
+      dispatch(setToken(accessToken));
       return true;
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Registration failed. Please try again.';
@@ -141,12 +127,9 @@ export const useAuth = () => {
     setError(null);
     try {
       const { user, accessToken, refreshToken } = await authService.verifyOTP({ email, otp });
-      await AsyncStorage.multiSet([
-        ['accessToken', accessToken],
-        ['refreshToken', refreshToken],
-        ['user', JSON.stringify(user)],
-      ]);
+      await persistAuthData(user, accessToken, refreshToken);
       dispatch(setUser(user));
+      dispatch(setToken(accessToken));
       return true;
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Invalid OTP. Please try again.';
@@ -180,13 +163,11 @@ export const useAuth = () => {
       });
 
       // Store tokens and user data
-      await AsyncStorage.multiSet([
-        ['accessToken', accessToken],
-        ['refreshToken', refreshToken],
-        ['user', JSON.stringify(user)],
-      ]);
+      await persistAuthData(user, accessToken, refreshToken);
 
+      // Update Redux
       dispatch(setUser(user));
+      dispatch(setToken(accessToken));
       
       // Log success with user status
       console.log('✅ Google login successful:', {
@@ -213,25 +194,6 @@ export const useAuth = () => {
     }
   }, [dispatch]);
 
-  // Check if user is authenticated
-  const checkAuthStatus = useCallback(async (): Promise<boolean> => {
-    try {
-      const [accessToken, userString] = await AsyncStorage.multiGet([
-        'accessToken',
-        'user',
-      ]);
-      if (accessToken[1] && userString[1]) {
-        const user = JSON.parse(userString[1]);
-        dispatch(setUser(user));
-        return true;
-      }
-      return false;
-    } catch (error) {
-      console.error('Error checking auth status:', error);
-      return false;
-    }
-  }, [dispatch]);
-
   return {
     login,
     register,
@@ -240,7 +202,6 @@ export const useAuth = () => {
     resetPassword,
     verifyOTP,
     googleLogin,
-    checkAuthStatus,
     loading,
     error,
     clearError: () => setError(null),

@@ -1,7 +1,7 @@
 import axios, { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse } from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_CONFIG } from '../config';
 import { ApiValidator } from '../utils/apiValidator';
+import { getStoredAccessToken, getStoredRefreshToken, updateStoredTokens, clearAuthData } from '../utils/authPersistence';
 
 // Debug flag - set to false to disable debug logging
 const DEBUG_MODE = false;
@@ -46,7 +46,7 @@ axiosInstance.interceptors.request.use(
     }
 
     try {
-      const token = await AsyncStorage.getItem('accessToken');
+      const token = await getStoredAccessToken();
       if (token && config.headers) {
         config.headers.Authorization = `Bearer ${token}`;
         if (DEBUG_MODE) {
@@ -119,7 +119,7 @@ axiosInstance.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        const refreshToken = await AsyncStorage.getItem('refreshToken');
+        const refreshToken = await getStoredRefreshToken();
         if (refreshToken) {
           if (DEBUG_MODE) {
             console.log('🔄 Refresh token found, attempting refresh...');
@@ -130,8 +130,8 @@ axiosInstance.interceptors.response.use(
 
           const { accessToken, refreshToken: newRefreshToken } = response.data;
           
-          await AsyncStorage.setItem('accessToken', accessToken);
-          await AsyncStorage.setItem('refreshToken', newRefreshToken);
+          // Update stored tokens using persistence utility
+          await updateStoredTokens(accessToken, newRefreshToken);
 
           if (DEBUG_MODE) {
             console.log('✅ Token refresh successful');
@@ -147,8 +147,8 @@ axiosInstance.interceptors.response.use(
         }
       } catch (refreshError) {
         console.error('❌ Token refresh failed:', refreshError);
-        // Refresh failed, redirect to login
-        await AsyncStorage.multiRemove(['accessToken', 'refreshToken', 'user']);
+        // Refresh failed, clear auth data
+        await clearAuthData();
         // You can dispatch a logout action here if using Redux
       }
     }

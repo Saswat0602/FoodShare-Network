@@ -1,7 +1,7 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { resetAuth } from '../redux/slices/authSlice';
 import { AppDispatch } from '../redux/store';
+import { resetAuth } from '../redux/slices/authSlice';
 import googleSignInService from '../services/googleSignInService';
+import { clearAuthData } from './authPersistence';
 
 /**
  * Local logout function - clears tokens and state without backend call
@@ -23,14 +23,7 @@ export const performLocalLogout = async (dispatch: AppDispatch): Promise<void> =
 
   try {
     // Clear all authentication data from AsyncStorage
-    await AsyncStorage.multiRemove([
-      'accessToken',
-      'refreshToken', 
-      'user',
-      'authState',
-      'userPreferences',
-      'lastLoginTime'
-    ]);
+    await clearAuthData();
     console.log('✅ AsyncStorage cleared');
     
     // Reset Redux auth state
@@ -45,14 +38,16 @@ export const performLocalLogout = async (dispatch: AppDispatch): Promise<void> =
 };
 
 /**
- * Check if user is authenticated by checking for access token
+ * Check if user is authenticated by checking for stored tokens
  */
 export const isAuthenticated = async (): Promise<boolean> => {
   try {
-    const token = await AsyncStorage.getItem('accessToken');
-    return !!token;
+    const { getStoredAccessToken, getStoredRefreshToken } = await import('./authPersistence');
+    const token = await getStoredAccessToken();
+    const refreshToken = await getStoredRefreshToken();
+    return !!(token && refreshToken);
   } catch (error) {
-    console.error('Error checking authentication status:', error);
+    console.error('Error checking authentication:', error);
     return false;
   }
 };
@@ -62,7 +57,8 @@ export const isAuthenticated = async (): Promise<boolean> => {
  */
 export const getAccessToken = async (): Promise<string | null> => {
   try {
-    return await AsyncStorage.getItem('accessToken');
+    const { getStoredAccessToken } = await import('./authPersistence');
+    return await getStoredAccessToken();
   } catch (error) {
     console.error('Error getting access token:', error);
     return null;
@@ -74,7 +70,8 @@ export const getAccessToken = async (): Promise<string | null> => {
  */
 export const getRefreshToken = async (): Promise<string | null> => {
   try {
-    return await AsyncStorage.getItem('refreshToken');
+    const { getStoredRefreshToken } = await import('./authPersistence');
+    return await getStoredRefreshToken();
   } catch (error) {
     console.error('Error getting refresh token:', error);
     return null;
@@ -82,14 +79,39 @@ export const getRefreshToken = async (): Promise<string | null> => {
 };
 
 /**
- * Get stored user data
+ * Validate token format (basic validation)
  */
-export const getStoredUser = async (): Promise<any | null> => {
+export const isValidToken = (token: string): boolean => {
+  if (!token || typeof token !== 'string') {
+    return false;
+  }
+  
+  // Basic JWT format validation (3 parts separated by dots)
+  const parts = token.split('.');
+  if (parts.length !== 3) {
+    return false;
+  }
+  
+  // Check if parts are not empty
+  return parts.every(part => part.length > 0);
+};
+
+/**
+ * Check if token is expired (basic check)
+ */
+export const isTokenExpired = (token: string): boolean => {
   try {
-    const userData = await AsyncStorage.getItem('user');
-    return userData ? JSON.parse(userData) : null;
+    if (!isValidToken(token)) {
+      return true;
+    }
+    
+    // Decode JWT payload (second part)
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    const currentTime = Math.floor(Date.now() / 1000);
+    
+    return payload.exp < currentTime;
   } catch (error) {
-    console.error('Error getting stored user:', error);
-    return null;
+    console.error('Error checking token expiration:', error);
+    return true;
   }
 };

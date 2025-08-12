@@ -20,7 +20,7 @@ import { ThemeProvider } from './src/contexts/ThemeContext';
 import RootNavigator from './src/navigation/RootNavigator';
 
 // Global components
-import ErrorBoundary from './src/components/common/ErrorBoundary';
+import { ErrorBoundary } from './src/components/common/ErrorBoundary';
 import NetworkStatus from './src/components/common/NetworkStatus';
 
 const App: React.FC = () => {
