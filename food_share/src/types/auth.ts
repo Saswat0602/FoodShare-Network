@@ -50,8 +50,10 @@ export interface RegisterData {
   };
 }
 
+import { User } from './user';
+
 export interface AuthResponse {
-  user: any;
+  user: User;
   accessToken: string;
   refreshToken: string;
   isNewUser?: boolean;
@@ -111,34 +113,4 @@ export const mapFrontendToBackendRole = (frontendRole: FrontendRole): UserRole =
     case 'volunteer': return 'VOLUNTEER';
     default: return 'DONOR'; // Fallback
   }
-};
-
-// User type for backward compatibility
-export interface User {
-  id: string;
-  email: string;
-  phone?: string;
-  role: string;
-  isVerified: boolean;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-  profile?: any;
-}
-
-// Address type for backward compatibility
-export interface Address {
-  id?: string;
-  type: string;
-  label?: string;
-  street: string;
-  city: string;
-  state: string;
-  country: string;
-  postalCode: string;
-  latitude: number;
-  longitude: number;
-  landmark?: string;
-  instructions?: string;
-  isDefault?: boolean;
-} 
+}; 

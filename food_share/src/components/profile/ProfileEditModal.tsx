@@ -107,7 +107,7 @@ const ProfileEditModal: React.FC<ProfileEditModalProps> = ({ visible, onClose, u
             <Text style={{ flex: 1 }}>{key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}</Text>
             <Switch
               value={notifications[key]}
-              onValueChange={v => setNotifications(n => ({ ...n, [key]: v }))}
+              onValueChange={v => setNotifications((n: NotificationPreferences) => ({ ...n, [key]: v }))}
               trackColor={{ true: theme.colors.primary, false: '#ccc' }}
             />
           </View>

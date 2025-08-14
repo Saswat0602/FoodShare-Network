@@ -1,9 +1,10 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import userService, { 
-  UserAnalytics, 
-  DonationFilters, 
-  ClaimFilters, 
+import userService from '../services/userService';
+import {
+  UserAnalytics,
+  DonationFilters,
+  ClaimFilters,
   UpdateProfileData,
   Achievement,
   Badge,
@@ -11,8 +12,8 @@ import userService, {
   ImpactStat,
   UserPreferences,
   DietaryPreference,
-  SocialConnection
-} from '../services/userService';
+  SocialConnection,
+} from '../types/user';
 import { setUser } from '../redux/slices/authSlice';
 import { AppDispatch, RootState } from '../redux/store';
 
@@ -54,7 +55,7 @@ export const useProfile = () => {
 
   // NEW: Preferences state
   const [preferences, setPreferences] = useState<UserPreferences | null>(null);
-  const [dietaryPreferences, setDietaryPreferences] = useState<DietaryPreference | null>(null);
+  const [dietaryPreferences, setDietaryPreferences] = useState<DietaryPreference[]>([]);
 
   // NEW: Impact stats state
   const [impactStats, setImpactStats] = useState<ImpactStat[]>([]);
@@ -67,16 +68,14 @@ export const useProfile = () => {
       setLoading(true);
       setError(null);
       const profileData = await userService.getProfile();
-      // Don't dispatch to Redux to prevent infinite loop
-      // dispatch(setUser(profileData));
-      // Just update local state if needed
-      console.log('Profile data fetched:', profileData);
+      // Update Redux user with fresh data
+      dispatch(setUser(profileData as any));
     } catch (err: any) {
       setError(err.message || 'Failed to fetch profile');
     } finally {
       setLoading(false);
     }
-  }, [user]); // Remove dispatch dependency
+  }, [user, dispatch]);
 
   // Fetch analytics
   const fetchAnalytics = useCallback(async () => {
@@ -85,7 +84,7 @@ export const useProfile = () => {
     try {
       setLoading(true);
       setError(null);
-      const { analytics: analyticsData } = await userService.getAnalytics();
+      const analyticsData = await userService.getUserAnalytics();
       setAnalytics(analyticsData);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch analytics');
@@ -101,9 +100,9 @@ export const useProfile = () => {
     try {
       setLoading(true);
       setError(null);
-      const { donations: donationsData, pagination } = await userService.getDonations(filters);
-      setDonations(donationsData);
-      setDonationsPagination(pagination);
+      const result = await userService.getUserDonations(filters);
+      setDonations(result.donations);
+      setDonationsPagination(result.pagination);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch donations');
     } finally {
@@ -118,9 +117,9 @@ export const useProfile = () => {
     try {
       setLoading(true);
       setError(null);
-      const { claims: claimsData, pagination } = await userService.getClaims(filters);
-      setClaims(claimsData);
-      setClaimsPagination(pagination);
+      const result = await userService.getUserClaims(filters);
+      setClaims(result.claims);
+      setClaimsPagination(result.pagination);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch claims');
     } finally {
@@ -135,7 +134,7 @@ export const useProfile = () => {
     try {
       setLoading(true);
       setError(null);
-      const achievementsData = await userService.getAchievements();
+      const achievementsData = await userService.getUserAchievements();
       setAchievements(achievementsData);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch achievements');
@@ -151,7 +150,7 @@ export const useProfile = () => {
     try {
       setLoading(true);
       setError(null);
-      const badgesData = await userService.getBadges();
+      const badgesData = await userService.getUserBadges();
       setBadges(badgesData);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch badges');
@@ -167,7 +166,7 @@ export const useProfile = () => {
     try {
       setLoading(true);
       setError(null);
-      const streaksData = await userService.getStreaks();
+      const streaksData = await userService.getUserStreaks();
       setStreaks(streaksData);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch streaks');
@@ -204,7 +203,7 @@ export const useProfile = () => {
       setLoading(true);
       setError(null);
       const [preferencesData, dietaryData] = await Promise.all([
-        userService.getPreferences(),
+        userService.getUserPreferences(),
         userService.getDietaryPreferences()
       ]);
       setPreferences(preferencesData);
@@ -217,13 +216,13 @@ export const useProfile = () => {
   }, [user]);
 
   // NEW: Fetch impact stats
-  const fetchImpactStats = useCallback(async (days: number = 30) => {
+  const fetchImpactStats = useCallback(async () => {
     if (!user) return;
     
     try {
       setLoading(true);
       setError(null);
-      const impactStatsData = await userService.getImpactStats(days);
+      const impactStatsData = await userService.getImpactStats();
       setImpactStats(impactStatsData);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch impact stats');
@@ -249,38 +248,6 @@ export const useProfile = () => {
     }
   }, [dispatch, user]);
 
-  // Upload avatar
-  const uploadAvatar = useCallback(async (imageUri: string) => {
-    if (!user) return;
-    
-    try {
-      setLoading(true);
-      setError(null);
-      const { avatarUrl } = await userService.uploadAvatar(imageUri);
-      // Update user with new avatar
-      const updatedUser = { 
-        ...user, 
-        profile: { 
-          ...user.profile, 
-          avatar: avatarUrl,
-          id: user.profile?.id || user.id, // Ensure id is always defined
-          userId: user.id, // Ensure userId is always defined
-          firstName: user.profile?.firstName || user.fullName?.split(' ')[0] || 'User',
-          lastName: user.profile?.lastName || user.fullName?.split(' ').slice(1).join(' ') || '',
-          createdAt: user.profile?.createdAt || new Date().toISOString(),
-          updatedAt: new Date().toISOString()
-        } 
-      };
-      dispatch(setUser(updatedUser));
-      return avatarUrl;
-    } catch (err: any) {
-      setError(err.message || 'Failed to upload avatar');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [dispatch, user]);
-
   // Load more donations
   const loadMoreDonations = useCallback(async (filters?: DonationFilters) => {
     if (!user || donationsPagination.page >= donationsPagination.totalPages) return;
@@ -289,12 +256,12 @@ export const useProfile = () => {
       setLoading(true);
       setError(null);
       const nextPage = donationsPagination.page + 1;
-      const { donations: newDonations, pagination } = await userService.getDonations({
+      const result = await userService.getUserDonations({
         ...filters,
         page: nextPage
       });
-      setDonations(prev => [...prev, ...newDonations]);
-      setDonationsPagination(pagination);
+      setDonations(prev => [...prev, ...result.donations]);
+      setDonationsPagination(result.pagination);
     } catch (err: any) {
       setError(err.message || 'Failed to load more donations');
     } finally {
@@ -310,115 +277,18 @@ export const useProfile = () => {
       setLoading(true);
       setError(null);
       const nextPage = claimsPagination.page + 1;
-      const { claims: newClaims, pagination } = await userService.getClaims({
+      const result = await userService.getUserClaims({
         ...filters,
         page: nextPage
       });
-      setClaims(prev => [...prev, ...newClaims]);
-      setClaimsPagination(pagination);
+      setClaims(prev => [...prev, ...result.claims]);
+      setClaimsPagination(result.pagination);
     } catch (err: any) {
       setError(err.message || 'Failed to load more claims');
     } finally {
       setLoading(false);
     }
   }, [user, claimsPagination.page, claimsPagination.totalPages]);
-
-  // NEW: Social connection actions
-  const followUser = useCallback(async (userId: string) => {
-    if (!user) return;
-    
-    try {
-      setLoading(true);
-      setError(null);
-      await userService.followUser(userId);
-      // Refresh following list
-      const followingData = await userService.getFollowing();
-      setFollowing(followingData);
-    } catch (err: any) {
-      setError(err.message || 'Failed to follow user');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
-
-  const unfollowUser = useCallback(async (userId: string) => {
-    if (!user) return;
-    
-    try {
-      setLoading(true);
-      setError(null);
-      await userService.unfollowUser(userId);
-      // Refresh following list
-      const followingData = await userService.getFollowing();
-      setFollowing(followingData);
-    } catch (err: any) {
-      setError(err.message || 'Failed to unfollow user');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
-
-  // NEW: Update preferences
-  const updatePreferences = useCallback(async (newPreferences: Partial<UserPreferences>) => {
-    if (!user) return;
-    
-    try {
-      setLoading(true);
-      setError(null);
-      const updatedPreferences = await userService.updatePreferences(newPreferences);
-      setPreferences(updatedPreferences);
-    } catch (err: any) {
-      setError(err.message || 'Failed to update preferences');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
-
-  // NEW: Update dietary preferences
-  const updateDietaryPreferences = useCallback(async (newPreferences: Partial<DietaryPreference>) => {
-    if (!user) return;
-    
-    try {
-      setLoading(true);
-      setError(null);
-      const updatedPreferences = await userService.updateDietaryPreferences(newPreferences);
-      setDietaryPreferences(updatedPreferences);
-    } catch (err: any) {
-      setError(err.message || 'Failed to update dietary preferences');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
-
-  // NEW: Add impact stat
-  const addImpactStat = useCallback(async (impactData: {
-    donationsMade?: number;
-    donationsReceived?: number;
-    claimsMade?: number;
-    claimsReceived?: number;
-    volunteerHours?: number;
-    carbonSaved?: number;
-    moneySaved?: number;
-    peopleHelped?: number;
-  }) => {
-    if (!user) return;
-    
-    try {
-      setLoading(true);
-      setError(null);
-      const newImpactStat = await userService.addImpactStat(impactData);
-      setImpactStats(prev => [newImpactStat, ...prev]);
-    } catch (err: any) {
-      setError(err.message || 'Failed to add impact stat');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
 
   // Refresh all data
   const refreshData = useCallback(async () => {
@@ -444,61 +314,34 @@ export const useProfile = () => {
     } finally {
       setLoading(false);
     }
-  }, [user]); // Remove all the function dependencies to prevent infinite loop
+  }, [user, fetchProfile, fetchAnalytics, fetchDonations, fetchClaims, fetchAchievements, fetchBadges, fetchStreaks, fetchSocialConnections, fetchPreferences, fetchImpactStats]);
 
-  // Clear error
-  const clearError = useCallback(() => {
-    setError(null);
-  }, []);
-
-  // Initialize data on mount - only run once when user changes
+  // Load initial data
   useEffect(() => {
     if (user) {
-      // Call individual functions instead of refreshData to avoid dependency issues
-      fetchProfile();
-      fetchAnalytics();
-      fetchDonations();
-      fetchClaims();
-      fetchAchievements();
-      fetchBadges();
-      fetchStreaks();
-      fetchSocialConnections();
-      fetchPreferences();
-      fetchImpactStats();
+      refreshData();
     }
-  }, [user]); // Only depend on user, not on any functions
+  }, [user, refreshData]);
 
   return {
-    // Basic state
-    user,
-    loading,
-    error,
-    
-    // Analytics
+    // State
+    profile: user?.profile,
     analytics,
-    
-    // Donations and claims
     donations,
     claims,
-    donationsPagination,
-    claimsPagination,
-    
-    // NEW: Achievements, badges, and streaks
     achievements,
     badges,
     streaks,
-    
-    // NEW: Social connections
     followers,
     following,
-    
-    // NEW: Preferences
     preferences,
     dietaryPreferences,
-    
-    // NEW: Impact stats
     impactStats,
-    
+    loading,
+    error,
+    donationsPagination,
+    claimsPagination,
+
     // Actions
     fetchProfile,
     fetchAnalytics,
@@ -511,15 +354,8 @@ export const useProfile = () => {
     fetchPreferences,
     fetchImpactStats,
     updateProfile,
-    uploadAvatar,
     loadMoreDonations,
     loadMoreClaims,
-    followUser,
-    unfollowUser,
-    updatePreferences,
-    updateDietaryPreferences,
-    addImpactStat,
     refreshData,
-    clearError
   };
 }; 

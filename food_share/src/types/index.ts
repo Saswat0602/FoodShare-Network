@@ -1,16 +1,92 @@
-// Re-export all types from their respective files
+// Re-export all types
 export * from './auth';
 export * from './user';
-
-// Re-export types from other type files if they exist
-export * from './donations';
-export * from './claims';
+// Don't re-export donations and claims as they're already in user
 export * from './ratings';
 export * from './notifications';
 export * from './search';
 export * from './social';
-export * from './analytics';
-export * from './gamification';
+// Don't re-export analytics as it's already in user
+// Don't re-export gamification as it's already in user
 export * from './matching';
 export * from './pickups';
-export * from './navigation'; 
+export * from './navigation';
+
+// Component Props Types
+export interface AnalyticsDashboardProps {
+  analytics: any;
+  onViewDetails?: () => void;
+}
+
+export interface AchievementsBadgesProps {
+  achievements: any[];
+  badges: any[];
+  onViewAll?: () => void;
+}
+
+// Theme type
+export interface Theme {
+  colors: {
+    primary: string;
+    secondary: string;
+    background: string;
+    surface: string;
+    text: string;
+    textPrimary: string;
+    textSecondary: string;
+    textHint: string;
+    onPrimary: string;
+    onSecondary: string;
+    error: string;
+    success: string;
+    warning: string;
+    info: string;
+    border: string;
+    divider: string;
+    disabled: string;
+    card: string;
+  };
+  spacing: {
+    xs: number;
+    sm: number;
+    md: number;
+    lg: number;
+    xl: number;
+  };
+  borderRadius: {
+    sm: number;
+    md: number;
+    lg: number;
+    xl: number;
+  };
+  typography: {
+    h1: {
+      fontSize: number;
+      fontWeight: string;
+    };
+    h2: {
+      fontSize: number;
+      fontWeight: string;
+    };
+    h3: {
+      fontSize: number;
+      fontWeight: string;
+    };
+    h4: {
+      fontSize: number;
+      fontWeight: string;
+    };
+    body: {
+      fontSize: number;
+      fontWeight: string;
+    };
+    caption: {
+      fontSize: number;
+      fontWeight: string;
+    };
+    button: {
+      fontSize: number;
+      fontWeight: string;
+    };
+  };
+} 

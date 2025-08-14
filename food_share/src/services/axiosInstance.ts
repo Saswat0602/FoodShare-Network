@@ -165,10 +165,14 @@ export const API_ENDPOINTS = {
     REGISTER: '/auth/register',
     REFRESH: '/auth/refresh',
     LOGOUT: '/auth/logout',
+    GOOGLE_LOGIN: '/auth/google',
+    GOOGLE_LINK: '/auth/google/link',
+    GOOGLE_UNLINK: '/auth/google/unlink',
+    FETCH_USER: '/auth/fetch-user',
+    PROFILE: '/auth/profile',
     FORGOT_PASSWORD: '/auth/forgot-password',
     RESET_PASSWORD: '/auth/reset-password',
     VERIFY_OTP: '/auth/verify-otp',
-    GOOGLE_LOGIN: '/auth/google',
   },
   // Users
   USERS: {
@@ -178,25 +182,27 @@ export const API_ENDPOINTS = {
     DONATIONS: '/users/donations',
     CLAIMS: '/users/claims',
     PUBLIC_PROFILE: (userId: string) => `/users/profile/${userId}/public`,
-    // Addresses
     GET_ADDRESSES: '/users/addresses',
     ADD_ADDRESS: '/users/addresses',
     UPDATE_ADDRESS: (addressId: string) => `/users/addresses/${addressId}`,
     DELETE_ADDRESS: (addressId: string) => `/users/addresses/${addressId}`,
-    // Achievements & Badges
+    AVAILABLE_ROLES: '/users/roles/available',
+    CHANGE_ROLE: '/users/roles/change',
     ACHIEVEMENTS: '/users/achievements',
     BADGES: '/users/badges',
     STREAKS: '/users/streaks',
-    // Role Management
-    AVAILABLE_ROLES: '/users/roles/available',
-    CHANGE_ROLE: '/users/roles/change',
-    // Social endpoints
-    FOLLOW: (userId: string) => `/users/follow/${userId}`,
-    UNFOLLOW: (userId: string) => `/users/follow/${userId}`,
     FOLLOWERS: '/users/followers',
     FOLLOWING: '/users/following',
+    FOLLOW: (userId: string) => `/users/follow/${userId}`,
+    UNFOLLOW: (userId: string) => `/users/follow/${userId}`,
     MUTUAL_FOLLOWERS: (userId: string) => `/users/mutual-followers/${userId}`,
-    // Social features
+    PREFERENCES: '/users/preferences',
+    UPDATE_PREFERENCES: '/users/preferences',
+    DIETARY_PREFERENCES: '/users/dietary-preferences',
+    UPDATE_DIETARY_PREFERENCES: '/users/dietary-preferences',
+    IMPACT_STATS: '/users/impact-stats',
+    ADD_IMPACT_STAT: '/users/impact-stats',
+    // Social endpoints
     SOCIAL_FEED: '/users/social-feed',
     SOCIAL_RECOMMENDATIONS: '/users/social-recommendations',
     SOCIAL_NOTIFICATIONS: '/users/social-notifications',
@@ -207,14 +213,6 @@ export const API_ENDPOINTS = {
     SOCIAL_GROUPS: '/users/social-groups',
     SOCIAL_EVENTS: '/users/social-events',
     SHARE_ACTIVITY: '/users/share-activity',
-    // Preferences
-    PREFERENCES: '/users/preferences',
-    UPDATE_PREFERENCES: '/users/preferences',
-    DIETARY_PREFERENCES: '/users/dietary-preferences',
-    UPDATE_DIETARY_PREFERENCES: '/users/dietary-preferences',
-    // Impact Stats
-    IMPACT_STATS: '/users/impact-stats',
-    ADD_IMPACT_STAT: '/users/impact-stats',
   },
   // Donations
   DONATIONS: {

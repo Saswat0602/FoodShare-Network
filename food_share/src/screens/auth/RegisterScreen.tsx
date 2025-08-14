@@ -10,13 +10,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
-import { useDispatch } from 'react-redux';
-import { setUser } from '../../redux/slices/authSlice';
 import { useNavigation } from '@react-navigation/native';
-import { AppDispatch } from '../../redux/store';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { AuthStackParamList } from '../../types/navigation';
 import { RegisterScreenStyles } from './RegisterScreenStyles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { mapFrontendToBackendRole, FrontendRole } from '../../types/auth';
+import { mapFrontendToBackendRole, FrontendRole, RegisterData } from '../../types/auth';
 
 // Import custom components
 import AuthHeader from '../../components/auth/AuthHeader';
@@ -29,9 +28,8 @@ import { useAuth } from '../../hooks/useAuth';
 const RegisterScreen: React.FC = () => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
-  const dispatch = useDispatch<AppDispatch>();
-  const navigation = useNavigation();
-  const { googleLogin, loading: authLoading, error: authError, clearError } = useAuth();
+  const navigation = useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
+  const { register, googleLogin, loading: authLoading, error: authError, clearError } = useAuth();
   
   // Form state
   const [fullName, setFullName] = useState('');
@@ -52,7 +50,7 @@ const RegisterScreen: React.FC = () => {
       newErrors.fullName = 'Full name is required';
     }
 
-    if (!email) {
+    if (!email.trim()) {
       newErrors.email = 'Email is required';
     } else if (!/\S+@\S+\.\S+/.test(email)) {
       newErrors.email = 'Please enter a valid email';
@@ -89,39 +87,102 @@ const RegisterScreen: React.FC = () => {
     if (!validateForm()) return;
 
     setLoading(true);
+    clearError();
     
     try {
       // Convert frontend role to backend role
       const backendRole = selectedRole ? mapFrontendToBackendRole(selectedRole) : 'DONOR';
       
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // Split full name into first and last name
+      const nameParts = fullName.trim().split(' ');
+      const firstName = nameParts[0] || '';
+      const lastName = nameParts.slice(1).join(' ') || '';
       
-      dispatch(setUser({
-        id: '1',
-        fullName: fullName,
-        email: email,
-        phone: phone,
-        role: backendRole,
-        profilePhoto: undefined,
+      // Prepare registration data
+      const registerData: RegisterData = {
+        email: email.trim(),
+        password,
+        role: backendRole as 'DONOR' | 'RECIPIENT' | 'BOTH' | 'VOLUNTEER',
+        userType: 'INDIVIDUAL', // Default to individual, can be enhanced later
+        profile: {
+          firstName,
+          lastName,
+          displayName: fullName.trim(),
+          bio: '',
+          organizationName: '',
+          organizationLicense: '',
+          taxId: '',
+          website: '',
+          contactPerson: '',
+          contactPhone: phone.trim(),
+          contactEmail: email.trim(),
+          serviceRadius: 10,
+          specializations: [],
+          canReceiveDonations: backendRole === 'RECIPIENT' || backendRole === 'BOTH',
+          canMakeDonations: backendRole === 'DONOR' || backendRole === 'BOTH',
+          canVolunteer: backendRole === 'VOLUNTEER' || backendRole === 'BOTH',
+          preferredDonationTypes: [],
+          maxPickupDistance: 10,
+          vehicleType: '',
+          availabilitySchedule: {},
+          isPublic: true,
+          showEmail: false,
+          showPhone: false,
+          showAddress: false,
+        },
         address: {
-          street: '123 Main St',
-          city: 'Sample City',
-          state: 'Sample State',
-          zipCode: '12345',
-          country: 'Sample Country',
+          type: 'HOME',
+          label: 'Home',
+          street: '',
+          city: '',
+          state: '',
+          country: '',
+          postalCode: '',
           latitude: 0,
           longitude: 0,
+          landmark: '',
+          instructions: '',
+          isDefault: true,
         },
-        organizationName: undefined,
-        rating: 5,
-        reviewCount: 0,
-        isVerified: true,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      }));
-    } catch (error) {
-      console.error('Registration error:', error);
+      };
+      
+      console.log('🔐 Registering user with data:', {
+        ...registerData,
+        password: '***',
+      });
+      
+      const res = await register(registerData);
+      // If backend marks user as not verified, navigate to OTP screen
+      const createdUser = (res as any)?.payload?.user || (res as any)?.user;
+      if (createdUser && createdUser.isVerified === false) {
+        navigation.navigate('OTPVerification', { email: registerData.email });
+        return;
+      }
+      
+      // Check if registration was successful
+      if (authLoading) {
+        setTimeout(() => {
+          if (!authError) {
+            console.log('✅ Registration successful, navigating to Main');
+            Alert.alert(
+              'Registration Successful',
+              'Your account has been created successfully!',
+              [
+                {
+                  text: 'OK',
+                  onPress: () => navigation.navigate('Main' as never),
+                },
+              ]
+            );
+          } else {
+            console.log('❌ Registration failed');
+            Alert.alert('Registration Failed', authError || 'Registration failed. Please try again.');
+          }
+        }, 100);
+      }
+    } catch (err: any) {
+      console.error('❌ Registration error:', err);
+      Alert.alert('Registration Error', err.message || 'An unexpected error occurred. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -131,15 +192,29 @@ const RegisterScreen: React.FC = () => {
   const handleGoogleRegister = async () => {
     try {
       clearError();
-      const success = await googleLogin();
-      if (success) {
-        navigation.navigate('Main' as never);
-      } else {
-        Alert.alert(
-          'Google Sign-Up Failed', 
-          authError || 'Unable to sign up with Google. Please try again.',
-          [{ text: 'OK' }]
-        );
+      // For now, we'll use a mock Google login data
+      // In a real app, you'd integrate with Google Sign-In SDK
+      const googleData = {
+        idToken: 'mock-google-token',
+        accessToken: 'mock-access-token',
+        deviceInfo: {
+          deviceId: 'mock-device-id',
+          platform: Platform.OS,
+          version: '1.0.0'
+        }
+      };
+      
+      await googleLogin(googleData);
+      
+      // Check if login was successful
+      if (authLoading) {
+        setTimeout(() => {
+          if (!authError) {
+            navigation.navigate('Main' as never);
+          } else {
+            Alert.alert('Google Sign-Up Failed', authError || 'Google sign-up failed.');
+          }
+        }, 100);
       }
     } catch (err: any) {
       console.error('Google registration error:', err);

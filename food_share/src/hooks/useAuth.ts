@@ -72,9 +72,11 @@ export const useAuth = () => {
   // Update profile
   const updateProfile = useCallback(async (userData: Partial<any>) => {
     try {
-      const updatedUser = await userService.updateUserProfile(userData);
-      dispatch(getCurrentUser.fulfilled(updatedUser, '', undefined));
-      return updatedUser;
+      const updatedProfile = await userService.updateUserProfile(userData as any);
+      // Re-fetch full user to keep store in sync
+      const userDataFull = await userService.getCurrentUser();
+      dispatch(getCurrentUser.fulfilled(userDataFull, '', undefined));
+      return updatedProfile;
     } catch (error: any) {
       console.error('Error updating profile:', error);
       throw error;

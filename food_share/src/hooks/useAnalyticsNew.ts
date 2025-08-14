@@ -120,9 +120,9 @@ export const useAnalyticsNew = () => {
   useEffect(() => {
     if (!overview && !isLoading) {
       // Call dispatch functions directly instead of using fetchAllAnalytics to prevent infinite loop
-      dispatch(fetchAnalyticsOverview({ timeRange }));
-      dispatch(fetchPersonalAnalytics({ timeRange }));
-      dispatch(fetchCommunityAnalytics({ timeRange }));
+      dispatch(fetchAnalyticsOverview(timeRange));
+      dispatch(fetchPersonalAnalytics(timeRange));
+      dispatch(fetchCommunityAnalytics(timeRange));
     }
   }, [overview, isLoading, timeRange, dispatch]); // Remove fetchAllAnalytics dependency
 

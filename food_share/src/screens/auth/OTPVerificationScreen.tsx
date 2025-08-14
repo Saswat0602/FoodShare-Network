@@ -8,7 +8,9 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { AuthStackParamList } from '../../types/navigation';
 import { OTPVerificationScreenStyles } from './OTPVerificationScreenStyles';
 
 // Import custom components
@@ -16,11 +18,16 @@ import AuthHeader from '../../components/auth/AuthHeader';
 import AuthButton from '../../components/auth/AuthButton';
 import AuthFooter from '../../components/auth/AuthFooter';
 import OTPInput from '../../components/auth/OTPInput';
+import { useAuth } from '../../hooks/useAuth';
+import { VerifyOTPData } from '../../types/auth';
 
 const OTPVerificationScreen: React.FC = () => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
+  const route = useRoute();
+  const { verifyOTP } = useAuth();
+  const email: string | undefined = route?.params?.email;
   
   // Form state
   const [otp, setOtp] = useState('');
@@ -41,19 +48,17 @@ const OTPVerificationScreen: React.FC = () => {
 
   // Handle OTP verification
   const handleVerifyOTP = async () => {
-    if (otp.length !== 6) return;
+    if (otp.length !== 6 || !email) return;
 
     setLoading(true);
-    
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Navigate to main app or next screen
-      console.log('OTP verified successfully');
-      // navigation.navigate('Main' as never);
+      const payload: VerifyOTPData = { email, otp };
+      await verifyOTP(payload);
+      // On success, go to Login so user can sign in
+      navigation.navigate('Login' as never);
     } catch (error) {
-      console.error('OTP verification error:', error);
+      // Keep user on screen; optionally show toast (UI lib)
+      // console.error already in hook
     } finally {
       setLoading(false);
     }
@@ -162,11 +167,11 @@ const OTPVerificationScreen: React.FC = () => {
           </View>
 
           <View style={OTPVerificationScreenStyles.backToLoginContainer}>
-            <AuthFooter
-              text="Wrong email address?"
-              linkText="Go back"
-              onLinkPress={() => navigation.navigate('Login' as never)}
-            />
+             <AuthFooter
+               text={email ? `Verifying ${email}` : 'Wrong email address?'}
+               linkText="Go back"
+               onLinkPress={() => navigation.navigate('Login' as never)}
+             />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

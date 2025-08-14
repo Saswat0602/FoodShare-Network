@@ -11,12 +11,16 @@ import {
   ClaimFilters,
   AddressData,
   UpdateProfileData,
+  UserPreferences,
+  Achievement,
+  Badge,
+  Streak,
+  ImpactStat,
+  DietaryPreference,
+  SocialConnection,
 } from '../types/user';
 
 class UserService {
-  /**
-   * Get available roles for the current user
-   */
   async getAvailableRoles(): Promise<AvailableRolesResponse> {
     try {
       const response = await axiosInstance.get<AvailableRolesResponse>(
@@ -29,9 +33,6 @@ class UserService {
     }
   }
 
-  /**
-   * Change user role
-   */
   async changeRole(changeRoleData: ChangeRoleRequest): Promise<ChangeRoleResponse> {
     try {
       const response = await axiosInstance.put<ChangeRoleResponse>(
@@ -45,9 +46,6 @@ class UserService {
     }
   }
 
-  /**
-   * Get user profile
-   */
   async getProfile(): Promise<User> {
     try {
       const response = await axiosInstance.get<User>(
@@ -60,9 +58,6 @@ class UserService {
     }
   }
 
-  /**
-   * Update user profile
-   */
   async updateProfile(profileData: UpdateProfileData): Promise<User> {
     try {
       const response = await axiosInstance.put<User>(
@@ -76,9 +71,6 @@ class UserService {
     }
   }
 
-  /**
-   * Get user analytics
-   */
   async getUserAnalytics(): Promise<UserAnalytics> {
     try {
       const response = await axiosInstance.get<UserAnalytics>(
@@ -91,9 +83,6 @@ class UserService {
     }
   }
 
-  /**
-   * Get user donations
-   */
   async getUserDonations(filters?: DonationFilters): Promise<{ donations: any[]; pagination: any }> {
     try {
       const params = new URLSearchParams();
@@ -101,6 +90,7 @@ class UserService {
       if (filters?.category) params.append('category', filters.category);
       if (filters?.page) params.append('page', filters.page.toString());
       if (filters?.limit) params.append('limit', filters.limit.toString());
+      if (filters?.search) params.append('search', filters.search);
 
       const response = await axiosInstance.get(
         `${API_ENDPOINTS.USERS.DONATIONS}?${params.toString()}`
@@ -112,15 +102,13 @@ class UserService {
     }
   }
 
-  /**
-   * Get user claims
-   */
   async getUserClaims(filters?: ClaimFilters): Promise<{ claims: any[]; pagination: any }> {
     try {
       const params = new URLSearchParams();
       if (filters?.status) params.append('status', filters.status);
       if (filters?.page) params.append('page', filters.page.toString());
       if (filters?.limit) params.append('limit', filters.limit.toString());
+      if (filters?.search) params.append('search', filters.search);
 
       const response = await axiosInstance.get(
         `${API_ENDPOINTS.USERS.CLAIMS}?${params.toString()}`
@@ -132,12 +120,11 @@ class UserService {
     }
   }
 
-  /**
-   * Get user achievements
-   */
-  async getUserAchievements(): Promise<any[]> {
+  async getUserAchievements(): Promise<Achievement[]> {
     try {
-      const response = await axiosInstance.get('/users/achievements');
+      const response = await axiosInstance.get<Achievement[]>(
+        API_ENDPOINTS.USERS.ACHIEVEMENTS
+      );
       return response.data;
     } catch (error: any) {
       console.error('Error getting user achievements:', error);
@@ -145,12 +132,11 @@ class UserService {
     }
   }
 
-  /**
-   * Get user badges
-   */
-  async getUserBadges(): Promise<any[]> {
+  async getUserBadges(): Promise<Badge[]> {
     try {
-      const response = await axiosInstance.get('/users/badges');
+      const response = await axiosInstance.get<Badge[]>(
+        API_ENDPOINTS.USERS.BADGES
+      );
       return response.data;
     } catch (error: any) {
       console.error('Error getting user badges:', error);
@@ -158,9 +144,78 @@ class UserService {
     }
   }
 
-  /**
-   * Get user addresses
-   */
+  async getUserStreaks(): Promise<Streak[]> {
+    try {
+      const response = await axiosInstance.get<Streak[]>(
+        API_ENDPOINTS.USERS.STREAKS
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting user streaks:', error);
+      throw error;
+    }
+  }
+
+  async getFollowers(): Promise<SocialConnection[]> {
+    try {
+      const response = await axiosInstance.get<SocialConnection[]>(
+        API_ENDPOINTS.USERS.FOLLOWERS
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting followers:', error);
+      throw error;
+    }
+  }
+
+  async getFollowing(): Promise<SocialConnection[]> {
+    try {
+      const response = await axiosInstance.get<SocialConnection[]>(
+        API_ENDPOINTS.USERS.FOLLOWING
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting following:', error);
+      throw error;
+    }
+  }
+
+  async getUserPreferences(): Promise<UserPreferences> {
+    try {
+      const response = await axiosInstance.get<UserPreferences>(
+        API_ENDPOINTS.USERS.PREFERENCES
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting user preferences:', error);
+      throw error;
+    }
+  }
+
+  async getDietaryPreferences(): Promise<DietaryPreference[]> {
+    try {
+      const response = await axiosInstance.get<DietaryPreference[]>(
+        API_ENDPOINTS.USERS.DIETARY_PREFERENCES
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting dietary preferences:', error);
+      throw error;
+    }
+  }
+
+  async getImpactStats(): Promise<ImpactStat[]> {
+    try {
+      const response = await axiosInstance.get<ImpactStat[]>(
+        API_ENDPOINTS.USERS.IMPACT_STATS
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting impact stats:', error);
+      throw error;
+    }
+  }
+
   async getUserAddresses(): Promise<any[]> {
     try {
       const response = await axiosInstance.get<any[]>(
@@ -173,9 +228,6 @@ class UserService {
     }
   }
 
-  /**
-   * Add user address
-   */
   async addAddress(addressData: AddressData): Promise<any> {
     try {
       const response = await axiosInstance.post(
@@ -189,9 +241,6 @@ class UserService {
     }
   }
 
-  /**
-   * Update user address
-   */
   async updateAddress(addressId: string, addressData: AddressData): Promise<any> {
     try {
       const response = await axiosInstance.put(
@@ -205,9 +254,6 @@ class UserService {
     }
   }
 
-  /**
-   * Delete user address
-   */
   async deleteAddress(addressId: string): Promise<void> {
     try {
       await axiosInstance.delete(
@@ -219,9 +265,6 @@ class UserService {
     }
   }
 
-  /**
-   * Get public profile
-   */
   async getPublicProfile(userId: string): Promise<User> {
     try {
       const response = await axiosInstance.get<User>(
@@ -234,12 +277,9 @@ class UserService {
     }
   }
 
-  /**
-   * Get current user profile
-   */
-  async getCurrentUser(): Promise<any> {
+  async getCurrentUser(): Promise<User> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.USERS.PROFILE);
+      const response = await axiosInstance.get<User>(API_ENDPOINTS.USERS.PROFILE);
       return response.data;
     } catch (error: any) {
       console.error('Error getting current user:', error);
@@ -247,12 +287,9 @@ class UserService {
     }
   }
 
-  /**
-   * Update user profile
-   */
-  async updateUserProfile(userData: Partial<any>): Promise<any> {
+  async updateUserProfile(userData: Partial<UserProfile>): Promise<UserProfile> {
     try {
-      const response = await axiosInstance.put(
+      const response = await axiosInstance.put<UserProfile>(
         API_ENDPOINTS.USERS.UPDATE_PROFILE,
         userData
       );
@@ -264,6 +301,5 @@ class UserService {
   }
 }
 
-// Create and export a singleton instance
 const userService = new UserService();
 export default userService; 

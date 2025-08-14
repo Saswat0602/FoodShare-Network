@@ -10,10 +10,10 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
-import { useProfile } from '../../hooks/useProfile';
+import { useAuth } from '../../hooks/useAuth';
+import { useAnalytics } from '../../hooks/useAnalytics';
 import { useDonations } from '../../hooks/useDonations';
 import { useClaims } from '../../hooks/useClaims';
-import { usePickups } from '../../hooks/usePickups';
 import { RootState } from '../../redux/store';
 import { useSelector } from 'react-redux';
 import { DashboardScreenStyles } from './DashboardScreenStyles';
@@ -28,27 +28,30 @@ const { width, height } = Dimensions.get('window');
 const DashboardScreen: React.FC = () => {
   const { theme } = useTheme();
   const navigation = useNavigation();
+  const { user } = useAuth();
   const { 
-    user, 
-    analytics, 
-    loading: profileLoading, 
-    error: profileError,
-    fetchAnalytics 
-  } = useProfile();
+    personalAnalytics, 
+    personalImpact, 
+    loading: analyticsLoading, 
+    error: analyticsError,
+    getPersonalAnalytics,
+    getPersonalImpact
+  } = useAnalytics();
   
   // Convert backend role to frontend role for UI logic
   const frontendRole = user?.role ? mapBackendToFrontendRole(user.role) : 'donor';
 
   // Fetch analytics on mount
   useEffect(() => {
-    if (user) {
-      fetchAnalytics();
+    if (user?.id) {
+      getPersonalAnalytics();
+      getPersonalImpact();
     }
-  }, [user, fetchAnalytics]);
+  }, [user?.id, getPersonalAnalytics, getPersonalImpact]);
 
   // Role-based stats with analytics data
   const getStats = () => {
-    if (!analytics) {
+    if (!personalAnalytics || !personalImpact) {
       return [
         { label: 'Loading...', value: '...', icon: 'spinner', color: '#757575', bgColor: '#F5F5F5' },
         { label: 'Loading...', value: '...', icon: 'spinner', color: '#757575', bgColor: '#F5F5F5' },
@@ -58,33 +61,123 @@ const DashboardScreen: React.FC = () => {
 
     if (frontendRole === 'donor') {
       return [
-        { label: 'Total Donations', value: analytics.totalDonations.toString(), icon: 'gift', color: '#4CAF50', bgColor: '#E8F5E8' },
-        { label: 'Carbon Saved', value: `${analytics.totalCarbonSaved.toFixed(1)}kg`, icon: 'leaf', color: '#8BC34A', bgColor: '#F1F8E9' },
-        { label: 'Rating', value: analytics.averageRating.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
+        { 
+          label: 'Total Donations', 
+          value: personalAnalytics.totalDonations?.toString() || '0', 
+          icon: 'gift', 
+          color: '#4CAF50', 
+          bgColor: '#E8F5E8' 
+        },
+        { 
+          label: 'Carbon Saved', 
+          value: `${personalImpact.totalImpact.carbonSaved?.toFixed(1) || '0'}kg`, 
+          icon: 'leaf', 
+          color: '#8BC34A', 
+          bgColor: '#F1F8E9' 
+        },
+        { 
+          label: 'People Helped', 
+          value: personalImpact.totalImpact.peopleHelped?.toString() || '0', 
+          icon: 'users', 
+          color: '#FF9800', 
+          bgColor: '#FFF3E0' 
+        },
       ];
     } else if (frontendRole === 'recipient') {
       return [
-        { label: 'Total Claims', value: analytics.totalClaims.toString(), icon: 'check-circle', color: '#2196F3', bgColor: '#E3F2FD' },
-        { label: 'People Helped', value: analytics.totalPeopleHelped.toString(), icon: 'users', color: '#FF9800', bgColor: '#FFF3E0' },
-        { label: 'Impact Score', value: analytics.impactScore.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
+        { 
+          label: 'Total Claims', 
+          value: personalAnalytics.totalClaims?.toString() || '0', 
+          icon: 'check-circle', 
+          color: '#2196F3', 
+          bgColor: '#E3F2FD' 
+        },
+        { 
+          label: 'People Helped', 
+          value: personalImpact.totalImpact.peopleHelped?.toString() || '0', 
+          icon: 'users', 
+          color: '#FF9800', 
+          bgColor: '#FFF3E0' 
+        },
+        { 
+          label: 'Money Saved', 
+          value: `$${personalImpact.totalImpact.moneySaved?.toFixed(0) || '0'}`, 
+          icon: 'dollar-sign', 
+          color: '#9C27B0', 
+          bgColor: '#F3E5F5' 
+        },
       ];
     } else if (frontendRole === 'both') {
       return [
-        { label: 'Donations Made', value: analytics.totalDonations.toString(), icon: 'gift', color: '#4CAF50', bgColor: '#E8F5E8' },
-        { label: 'Claims Received', value: analytics.totalClaims.toString(), icon: 'check-circle', color: '#2196F3', bgColor: '#E3F2FD' },
-        { label: 'Total Impact', value: (analytics.totalDonations + analytics.totalClaims).toString(), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
+        { 
+          label: 'Donations Made', 
+          value: personalAnalytics.totalDonations?.toString() || '0', 
+          icon: 'gift', 
+          color: '#4CAF50', 
+          bgColor: '#E8F5E8' 
+        },
+        { 
+          label: 'Claims Received', 
+          value: personalAnalytics.totalClaims?.toString() || '0', 
+          icon: 'check-circle', 
+          color: '#2196F3', 
+          bgColor: '#E3F2FD' 
+        },
+        { 
+          label: 'Total Impact', 
+          value: ((personalAnalytics.totalDonations || 0) + (personalAnalytics.totalClaims || 0)).toString(), 
+          icon: 'star', 
+          color: '#FFC107', 
+          bgColor: '#FFF8E1' 
+        },
       ];
     } else if (frontendRole === 'volunteer') {
       return [
-        { label: 'Volunteer Hours', value: analytics.totalVolunteerHours.toFixed(1), icon: 'heart', color: '#9C27B0', bgColor: '#F3E5F5' },
-        { label: 'Total Points', value: analytics.totalPoints.toString(), icon: 'star', color: '#4CAF50', bgColor: '#E8F5E8' },
-        { label: 'Rating', value: analytics.averageRating.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
+        { 
+          label: 'Total Ratings', 
+          value: personalAnalytics.totalRatings?.toString() || '0', 
+          icon: 'star', 
+          color: '#9C27B0', 
+          bgColor: '#F3E5F5' 
+        },
+        { 
+          label: 'People Helped', 
+          value: personalImpact.totalImpact.peopleHelped?.toString() || '0', 
+          icon: 'users', 
+          color: '#FF9800', 
+          bgColor: '#FFF3E0' 
+        },
+        { 
+          label: 'Carbon Saved', 
+          value: `${personalImpact.totalImpact.carbonSaved?.toFixed(1) || '0'}kg`, 
+          icon: 'leaf', 
+          color: '#8BC34A', 
+          bgColor: '#F1F8E9' 
+        },
       ];
     } else {
       return [
-        { label: 'Volunteer Hours', value: analytics.totalVolunteerHours.toFixed(1), icon: 'heart', color: '#9C27B0', bgColor: '#F3E5F5' },
-        { label: 'Total Points', value: analytics.totalPoints.toString(), icon: 'star', color: '#4CAF50', bgColor: '#E8F5E8' },
-        { label: 'Rating', value: analytics.averageRating.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
+        { 
+          label: 'Total Ratings', 
+          value: personalAnalytics.totalRatings?.toString() || '0', 
+          icon: 'star', 
+          color: '#9C27B0', 
+          bgColor: '#F3E5F5' 
+        },
+        { 
+          label: 'People Helped', 
+          value: personalImpact.totalImpact.peopleHelped?.toString() || '0', 
+          icon: 'users', 
+          color: '#FF9800', 
+          bgColor: '#FFF3E0' 
+        },
+        { 
+          label: 'Carbon Saved', 
+          value: `${personalImpact.totalImpact.carbonSaved?.toFixed(1) || '0'}kg`, 
+          icon: 'leaf', 
+          color: '#8BC34A', 
+          bgColor: '#F1F8E9' 
+        },
       ];
     }
   };
@@ -92,33 +185,108 @@ const DashboardScreen: React.FC = () => {
   const getQuickActions = () => {
     if (frontendRole === 'donor') {
       return [
-        { label: 'Create Donation', icon: 'plus', action: () => console.log('Navigate to CreateDonation'), color: '#4CAF50' },
-        { label: 'View Analytics', icon: 'bar-chart', action: () => console.log('Navigate to Analytics'), color: '#2196F3' },
-        { label: 'My Donations', icon: 'history', action: () => console.log('Navigate to MyDonations'), color: '#FF9800' },
+        { 
+          label: 'Create Donation', 
+          icon: 'plus', 
+          action: () => navigation.navigate('CreateDonation' as never), 
+          color: '#4CAF50' 
+        },
+        { 
+          label: 'View Analytics', 
+          icon: 'bar-chart', 
+          action: () => navigation.navigate('Analytics' as never), 
+          color: '#2196F3' 
+        },
+        { 
+          label: 'My Donations', 
+          icon: 'history', 
+          action: () => navigation.navigate('MyDonations' as never), 
+          color: '#FF9800' 
+        },
       ];
     } else if (frontendRole === 'recipient') {
       return [
-        { label: 'Browse Donations', icon: 'gift', action: () => console.log('Navigate to DonationsList'), color: '#4CAF50' },
-        { label: 'Pickup Schedule', icon: 'calendar', action: () => console.log('Navigate to ScheduleOverview'), color: '#2196F3' },
-        { label: 'My Claims', icon: 'check-circle', action: () => console.log('Navigate to MyClaims'), color: '#FF9800' },
+        { 
+          label: 'Browse Donations', 
+          icon: 'search', 
+          action: () => navigation.navigate('DonationsList' as never), 
+          color: '#4CAF50' 
+        },
+        { 
+          label: 'My Claims', 
+          icon: 'check-circle', 
+          action: () => navigation.navigate('MyClaims' as never), 
+          color: '#2196F3' 
+        },
+        { 
+          label: 'View Analytics', 
+          icon: 'bar-chart', 
+          action: () => navigation.navigate('Analytics' as never), 
+          color: '#FF9800' 
+        },
       ];
     } else if (frontendRole === 'both') {
       return [
-        { label: 'Create Donation', icon: 'plus', action: () => console.log('Navigate to CreateDonation'), color: '#4CAF50' },
-        { label: 'Browse Donations', icon: 'gift', action: () => console.log('Navigate to DonationsList'), color: '#2196F3' },
-        { label: 'My Activity', icon: 'history', action: () => console.log('Navigate to MyActivity'), color: '#FF9800' },
+        { 
+          label: 'Create Donation', 
+          icon: 'plus', 
+          action: () => navigation.navigate('CreateDonation' as never), 
+          color: '#4CAF50' 
+        },
+        { 
+          label: 'Browse Donations', 
+          icon: 'search', 
+          action: () => navigation.navigate('DonationsList' as never), 
+          color: '#2196F3' 
+        },
+        { 
+          label: 'My Activity', 
+          icon: 'history', 
+          action: () => navigation.navigate('Profile' as never), 
+          color: '#FF9800' 
+        },
       ];
     } else if (frontendRole === 'volunteer') {
       return [
-        { label: 'Available Pickups', icon: 'truck', action: () => console.log('Navigate to Pickups'), color: '#9C27B0' },
-        { label: 'Route Planner', icon: 'map-marker', action: () => console.log('Navigate to RoutePlanner'), color: '#2196F3' },
-        { label: 'Volunteer Hours', icon: 'heart', action: () => console.log('Navigate to VolunteerHours'), color: '#4CAF50' },
+        { 
+          label: 'Available Pickups', 
+          icon: 'truck', 
+          action: () => navigation.navigate('PickupsList' as never), 
+          color: '#4CAF50' 
+        },
+        { 
+          label: 'My Schedule', 
+          icon: 'calendar', 
+          action: () => navigation.navigate('Schedule' as never), 
+          color: '#2196F3' 
+        },
+        { 
+          label: 'View Analytics', 
+          icon: 'bar-chart', 
+          action: () => navigation.navigate('Analytics' as never), 
+          color: '#FF9800' 
+        },
       ];
     } else {
       return [
-        { label: 'Available Pickups', icon: 'truck', action: () => console.log('Navigate to Pickups'), color: '#9C27B0' },
-        { label: 'Route Planner', icon: 'map-marker', action: () => console.log('Navigate to RoutePlanner'), color: '#2196F3' },
-        { label: 'Volunteer Hours', icon: 'heart', action: () => console.log('Navigate to VolunteerHours'), color: '#4CAF50' },
+        { 
+          label: 'Browse Donations', 
+          icon: 'search', 
+          action: () => navigation.navigate('DonationsList' as never), 
+          color: '#4CAF50' 
+        },
+        { 
+          label: 'View Analytics', 
+          icon: 'bar-chart', 
+          action: () => navigation.navigate('Analytics' as never), 
+          color: '#2196F3' 
+        },
+        { 
+          label: 'Profile', 
+          icon: 'person', 
+          action: () => navigation.navigate('Profile' as never), 
+          color: '#FF9800' 
+        },
       ];
     }
   };
@@ -170,13 +338,13 @@ const DashboardScreen: React.FC = () => {
       <StatusBar barStyle="dark-content" backgroundColor={theme.colors.background} />
 
       {/* Error Display */}
-      {profileError && (
+      {analyticsError && (
         <View style={[DashboardScreenStyles.errorContainer, { backgroundColor: theme.colors.error + '10' }]}>
           <MaterialIcons name="error" size={16} color={theme.colors.error} />
           <Text style={[DashboardScreenStyles.errorText, { color: theme.colors.error }]}>
-            {profileError}
+            {analyticsError}
           </Text>
-          <TouchableOpacity onPress={() => fetchAnalytics()}>
+          <TouchableOpacity onPress={() => getPersonalAnalytics()}>
             <MaterialIcons name="refresh" size={16} color={theme.colors.error} />
           </TouchableOpacity>
         </View>
@@ -186,8 +354,8 @@ const DashboardScreen: React.FC = () => {
         style={DashboardScreenStyles.container}
         refreshControl={
           <RefreshControl
-            refreshing={profileLoading}
-            onRefresh={() => fetchAnalytics()}
+            refreshing={analyticsLoading}
+            onRefresh={() => getPersonalAnalytics()}
             colors={[theme.colors.primary]}
           />
         }

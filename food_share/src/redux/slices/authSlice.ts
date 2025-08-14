@@ -1,6 +1,8 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { AuthState, User, LoginCredentials } from '../../types';
-import authService, { AuthResponse, RegisterData } from '../../services/authService';
+import { User, LoginCredentials } from '../../types';
+import authService from '../../services/authService';
+import { AuthResponse, RegisterData } from '../../types/auth';
+import userService from '../../services/userService';
 import { 
   persistAuthData, 
   clearAuthData, 
@@ -8,6 +10,15 @@ import {
   updateStoredTokens,
   loadAuthData 
 } from '../../utils/authPersistence';
+
+// Local AuthState interface
+interface AuthState {
+  user: User | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  error: string | null;
+}
 
 // Initial state - ensure user starts as not authenticated
 const initialState: AuthState = {
@@ -63,9 +74,8 @@ export const logoutUser = createAsyncThunk(
   'auth/logout',
   async (_, { rejectWithValue }) => {
     try {
-      // Clear auth data from AsyncStorage
-      await clearAuthData();
-      console.log('🔐 Redux logoutUser - local logout with storage clear');
+      await authService.logout();
+      console.log('🔐 Redux logoutUser - server and local logout');
       return true;
     } catch (error: any) {
       return rejectWithValue('Logout failed');
@@ -97,7 +107,7 @@ export const getCurrentUser = createAsyncThunk(
   'auth/getCurrentUser',
   async (_, { rejectWithValue }) => {
     try {
-      const user = await authService.getCurrentUser();
+      const user = await userService.getCurrentUser();
       
       // Update stored user data
       await updateStoredUserData(user);
@@ -124,7 +134,7 @@ export const restoreAuthState = createAsyncThunk(
       if (authData.token && authData.refreshToken && !authData.user) {
         console.log('🔄 Tokens found but user data missing, fetching user from server...');
         try {
-          const user = await authService.getCurrentUser();
+          const user = await userService.getCurrentUser();
           console.log('✅ User data fetched from server successfully');
           
           // Update stored user data
@@ -145,7 +155,7 @@ export const restoreAuthState = createAsyncThunk(
       
       // Validate token with server (optional but recommended)
       try {
-        await authService.getCurrentUser();
+        await userService.getCurrentUser();
         console.log('✅ Stored token validated with server');
       } catch (error) {
         console.log('⚠️ Stored token is invalid, clearing auth state');

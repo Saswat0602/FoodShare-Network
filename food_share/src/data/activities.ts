@@ -1,4 +1,3 @@
-import { DonationStatus, ClaimStatus, PickupStatus } from '../types';
 
 // Status color mapping for different entity types
 export const getStatusColor = (status: string): string => {

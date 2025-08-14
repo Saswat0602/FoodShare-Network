@@ -11,9 +11,12 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { AuthStackParamList } from '../../types/navigation';
 import { LoginScreenStyles } from './LoginScreenStyles';
 import { useAuth } from '../../hooks/useAuth';
 import { IS_DEVELOPMENT, API_CONFIG } from '../../config';
+import { LoginCredentials } from '../../types/auth';
 
 // Import custom components
 import AuthHeader from '../../components/auth/AuthHeader';
@@ -26,7 +29,7 @@ import { loadAuthData } from '../../utils/authPersistence';
 const LoginScreen: React.FC = () => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const { login, googleLogin, loading, error, clearError } = useAuth();
   
   // Form state
@@ -55,7 +58,7 @@ const LoginScreen: React.FC = () => {
       name: "Community Food Bank",
       email: "info@communityfoodbank.org",
       password: "password123", 
-      role: "CHARITY",
+      role: "RECIPIENT",
       description: "Food bank organization"
     },
     {
@@ -74,14 +77,9 @@ const LoginScreen: React.FC = () => {
 
   // Validation
   const validateForm = () => {
-    // Temporarily disabled validation for testing
-    return true;
-    
-    // Original validation code (commented out for now)
-    /*
     const newErrors: { [key: string]: string } = {};
 
-    if (!email) {
+    if (!email.trim()) {
       newErrors.email = 'Email is required';
     } else if (!/\S+@\S+\.\S+/.test(email)) {
       newErrors.email = 'Please enter a valid email';
@@ -95,7 +93,6 @@ const LoginScreen: React.FC = () => {
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-    */
   };
 
   // Handle login with real API
@@ -114,18 +111,34 @@ const LoginScreen: React.FC = () => {
     console.log('✅ Form validation passed');
     clearError();
     
-    console.log('🔐 Calling login function...');
-    const success = await login({ email, password });
-    
-    console.log('🔐 Login result:', success);
-    
-    if (success) {
-      console.log('✅ Login successful, navigating to Main');
-      // Navigate to main app
-      navigation.navigate('Main' as never);
-    } else {
-      console.log('❌ Login failed, showing error alert');
-      Alert.alert('Login Failed', error || 'Please check your credentials and try again.');
+    try {
+      console.log('🔐 Calling login function...');
+      const credentials: LoginCredentials = { email: email.trim(), password };
+      const res: any = await login(credentials);
+      // If server requires email verification, redirect to OTP
+      const loggedInUser = res?.payload?.user || res?.user;
+      if (loggedInUser && loggedInUser.isVerified === false) {
+        navigation.navigate('OTPVerification', { email });
+        return;
+      }
+      
+      // Check if login was successful by checking the auth state
+      // The Redux action will update the state, and we can check if user is authenticated
+      if (loading) {
+        // Wait for the action to complete
+        setTimeout(() => {
+          if (!error) {
+             console.log('✅ Login successful, navigating to Main');
+            navigation.navigate('Main');
+          } else {
+            console.log('❌ Login failed');
+            Alert.alert('Login Failed', error || 'Login failed. Please check your credentials.');
+          }
+        }, 100);
+      }
+    } catch (err: any) {
+      console.error('❌ Login error:', err);
+      Alert.alert('Login Error', err.message || 'An unexpected error occurred. Please try again.');
     }
   };
 
@@ -133,15 +146,29 @@ const LoginScreen: React.FC = () => {
   const handleGoogleLogin = async () => {
     try {
       clearError();
-      const success = await googleLogin();
-      if (success) {
-        navigation.navigate('Main' as never);
-      } else {
-        Alert.alert(
-          'Google Sign-In Failed', 
-          error || 'Unable to sign in with Google. Please try again.',
-          [{ text: 'OK' }]
-        );
+      // For now, we'll use a mock Google login data
+      // In a real app, you'd integrate with Google Sign-In SDK
+      const googleData = {
+        idToken: 'mock-google-token',
+        accessToken: 'mock-access-token',
+        deviceInfo: {
+          deviceId: 'mock-device-id',
+          platform: Platform.OS,
+          version: '1.0.0'
+        }
+      };
+      
+      await googleLogin(googleData);
+      
+      // Check if login was successful
+      if (loading) {
+        setTimeout(() => {
+          if (!error) {
+            navigation.navigate('Main' as never);
+          } else {
+            Alert.alert('Google Sign-In Failed', error || 'Google sign-in failed.');
+          }
+        }, 100);
       }
     } catch (err: any) {
       console.error('Google login error:', err);
