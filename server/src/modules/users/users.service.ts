@@ -537,4 +537,38 @@ export class UsersService {
     return capabilities[role] || [];
   }
 
+  /**
+   * Upload user avatar
+   */
+  async uploadAvatar(userId: string, avatarUrl: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { profile: true }
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    // Update profile with new avatar
+    await this.prisma.userProfile.update({
+      where: { userId },
+      data: { avatar: avatarUrl }
+    });
+
+    // Log the activity
+    await this.prisma.activityLog.create({
+      data: {
+        userId,
+        entity: 'user',
+        entityId: userId,
+        action: 'AVATAR_UPDATED',
+        description: 'User updated their profile avatar',
+        metadata: { avatarUrl }
+      }
+    });
+
+    return { message: 'Avatar updated successfully', avatar: avatarUrl };
+  }
+
 } 

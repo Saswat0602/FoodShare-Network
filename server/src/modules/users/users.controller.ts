@@ -202,6 +202,14 @@ export class UsersController {
     return this.usersService.addImpactStat(req.user.id, impactData);
   }
 
+  // Avatar upload endpoint
+  @Post('avatar')
+  @ApiOperation({ summary: 'Upload user avatar' })
+  @ApiResponse({ status: 200, description: 'Avatar uploaded successfully' })
+  async uploadAvatar(@Request() req, @Body() avatarData: { avatar: string }) {
+    return this.usersService.uploadAvatar(req.user.id, avatarData.avatar);
+  }
+
   // NEW: Social Feed endpoints
   @Get('social-feed')
   async getSocialFeed(@Request() req, @Query('page') page?: string, @Query('limit') limit?: string) {

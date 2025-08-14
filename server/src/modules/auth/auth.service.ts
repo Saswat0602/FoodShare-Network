@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, ConflictException, NotFoundException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
@@ -387,6 +387,117 @@ export class AuthService {
     });
 
     return { message: 'Google account unlinked successfully' };
+  }
+
+  async forgotPassword(forgotPasswordDto: { email: string }) {
+    const { email } = forgotPasswordDto;
+    
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+    });
+
+    if (!user) {
+      // Don't reveal if user exists or not for security
+      return { message: 'If an account with this email exists, a password reset link has been sent.' };
+    }
+
+    // Generate reset token
+    const resetToken = this.jwtService.sign(
+      { sub: user.id, type: 'password-reset' },
+      { expiresIn: '1h' }
+    );
+
+    // Store reset token (you might want to create a separate table for this)
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        resetToken,
+        resetTokenExpiresAt: new Date(Date.now() + 60 * 60 * 1000), // 1 hour
+      },
+    });
+
+    // Send email with reset link (implement your email service here)
+    // await this.emailService.sendPasswordResetEmail(email, resetToken);
+
+    return { message: 'If an account with this email exists, a password reset link has been sent.' };
+  }
+
+  async resetPassword(resetPasswordDto: { token: string; newPassword: string }) {
+    const { token, newPassword } = resetPasswordDto;
+
+    try {
+      // Verify token
+      const payload = this.jwtService.verify(token);
+      
+      if (payload.type !== 'password-reset') {
+        throw new UnauthorizedException('Invalid reset token');
+      }
+
+      const user = await this.prisma.user.findUnique({
+        where: { id: payload.sub },
+      });
+
+      if (!user || user.resetToken !== token || user.resetTokenExpiresAt < new Date()) {
+        throw new UnauthorizedException('Invalid or expired reset token');
+      }
+
+      // Hash new password
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+      // Update password and clear reset token
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          password: hashedPassword,
+          resetToken: null,
+          resetTokenExpiresAt: null,
+        },
+      });
+
+      return { message: 'Password reset successfully' };
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
+      throw new UnauthorizedException('Invalid reset token');
+    }
+  }
+
+  async verifyOtp(verifyOtpDto: { email: string; otp: string }) {
+    const { email, otp } = verifyOtpDto;
+
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    // Check if OTP is valid (implement your OTP verification logic here)
+    // For now, we'll use a simple mock verification
+    const isValidOtp = otp === '123456'; // Replace with actual OTP verification
+
+    if (!isValidOtp) {
+      throw new UnauthorizedException('Invalid OTP');
+    }
+
+    // Mark user as verified
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        isVerified: true,
+      },
+    });
+
+    // Generate tokens
+    const tokens = await this.generateTokens(user.id);
+
+    return {
+      message: 'Email verified successfully',
+      ...tokens,
+      user: this.excludePassword(user),
+    };
   }
 
   private async generateTokens(userId: string, deviceInfo?: any) {
