@@ -15,7 +15,7 @@ import { useProfile } from '../../hooks/useProfile';
 import Header from '../../components/common/Header';
 import Card from '../../components/common/Card';
 import StatusBadge from '../../components/common/StatusBadge';
-import { ClaimFilters } from '../../services/userService';
+import { ClaimFilters } from '../../types/user';
 import styles from './MyClaimsScreenStyles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';

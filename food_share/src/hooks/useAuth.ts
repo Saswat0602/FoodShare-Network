@@ -19,6 +19,7 @@ import {
   refreshToken,
   getCurrentUser,
   restoreAuthState,
+  clearError,
 } from '../redux/slices/authSlice';
 
 export const useAuth = () => {
@@ -191,6 +192,11 @@ export const useAuth = () => {
     }
   }, [getCurrentUserProfile]);
 
+  // Clear error
+  const clearAuthError = useCallback(() => {
+    dispatch(clearError());
+  }, [dispatch]);
+
   return {
     // State
     user,
@@ -198,6 +204,7 @@ export const useAuth = () => {
     isAuthenticated,
     isLoading,
     error,
+    loading: isLoading, // Alias for backward compatibility
 
     // Auth actions
     login,
@@ -219,5 +226,8 @@ export const useAuth = () => {
     deleteAddress,
     getAvailableRoles,
     changeRole,
+
+    // Utility actions
+    clearError: clearAuthError,
   };
 }; 

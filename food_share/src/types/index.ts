@@ -1,15 +1,16 @@
-// Export all types from separate files
+// Re-export all types from their respective files
 export * from './auth';
+export * from './user';
+
+// Re-export types from other type files if they exist
 export * from './donations';
-export * from './pickups';
-export * from './notifications';
-export * from './navigation';
-export * from './ui';
-export * from './api';
-export * from './gamification';
 export * from './claims';
 export * from './ratings';
+export * from './notifications';
 export * from './search';
 export * from './social';
 export * from './analytics';
-export * from './matching'; 
+export * from './gamification';
+export * from './matching';
+export * from './pickups';
+export * from './navigation'; 

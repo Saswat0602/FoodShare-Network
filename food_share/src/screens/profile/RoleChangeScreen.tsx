@@ -13,7 +13,7 @@ import { useNavigation } from '@react-navigation/native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
-import { userService } from '../../services/userService';
+import userService from '../../services/userService';
 import { mapBackendToFrontendRole, mapFrontendToBackendRole } from '../../types/auth';
 
 interface RoleOption {
