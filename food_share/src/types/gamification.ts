@@ -2,50 +2,75 @@
 
 export interface Achievement {
   id: string;
-  type: string;
-  title: string;
+  name: string;
   description: string;
-  icon?: string;
+  icon: string;
+  category: string;
   points: number;
-  unlockedAt: string;
-  metadata?: any;
+  unlockedAt?: string;
+  progress?: number;
+  maxProgress?: number;
 }
 
 export interface Badge {
   id: string;
-  type: string;
-  title: string;
+  name: string;
   description: string;
   icon: string;
-  color: string;
-  earnedAt: string;
-  metadata?: any;
+  category: string;
+  rarity: string;
+  awardedAt?: string;
 }
 
-export interface Analytics {
-  totalDonations: number;
-  totalClaims: number;
-  totalVolunteerHours: number;
-  averageRating: number;
-  totalRatings: number;
-  impactScore: number;
-  totalAchievements: number;
-  totalBadges: number;
+export interface Streak {
+  id: string;
+  type: string;
+  currentCount: number;
+  longestCount: number;
+  lastActivity: string;
+  nextMilestone: number;
+}
+
+export interface PointsSystem {
   totalPoints: number;
-  followersCount: number;
-  followingCount: number;
-  currentDonationStreak: number;
-  longestDonationStreak: number;
-  currentClaimStreak: number;
-  longestClaimStreak: number;
-  totalCarbonSaved: number;
-  totalMoneySaved: number;
-  totalPeopleHelped: number;
-  recentDonations: number;
-  recentClaims: number;
-  recentRatings: number;
-  profileCompleteness: number;
-  monthlyStats: any;
+  level: number;
+  levelName: string;
+  pointsToNextLevel: number;
+  progressPercentage: number;
+  recentPoints: Array<{
+    amount: number;
+    reason: string;
+    date: string;
+  }>;
+}
+
+export interface LeaderboardEntry {
+  id: string;
+  userId: string;
+  displayName: string;
+  avatar?: string;
+  points: number;
+  level: number;
+  rank: number;
+  achievements: number;
+  badges: number;
+}
+
+export interface Leaderboard {
+  entries: LeaderboardEntry[];
+  userRank?: number;
+  totalParticipants: number;
+  lastUpdated: string;
+}
+
+export interface GamificationStats {
+  totalPoints: number;
+  level: number;
+  achievements: number;
+  badges: number;
+  currentStreaks: Streak[];
+  leaderboardRank?: number;
+  totalParticipants: number;
 }
 
 export interface AchievementsBadgesProps {
@@ -56,6 +81,6 @@ export interface AchievementsBadgesProps {
 }
 
 export interface AnalyticsDashboardProps {
-  analytics: Analytics | null;
+  analytics: GamificationStats | null;
   onViewDetails?: () => void;
 } 

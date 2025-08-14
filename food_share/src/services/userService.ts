@@ -192,6 +192,19 @@ class UserService {
     }
   }
 
+  async updatePreferences(preferences: Partial<UserPreferences>): Promise<UserPreferences> {
+    try {
+      const response = await axiosInstance.put<UserPreferences>(
+        API_ENDPOINTS.USERS.PREFERENCES,
+        preferences
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error('Error updating user preferences:', error);
+      throw error;
+    }
+  }
+
   async getDietaryPreferences(): Promise<DietaryPreference[]> {
     try {
       const response = await axiosInstance.get<DietaryPreference[]>(

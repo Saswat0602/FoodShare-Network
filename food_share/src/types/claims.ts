@@ -1,20 +1,5 @@
-// Claims Types
-import { User, Donation } from './index';
-
-export type ClaimStatus = 
-  | 'PENDING'
-  | 'CONFIRMED'
-  | 'SCHEDULED'
-  | 'IN_TRANSIT'
-  | 'DELIVERED'
-  | 'COMPLETED'
-  | 'CANCELLED'
-  | 'EXPIRED';
-
-export type ClaimType = 
-  | 'donation'
-  | 'pickup'
-  | 'delivery';
+import { User } from './user';
+import { Donation } from './donations';
 
 export interface Claim {
   id: string;
@@ -23,54 +8,91 @@ export interface Claim {
   claimantId: string;
   claimant: User;
   status: ClaimStatus;
-  requestedQuantity?: number;
+  requestedQuantity: number;
   confirmedQuantity?: number;
-  preferredPickupTime?: string;
-  scheduledPickupTime?: string;
-  actualPickupTime?: string;
-  requirements?: string;
   notes?: string;
+  pickupDate?: string;
+  pickupTime?: string;
+  pickupAddress?: string;
+  volunteerId?: string;
+  volunteer?: User;
   createdAt: string;
   updatedAt: string;
-  confirmedAt?: string;
-  completedAt?: string;
-  cancelledAt?: string;
-  cancellationReason?: string;
 }
+
+export type ClaimStatus = 
+  | 'PENDING'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'CONFIRMED'
+  | 'PICKED_UP'
+  | 'COMPLETED'
+  | 'CANCELLED';
+
+export type ClaimAction = 
+  | 'APPROVE'
+  | 'REJECT'
+  | 'CONFIRM'
+  | 'PICKUP'
+  | 'COMPLETE'
+  | 'CANCEL';
 
 export interface CreateClaimDto {
   donationId: string;
-  requestedQuantity?: number;
-  preferredPickupTime?: string;
-  requirements?: string;
+  requestedQuantity: number;
   notes?: string;
+  pickupDate?: string;
+  pickupTime?: string;
+  pickupAddress?: string;
 }
 
 export interface UpdateClaimDto {
-  confirmedQuantity?: number;
-  scheduledPickupTime?: string;
-  notes?: string;
-}
-
-export interface ClaimFilters {
   status?: ClaimStatus;
-  page?: number;
-  limit?: number;
+  confirmedQuantity?: number;
+  notes?: string;
+  pickupDate?: string;
+  pickupTime?: string;
+  pickupAddress?: string;
+  volunteerId?: string;
 }
 
 export interface ClaimStats {
   totalClaims: number;
   pendingClaims: number;
-  confirmedClaims: number;
+  approvedClaims: number;
   completedClaims: number;
-  cancelledClaims: number;
-  successRate: number;
   averageResponseTime: number;
-  totalValue: number;
+  successRate: number;
 }
 
-export interface ClaimAction {
-  event: string;
-  timestamp: Date;
-  description: string;
+export interface ClaimTimeline {
+  id: string;
+  claimId: string;
+  action: ClaimAction;
+  status: ClaimStatus;
+  performedBy: string;
+  performedByUser?: User;
+  notes?: string;
+  timestamp: string;
+}
+
+export interface ClaimFilters {
+  status?: ClaimStatus;
+  donationId?: string;
+  claimantId?: string;
+  volunteerId?: string;
+  pickupDate?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface ClaimResponse {
+  claims: Claim[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
 } 

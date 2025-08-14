@@ -22,6 +22,21 @@ export interface AchievementsBadgesProps {
   achievements: any[];
   badges: any[];
   onViewAll?: () => void;
+  onAchievementPress?: (achievement: any) => void;
+  onBadgePress?: (badge: any) => void;
+}
+
+// UI State type
+export interface UIState {
+  isLoading: boolean;
+  error: string | null;
+  theme: 'light' | 'dark';
+  language: string;
+  notifications: {
+    enabled: boolean;
+    sound: boolean;
+    vibration: boolean;
+  };
 }
 
 // Theme type

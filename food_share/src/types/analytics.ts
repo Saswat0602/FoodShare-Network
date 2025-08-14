@@ -1,312 +1,87 @@
-// Enhanced Analytics Types
-export interface AnalyticsOverview {
-  overview: {
-    totalUsers: number;
-    newUsers: number;
-    activeUsers: number;
-    totalDonations: number;
-    newDonations: number;
-    totalClaims: number;
-    newClaims: number;
-    totalRatings: number;
-    newRatings: number;
-    totalReports: number;
-    newReports: number;
-  };
-  impactMetrics: {
-    totalDonations: number;
-    completedClaims: number;
-    uniqueUsersHelped: number;
-    averageDonationsPerUser: number;
-  };
-}
+import { User } from './user';
 
 export interface UserAnalytics {
-  userGrowth: Array<{
-    date: string;
-    count: number;
-  }>;
-  userRoles: Array<{
-    role: string;
-    _count: { role: number };
-  }>;
-  userTypes: Array<{
-    userType: string;
-    _count: { userType: number };
-  }>;
-  userActivity: {
-    activeUsers: number;
-    totalUsers: number;
-    activityRate: number;
+  totalDonations: number;
+  totalClaims: number;
+  totalVolunteerHours: number;
+  totalPeopleHelped: number;
+  totalCarbonSaved: number;
+  impactScore: number;
+  currentDonationStreak: number;
+  totalImpact: {
+    foodWastePrevented: number;
+    peopleFed: number;
+    carbonFootprintReduced: number;
   };
-  topUsers: Array<{
-    id: string;
-    profile: {
-      firstName: string;
-      lastName: string;
-      displayName?: string;
-      totalDonations: number;
-      totalClaims: number;
-      averageRating: number;
-    };
-  }>;
-  userRetention: {
-    day1Retention: number;
-    day7Retention: number;
-    day30Retention: number;
-  };
-}
-
-export interface DonationAnalytics {
-  donationTrends: Array<{
-    date: string;
-    count: number;
-  }>;
-  donationCategories: Array<{
-    category: string;
-    _count: { category: number };
-  }>;
-  donationUrgency: Array<{
-    urgency: string;
-    _count: { urgency: number };
-  }>;
-  donationStatus: Array<{
-    status: string;
-    _count: { status: number };
-  }>;
-  topDonors: Array<{
-    id: string;
-    profile: {
-      firstName: string;
-      lastName: string;
-      displayName?: string;
-      totalDonations: number;
-      averageRating: number;
-    };
-  }>;
-  donationImpact: {
-    totalDonations: number;
-    claimedDonations: number;
-    claimRate: number;
-  };
-}
-
-export interface ClaimAnalytics {
-  claimTrends: Array<{
-    date: string;
-    count: number;
-  }>;
-  claimStatus: Array<{
-    status: string;
-    _count: { status: number };
-  }>;
-  claimCompletion: {
-    totalClaims: number;
-    completedClaims: number;
-    completionRate: number;
-  };
-  topClaimants: Array<{
-    id: string;
-    profile: {
-      firstName: string;
-      lastName: string;
-      displayName?: string;
-      totalClaims: number;
-      averageRating: number;
-    };
-  }>;
-  claimEfficiency: {
-    averageClaimToCompletionTime: number;
-    averagePickupTime: number;
-  };
-}
-
-export interface RatingAnalytics {
-  ratingTrends: Array<{
-    date: string;
-    count: number;
-  }>;
-  ratingDistribution: Array<{
-    score: number;
-    _count: { score: number };
-  }>;
-  ratingTypes: Array<{
-    type: string;
-    _count: { type: number };
-  }>;
-  topRatedUsers: Array<{
-    id: string;
-    profile: {
-      firstName: string;
-      lastName: string;
-      displayName?: string;
-      averageRating: number;
-      totalRatings: number;
-    };
-  }>;
-  ratingQuality: {
-    averageRating: number;
-    totalRatings: number;
-  };
-}
-
-export interface GeographicAnalytics {
-  userLocations: any[];
-  donationLocations: any[];
-  claimLocations: any[];
-  geographicImpact: any;
-}
-
-export interface PerformanceMetrics {
-  responseTimes: {
-    averageResponseTime: number;
-    p95ResponseTime: number;
-    p99ResponseTime: number;
-  };
-  successRates: {
-    overallSuccessRate: number;
-    apiSuccessRate: number;
-    databaseSuccessRate: number;
-  };
-  errorRates: {
-    errorRate: number;
-    topErrors: Array<{
-      error: string;
-      count: number;
-    }>;
-  };
-  systemPerformance: {
-    memoryUsage: {
-      rss: number;
-      heapTotal: number;
-      heapUsed: number;
-      external: number;
-    };
-    uptime: number;
-    cpuUsage: any;
-  };
-}
-
-export interface PersonalAnalytics {
-  // Personal Impact
-  personalImpact: {
-    totalDonations: number;
-    totalClaims: number;
-    totalPeopleHelped: number;
-    carbonSaved: number; // kg CO2
-    moneySaved: number; // in local currency
-    volunteerHours: number;
-  };
-  
-  // Personal Trends
-  personalTrends: {
-    donationsThisMonth: number;
-    claimsThisMonth: number;
-    donationsThisWeek: number;
-    claimsThisWeek: number;
-    averageDonationsPerMonth: number;
-    averageClaimsPerMonth: number;
-  };
-  
-  // Personal Achievements
-  achievements: Array<{
-    id: string;
-    type: string;
-    title: string;
-    description: string;
-    icon: string;
-    points: number;
-    unlockedAt: string;
-    progress?: number;
-    target?: number;
-  }>;
-  
-  // Personal Stats
-  personalStats: {
-    currentStreak: number;
-    longestStreak: number;
-    totalRating: number;
-    averageRating: number;
-    totalReviews: number;
-    communityRank: number;
-  };
-  
-  // Activity History
-  activityHistory: Array<{
-    id: string;
-    type: 'donation' | 'claim' | 'achievement' | 'rating';
-    title: string;
-    description: string;
-    date: string;
-    metadata?: any;
-  }>;
-  
-  // Monthly Reports
-  monthlyReports: Array<{
-    month: string;
+  monthlyStats: {
     donations: number;
     claims: number;
-    peopleHelped: number;
-    carbonSaved: number;
-    moneySaved: number;
     volunteerHours: number;
-  }>;
+  };
+  achievements: Achievement[];
+  badges: Badge[];
+  streaks: Streak[];
 }
 
-export interface CommunityAnalytics {
-  // Community Overview
-  communityOverview: {
-    totalMembers: number;
-    activeMembers: number;
-    totalDonations: number;
-    totalClaims: number;
-    totalPeopleHelped: number;
-    communityImpact: number;
-  };
-  
-  // Community Trends
-  communityTrends: {
-    growthRate: number;
-    activityRate: number;
-    engagementRate: number;
-    retentionRate: number;
-  };
-  
-  // Top Contributors
-  topContributors: Array<{
-    id: string;
-    name: string;
-    avatar?: string;
-    donations: number;
-    claims: number;
-    impact: number;
-    rating: number;
-  }>;
-  
-  // Community Events
-  communityEvents: Array<{
-    id: string;
-    title: string;
-    description: string;
-    date: string;
-    participants: number;
-    impact: number;
-  }>;
+export interface Achievement {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  category: string;
+  points: number;
+  unlockedAt?: string;
+  progress?: number;
+  maxProgress?: number;
+}
+
+export interface Badge {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  category: string;
+  rarity: string;
+  awardedAt?: string;
+}
+
+export interface Streak {
+  id: string;
+  type: string;
+  currentCount: number;
+  longestCount: number;
+  lastActivity: string;
+  nextMilestone: number;
+}
+
+export interface ImpactStat {
+  id: string;
+  type: string;
+  value: number;
+  unit: string;
+  description: string;
+  date: string;
 }
 
 export interface AnalyticsFilters {
-  timeRange?: 'day' | 'week' | 'month' | 'quarter' | 'year' | 'custom';
   startDate?: string;
   endDate?: string;
   category?: string;
-  location?: string;
-  userType?: string;
-  status?: string;
+  type?: string;
+  groupBy?: 'day' | 'week' | 'month' | 'year';
 }
 
-export interface AnalyticsReport {
-  reportType: string;
-  data: any;
-  generatedAt: string;
-  filters: AnalyticsFilters;
+export interface AnalyticsResponse {
+  analytics: UserAnalytics;
+  trends: {
+    donations: number[];
+    claims: number[];
+    impact: number[];
+    dates: string[];
+  };
+  insights: {
+    topCategories: Array<{ category: string; count: number }>;
+    peakActivity: string;
+    improvementAreas: string[];
+  };
 } 

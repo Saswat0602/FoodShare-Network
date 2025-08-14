@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../../types/navigation';
 import { OTPVerificationScreenStyles } from './OTPVerificationScreenStyles';
@@ -25,9 +25,9 @@ const OTPVerificationScreen: React.FC = () => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
-  const route = useRoute();
+  const route = useRoute<RouteProp<AuthStackParamList, 'OTPVerification'>>();
   const { verifyOTP } = useAuth();
-  const email: string | undefined = route?.params?.email;
+  const email: string | undefined = route.params?.email;
   
   // Form state
   const [otp, setOtp] = useState('');

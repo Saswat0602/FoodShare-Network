@@ -1,64 +1,106 @@
-import { User, Address } from './auth';
+import { User } from './user';
 
-// Donation Types
-export interface Donation {
+export interface Address {
   id: string;
-  donorId: string;
-  donor: User;
-  title: string;
-  description: string;
-  category: FoodCategory;
-  quantity: number;
-  unit: string;
-  expiryDate: string;
-  allergens: string[];
-  photos: string[];
-  pickupAddress: Address;
-  availableTimeSlots: TimeSlot[];
-  specialInstructions?: string;
-  status: DonationStatus;
+  type: string;
+  label?: string;
+  street: string;
+  city: string;
+  state: string;
+  country: string;
+  postalCode: string;
+  latitude: number;
+  longitude: number;
+  landmark?: string;
+  instructions?: string;
+  isDefault: boolean;
   createdAt: string;
   updatedAt: string;
-  claimedBy?: string;
-  claimedAt?: string;
 }
 
-export type FoodCategory = 
-  | 'fruits'
-  | 'vegetables'
-  | 'dairy'
-  | 'bread'
-  | 'canned'
-  | 'frozen'
-  | 'pantry'
-  | 'beverages'
-  | 'snacks'
-  | 'meals'
-  | 'other';
-
-export type DonationStatus = 
-  | 'available'
-  | 'claimed'
-  | 'picked_up'
-  | 'delivered'
-  | 'expired'
-  | 'cancelled';
-
-export interface TimeSlot {
+export interface Donation {
   id: string;
-  startTime: string;
-  endTime: string;
-  isAvailable: boolean;
+  title: string;
+  description: string;
+  quantity: number;
+  unit: string;
+  category: string;
+  subcategory?: string;
+  status: string;
+  expiryDate?: string;
+  allergens: string[];
+  dietaryInfo: string[];
+  pickupInstructions: string;
+  isFree: boolean;
+  price?: number;
+  currency: string;
+  photos?: string[];
+  pickupAddress?: Address;
+  pickupDate?: string;
+  pickupTime?: string;
+  location?: string;
+  availableTimeSlots?: string[];
+  donor: User;
+  createdAt: string;
+  updatedAt: string;
 }
 
-// Filter Types
+export interface CreateDonationData {
+  title: string;
+  description: string;
+  quantity: number;
+  unit: string;
+  category: string;
+  subcategory?: string;
+  expiryDate?: string;
+  allergens: string[];
+  dietaryInfo: string[];
+  pickupInstructions: string;
+  isFree: boolean;
+  price?: number;
+  currency: string;
+  pickupDate?: string;
+  pickupTime?: string;
+  location?: string;
+}
+
+export interface DonationStats {
+  totalDonations: number;
+  activeDonations: number;
+  completedDonations: number;
+  totalValue: number;
+  averageRating: number;
+  totalRecipients: number;
+}
+
 export interface DonationFilters {
+  status?: string;
+  category?: string;
+  subcategory?: string;
+  isFree?: boolean;
+  maxPrice?: number;
+  minQuantity?: number;
+  maxDistance?: number;
   search?: string;
-  categories?: FoodCategory[];
-  distance?: number;
-  expiryTime?: 'today' | 'tomorrow' | 'week';
-  donorRating?: number;
-  sortBy?: 'nearest' | 'latest' | 'expiring_soon';
   page?: number;
   limit?: number;
+}
+
+export interface DonationResponse {
+  donations: Donation[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface FoodCategory {
+  id: string;
+  name: string;
+  description?: string;
+  icon?: string;
+  subcategories?: string[];
+  isActive: boolean;
 } 

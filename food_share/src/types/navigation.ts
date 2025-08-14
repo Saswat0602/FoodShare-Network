@@ -1,11 +1,10 @@
-import { Address } from './auth';
+import { Address } from './donations';
 
-// Navigation Types
 export type RootStackParamList = {
   Splash: undefined;
-  Onboarding: undefined;
   Auth: undefined;
   Main: undefined;
+  Onboarding: undefined;
 };
 
 export type AuthStackParamList = {
@@ -13,101 +12,134 @@ export type AuthStackParamList = {
   Register: undefined;
   ForgotPassword: undefined;
   OTPVerification: { email: string };
-};
-
-export type OnboardingStackParamList = {
-  Welcome: undefined;
-  Features: undefined;
-  RoleSelection: undefined;
+  ResetPassword: { token: string };
 };
 
 export type MainTabParamList = {
   Home: undefined;
   Donations: undefined;
   Claims: undefined;
-  Pickups: undefined;
-  Matching: undefined;
+  Schedule: undefined;
   Profile: undefined;
 };
 
 export type HomeStackParamList = {
   Dashboard: undefined;
-  RecentActivity: undefined;
+  Search: undefined;
   Notifications: undefined;
-  Analytics: undefined;
-  Achievements: undefined;
+  Settings: undefined;
 };
 
 export type DonationsStackParamList = {
   DonationsList: undefined;
-  DonationDetails: { donationId: string };
   CreateDonation: undefined;
-  FilterScreen: undefined;
-};
-
-export type ScheduleStackParamList = {
-  ScheduleOverview: undefined;
-  ScheduleDetails: { sectionKey: string; sectionTitle: string; sectionIcon: string };
-  PickupDetails: { pickupId: string };
-  PickupWorkflow: { pickupId: string; step: string };
-};
-
-export type ProfileStackParamList = {
-  ProfileMain: undefined;
-  EditProfile: undefined;
-  Settings: undefined;
-  Verification: undefined;
+  DonationDetails: { donationId: string };
+  EditDonation: { donationId: string };
 };
 
 export type ClaimsStackParamList = {
   ClaimsList: undefined;
-  ClaimDetails: { claimId: string };
   CreateClaim: { donationId: string };
+  ClaimDetails: { claimId: string };
+  EditClaim: { claimId: string };
 };
 
-export type PickupStackParamList = {
-  PickupList: undefined;
-  PickupDetails: { pickupId: string };
+export type ScheduleStackParamList = {
+  ScheduleList: undefined;
+  ScheduleDetails: { date: string };
+  CreateSchedule: undefined;
+  EditSchedule: { scheduleId: string };
 };
 
-export type RatingsStackParamList = {
-  RatingsList: undefined;
-  CreateRating: { toUserId?: string; donationId?: string; claimId?: string; type?: string };
-  RatingDetails: { ratingId: string };
-  FlagRating: { ratingId: string };
+export type ProfileStackParamList = {
+  Profile: undefined;
+  EditProfile: undefined;
+  Settings: undefined;
+  Analytics: undefined;
+  Achievements: undefined;
+  Social: undefined;
 };
 
 export type SearchStackParamList = {
   Search: undefined;
-  SearchFilters: undefined;
-  SearchResults: { results: any };
+  SearchResults: { query: string; filters?: any };
+  AdvancedSearch: undefined;
 };
 
 export type SocialStackParamList = {
   SocialFeed: undefined;
   UserProfile: { userId: string };
-  ActivityDetails: { activityId: string };
-  SocialSettings: undefined;
-  DiscoverUsers: undefined;
+  CreatePost: undefined;
+  PostDetails: { postId: string };
+  Followers: { userId: string };
+  Following: { userId: string };
 };
 
 export type AnalyticsStackParamList = {
-  EnhancedAnalytics: undefined;
-  AnalyticsSettings: undefined;
-  AnalyticsReport: { reportId: string };
+  Analytics: undefined;
+  AnalyticsDetails: { type: string };
+  ImpactReport: undefined;
+  Trends: undefined;
+};
+
+export type PickupsStackParamList = {
+  PickupsList: undefined;
+  PickupDetails: { pickupId: string };
+  CreatePickup: { claimId: string };
+  EditPickup: { pickupId: string };
+};
+
+export type RatingsStackParamList = {
+  RatingsList: undefined;
+  CreateRating: { targetId: string; targetType: string };
+  RatingDetails: { ratingId: string };
+  EditRating: { ratingId: string };
 };
 
 export type MatchingStackParamList = {
   SmartMatching: undefined;
-  MatchingSettings: undefined;
-  MatchingPreferences: undefined;
-  AvailabilityAlerts: undefined;
-  MatchingInsights: undefined;
+  MatchDetails: { matchId: string };
+  MatchPreferences: undefined;
 };
 
-export type ModalStackParamList = {
-  Chat: { userId: string };
-  Map: { locations: Address[] };
-  Camera: { onCapture: (photo: string) => void };
-  Rating: { userId: string; donationId?: string };
-}; 
+export type OnboardingStackParamList = {
+  Welcome: undefined;
+  PersonalInfo: undefined;
+  Preferences: undefined;
+  Verification: undefined;
+  Complete: undefined;
+};
+
+// Navigation prop types
+export type RootStackNavigationProp = import('@react-navigation/native-stack').NativeStackNavigationProp<RootStackParamList>;
+export type AuthStackNavigationProp = import('@react-navigation/native-stack').NativeStackNavigationProp<AuthStackParamList>;
+export type MainTabNavigationProp = import('@react-navigation/bottom-tabs').BottomTabNavigationProp<MainTabParamList>;
+export type HomeStackNavigationProp = import('@react-navigation/native-stack').NativeStackNavigationProp<HomeStackParamList>;
+export type DonationsStackNavigationProp = import('@react-navigation/native-stack').NativeStackNavigationProp<DonationsStackParamList>;
+export type ClaimsStackNavigationProp = import('@react-navigation/native-stack').NativeStackNavigationProp<ClaimsStackParamList>;
+export type ScheduleStackNavigationProp = import('@react-navigation/native-stack').NativeStackNavigationProp<ScheduleStackParamList>;
+export type ProfileStackNavigationProp = import('@react-navigation/native-stack').NativeStackNavigationProp<ProfileStackParamList>;
+export type SearchStackNavigationProp = import('@react-navigation/native-stack').NativeStackNavigationProp<SearchStackParamList>;
+export type SocialStackNavigationProp = import('@react-navigation/native-stack').NativeStackNavigationProp<SocialStackParamList>;
+export type AnalyticsStackNavigationProp = import('@react-navigation/native-stack').NativeStackNavigationProp<AnalyticsStackParamList>;
+export type PickupsStackNavigationProp = import('@react-navigation/native-stack').NativeStackNavigationProp<PickupsStackParamList>;
+export type RatingsStackNavigationProp = import('@react-navigation/native-stack').NativeStackNavigationProp<RatingsStackParamList>;
+export type MatchingStackNavigationProp = import('@react-navigation/native-stack').NativeStackNavigationProp<MatchingStackParamList>;
+export type OnboardingStackNavigationProp = import('@react-navigation/native-stack').NativeStackNavigationProp<OnboardingStackParamList>;
+
+// Route prop types
+export type RootStackRouteProp<T extends keyof RootStackParamList> = import('@react-navigation/native').RouteProp<RootStackParamList, T>;
+export type AuthStackRouteProp<T extends keyof AuthStackParamList> = import('@react-navigation/native').RouteProp<AuthStackParamList, T>;
+export type MainTabRouteProp<T extends keyof MainTabParamList> = import('@react-navigation/native').RouteProp<MainTabParamList, T>;
+export type HomeStackRouteProp<T extends keyof HomeStackParamList> = import('@react-navigation/native').RouteProp<HomeStackParamList, T>;
+export type DonationsStackRouteProp<T extends keyof DonationsStackParamList> = import('@react-navigation/native').RouteProp<DonationsStackParamList, T>;
+export type ClaimsStackRouteProp<T extends keyof ClaimsStackParamList> = import('@react-navigation/native').RouteProp<ClaimsStackParamList, T>;
+export type ScheduleStackRouteProp<T extends keyof ScheduleStackParamList> = import('@react-navigation/native').RouteProp<ScheduleStackParamList, T>;
+export type ProfileStackRouteProp<T extends keyof ProfileStackParamList> = import('@react-navigation/native').RouteProp<ProfileStackParamList, T>;
+export type SearchStackRouteProp<T extends keyof SearchStackParamList> = import('@react-navigation/native').RouteProp<SearchStackParamList, T>;
+export type SocialStackRouteProp<T extends keyof SocialStackParamList> = import('@react-navigation/native').RouteProp<SocialStackParamList, T>;
+export type AnalyticsStackRouteProp<T extends keyof AnalyticsStackParamList> = import('@react-navigation/native').RouteProp<AnalyticsStackParamList, T>;
+export type PickupsStackRouteProp<T extends keyof PickupsStackParamList> = import('@react-navigation/native').RouteProp<PickupsStackParamList, T>;
+export type RatingsStackRouteProp<T extends keyof RatingsStackParamList> = import('@react-navigation/native').RouteProp<RatingsStackParamList, T>;
+export type MatchingStackRouteProp<T extends keyof MatchingStackParamList> = import('@react-navigation/native').RouteProp<MatchingStackParamList, T>;
+export type OnboardingStackRouteProp<T extends keyof OnboardingStackParamList> = import('@react-navigation/native').RouteProp<OnboardingStackParamList, T>; 
