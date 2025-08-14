@@ -1,6 +1,5 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { Rating, CreateRatingDto, UpdateRatingDto, RatingFilters, RatingStats } from '../../types';
-import ratingsService from '../../services/ratingsService';
+import ratingsService, { Rating, CreateRatingData, UpdateRatingData, RatingStats, RatingFilters } from '../../services/ratingsService';
 
 // State interface
 interface RatingsState {
@@ -63,7 +62,7 @@ export const fetchRatingById = createAsyncThunk(
 
 export const createRating = createAsyncThunk(
   'ratings/createRating',
-  async (ratingData: CreateRatingDto, { rejectWithValue }) => {
+  async (ratingData: CreateRatingData, { rejectWithValue }) => {
     try {
       const response = await ratingsService.createRating(ratingData);
       return response.rating;
@@ -75,7 +74,7 @@ export const createRating = createAsyncThunk(
 
 export const updateRating = createAsyncThunk(
   'ratings/updateRating',
-  async ({ id, updateData }: { id: string; updateData: UpdateRatingDto }, { rejectWithValue }) => {
+  async ({ id, updateData }: { id: string; updateData: UpdateRatingData }, { rejectWithValue }) => {
     try {
       const response = await ratingsService.updateRating(id, updateData);
       return response.rating;
@@ -256,10 +255,11 @@ const ratingsSlice = createSlice({
       })
       .addCase(deleteRating.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.ratings = state.ratings.filter(r => r.id !== action.payload);
+        const deletedId = action.payload;
+        state.ratings = state.ratings.filter(r => r.id !== deletedId);
         state.filteredRatings = applyFilters(state.ratings, state.filters);
         
-        if (state.selectedRating?.id === action.payload) {
+        if (state.selectedRating?.id === deletedId) {
           state.selectedRating = null;
         }
       })
@@ -326,9 +326,9 @@ const applyFilters = (ratings: Rating[], filters: RatingFilters): Rating[] => {
   }
   
   // Date range filter
-  if (filters.startDate && filters.endDate) {
-    const startDate = new Date(filters.startDate);
-    const endDate = new Date(filters.endDate);
+  if (filters.dateRange?.start && filters.dateRange?.end) {
+    const startDate = new Date(filters.dateRange.start);
+    const endDate = new Date(filters.dateRange.end);
     filtered = filtered.filter(rating => {
       const ratingDate = new Date(rating.createdAt);
       return ratingDate >= startDate && ratingDate <= endDate;

@@ -1,16 +1,16 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { PickupStackParamList } from '../types';
+import { PickupsStackParamList } from '../types';
 import PickupListScreen from '../screens/pickups/PickupListScreen';
 import PickupDetailsScreen from '../screens/pickups/PickupDetailsScreen';
 
-const Stack = createNativeStackNavigator<PickupStackParamList>();
+const Stack = createNativeStackNavigator<PickupsStackParamList>();
 
 const PickupNavigator: React.FC = () => {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen
-        name="PickupList"
+        name="PickupsList"
         component={PickupListScreen}
       />
       <Stack.Screen

@@ -84,4 +84,43 @@ export interface AnalyticsResponse {
     peakActivity: string;
     improvementAreas: string[];
   };
+}
+
+export interface AnalyticsData {
+  userAnalytics: UserAnalytics;
+  communityAnalytics: CommunityAnalytics;
+  personalAnalytics: PersonalAnalytics;
+}
+
+export interface PersonalAnalytics {
+  totalDonations: number;
+  totalClaims: number;
+  totalVolunteerHours: number;
+  impactScore: number;
+  achievements: Achievement[];
+  badges: Badge[];
+  streaks: Streak[];
+}
+
+export interface CommunityAnalytics {
+  totalUsers: number;
+  totalDonations: number;
+  totalClaims: number;
+  totalImpact: {
+    foodWastePrevented: number;
+    peopleFed: number;
+    carbonFootprintReduced: number;
+  };
+  topContributors: Array<{
+    userId: string;
+    name: string;
+    donations: number;
+    impact: number;
+  }>;
+  trends: {
+    donations: number[];
+    claims: number[];
+    users: number[];
+    dates: string[];
+  };
 } 

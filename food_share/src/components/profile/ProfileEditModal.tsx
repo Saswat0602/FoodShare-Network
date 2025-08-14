@@ -21,11 +21,27 @@ const ProfileEditModal: React.FC<ProfileEditModalProps> = ({ visible, onClose, u
   const { theme } = useTheme();
   const [fullName, setFullName] = useState(user.fullName);
   const [bio, setBio] = useState(user.bio || '');
-  const [serviceRadius, setServiceRadius] = useState(user.preferences?.serviceRadius || 10);
-  const [foodCategories, setFoodCategories] = useState<string[]>(user.preferences?.foodCategories || []);
-  const [notifications, setNotifications] = useState(user.preferences?.notifications || {
-    push: true, email: true, sms: false, newDonations: true, pickupUpdates: true, ratings: true, verificationApproved: true, verificationRejected: false,
-  });
+  const [serviceRadius, setServiceRadius] = useState(user.profile?.serviceRadius || 10);
+  const [foodCategories, setFoodCategories] = useState<string[]>(user.profile?.specializations || []);
+  const defaultNotifications: NotificationPreferences = {
+    email: true,
+    push: true,
+    sms: false,
+    donationAlerts: true,
+    claimUpdates: true,
+    volunteerOpportunities: true,
+    communityUpdates: false,
+    newDonations: true,
+    pickupUpdates: true,
+    ratings: true,
+  };
+  
+  const [notifications, setNotifications] = useState<NotificationPreferences>(
+    user.preferences?.notifications ? {
+      ...defaultNotifications,
+      ...user.preferences.notifications,
+    } : defaultNotifications
+  );
 
   const toggleCategory = (cat: string) => {
     setFoodCategories(prev => prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat]);
@@ -35,20 +51,57 @@ const ProfileEditModal: React.FC<ProfileEditModalProps> = ({ visible, onClose, u
     onSave({
       fullName,
       bio,
-      preferences: {
-        ...user.preferences,
+      profile: user.profile ? {
+        ...user.profile,
         serviceRadius,
-        foodCategories,
+        specializations: foodCategories,
+      } : {
+        id: '',
+        userId: user.id,
+        firstName: (fullName || '').split(' ')[0] || '',
+        lastName: (fullName || '').split(' ').slice(1).join(' ') || '',
+        serviceRadius,
+        specializations: foodCategories,
+        canReceiveDonations: true,
+        canMakeDonations: true,
+        canVolunteer: true,
+        isPublic: true,
+        showEmail: true,
+        showPhone: true,
+        showAddress: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      preferences: user.preferences ? {
+        ...user.preferences,
         notifications,
+      } : {
+        notifications,
+        privacy: {
+          showProfile: true,
+          showDonations: true,
+          showClaims: true,
+          showLocation: true,
+        },
+        matching: {
+          autoMatch: true,
+          maxDistance: 10,
+          preferredCategories: [],
+          preferredOrganizations: [],
+        },
       },
     });
     onClose();
   };
 
   const notificationKeys: (keyof NotificationPreferences)[] = [
-    'push',
     'email',
+    'push',
     'sms',
+    'donationAlerts',
+    'claimUpdates',
+    'volunteerOpportunities',
+    'communityUpdates',
     'newDonations',
     'pickupUpdates',
     'ratings',

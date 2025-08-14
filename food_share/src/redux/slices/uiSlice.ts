@@ -6,6 +6,13 @@ import { ThemeMode } from '../../styles/theme';
 const initialState: UIState = {
   theme: 'light',
   isLoading: false,
+  error: null,
+  language: 'en',
+  notifications: {
+    enabled: true,
+    sound: true,
+    vibration: true,
+  },
   modals: {
     camera: false,
     map: false,
@@ -28,15 +35,15 @@ const uiSlice = createSlice({
     setLoading: (state, action: PayloadAction<boolean>) => {
       state.isLoading = action.payload;
     },
-    showModal: (state, action: PayloadAction<string>) => {
+    showModal: (state, action: PayloadAction<keyof UIState['modals']>) => {
       state.modals[action.payload] = true;
     },
-    hideModal: (state, action: PayloadAction<string>) => {
+    hideModal: (state, action: PayloadAction<keyof UIState['modals']>) => {
       state.modals[action.payload] = false;
     },
     hideAllModals: (state) => {
       Object.keys(state.modals).forEach(key => {
-        state.modals[key] = false;
+        state.modals[key as keyof UIState['modals']] = false;
       });
     },
     setError: (state, action: PayloadAction<{ key: string; message: string }>) => {
@@ -49,7 +56,7 @@ const uiSlice = createSlice({
     clearAllErrors: (state) => {
       state.errors = {};
     },
-    toggleModal: (state, action: PayloadAction<string>) => {
+    toggleModal: (state, action: PayloadAction<keyof UIState['modals']>) => {
       const modalKey = action.payload;
       if (modalKey in state.modals) {
         state.modals[modalKey] = !state.modals[modalKey];

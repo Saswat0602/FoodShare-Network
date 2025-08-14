@@ -107,28 +107,21 @@ export const updateNotificationPreferences = createAsyncThunk(
   async (notifications: Partial<NotificationPreferences>, { rejectWithValue }) => {
     try {
       const updatedPreferences = await userService.updatePreferences({ 
-        pushNotifications: notifications.push,
-        emailNotifications: notifications.email,
-        smsNotifications: notifications.sms,
-        newDonations: notifications.newDonations,
-        donationUpdates: notifications.pickupUpdates,
-        claimUpdates: notifications.pickupUpdates,
-        pickupReminders: notifications.pickupUpdates,
-        ratingNotifications: notifications.ratings,
-        achievementNotifications: notifications.verificationApproved,
-        socialNotifications: notifications.verificationRejected,
+        notifications: {
+          email: notifications.email ?? false,
+          push: notifications.push ?? false,
+          sms: notifications.sms ?? false,
+          donationAlerts: notifications.donationAlerts ?? false,
+          claimUpdates: notifications.claimUpdates ?? false,
+          volunteerOpportunities: notifications.volunteerOpportunities ?? false,
+          communityUpdates: notifications.communityUpdates ?? false,
+          newDonations: notifications.newDonations ?? false,
+          pickupUpdates: notifications.pickupUpdates ?? false,
+          ratings: notifications.ratings ?? false,
+        }
       });
       return {
-        notifications: {
-          push: updatedPreferences.pushNotifications,
-          email: updatedPreferences.emailNotifications,
-          sms: updatedPreferences.smsNotifications,
-          newDonations: updatedPreferences.newDonations,
-          pickupUpdates: updatedPreferences.donationUpdates,
-          ratings: updatedPreferences.ratingNotifications,
-          verificationApproved: updatedPreferences.achievementNotifications,
-          verificationRejected: updatedPreferences.socialNotifications,
-        },
+        notifications: updatedPreferences.notifications,
         serviceRadius: 10,
         foodCategories: ['fruits', 'vegetables', 'dairy', 'bread'],
       };
@@ -184,7 +177,11 @@ const profileSlice = createSlice({
       }
     },
     setPreferences: (state, action: PayloadAction<{ notifications: NotificationPreferences; serviceRadius: number; foodCategories: string[] }>) => {
-      state.preferences = action.payload;
+      state.preferences = {
+        notifications: action.payload.notifications,
+        serviceRadius: action.payload.serviceRadius,
+        foodCategories: action.payload.foodCategories,
+      };
     },
     updateServiceRadius: (state, action: PayloadAction<number>) => {
       state.preferences.serviceRadius = action.payload;
@@ -247,7 +244,11 @@ const profileSlice = createSlice({
       })
       .addCase(updatePreferences.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.preferences = action.payload;
+        state.preferences = {
+          notifications: action.payload.notifications,
+          serviceRadius: action.payload.serviceRadius,
+          foodCategories: action.payload.foodCategories,
+        };
       })
       .addCase(updatePreferences.rejected, (state, action) => {
         state.isLoading = false;
@@ -262,7 +263,11 @@ const profileSlice = createSlice({
       })
       .addCase(updateNotificationPreferences.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.preferences = action.payload;
+        state.preferences = {
+          notifications: action.payload.notifications,
+          serviceRadius: action.payload.serviceRadius,
+          foodCategories: action.payload.foodCategories,
+        };
       })
       .addCase(updateNotificationPreferences.rejected, (state, action) => {
         state.isLoading = false;

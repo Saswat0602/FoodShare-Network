@@ -80,7 +80,8 @@ const Button: React.FC<ButtonProps> = ({
 
   const getTextStyle = (): TextStyle => {
     const baseStyle: TextStyle = {
-      ...theme.typography.button,
+      fontSize: theme.typography.button.fontSize,
+      fontWeight: theme.typography.button.fontWeight as any,
       textAlign: 'center',
     };
 

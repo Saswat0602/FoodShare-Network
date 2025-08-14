@@ -34,43 +34,43 @@ export const useAnalyticsNew = () => {
   } = useSelector((state: RootState) => state.analytics);
 
   // Fetch analytics overview
-  const getOverview = useCallback((timeRange?: string) => {
-    dispatch(fetchAnalyticsOverview(timeRange || '30d'));
+  const getOverview = useCallback(() => {
+    dispatch(fetchAnalyticsOverview());
   }, [dispatch]);
 
   // Fetch personal analytics
-  const getPersonalAnalytics = useCallback((timeRange?: string) => {
-    dispatch(fetchPersonalAnalytics(timeRange || '30d'));
+  const getPersonalAnalytics = useCallback(() => {
+    dispatch(fetchPersonalAnalytics());
   }, [dispatch]);
 
   // Fetch community analytics
-  const getCommunityAnalytics = useCallback((timeRange?: string) => {
-    dispatch(fetchCommunityAnalytics(timeRange || '30d'));
+  const getCommunityAnalytics = useCallback(() => {
+    dispatch(fetchCommunityAnalytics());
   }, [dispatch]);
 
   // Fetch donation analytics
-  const getDonationAnalytics = useCallback((filters?: AnalyticsFilters) => {
-    dispatch(fetchDonationAnalytics(filters || {}));
+  const getDonationAnalytics = useCallback(() => {
+    dispatch(fetchDonationAnalytics());
   }, [dispatch]);
 
   // Fetch claim analytics
-  const getClaimAnalytics = useCallback((filters?: AnalyticsFilters) => {
-    dispatch(fetchClaimAnalytics(filters || {}));
+  const getClaimAnalytics = useCallback(() => {
+    dispatch(fetchClaimAnalytics());
   }, [dispatch]);
 
   // Fetch user analytics
-  const getUserAnalytics = useCallback((filters?: AnalyticsFilters) => {
-    dispatch(fetchUserAnalytics(filters || {}));
+  const getUserAnalytics = useCallback(() => {
+    dispatch(fetchUserAnalytics());
   }, [dispatch]);
 
   // Fetch geographic analytics
-  const getGeographicAnalytics = useCallback((filters?: AnalyticsFilters) => {
-    dispatch(fetchGeographicAnalytics(filters || {}));
+  const getGeographicAnalytics = useCallback(() => {
+    dispatch(fetchGeographicAnalytics());
   }, [dispatch]);
 
   // Fetch performance analytics
-  const getPerformanceAnalytics = useCallback((filters?: AnalyticsFilters) => {
-    dispatch(fetchPerformanceAnalytics(filters || {}));
+  const getPerformanceAnalytics = useCallback(() => {
+    dispatch(fetchPerformanceAnalytics());
   }, [dispatch]);
 
   // Generate analytics report
@@ -109,22 +109,21 @@ export const useAnalyticsNew = () => {
   }, [dispatch]);
 
   // Fetch all analytics data
-  const fetchAllAnalytics = useCallback((timeRange?: string) => {
-    const range = timeRange || '30d';
-    getOverview(range);
-    getPersonalAnalytics(range);
-    getCommunityAnalytics(range);
+  const fetchAllAnalytics = useCallback(() => {
+    getOverview();
+    getPersonalAnalytics();
+    getCommunityAnalytics();
   }, [getOverview, getPersonalAnalytics, getCommunityAnalytics]);
 
   // Auto-fetch analytics on mount
   useEffect(() => {
     if (!overview && !isLoading) {
       // Call dispatch functions directly instead of using fetchAllAnalytics to prevent infinite loop
-      dispatch(fetchAnalyticsOverview(timeRange));
-      dispatch(fetchPersonalAnalytics(timeRange));
-      dispatch(fetchCommunityAnalytics(timeRange));
+      dispatch(fetchAnalyticsOverview());
+      dispatch(fetchPersonalAnalytics());
+      dispatch(fetchCommunityAnalytics());
     }
-  }, [overview, isLoading, timeRange, dispatch]); // Remove fetchAllAnalytics dependency
+  }, [overview, isLoading, dispatch]); // Remove timeRange dependency
 
   return {
     // State

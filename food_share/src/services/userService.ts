@@ -312,6 +312,31 @@ class UserService {
       throw error;
     }
   }
+
+  async uploadAvatar(imageUri: string): Promise<{ avatarUrl: string }> {
+    try {
+      const formData = new FormData();
+      formData.append('avatar', {
+        uri: imageUri,
+        type: 'image/jpeg',
+        name: 'avatar.jpg',
+      } as any);
+
+      const response = await axiosInstance.post<{ avatarUrl: string }>(
+        API_ENDPOINTS.USERS.UPLOAD_AVATAR,
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        }
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error('Error uploading avatar:', error);
+      throw error;
+    }
+  }
 }
 
 const userService = new UserService();

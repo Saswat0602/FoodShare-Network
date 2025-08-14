@@ -198,6 +198,7 @@ export const API_ENDPOINTS = {
     MUTUAL_FOLLOWERS: (userId: string) => `/users/mutual-followers/${userId}`,
     PREFERENCES: '/users/preferences',
     UPDATE_PREFERENCES: '/users/preferences',
+    UPLOAD_AVATAR: '/users/avatar',
     DIETARY_PREFERENCES: '/users/dietary-preferences',
     UPDATE_DIETARY_PREFERENCES: '/users/dietary-preferences',
     IMPACT_STATS: '/users/impact-stats',

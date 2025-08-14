@@ -21,6 +21,8 @@ export type MainTabParamList = {
   Claims: undefined;
   Schedule: undefined;
   Profile: undefined;
+  Pickups: undefined;
+  Matching: undefined;
 };
 
 export type HomeStackParamList = {
@@ -28,6 +30,9 @@ export type HomeStackParamList = {
   Search: undefined;
   Notifications: undefined;
   Settings: undefined;
+  RecentActivity: undefined;
+  Analytics: undefined;
+  Achievements: undefined;
 };
 
 export type DonationsStackParamList = {
@@ -49,6 +54,7 @@ export type ScheduleStackParamList = {
   ScheduleDetails: { date: string };
   CreateSchedule: undefined;
   EditSchedule: { scheduleId: string };
+  ScheduleOverview: undefined;
 };
 
 export type ProfileStackParamList = {
@@ -58,6 +64,7 @@ export type ProfileStackParamList = {
   Analytics: undefined;
   Achievements: undefined;
   Social: undefined;
+  ProfileMain: undefined;
 };
 
 export type SearchStackParamList = {
@@ -80,6 +87,7 @@ export type AnalyticsStackParamList = {
   AnalyticsDetails: { type: string };
   ImpactReport: undefined;
   Trends: undefined;
+  EnhancedAnalytics: undefined;
 };
 
 export type PickupsStackParamList = {
@@ -108,6 +116,8 @@ export type OnboardingStackParamList = {
   Preferences: undefined;
   Verification: undefined;
   Complete: undefined;
+  Features: undefined;
+  RoleSelection: undefined;
 };
 
 // Navigation prop types

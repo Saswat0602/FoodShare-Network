@@ -8,7 +8,7 @@ services:
     environment:
       - NODE_ENV=development
       - PORT=5500
-      - DATABASE_URL=postgresql://foodshare:password@postgres:5432/foodshare_db
+      - DATABASE_URL=postgresql://postgres:postgres@host.docker.internal:5432/foodshare_db
       - JWT_SECRET=dev-jwt-secret-key
       - JWT_EXPIRES_IN=15m
       - REFRESH_TOKEN_EXPIRES_IN=7d
@@ -18,26 +18,26 @@ services:
       - AWS_S3_BUCKET=${AWS_S3_BUCKET}
       - GMAIL_USER=${GMAIL_USER}
       - GMAIL_APP_PASSWORD=${GMAIL_APP_PASSWORD}
-    depends_on:
-      - postgres
     volumes:
       - .:/app
       - /app/node_modules
     restart: unless-stopped
     container_name: foodshare-backend
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
-  postgres:
-    image: postgres:15-alpine
-    environment:
-      - POSTGRES_DB=foodshare_db
-      - POSTGRES_USER=foodshare
-      - POSTGRES_PASSWORD=password
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5434:5432"
-    restart: unless-stopped
-    container_name: foodshare-postgres
+  # postgres:
+  #   image: postgres:15-alpine
+  #   environment:
+  #     - POSTGRES_DB=foodshare_db
+  #     - POSTGRES_USER=foodshare
+  #     - POSTGRES_PASSWORD=password
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   ports:
+  #     - "5434:5432"
+  #   restart: unless-stopped
+  #   container_name: foodshare-postgres
 
   # redis:
   #   image: redis:7-alpine
@@ -48,16 +48,16 @@ services:
   #   restart: unless-stopped
   #   container_name: foodshare-redis
 
-  adminer:
-    image: adminer:latest
-    ports:
-      - "8082:8080"
-    environment:
-      - ADMINER_DEFAULT_SERVER=postgres
-    depends_on:
-      - postgres
-    restart: unless-stopped
-    container_name: foodshare-adminer
+  # adminer:
+  #   image: adminer:latest
+  #   ports:
+  #     - "8082:8080"
+  #   environment:
+  #     - ADMINER_DEFAULT_SERVER=postgres
+  #   depends_on:
+  #     - postgres
+  #   restart: unless-stopped
+  #   container_name: foodshare-adminer
 
-volumes:
-  postgres_data: 
+# volumes:
+#   postgres_data: 
