@@ -1,6 +1,65 @@
 import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
 
-// Types for comprehensive profile features
+export interface ChangeRoleRequest {
+  newRole: string;
+  reason?: string;
+  updateCapabilities?: boolean;
+}
+
+export interface RoleInfo {
+  role: string;
+  name: string;
+  description: string;
+  capabilities: string[];
+}
+
+export interface AvailableRolesResponse {
+  currentRole: string;
+  availableRoles: RoleInfo[];
+}
+
+export interface ChangeRoleResponse {
+  message: string;
+  user: User;
+  oldRole: string;
+  newRole: string;
+}
+
+export interface User {
+  id: string;
+  email: string;
+  phone?: string;
+  role: string;
+  isVerified: boolean;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  profile?: UserProfile;
+}
+
+export interface UserProfile {
+  id: string;
+  userId: string;
+  firstName: string;
+  lastName: string;
+  displayName?: string;
+  bio?: string;
+  avatar?: string;
+  organizationName?: string;
+  canMakeDonations: boolean;
+  canReceiveDonations: boolean;
+  canVolunteer: boolean;
+  totalDonations: number;
+  totalClaims: number;
+  totalVolunteerHours: number;
+  impactScore: number;
+  averageRating: number;
+  totalRatings: number;
+  isPublic: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface UserAnalytics {
   totalDonations: number;
   totalClaims: number;
@@ -24,112 +83,7 @@ export interface UserAnalytics {
   recentClaims: number;
   recentRatings: number;
   profileCompleteness: number;
-  monthlyStats: any;
-}
-
-export interface Achievement {
-  id: string;
-  type: string;
-  title: string;
-  description: string;
-  icon?: string;
-  points: number;
-  unlockedAt: string;
-  metadata?: any;
-}
-
-export interface Badge {
-  id: string;
-  type: string;
-  title: string;
-  description: string;
-  icon: string;
-  color: string;
-  earnedAt: string;
-  metadata?: any;
-}
-
-export interface Streak {
-  id: string;
-  type: string;
-  currentStreak: number;
-  longestStreak: number;
-  lastActivityDate?: string;
-  startDate: string;
-}
-
-export interface ImpactStat {
-  id: string;
-  date: string;
-  donationsMade: number;
-  donationsReceived: number;
-  claimsMade: number;
-  claimsReceived: number;
-  volunteerHours: number;
-  carbonSaved: number;
-  moneySaved: number;
-  peopleHelped: number;
-}
-
-export interface UserPreferences {
-  pushNotifications: boolean;
-  emailNotifications: boolean;
-  smsNotifications: boolean;
-  newDonations: boolean;
-  donationUpdates: boolean;
-  claimUpdates: boolean;
-  pickupReminders: boolean;
-  ratingNotifications: boolean;
-  achievementNotifications: boolean;
-  socialNotifications: boolean;
-  profileVisibility: string;
-  showLocation: boolean;
-  showContactInfo: boolean;
-  allowMessages: boolean;
-  language: string;
-  theme: string;
-  fontSize: string;
-  autoRefresh: boolean;
-  quietHoursEnabled: boolean;
-  quietHoursStart?: string;
-  quietHoursEnd?: string;
-}
-
-export interface DietaryPreference {
-  isVegetarian: boolean;
-  isVegan: boolean;
-  isGlutenFree: boolean;
-  isDairyFree: boolean;
-  isNutFree: boolean;
-  allergens: string[];
-  healthGoals: string[];
-  preferOrganic: boolean;
-  preferLocal: boolean;
-  preferFresh: boolean;
-  notes?: string;
-}
-
-export interface SocialConnection {
-  id: string;
-  follower: {
-    id: string;
-    profile: {
-      firstName: string;
-      lastName: string;
-      displayName?: string;
-      avatar?: string;
-    };
-  };
-  following: {
-    id: string;
-    profile: {
-      firstName: string;
-      lastName: string;
-      displayName?: string;
-      avatar?: string;
-    };
-  };
-  createdAt: string;
+  monthlyStats: Record<string, any>;
 }
 
 export interface DonationFilters {
@@ -143,6 +97,19 @@ export interface ClaimFilters {
   status?: string;
   page?: number;
   limit?: number;
+}
+
+export interface AddressData {
+  type: string;
+  street: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+  latitude?: number;
+  longitude?: number;
+  isDefault: boolean;
+  label?: string;
 }
 
 export interface UpdateProfileData {
@@ -167,169 +134,130 @@ export interface UpdateProfileData {
   preferredDonationTypes?: string[];
   maxPickupDistance?: number;
   vehicleType?: string;
-  availabilitySchedule?: any;
+  availabilitySchedule?: Record<string, any>;
   isPublic?: boolean;
   showEmail?: boolean;
   showPhone?: boolean;
   showAddress?: boolean;
   profileTheme?: string;
   profileLayout?: string;
-  socialLinks?: any;
+  socialLinks?: Record<string, string>;
 }
 
 class UserService {
-  async getProfile(): Promise<any> {
+  /**
+   * Get available roles for the current user
+   */
+  async getAvailableRoles(): Promise<AvailableRolesResponse> {
+    const response = await axiosInstance.get('/users/roles/available');
+    return response.data;
+  }
+
+  /**
+   * Change user role
+   */
+  async changeRole(changeRoleData: ChangeRoleRequest): Promise<ChangeRoleResponse> {
+    const response = await axiosInstance.put('/users/roles/change', changeRoleData);
+    return response.data;
+  }
+
+  /**
+   * Get user profile
+   */
+  async getProfile(): Promise<User> {
     const response = await axiosInstance.get(API_ENDPOINTS.USERS.PROFILE);
     return response.data;
   }
 
-  async updateProfile(data: UpdateProfileData): Promise<any> {
-    const response = await axiosInstance.put(API_ENDPOINTS.USERS.UPDATE_PROFILE, data);
+  /**
+   * Update user profile
+   */
+  async updateProfile(profileData: UpdateProfileData): Promise<User> {
+    const response = await axiosInstance.put(API_ENDPOINTS.USERS.UPDATE_PROFILE, profileData);
     return response.data;
   }
 
-  async getAnalytics(): Promise<{ user: any; analytics: UserAnalytics }> {
+  /**
+   * Get user analytics
+   */
+  async getUserAnalytics(): Promise<UserAnalytics> {
     const response = await axiosInstance.get(API_ENDPOINTS.USERS.ANALYTICS);
     return response.data;
   }
 
-  async getDonations(filters?: DonationFilters): Promise<{ donations: any[]; pagination: any; }> {
+  /**
+   * Get user donations
+   */
+  async getUserDonations(filters?: DonationFilters): Promise<{ donations: any[]; pagination: any }> {
     const params = new URLSearchParams();
     if (filters?.status) params.append('status', filters.status);
     if (filters?.category) params.append('category', filters.category);
     if (filters?.page) params.append('page', filters.page.toString());
     if (filters?.limit) params.append('limit', filters.limit.toString());
 
-    const response = await axiosInstance.get(`${API_ENDPOINTS.USERS.DONATIONS}?${params}`);
+    const response = await axiosInstance.get(`${API_ENDPOINTS.USERS.DONATIONS}?${params.toString()}`);
     return response.data;
   }
 
-  async getClaims(filters?: ClaimFilters): Promise<{ claims: any[]; pagination: any; }> {
+  /**
+   * Get user claims
+   */
+  async getUserClaims(filters?: ClaimFilters): Promise<{ claims: any[]; pagination: any }> {
     const params = new URLSearchParams();
     if (filters?.status) params.append('status', filters.status);
     if (filters?.page) params.append('page', filters.page.toString());
     if (filters?.limit) params.append('limit', filters.limit.toString());
 
-    const response = await axiosInstance.get(`${API_ENDPOINTS.USERS.CLAIMS}?${params}`);
+    const response = await axiosInstance.get(`${API_ENDPOINTS.USERS.CLAIMS}?${params.toString()}`);
     return response.data;
   }
 
-  async getPublicProfile(userId: string): Promise<any> {
-    const response = await axiosInstance.get(`${API_ENDPOINTS.USERS.PUBLIC_PROFILE}/${userId}`);
-    return response.data;
-  }
-
-  async addAddress(addressData: any): Promise<any> {
-    const response = await axiosInstance.post(API_ENDPOINTS.USERS.ADD_ADDRESS, addressData);
-    return response.data;
-  }
-
-  async uploadAvatar(imageUri: string): Promise<{ avatarUrl: string }> {
-    const formData = new FormData();
-    formData.append('avatar', {
-      uri: imageUri,
-      type: 'image/jpeg',
-      name: 'avatar.jpg'
-    } as any);
-
-    const response = await axiosInstance.post(API_ENDPOINTS.USERS.UPLOAD_AVATAR, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
-      }
-    });
-    return response.data;
-  }
-
-  // NEW: Achievement methods
-  async getAchievements(): Promise<Achievement[]> {
+  /**
+   * Get user achievements
+   */
+  async getUserAchievements(): Promise<any[]> {
     const response = await axiosInstance.get('/users/achievements');
     return response.data;
   }
 
-  // NEW: Badge methods
-  async getBadges(): Promise<Badge[]> {
+  /**
+   * Get user badges
+   */
+  async getUserBadges(): Promise<any[]> {
     const response = await axiosInstance.get('/users/badges');
     return response.data;
   }
 
-  // NEW: Streak methods
-  async getStreaks(): Promise<Streak[]> {
-    const response = await axiosInstance.get('/users/streaks');
+  /**
+   * Add user address
+   */
+  async addAddress(addressData: AddressData): Promise<any> {
+    const response = await axiosInstance.post(API_ENDPOINTS.USERS.ADD_ADDRESS, addressData);
     return response.data;
   }
 
-  // NEW: Social connection methods
-  async followUser(userId: string): Promise<SocialConnection> {
-    const response = await axiosInstance.post(`/users/follow/${userId}`);
+  /**
+   * Update user address
+   */
+  async updateAddress(addressId: string, addressData: AddressData): Promise<any> {
+    const response = await axiosInstance.put(`/users/addresses/${addressId}`, addressData);
     return response.data;
   }
 
-  async unfollowUser(userId: string): Promise<void> {
-    await axiosInstance.delete(`/users/follow/${userId}`);
+  /**
+   * Delete user address
+   */
+  async deleteAddress(addressId: string): Promise<void> {
+    await axiosInstance.delete(`/users/addresses/${addressId}`);
   }
 
-  async getFollowers(): Promise<SocialConnection[]> {
-    const response = await axiosInstance.get('/users/followers');
-    return response.data;
-  }
-
-  async getFollowing(): Promise<SocialConnection[]> {
-    const response = await axiosInstance.get('/users/following');
-    return response.data;
-  }
-
-  async getUserFollowers(userId: string): Promise<SocialConnection[]> {
-    const response = await axiosInstance.get(`/users/followers/${userId}`);
-    return response.data;
-  }
-
-  async getUserFollowing(userId: string): Promise<SocialConnection[]> {
-    const response = await axiosInstance.get(`/users/following/${userId}`);
-    return response.data;
-  }
-
-  // NEW: Preferences methods
-  async getPreferences(): Promise<UserPreferences> {
-    const response = await axiosInstance.get('/users/preferences');
-    return response.data;
-  }
-
-  async updatePreferences(preferences: Partial<UserPreferences>): Promise<UserPreferences> {
-    const response = await axiosInstance.put('/users/preferences', preferences);
-    return response.data;
-  }
-
-  // NEW: Dietary preferences methods
-  async getDietaryPreferences(): Promise<DietaryPreference> {
-    const response = await axiosInstance.get('/users/dietary-preferences');
-    return response.data;
-  }
-
-  async updateDietaryPreferences(preferences: Partial<DietaryPreference>): Promise<DietaryPreference> {
-    const response = await axiosInstance.put('/users/dietary-preferences', preferences);
-    return response.data;
-  }
-
-  // NEW: Impact stats methods
-  async getImpactStats(days: number = 30): Promise<ImpactStat[]> {
-    const response = await axiosInstance.get(`/users/impact-stats?days=${days}`);
-    return response.data;
-  }
-
-  async addImpactStat(impactData: {
-    donationsMade?: number;
-    donationsReceived?: number;
-    claimsMade?: number;
-    claimsReceived?: number;
-    volunteerHours?: number;
-    carbonSaved?: number;
-    moneySaved?: number;
-    peopleHelped?: number;
-  }): Promise<ImpactStat> {
-    const response = await axiosInstance.post('/users/impact-stats', impactData);
+  /**
+   * Get public profile
+   */
+  async getPublicProfile(userId: string): Promise<User> {
+    const response = await axiosInstance.get(`${API_ENDPOINTS.USERS.PUBLIC_PROFILE}/${userId}/public`);
     return response.data;
   }
 }
 
-export const userService = new UserService();
-export default userService; 
+export const userService = new UserService(); 

@@ -18,6 +18,59 @@ import {
   SocialEvent
 } from '../types';
 
+export interface SocialPost {
+  id: string;
+  userId: string;
+  user: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    displayName?: string;
+    avatar?: string;
+  };
+  content: string;
+  images?: string[];
+  likes: number;
+  comments: number;
+  isLiked: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SocialComment {
+  id: string;
+  postId: string;
+  userId: string;
+  user: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    displayName?: string;
+    avatar?: string;
+  };
+  content: string;
+  createdAt: string;
+}
+
+export interface CreatePostData {
+  content: string;
+  images?: string[];
+  visibility?: 'public' | 'followers' | 'private';
+}
+
+export interface UpdatePostData {
+  content?: string;
+  images?: string[];
+  visibility?: 'public' | 'followers' | 'private';
+}
+
+export interface SocialPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
 class SocialService {
   // Follow/Unfollow functionality
   async followUser(followingId: string): Promise<UserFollow> {
@@ -360,7 +413,7 @@ class SocialService {
   }
 
   // Get user posts
-  async getUserPosts(userId: string): Promise<{ posts: any[]; pagination: any }> {
+  async getUserPosts(userId: string): Promise<{ posts: SocialPost[]; pagination: SocialPagination }> {
     try {
       const response = await axiosInstance.get(`/users/${userId}/posts`);
       return response.data;
@@ -371,7 +424,7 @@ class SocialService {
   }
 
   // Create post
-  async createPost(postData: any): Promise<any> {
+  async createPost(postData: CreatePostData): Promise<SocialPost> {
     try {
       const response = await axiosInstance.post('/posts', postData);
       return response.data;
@@ -382,7 +435,7 @@ class SocialService {
   }
 
   // Update post
-  async updatePost(id: string, updateData: any): Promise<any> {
+  async updatePost(id: string, updateData: UpdatePostData): Promise<SocialPost> {
     try {
       const response = await axiosInstance.put(`/posts/${id}`, updateData);
       return response.data;
@@ -425,7 +478,7 @@ class SocialService {
   }
 
   // Comment on post
-  async commentOnPost(postId: string, comment: string): Promise<any> {
+  async commentOnPost(postId: string, comment: string): Promise<SocialComment> {
     try {
       const response = await axiosInstance.post(`/posts/${postId}/comments`, { content: comment });
       return response.data;

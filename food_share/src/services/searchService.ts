@@ -12,6 +12,15 @@ import {
   SearchAnalytics
 } from '../types';
 
+export interface SearchQuery {
+  query: string;
+  filters?: SearchFilters;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+  page?: number;
+  limit?: number;
+}
+
 class SearchService {
   // Search donations
   async searchDonations(filters: SearchFilters): Promise<DonationSearchResult> {
@@ -115,7 +124,7 @@ class SearchService {
   }
 
   // Save search query
-  async saveSearch(searchQuery: any): Promise<SavedSearch> {
+  async saveSearch(searchQuery: SearchQuery): Promise<SavedSearch> {
     try {
       const response = await axiosInstance.post(API_ENDPOINTS.SEARCH.SAVE, searchQuery);
       return response.data;

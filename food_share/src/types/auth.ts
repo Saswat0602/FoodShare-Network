@@ -1,5 +1,41 @@
 // Authentication Types
-export type UserRole = 'donor' | 'recipient' | 'both' | 'organization' | 'charity' | 'volunteer';
+export type UserRole = 'DONOR' | 'RECIPIENT' | 'BOTH' | 'VOLUNTEER' | 'ADMIN';
+
+// Frontend role types for UI
+export type FrontendRole = 'donor' | 'recipient' | 'both' | 'volunteer';
+
+// Role mapping utilities
+export const mapBackendToFrontendRole = (backendRole: UserRole): FrontendRole => {
+  switch (backendRole) {
+    case 'DONOR':
+      return 'donor';
+    case 'RECIPIENT':
+      return 'recipient';
+    case 'BOTH':
+      return 'both';
+    case 'VOLUNTEER':
+      return 'volunteer';
+    case 'ADMIN':
+      return 'donor'; // Default to donor for admin in frontend
+    default:
+      return 'donor';
+  }
+};
+
+export const mapFrontendToBackendRole = (frontendRole: FrontendRole): UserRole => {
+  switch (frontendRole) {
+    case 'donor':
+      return 'DONOR';
+    case 'recipient':
+      return 'RECIPIENT';
+    case 'both':
+      return 'BOTH';
+    case 'volunteer':
+      return 'VOLUNTEER';
+    default:
+      return 'DONOR';
+  }
+};
 
 export interface AuthState {
   user: User | null;
@@ -21,7 +57,7 @@ export interface RegisterData {
   phone: string;
   password: string;
   confirmPassword: string;
-  role: UserRole;
+  role: FrontendRole; // Use frontend role for registration
   profilePhoto?: string;
   address: Address;
   organizationName?: string;
@@ -33,7 +69,7 @@ export interface User {
   id: string;
   email: string;
   phone?: string;
-  role: UserRole;
+  role: UserRole; // Backend role
   fullName?: string;
   profilePhoto?: string;
   profile?: UserProfile;

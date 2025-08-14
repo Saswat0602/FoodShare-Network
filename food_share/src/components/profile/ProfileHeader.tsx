@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from '../../contexts/ThemeContext';
 import { User } from '../../types';
+import { mapBackendToFrontendRole } from '../../types/auth';
 
 interface ProfileHeaderProps {
   user: User;
@@ -13,17 +14,16 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({ user, onSettingsPress }) 
   const { theme } = useTheme();
   
   const getRoleDisplay = (role: string) => {
-    switch (role) {
+    // First convert backend role to frontend role
+    const frontendRole = mapBackendToFrontendRole(role as any);
+    
+    switch (frontendRole) {
       case 'both':
         return 'Donor & Recipient';
       case 'donor':
         return 'Food Donor';
       case 'recipient':
         return 'Food Recipient';
-      case 'organization':
-        return 'Organization';
-      case 'charity':
-        return 'Charity';
       case 'volunteer':
         return 'Volunteer';
       default:

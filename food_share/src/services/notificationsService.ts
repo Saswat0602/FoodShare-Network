@@ -1,9 +1,32 @@
 import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
-import { Notification, NotificationFilters, NotificationStats } from '../types';
+import { Notification, NotificationFilters, NotificationStats } from '../types/notifications';
+
+export interface NotificationPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface NotificationPreferences {
+  pushNotifications: boolean;
+  emailNotifications: boolean;
+  smsNotifications: boolean;
+  newDonations: boolean;
+  donationUpdates: boolean;
+  claimUpdates: boolean;
+  pickupReminders: boolean;
+  ratingNotifications: boolean;
+  achievementNotifications: boolean;
+  socialNotifications: boolean;
+  quietHoursEnabled: boolean;
+  quietHoursStart?: string;
+  quietHoursEnd?: string;
+}
 
 class NotificationsService {
   // Get notifications
-  async getNotifications(filters?: NotificationFilters): Promise<{ notifications: Notification[]; pagination: any }> {
+  async getNotifications(filters?: NotificationFilters): Promise<{ notifications: Notification[]; pagination: NotificationPagination }> {
     try {
       const params = new URLSearchParams();
       if (filters?.type) params.append('type', filters.type);
@@ -64,7 +87,7 @@ class NotificationsService {
   }
 
   // Update notification preferences
-  async updateNotificationPreferences(preferences: any): Promise<any> {
+  async updateNotificationPreferences(preferences: NotificationPreferences): Promise<NotificationPreferences> {
     try {
       const response = await axiosInstance.put('/notifications/preferences', preferences);
       return response.data;

@@ -1,5 +1,67 @@
 import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
-import { Donation, DonationFilters } from '../types/donations';
+
+// Types
+export interface Donation {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  quantity: number;
+  unit: string;
+  expiryDate: string;
+  pickupDate: string;
+  pickupTime: string;
+  location: {
+    address: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    latitude?: number;
+    longitude?: number;
+  };
+  donorId: string;
+  donor: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    displayName?: string;
+    avatar?: string;
+    rating?: number;
+  };
+  status: 'available' | 'claimed' | 'completed' | 'expired' | 'cancelled';
+  images?: string[];
+  dietaryInfo?: {
+    isVegetarian: boolean;
+    isVegan: boolean;
+    isGlutenFree: boolean;
+    allergens?: string[];
+  };
+  specialInstructions?: string;
+  createdAt: string;
+  updatedAt: string;
+  claims?: DonationClaim[];
+}
+
+export interface DonationClaim {
+  id: string;
+  userId: string;
+  user: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    displayName?: string;
+    avatar?: string;
+  };
+  status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+  message?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DonationResponse {
+  donation: Donation;
+  message?: string;
+}
 
 export interface DonationsResponse {
   donations: Donation[];
@@ -11,8 +73,20 @@ export interface DonationsResponse {
   };
 }
 
-export interface DonationResponse {
-  donation: Donation;
+export interface DonationFilters {
+  category?: string;
+  status?: string;
+  location?: {
+    latitude: number;
+    longitude: number;
+    radius: number;
+  };
+  dateRange?: {
+    start: string;
+    end: string;
+  };
+  page?: number;
+  limit?: number;
 }
 
 export interface DonationStats {
@@ -21,11 +95,59 @@ export interface DonationStats {
   completedDonations: number;
   totalClaims: number;
   averageRating: number;
-  totalImpact: {
-    peopleFed: number;
-    carbonSaved: number;
-    moneySaved: number;
+  totalImpact: number;
+  monthlyStats: {
+    donations: number;
+    claims: number;
+    impact: number;
+  }[];
+}
+
+export interface CreateDonationData {
+  title: string;
+  description: string;
+  category: string;
+  quantity: number;
+  unit: string;
+  expiryDate: string;
+  pickupDate: string;
+  pickupTime: string;
+  location: {
+    address: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    latitude?: number;
+    longitude?: number;
   };
+  images?: string[];
+  dietaryInfo?: {
+    isVegetarian: boolean;
+    isVegan: boolean;
+    isGlutenFree: boolean;
+    allergens?: string[];
+  };
+  specialInstructions?: string;
+}
+
+export interface UpdateDonationData extends Partial<CreateDonationData> {
+  status?: 'available' | 'claimed' | 'completed' | 'expired' | 'cancelled';
+}
+
+export interface SmartMatchPreferences {
+  categories?: string[];
+  maxDistance?: number;
+  dietaryPreferences?: {
+    isVegetarian?: boolean;
+    isVegan?: boolean;
+    isGlutenFree?: boolean;
+    allergens?: string[];
+  };
+  pickupTime?: {
+    start: string;
+    end: string;
+  };
+  maxQuantity?: number;
 }
 
 class DonationsService {
@@ -85,7 +207,7 @@ class DonationsService {
   /**
    * Create a new donation
    */
-  async createDonation(donationData: any): Promise<DonationResponse> {
+  async createDonation(donationData: CreateDonationData): Promise<DonationResponse> {
     try {
       const response = await axiosInstance.post(API_ENDPOINTS.DONATIONS.CREATE, donationData);
       return response.data;
@@ -98,7 +220,7 @@ class DonationsService {
   /**
    * Update a donation
    */
-  async updateDonation(id: string, donationData: any): Promise<DonationResponse> {
+  async updateDonation(id: string, donationData: UpdateDonationData): Promise<DonationResponse> {
     try {
       const response = await axiosInstance.put(API_ENDPOINTS.DONATIONS.UPDATE(id), donationData);
       return response.data;
@@ -174,12 +296,12 @@ class DonationsService {
   /**
    * Get smart matches for user
    */
-  async getSmartMatches(userType: string, preferences: any = {}): Promise<DonationsResponse> {
+  async getSmartMatches(userType: string, preferences: SmartMatchPreferences = {}): Promise<DonationsResponse> {
     try {
       const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.SMART_MATCHES, {
         params: {
           userType,
-          preferences,
+          ...preferences,
         },
       });
       return response.data;

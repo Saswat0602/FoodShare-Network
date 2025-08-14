@@ -21,6 +21,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient';
+import { mapBackendToFrontendRole } from '../../types/auth';
 
 const { width, height } = Dimensions.get('window');
 
@@ -34,7 +35,9 @@ const DashboardScreen: React.FC = () => {
     error: profileError,
     fetchAnalytics 
   } = useProfile();
-  const role = user?.role;
+  
+  // Convert backend role to frontend role for UI logic
+  const frontendRole = user?.role ? mapBackendToFrontendRole(user.role) : 'donor';
 
   // Fetch analytics on mount
   useEffect(() => {
@@ -53,29 +56,29 @@ const DashboardScreen: React.FC = () => {
       ];
     }
 
-    if (role === 'donor') {
+    if (frontendRole === 'donor') {
       return [
         { label: 'Total Donations', value: analytics.totalDonations.toString(), icon: 'gift', color: '#4CAF50', bgColor: '#E8F5E8' },
         { label: 'Carbon Saved', value: `${analytics.totalCarbonSaved.toFixed(1)}kg`, icon: 'leaf', color: '#8BC34A', bgColor: '#F1F8E9' },
         { label: 'Rating', value: analytics.averageRating.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
       ];
-    } else if (role === 'recipient') {
+    } else if (frontendRole === 'recipient') {
       return [
         { label: 'Total Claims', value: analytics.totalClaims.toString(), icon: 'check-circle', color: '#2196F3', bgColor: '#E3F2FD' },
         { label: 'People Helped', value: analytics.totalPeopleHelped.toString(), icon: 'users', color: '#FF9800', bgColor: '#FFF3E0' },
         { label: 'Impact Score', value: analytics.impactScore.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
       ];
-    } else if (role === 'both') {
+    } else if (frontendRole === 'both') {
       return [
         { label: 'Donations Made', value: analytics.totalDonations.toString(), icon: 'gift', color: '#4CAF50', bgColor: '#E8F5E8' },
         { label: 'Claims Received', value: analytics.totalClaims.toString(), icon: 'check-circle', color: '#2196F3', bgColor: '#E3F2FD' },
         { label: 'Total Impact', value: (analytics.totalDonations + analytics.totalClaims).toString(), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
       ];
-    } else if (role === 'charity') {
+    } else if (frontendRole === 'volunteer') {
       return [
-        { label: 'Total Claims', value: analytics.totalClaims.toString(), icon: 'check-circle', color: '#2196F3', bgColor: '#E3F2FD' },
-        { label: 'People Helped', value: analytics.totalPeopleHelped.toString(), icon: 'users', color: '#FF9800', bgColor: '#FFF3E0' },
-        { label: 'Impact Score', value: analytics.impactScore.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
+        { label: 'Volunteer Hours', value: analytics.totalVolunteerHours.toFixed(1), icon: 'heart', color: '#9C27B0', bgColor: '#F3E5F5' },
+        { label: 'Total Points', value: analytics.totalPoints.toString(), icon: 'star', color: '#4CAF50', bgColor: '#E8F5E8' },
+        { label: 'Rating', value: analytics.averageRating.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
       ];
     } else {
       return [
@@ -87,29 +90,29 @@ const DashboardScreen: React.FC = () => {
   };
 
   const getQuickActions = () => {
-    if (role === 'donor') {
+    if (frontendRole === 'donor') {
       return [
         { label: 'Create Donation', icon: 'plus', action: () => console.log('Navigate to CreateDonation'), color: '#4CAF50' },
         { label: 'View Analytics', icon: 'bar-chart', action: () => console.log('Navigate to Analytics'), color: '#2196F3' },
         { label: 'My Donations', icon: 'history', action: () => console.log('Navigate to MyDonations'), color: '#FF9800' },
       ];
-    } else if (role === 'recipient') {
+    } else if (frontendRole === 'recipient') {
       return [
         { label: 'Browse Donations', icon: 'gift', action: () => console.log('Navigate to DonationsList'), color: '#4CAF50' },
         { label: 'Pickup Schedule', icon: 'calendar', action: () => console.log('Navigate to ScheduleOverview'), color: '#2196F3' },
         { label: 'My Claims', icon: 'check-circle', action: () => console.log('Navigate to MyClaims'), color: '#FF9800' },
       ];
-    } else if (role === 'both') {
+    } else if (frontendRole === 'both') {
       return [
         { label: 'Create Donation', icon: 'plus', action: () => console.log('Navigate to CreateDonation'), color: '#4CAF50' },
         { label: 'Browse Donations', icon: 'gift', action: () => console.log('Navigate to DonationsList'), color: '#2196F3' },
         { label: 'My Activity', icon: 'history', action: () => console.log('Navigate to MyActivity'), color: '#FF9800' },
       ];
-    } else if (role === 'charity') {
+    } else if (frontendRole === 'volunteer') {
       return [
-        { label: 'Browse Donations', icon: 'gift', action: () => console.log('Navigate to DonationsList'), color: '#4CAF50' },
-        { label: 'Pickup Schedule', icon: 'calendar', action: () => console.log('Navigate to ScheduleOverview'), color: '#2196F3' },
-        { label: 'My Claims', icon: 'check-circle', action: () => console.log('Navigate to MyClaims'), color: '#FF9800' },
+        { label: 'Available Pickups', icon: 'truck', action: () => console.log('Navigate to Pickups'), color: '#9C27B0' },
+        { label: 'Route Planner', icon: 'map-marker', action: () => console.log('Navigate to RoutePlanner'), color: '#2196F3' },
+        { label: 'Volunteer Hours', icon: 'heart', action: () => console.log('Navigate to VolunteerHours'), color: '#4CAF50' },
       ];
     } else {
       return [
@@ -173,7 +176,7 @@ const DashboardScreen: React.FC = () => {
           <Text style={[DashboardScreenStyles.errorText, { color: theme.colors.error }]}>
             {profileError}
           </Text>
-          <TouchableOpacity onPress={fetchAnalytics}>
+          <TouchableOpacity onPress={() => fetchAnalytics()}>
             <MaterialIcons name="refresh" size={16} color={theme.colors.error} />
           </TouchableOpacity>
         </View>
@@ -184,7 +187,7 @@ const DashboardScreen: React.FC = () => {
         refreshControl={
           <RefreshControl
             refreshing={profileLoading}
-            onRefresh={fetchAnalytics}
+            onRefresh={() => fetchAnalytics()}
             colors={[theme.colors.primary]}
           />
         }
@@ -200,10 +203,10 @@ const DashboardScreen: React.FC = () => {
                 {`${user?.profile?.firstName || ''} ${user?.profile?.lastName || ''}`.trim() || 'User'}
               </Text>
             </View>
-            <TouchableOpacity
-              style={[DashboardScreenStyles.profileButton, { backgroundColor: theme.colors.primary }]}
-              onPress={() => console.log('Navigate to Profile')}
-            >
+                          <TouchableOpacity
+                style={[DashboardScreenStyles.profileButton, { backgroundColor: theme.colors.primary }]}
+                onPress={() => console.log('Navigate to Profile')}
+              >
               <MaterialIcons name="person" size={18} color={theme.colors.onPrimary} />
             </TouchableOpacity>
           </View>

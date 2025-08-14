@@ -3,9 +3,10 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { FrontendRole } from '../../types/auth';
 
 interface RoleSelectionCardProps {
-  role: 'donor' | 'recipient' | 'both';
+  role: FrontendRole;
   isSelected: boolean;
   onPress: () => void;
 }

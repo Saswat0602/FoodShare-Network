@@ -16,6 +16,7 @@ import { useNavigation } from '@react-navigation/native';
 import { AppDispatch } from '../../redux/store';
 import { RegisterScreenStyles } from './RegisterScreenStyles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import { mapFrontendToBackendRole, FrontendRole } from '../../types/auth';
 
 // Import custom components
 import AuthHeader from '../../components/auth/AuthHeader';
@@ -38,7 +39,7 @@ const RegisterScreen: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [selectedRole, setSelectedRole] = useState<'donor' | 'recipient' | 'both' | null>(null);
+  const [selectedRole, setSelectedRole] = useState<FrontendRole | null>(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
@@ -90,6 +91,9 @@ const RegisterScreen: React.FC = () => {
     setLoading(true);
     
     try {
+      // Convert frontend role to backend role
+      const backendRole = selectedRole ? mapFrontendToBackendRole(selectedRole) : 'DONOR';
+      
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 2000));
       
@@ -98,7 +102,7 @@ const RegisterScreen: React.FC = () => {
         fullName: fullName,
         email: email,
         phone: phone,
-        role: selectedRole!,
+        role: backendRole,
         profilePhoto: undefined,
         address: {
           street: '123 Main St',
