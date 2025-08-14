@@ -146,6 +146,13 @@ export class UsersService {
     return this.prisma.address.delete({ where: { id: addressId } });
   }
 
+  async getUserAddresses(userId: string) {
+    return this.prisma.address.findMany({
+      where: { userId },
+      orderBy: { isDefault: 'desc' }
+    });
+  }
+
   async updateProfile(userId: string, profileData: UpdateProfileDto) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },

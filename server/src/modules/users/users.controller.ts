@@ -65,6 +65,11 @@ export class UsersController {
     return this.usersService.getUserClaims(req.user.id, filters);
   }
 
+  @Get('addresses')
+  async getUserAddresses(@Request() req) {
+    return this.usersService.getUserAddresses(req.user.id);
+  }
+
   @Post('addresses')
   async addAddress(@Request() req, @Body() createAddressDto: CreateAddressDto) {
     return this.usersService.addAddress(req.user.id, createAddressDto);

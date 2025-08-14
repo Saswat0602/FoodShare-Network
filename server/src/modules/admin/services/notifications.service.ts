@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
 import { BroadcastNotificationDto, SystemStatsDto } from '../dto/notifications.dto';
-import { NotificationPriority, NotificationType as PrismaNotificationType } from '@prisma/client';
+import { NotificationPriority, NotificationType } from '@prisma/client';
 
 @Injectable()
 export class AdminNotificationsService {
@@ -24,11 +24,7 @@ export class AdminNotificationsService {
     const users = await this.prisma.user.findMany({
       where: {
         ...userWhereClause,
-        isActive: true,
-        // Only send to users who haven't opted out of system notifications
-        notificationSettings: {
-          systemNotifications: true
-        }
+        isActive: true
       },
       select: { id: true, email: true }
     });
@@ -136,7 +132,7 @@ export class AdminNotificationsService {
 
     const notifications = allUsers.map(user => ({
       userId: user.id,
-      type: PrismaNotificationType.SYSTEM_ANNOUNCEMENT,
+      type: NotificationType.SYSTEM_ANNOUNCEMENT,
       priority: NotificationPriority.HIGH,
       title: 'Scheduled Maintenance',
       message,
@@ -168,16 +164,16 @@ export class AdminNotificationsService {
     });
   }
 
-  private mapNotificationType(frontendType: string): PrismaNotificationType {
+  private mapNotificationType(frontendType: string): NotificationType {
     switch (frontendType) {
       case 'info':
       case 'success':
-        return PrismaNotificationType.SYSTEM_ANNOUNCEMENT;
+        return NotificationType.SYSTEM_ANNOUNCEMENT;
       case 'warning':
       case 'error':
-        return PrismaNotificationType.SYSTEM_ANNOUNCEMENT;
+        return NotificationType.SYSTEM_ANNOUNCEMENT;
       default:
-        return PrismaNotificationType.SYSTEM_ANNOUNCEMENT;
+        return NotificationType.SYSTEM_ANNOUNCEMENT;
     }
   }
 
