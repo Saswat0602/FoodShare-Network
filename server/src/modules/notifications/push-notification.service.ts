@@ -9,15 +9,29 @@ export class PushNotificationService implements OnModuleInit {
   constructor(private configService: ConfigService) {}
 
   async onModuleInit() {
-    // Initialize Firebase Admin SDK
+    // Initialize Firebase Admin SDK only if configuration is available
+    const projectId = this.configService.get('FIREBASE_PROJECT_ID');
+    const privateKey = this.configService.get('FIREBASE_PRIVATE_KEY');
+    const clientEmail = this.configService.get('FIREBASE_CLIENT_EMAIL');
+
+    if (!projectId || !privateKey || !clientEmail) {
+      console.warn('Firebase configuration missing. Push notifications will be disabled.');
+      return;
+    }
+
     if (!admin.apps.length) {
-      this.firebaseApp = admin.initializeApp({
-        credential: admin.credential.cert({
-          projectId: this.configService.get('FIREBASE_PROJECT_ID'),
-          privateKey: this.configService.get('FIREBASE_PRIVATE_KEY')?.replace(/\\n/g, '\n'),
-          clientEmail: this.configService.get('FIREBASE_CLIENT_EMAIL'),
-        }),
-      });
+      try {
+        this.firebaseApp = admin.initializeApp({
+          credential: admin.credential.cert({
+            projectId,
+            privateKey: privateKey.replace(/\\n/g, '\n'),
+            clientEmail,
+          }),
+        });
+      } catch (error) {
+        console.error('Failed to initialize Firebase:', error);
+        console.warn('Push notifications will be disabled.');
+      }
     } else {
       this.firebaseApp = admin.app();
     }
@@ -29,6 +43,11 @@ export class PushNotificationService implements OnModuleInit {
     data?: Record<string, string>;
     imageUrl?: string;
   }) {
+    if (!this.firebaseApp) {
+      console.warn('Firebase not initialized. Push notification skipped.');
+      return null;
+    }
+
     try {
       const result = await this.firebaseApp.messaging().send({
         token,
@@ -70,6 +89,11 @@ export class PushNotificationService implements OnModuleInit {
     data?: Record<string, string>;
     imageUrl?: string;
   }) {
+    if (!this.firebaseApp) {
+      console.warn('Firebase not initialized. Push notification skipped.');
+      return null;
+    }
+
     try {
       // Send to multiple tokens using sendEachForMulticast
       const result = await this.firebaseApp.messaging().sendEachForMulticast({

@@ -286,10 +286,15 @@ export class SocialService {
     const activity = await this.prisma.activityLog.create({
       data: {
         userId,
-        entity: activityData.entity,
-        entityId: activityData.entityId,
-        action: activityData.action,
-        metadata: activityData.metadata
+        entity: activityData.type || 'activity',
+        entityId: activityData.entityId || null,
+        action: 'shared',
+        description: activityData.description || activityData.title,
+        metadata: {
+          title: activityData.title,
+          type: activityData.type,
+          ...activityData.metadata
+        }
       }
     });
 

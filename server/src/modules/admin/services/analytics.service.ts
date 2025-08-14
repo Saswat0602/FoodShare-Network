@@ -146,18 +146,6 @@ export class AdminAnalyticsService {
       count: item._count.id
     })));
 
-    // Calculate average pickup time
-    const pickupTimes = await this.prisma.pickupAssignment.aggregate({
-      where: { 
-        createdAt: { gte: startDate },
-        status: 'COMPLETED'
-      },
-      _avg: { 
-        // Assuming we have a duration field or calculate from timestamps
-        // For now, using a mock calculation
-      }
-    });
-
     // Calculate completion rate
     const totalClaimsCount = await this.prisma.claim.count({
       where: { createdAt: { gte: startDate } }

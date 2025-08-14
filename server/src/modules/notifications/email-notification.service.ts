@@ -13,7 +13,7 @@ export class EmailNotificationService {
 
   private initializeTransporter() {
     // Gmail SMTP configuration
-    this.transporter = nodemailer.createTransporter({
+    this.transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
         user: this.configService.get('GMAIL_USER'),
