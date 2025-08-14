@@ -218,8 +218,8 @@ export class AdminDonationDto {
   @ApiProperty()
   unit: string;
 
-  @ApiProperty()
-  expiryDate: Date;
+  @ApiPropertyOptional()
+  expiryDate?: Date;
 
   @ApiProperty()
   donor: {
@@ -313,7 +313,7 @@ export class AdminRatingDto {
   @ApiProperty()
   score: number;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
   comment?: string;
 
   @ApiProperty()

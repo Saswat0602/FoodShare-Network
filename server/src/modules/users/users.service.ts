@@ -3,7 +3,7 @@ import { PrismaService } from '../../shared/database/prisma.service';
 import { CreateAddressDto } from './dto/create-address.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ChangeRoleDto } from './dto/change-role.dto';
-import { AchievementType, BadgeType, UserRole, UserType, Prisma } from '@prisma/client';
+import { AchievementType, BadgeType, UserRole, UserType, Prisma, VerificationStatus } from '@prisma/client';
 import { AnalyticsService } from './services/analytics.service';
 import { GamificationService } from './services/gamification.service';
 import { SocialService } from './services/social.service';
@@ -15,10 +15,10 @@ export interface CreateUserData {
   phone?: string;
   password: string;
   role: UserRole;
-  userType?: UserType;
+  userType: UserType;
   isVerified?: boolean;
-  verificationStatus?: string;
-  profile?: Prisma.UserProfileCreateInput;
+  verificationStatus?: VerificationStatus;
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput;
 }
 
 export interface UpdateUserData {
@@ -27,8 +27,8 @@ export interface UpdateUserData {
   role?: UserRole;
   userType?: UserType;
   isVerified?: boolean;
-  verificationStatus?: string;
-  profile?: Prisma.UserProfileUpdateInput;
+  verificationStatus?: VerificationStatus;
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput;
 }
 
 @Injectable()
@@ -431,13 +431,12 @@ export class UsersService {
     await this.prisma.auditLog.create({
       data: {
         userId: userId,
+        entity: 'user',
+        entityId: userId,
         action: 'ROLE_CHANGE',
-        details: {
-          oldRole: user.role,
-          newRole: newRole,
-          reason: reason,
-          updateCapabilities: updateCapabilities
-        },
+        oldValues: { role: user.role },
+        newValues: { role: newRole },
+        changedFields: ['role'],
         ipAddress: 'system',
         userAgent: 'system'
       }

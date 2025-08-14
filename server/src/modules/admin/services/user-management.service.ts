@@ -155,6 +155,7 @@ export class AdminUserManagementService {
           userId: adminId,
           action: 'USER_STATUS_UPDATED',
           description: `Updated user ${user.email}: ${changes.join(', ')}`,
+          entity: 'user',
           metadata: {
             targetUserId: userId,
             changes: updateDto,
@@ -228,6 +229,7 @@ export class AdminUserManagementService {
         userId: adminId,
         action: 'USER_DELETED',
         description: `Deleted user: ${user.email}`,
+        entity: 'user',
         metadata: {
           deletedUserId: userId,
           deletedUserEmail: user.email,

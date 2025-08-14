@@ -80,6 +80,7 @@ export class AdminNotificationsService {
         userId: adminId,
         action: 'BROADCAST_NOTIFICATION',
         description: `Broadcasted notification: ${title}`,
+        entity: 'notification',
         metadata: {
           title,
           type,
@@ -157,6 +158,7 @@ export class AdminNotificationsService {
         userId: adminId,
         action: 'MAINTENANCE_NOTIFICATION',
         description: `Sent maintenance notification for ${scheduledTime.toISOString()}`,
+        entity: 'notification',
         metadata: {
           message,
           scheduledTime: scheduledTime.toISOString(),

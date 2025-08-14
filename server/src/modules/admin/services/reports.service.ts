@@ -67,8 +67,8 @@ export class AdminReportsService {
       reportedUserName: this.getUserDisplayName(report.reportedUser),
       description: report.description,
       createdAt: report.createdAt,
-      resolvedAt: report.resolvedAt,
-      resolution: report.resolution
+      resolvedAt: report.resolvedAt || undefined,
+      resolution: report.resolution || undefined
     }));
 
     return {
@@ -166,6 +166,7 @@ export class AdminReportsService {
         userId: adminId,
         action: 'REPORT_STATUS_UPDATED',
         description: `Updated report ${reportId} status to ${updateDto.status}`,
+        entity: 'report',
         metadata: {
           reportId,
           oldStatus: report.status,

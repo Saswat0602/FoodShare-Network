@@ -280,7 +280,7 @@ export class AdminManagementService {
         status: donation.status,
         quantity: donation.quantity,
         unit: donation.unit,
-        expiryDate: donation.expiryDate,
+        expiryDate: donation.expiryDate || undefined,
         donor: {
           id: donation.donor.id,
           name: donation.donor.profile ? 
@@ -439,7 +439,7 @@ export class AdminManagementService {
       },
       createdAt: claim.createdAt,
       scheduledPickupTime: claim.scheduledPickupTime || undefined,
-      completedAt: claim.completedAt,
+      completedAt: claim.completedAt || undefined,
       notes: claim.notes || undefined
     }));
 
@@ -561,7 +561,7 @@ export class AdminManagementService {
       id: rating.id,
       type: rating.type,
       score: rating.score,
-      comment: rating.review,
+      comment: rating.review || undefined,
       fromUser: {
         id: rating.fromUser.id,
         name: rating.fromUser.profile ? 
@@ -578,9 +578,9 @@ export class AdminManagementService {
       },
       createdAt: rating.createdAt,
       isFlagged: rating.isFlagged,
-      flagReason: rating.flagReason,
-      relatedDonationId: rating.relatedDonationId,
-      relatedClaimId: rating.relatedClaimId
+      flagReason: rating.flagReason || undefined,
+      relatedDonationId: rating.relatedDonationId || undefined,
+      relatedClaimId: rating.relatedClaimId || undefined
     }));
 
     return {
@@ -651,8 +651,8 @@ export class AdminManagementService {
       data: {
         isFlagged: true,
         flagReason,
-        flaggedBy: adminId,
-        flaggedAt: new Date()
+        moderatedBy: adminId,
+        moderatedAt: new Date()
       }
     });
 
