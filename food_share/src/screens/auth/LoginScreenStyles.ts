@@ -7,8 +7,8 @@ export const LoginScreenStyles = StyleSheet.create({
     paddingVertical: 20,
   },
   content: {
-    flex: 1,
-    justifyContent: 'center',
+    flexGrow: 1,
+    paddingBottom: 40,
   },
   formContainer: {
     marginTop: 32,

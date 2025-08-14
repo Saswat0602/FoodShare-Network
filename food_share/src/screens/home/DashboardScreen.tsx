@@ -59,6 +59,18 @@ const DashboardScreen: React.FC = () => {
         { label: 'Carbon Saved', value: `${analytics.totalCarbonSaved.toFixed(1)}kg`, icon: 'leaf', color: '#8BC34A', bgColor: '#F1F8E9' },
         { label: 'Rating', value: analytics.averageRating.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
       ];
+    } else if (role === 'recipient') {
+      return [
+        { label: 'Total Claims', value: analytics.totalClaims.toString(), icon: 'check-circle', color: '#2196F3', bgColor: '#E3F2FD' },
+        { label: 'People Helped', value: analytics.totalPeopleHelped.toString(), icon: 'users', color: '#FF9800', bgColor: '#FFF3E0' },
+        { label: 'Impact Score', value: analytics.impactScore.toFixed(1), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
+      ];
+    } else if (role === 'both') {
+      return [
+        { label: 'Donations Made', value: analytics.totalDonations.toString(), icon: 'gift', color: '#4CAF50', bgColor: '#E8F5E8' },
+        { label: 'Claims Received', value: analytics.totalClaims.toString(), icon: 'check-circle', color: '#2196F3', bgColor: '#E3F2FD' },
+        { label: 'Total Impact', value: (analytics.totalDonations + analytics.totalClaims).toString(), icon: 'star', color: '#FFC107', bgColor: '#FFF8E1' },
+      ];
     } else if (role === 'charity') {
       return [
         { label: 'Total Claims', value: analytics.totalClaims.toString(), icon: 'check-circle', color: '#2196F3', bgColor: '#E3F2FD' },
@@ -80,6 +92,18 @@ const DashboardScreen: React.FC = () => {
         { label: 'Create Donation', icon: 'plus', action: () => console.log('Navigate to CreateDonation'), color: '#4CAF50' },
         { label: 'View Analytics', icon: 'bar-chart', action: () => console.log('Navigate to Analytics'), color: '#2196F3' },
         { label: 'My Donations', icon: 'history', action: () => console.log('Navigate to MyDonations'), color: '#FF9800' },
+      ];
+    } else if (role === 'recipient') {
+      return [
+        { label: 'Browse Donations', icon: 'gift', action: () => console.log('Navigate to DonationsList'), color: '#4CAF50' },
+        { label: 'Pickup Schedule', icon: 'calendar', action: () => console.log('Navigate to ScheduleOverview'), color: '#2196F3' },
+        { label: 'My Claims', icon: 'check-circle', action: () => console.log('Navigate to MyClaims'), color: '#FF9800' },
+      ];
+    } else if (role === 'both') {
+      return [
+        { label: 'Create Donation', icon: 'plus', action: () => console.log('Navigate to CreateDonation'), color: '#4CAF50' },
+        { label: 'Browse Donations', icon: 'gift', action: () => console.log('Navigate to DonationsList'), color: '#2196F3' },
+        { label: 'My Activity', icon: 'history', action: () => console.log('Navigate to MyActivity'), color: '#FF9800' },
       ];
     } else if (role === 'charity') {
       return [

@@ -7,8 +7,8 @@ export const OTPVerificationScreenStyles = StyleSheet.create({
     paddingVertical: 32,
   },
   content: {
-    flex: 1,
-    justifyContent: 'center',
+    flexGrow: 1,
+    paddingBottom: 40,
   },
   otpContainer: {
     marginTop: 32,

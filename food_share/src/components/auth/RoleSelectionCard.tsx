@@ -2,9 +2,10 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import Icon from 'react-native-vector-icons/FontAwesome';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 interface RoleSelectionCardProps {
-  role: 'donor' | 'recipient';
+  role: 'donor' | 'recipient' | 'both';
   isSelected: boolean;
   onPress: () => void;
 }
@@ -29,6 +30,12 @@ const RoleSelectionCard: React.FC<RoleSelectionCardProps> = ({
           title: 'Food Recipient',
           description: 'Receive food donations from generous donors',
           icon: 'users',
+        };
+      case 'both':
+        return {
+          title: 'Both Donor & Recipient',
+          description: 'Share food when you have surplus and receive when you need',
+          icon: 'exchange',
         };
       default:
         return {
@@ -72,7 +79,7 @@ const RoleSelectionCard: React.FC<RoleSelectionCardProps> = ({
       
       {isSelected && (
         <View style={[styles.checkmark, { backgroundColor: theme.colors.primary }]}>
-          <Icon name="check" size={16} color={theme.colors.onPrimary} />
+          <MaterialIcons name="check" size={16} color={theme.colors.onPrimary} />
         </View>
       )}
     </TouchableOpacity>

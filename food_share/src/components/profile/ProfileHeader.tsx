@@ -11,6 +11,26 @@ interface ProfileHeaderProps {
 
 const ProfileHeader: React.FC<ProfileHeaderProps> = ({ user, onSettingsPress }) => {
   const { theme } = useTheme();
+  
+  const getRoleDisplay = (role: string) => {
+    switch (role) {
+      case 'both':
+        return 'Donor & Recipient';
+      case 'donor':
+        return 'Food Donor';
+      case 'recipient':
+        return 'Food Recipient';
+      case 'organization':
+        return 'Organization';
+      case 'charity':
+        return 'Charity';
+      case 'volunteer':
+        return 'Volunteer';
+      default:
+        return role.toUpperCase();
+    }
+  };
+
   return (
     <View style={[styles.card, { backgroundColor: theme.colors.surface }]}>
       <View style={styles.headerRow}>
@@ -24,7 +44,7 @@ const ProfileHeader: React.FC<ProfileHeaderProps> = ({ user, onSettingsPress }) 
       <View style={styles.centerContent}>
         <Image source={{ uri: user.profilePhoto }} style={styles.avatar} />
         <Text style={[styles.name, { color: theme.colors.primary }]}>{user.fullName}</Text>
-        <Text style={styles.role}>{user.role ? user.role.toUpperCase() : '-'}</Text>
+        <Text style={styles.role}>{user.role ? getRoleDisplay(user.role) : '-'}</Text>
         <Text style={styles.email}>{user.email}</Text>
       </View>
     </View>

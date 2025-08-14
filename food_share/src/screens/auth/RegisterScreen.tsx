@@ -15,6 +15,7 @@ import { setUser } from '../../redux/slices/authSlice';
 import { useNavigation } from '@react-navigation/native';
 import { AppDispatch } from '../../redux/store';
 import { RegisterScreenStyles } from './RegisterScreenStyles';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 // Import custom components
 import AuthHeader from '../../components/auth/AuthHeader';
@@ -37,7 +38,7 @@ const RegisterScreen: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [selectedRole, setSelectedRole] = useState<'donor' | 'recipient' | null>(null);
+  const [selectedRole, setSelectedRole] = useState<'donor' | 'recipient' | 'both' | null>(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
@@ -158,11 +159,14 @@ const RegisterScreen: React.FC = () => {
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
       >
         <ScrollView
           contentContainerStyle={RegisterScreenStyles.content}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          bounces={true}
+          alwaysBounceVertical={false}
         >
           <AuthHeader
             title="Create Account"
@@ -238,6 +242,12 @@ const RegisterScreen: React.FC = () => {
                 onPress={() => setSelectedRole('recipient')}
               />
               
+              <RoleSelectionCard
+                role="both"
+                isSelected={selectedRole === 'both'}
+                onPress={() => setSelectedRole('both')}
+              />
+              
               {errors.role && (
                 <Text style={{ color: theme.colors.error, fontSize: 12, marginTop: 4 }}>
                   {errors.role}
@@ -250,9 +260,11 @@ const RegisterScreen: React.FC = () => {
                 style={RegisterScreenStyles.termsCheckbox}
                 onPress={() => setAcceptedTerms(!acceptedTerms)}
               >
-                <Text style={{ color: acceptedTerms ? theme.colors.primary : theme.colors.textSecondary }}>
-                  {acceptedTerms ? '☑' : '☐'}
-                </Text>
+                <MaterialIcons
+                  name={acceptedTerms ? 'check-box' : 'check-box-outline-blank'}
+                  size={24}
+                  color={acceptedTerms ? theme.colors.primary : theme.colors.textSecondary}
+                />
               </TouchableOpacity>
               
               <Text style={[RegisterScreenStyles.termsText, { color: theme.colors.textSecondary }]}>
@@ -270,7 +282,7 @@ const RegisterScreen: React.FC = () => {
             {errors.terms && (
               <Text style={{ color: theme.colors.error, fontSize: 12, marginTop: 4 }}>
                 {errors.terms}
-      </Text>
+              </Text>
             )}
 
             <View style={RegisterScreenStyles.buttonContainer}>
@@ -287,7 +299,7 @@ const RegisterScreen: React.FC = () => {
               <View style={[RegisterScreenStyles.divider, { backgroundColor: theme.colors.border }]} />
               <Text style={[RegisterScreenStyles.dividerText, { color: theme.colors.textSecondary }]}>
                 or continue with
-      </Text>
+              </Text>
               <View style={[RegisterScreenStyles.divider, { backgroundColor: theme.colors.border }]} />
             </View>
 
