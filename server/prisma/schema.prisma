@@ -16,9 +16,10 @@ datasource db {
 
 enum UserRole {
   DONOR
-  CHARITY
+  RECIPIENT
   VOLUNTEER
   ADMIN
+  BOTH
 }
 
 enum UserType {

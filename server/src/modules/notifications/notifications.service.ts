@@ -267,7 +267,7 @@ export class NotificationsService {
     // For now, returning all charities
     return this.prisma.user.findMany({
       where: {
-        role: 'CHARITY',
+        role: 'RECIPIENT',
         isActive: true,
         notificationSettings: {
           newDonations: true,

@@ -110,7 +110,7 @@ export async function seedUsers(prisma: PrismaClient) {
         email: 'info@communityfoodbank.org',
         phone: '+1234567891',
         password: hashedPassword,
-        role: UserRole.CHARITY,
+        role: UserRole.RECIPIENT,
         userType: UserType.FOOD_BANK,
         isVerified: true,
         verificationStatus: VerificationStatus.VERIFIED,
@@ -119,25 +119,25 @@ export async function seedUsers(prisma: PrismaClient) {
             firstName: 'Community',
             lastName: 'Food Bank',
             displayName: 'Community Food Bank',
-            bio: 'Serving our community since 1985. We provide food assistance to families in need.',
-            story: 'Founded in 1985, we have been serving the Springfield community for over 35 years. We help over 500 families monthly with fresh, nutritious food.',
-            avatar: 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=150&h=150&fit=crop',
-            organizationName: 'Community Food Bank of Springfield',
-            organizationLicense: 'IL-FB-2023-001',
-            taxId: '36-1234567',
+            bio: 'Serving our community by providing food assistance to those in need.',
+            story: 'We have been serving the Springfield community for over 20 years, helping thousands of families access nutritious food.',
+            avatar: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=150&h=150&fit=crop&crop=center',
+            organizationName: 'Community Food Bank',
+            organizationLicense: 'FB-2024-001',
+            taxId: '12-3456789',
             website: 'https://communityfoodbank.org',
             contactPerson: 'Maria Rodriguez',
-            contactPhone: '+1234567892',
-            contactEmail: 'maria@communityfoodbank.org',
-            serviceRadius: 25.0,
-            specializations: ['emergency_food', 'family_meals', 'senior_meals'],
+            contactPhone: '+1234567891',
+            contactEmail: 'info@communityfoodbank.org',
+            serviceRadius: 50.0,
+            specializations: ['emergency_food', 'family_meals', 'nutrition_education'],
             canReceiveDonations: true,
             canMakeDonations: false,
             canVolunteer: true,
             totalDonations: 0,
-            totalClaims: 38,
-            totalVolunteerHours: 45.0,
-            impactScore: 9.2,
+            totalClaims: 156,
+            totalVolunteerHours: 89.5,
+            impactScore: 9.8,
             averageRating: 4.9,
             totalRatings: 67,
             isPublic: true,
@@ -145,9 +145,9 @@ export async function seedUsers(prisma: PrismaClient) {
             showPhone: true,
             showAddress: true,
             socialLinks: {
-              facebook: 'communityfoodbankspringfield',
+              facebook: 'communityfoodbank',
               twitter: 'commfoodbank',
-              instagram: 'communityfoodbank'
+              instagram: 'community_food_bank'
             }
           }
         },
@@ -297,30 +297,30 @@ export async function seedUsers(prisma: PrismaClient) {
         profile: {
           create: {
             firstName: 'Emma',
-            lastName: 'Rodriguez',
-            displayName: 'Emma R.',
-            bio: 'Dedicated volunteer helping to bridge the gap between donors and recipients.',
-            story: 'I believe in the power of community and helping others. Volunteering with FoodShare has been incredibly rewarding.',
+            lastName: 'Wilson',
+            displayName: 'Emma W.',
+            bio: 'Dedicated volunteer helping to bridge the gap between food donors and recipients.',
+            story: 'I believe everyone deserves access to fresh, healthy food. I volunteer my time to help coordinate pickups and ensure food reaches those who need it most.',
             avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face',
             organizationName: null,
-            serviceRadius: 20.0,
-            specializations: ['pickup_delivery', 'coordination'],
+            serviceRadius: 25.0,
+            specializations: ['pickup_coordination', 'community_outreach'],
             canReceiveDonations: false,
             canMakeDonations: false,
             canVolunteer: true,
             totalDonations: 0,
             totalClaims: 0,
-            totalVolunteerHours: 67.5,
-            impactScore: 7.8,
+            totalVolunteerHours: 45.5,
+            impactScore: 9.2,
             averageRating: 4.9,
-            totalRatings: 34,
+            totalRatings: 18,
             isPublic: true,
-            showEmail: true,
-            showPhone: true,
+            showEmail: false,
+            showPhone: false,
             showAddress: true,
             socialLinks: {
               instagram: 'emma_volunteer',
-              linkedin: 'emma-rodriguez-volunteer'
+              twitter: 'emma_wilson_help'
             }
           }
         },
@@ -329,13 +329,13 @@ export async function seedUsers(prisma: PrismaClient) {
             {
               type: 'primary',
               label: 'Home',
-              street: '321 Volunteer Lane',
+              street: '456 Volunteer Lane',
               city: 'Springfield',
               state: 'IL',
               country: 'USA',
-              postalCode: '62704',
-              latitude: 39.7717,
-              longitude: -89.6601,
+              postalCode: '62702',
+              latitude: 39.7917,
+              longitude: -89.6401,
               isDefault: true
             }
           ]
@@ -354,12 +354,108 @@ export async function seedUsers(prisma: PrismaClient) {
             socialNotifications: true,
             profileVisibility: 'public',
             showLocation: true,
-            showContactInfo: true,
+            showContactInfo: false,
             allowMessages: true,
             language: 'en',
             theme: 'light',
             fontSize: 'medium',
             autoRefresh: true
+          }
+        }
+      }
+    }),
+
+    // User 5: Both Donor & Recipient
+    prisma.user.create({
+      data: {
+        email: 'both.user@example.com',
+        phone: '+1234567895',
+        password: hashedPassword,
+        role: UserRole.BOTH,
+        userType: UserType.INDIVIDUAL,
+        isVerified: true,
+        verificationStatus: VerificationStatus.VERIFIED,
+        profile: {
+          create: {
+            firstName: 'Michael',
+            lastName: 'Chen',
+            displayName: 'Mike C.',
+            bio: 'Community member who both shares surplus food and receives when needed. Building a sustainable food ecosystem.',
+            story: 'I believe in the power of community sharing. Sometimes I have extra food from my garden or bulk purchases, and sometimes my family needs support. This platform helps us all.',
+            avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
+            organizationName: null,
+            serviceRadius: 20.0,
+            specializations: ['fruits', 'vegetables', 'grains', 'community_support'],
+            canReceiveDonations: true,
+            canMakeDonations: true,
+            canVolunteer: true,
+            totalDonations: 12,
+            totalClaims: 8,
+            totalVolunteerHours: 6.0,
+            impactScore: 7.5,
+            averageRating: 4.7,
+            totalRatings: 15,
+            isPublic: true,
+            showEmail: false,
+            showPhone: false,
+            showAddress: true,
+            socialLinks: {
+              instagram: 'mike_community',
+              facebook: 'michael.chen.food'
+            }
+          }
+        },
+        addresses: {
+          create: [
+            {
+              type: 'primary',
+              label: 'Home',
+              street: '789 Community Drive',
+              city: 'Springfield',
+              state: 'IL',
+              country: 'USA',
+              postalCode: '62704',
+              latitude: 39.7717,
+              longitude: -89.6601,
+              isDefault: true
+            }
+          ]
+        },
+        preferences: {
+          create: {
+            pushNotifications: true,
+            emailNotifications: true,
+            smsNotifications: false,
+            newDonations: true,
+            donationUpdates: true,
+            claimUpdates: true,
+            pickupReminders: true,
+            ratingNotifications: true,
+            achievementNotifications: true,
+            socialNotifications: true,
+            profileVisibility: 'public',
+            showLocation: true,
+            showContactInfo: false,
+            allowMessages: true,
+            language: 'en',
+            theme: 'light',
+            fontSize: 'medium',
+            autoRefresh: true
+          }
+        },
+        dietaryPreferences: {
+          create: {
+            isVegetarian: false,
+            isVegan: false,
+            isGlutenFree: false,
+            isDairyFree: false,
+            isNutFree: false,
+            allergens: [],
+            healthGoals: ['maintenance'],
+            preferOrganic: true,
+            preferLocal: true,
+            preferFresh: true,
+            notes: 'Flexible with food preferences, focused on community sharing.'
           }
         }
       }

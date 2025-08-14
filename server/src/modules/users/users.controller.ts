@@ -4,7 +4,10 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CreateAddressDto } from './dto/create-address.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateAddressDto } from './dto/update-address.dto';
+import { ChangeRoleDto } from './dto/change-role.dto';
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 
+@ApiTags('users')
 @Controller('users')
 @UseGuards(JwtAuthGuard)
 export class UsersController {
@@ -96,6 +99,31 @@ export class UsersController {
   @Get('badges')
   async getUserBadges(@Request() req) {
     return this.usersService.getUserBadges(req.user.id);
+  }
+
+  // NEW: Role management endpoints
+  @ApiOperation({ summary: 'Get available roles for user to change to' })
+  @ApiResponse({ 
+    status: 200, 
+    description: 'Returns current role and available roles with descriptions' 
+  })
+  @Get('roles/available')
+  async getAvailableRoles(@Request() req) {
+    return this.usersService.getAvailableRoles(req.user.id);
+  }
+
+  @ApiOperation({ summary: 'Change user role' })
+  @ApiResponse({ 
+    status: 200, 
+    description: 'Role changed successfully with updated user data' 
+  })
+  @ApiResponse({ 
+    status: 400, 
+    description: 'Invalid role change request' 
+  })
+  @Put('roles/change')
+  async changeRole(@Request() req, @Body() changeRoleDto: ChangeRoleDto) {
+    return this.usersService.changeRole(req.user.id, changeRoleDto);
   }
 
   // NEW: Streak endpoints

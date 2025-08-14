@@ -2,12 +2,34 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CreateAddressDto } from './dto/create-address.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
-import { AchievementType, BadgeType } from '@prisma/client';
+import { ChangeRoleDto } from './dto/change-role.dto';
+import { AchievementType, BadgeType, UserRole, UserType, Prisma } from '@prisma/client';
 import { AnalyticsService } from './services/analytics.service';
 import { GamificationService } from './services/gamification.service';
 import { SocialService } from './services/social.service';
 import { PreferencesService } from './services/preferences.service';
 import { ImpactService } from './services/impact.service';
+
+export interface CreateUserData {
+  email: string;
+  phone?: string;
+  password: string;
+  role: UserRole;
+  userType?: UserType;
+  isVerified?: boolean;
+  verificationStatus?: string;
+  profile?: Prisma.UserProfileCreateInput;
+}
+
+export interface UpdateUserData {
+  email?: string;
+  phone?: string;
+  role?: UserRole;
+  userType?: UserType;
+  isVerified?: boolean;
+  verificationStatus?: string;
+  profile?: Prisma.UserProfileUpdateInput;
+}
 
 @Injectable()
 export class UsersService {
@@ -75,7 +97,7 @@ export class UsersService {
     });
   }
 
-  async create(createUserData: any) {
+  async create(createUserData: CreateUserData) {
     return this.prisma.user.create({
       data: createUserData,
       include: {
@@ -85,7 +107,7 @@ export class UsersService {
     });
   }
 
-  async update(id: string, updateUserData: any) {
+  async update(id: string, updateUserData: UpdateUserData) {
     return this.prisma.user.update({
       where: { id },
       data: updateUserData,
@@ -136,7 +158,7 @@ export class UsersService {
 
     return this.prisma.userProfile.update({
       where: { userId },
-      data: profileData as any
+      data: profileData as Prisma.UserProfileUpdateInput
     });
   }
 
@@ -336,5 +358,177 @@ export class UsersService {
     return this.socialService.getMutualFollowers(userId, targetUserId);
   }
 
+  /**
+   * Change user role with proper validation and capability updates
+   */
+  async changeRole(userId: string, changeRoleDto: ChangeRoleDto) {
+    const { newRole, reason, updateCapabilities = true } = changeRoleDto;
+
+    // Get current user
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { profile: true }
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    // Validate role change
+    if (user.role === newRole) {
+      throw new BadRequestException('User already has this role');
+    }
+
+    // Define role-specific capabilities
+    const roleCapabilities = {
+      [UserRole.DONOR]: {
+        canMakeDonations: true,
+        canReceiveDonations: false,
+        canVolunteer: false
+      },
+      [UserRole.RECIPIENT]: {
+        canMakeDonations: false,
+        canReceiveDonations: true,
+        canVolunteer: false
+      },
+      [UserRole.BOTH]: {
+        canMakeDonations: true,
+        canReceiveDonations: true,
+        canVolunteer: true
+      },
+      [UserRole.VOLUNTEER]: {
+        canMakeDonations: false,
+        canReceiveDonations: false,
+        canVolunteer: true
+      },
+      [UserRole.ADMIN]: {
+        canMakeDonations: false,
+        canReceiveDonations: false,
+        canVolunteer: false
+      }
+    };
+
+    // Update user role
+    const updatedUser = await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        role: newRole,
+        profile: updateCapabilities ? {
+          update: {
+            ...roleCapabilities[newRole]
+          }
+        } : undefined
+      },
+      include: {
+        profile: true,
+        addresses: true,
+        preferences: true,
+        dietaryPreferences: true
+      }
+    });
+
+    // Log role change for audit purposes
+    await this.prisma.auditLog.create({
+      data: {
+        userId: userId,
+        action: 'ROLE_CHANGE',
+        details: {
+          oldRole: user.role,
+          newRole: newRole,
+          reason: reason,
+          updateCapabilities: updateCapabilities
+        },
+        ipAddress: 'system',
+        userAgent: 'system'
+      }
+    });
+
+    // Create achievement for role change if it's a significant change
+    if (newRole === UserRole.BOTH) {
+      await this.gamificationService.createAchievement(userId, {
+        type: AchievementType.SPECIAL_RECOGNITION,
+        title: 'Community Builder',
+        description: 'Started participating as both donor and recipient',
+        points: 50,
+        icon: 'exchange'
+      });
+    }
+
+    return {
+      message: 'Role changed successfully',
+      user: updatedUser,
+      oldRole: user.role,
+      newRole: newRole
+    };
+  }
+
+  /**
+   * Get available roles for user to change to
+   */
+  async getAvailableRoles(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { role: true }
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const allRoles = Object.values(UserRole);
+    const availableRoles = allRoles.filter(role => role !== user.role);
+
+    return {
+      currentRole: user.role,
+      availableRoles: availableRoles.map(role => ({
+        role: role,
+        name: this.getRoleDisplayName(role),
+        description: this.getRoleDescription(role),
+        capabilities: this.getRoleCapabilities(role)
+      }))
+    };
+  }
+
+  /**
+   * Get role display name
+   */
+  private getRoleDisplayName(role: UserRole): string {
+    const roleNames = {
+      [UserRole.DONOR]: 'Food Donor',
+      [UserRole.RECIPIENT]: 'Food Recipient',
+      [UserRole.BOTH]: 'Donor & Recipient',
+      [UserRole.VOLUNTEER]: 'Volunteer',
+      [UserRole.ADMIN]: 'Administrator'
+    };
+    return roleNames[role] || role;
+  }
+
+  /**
+   * Get role description
+   */
+  private getRoleDescription(role: UserRole): string {
+    const roleDescriptions = {
+      [UserRole.DONOR]: 'Share surplus food with those in need',
+      [UserRole.RECIPIENT]: 'Receive food donations from generous donors',
+      [UserRole.BOTH]: 'Share food when you have surplus and receive when you need',
+      [UserRole.VOLUNTEER]: 'Help coordinate pickups and support the community',
+      [UserRole.ADMIN]: 'Manage platform operations and user accounts'
+    };
+    return roleDescriptions[role] || '';
+  }
+
+  /**
+   * Get role capabilities
+   */
+  private getRoleCapabilities(role: UserRole) {
+    const capabilities = {
+      [UserRole.DONOR]: ['Create donations', 'Manage pickup schedules', 'Track donation history'],
+      [UserRole.RECIPIENT]: ['Browse donations', 'Claim food', 'Schedule pickups'],
+      [UserRole.BOTH]: ['Create donations', 'Browse donations', 'Claim food', 'Volunteer'],
+      [UserRole.VOLUNTEER]: ['Coordinate pickups', 'Route planning', 'Community outreach'],
+      [UserRole.ADMIN]: ['User management', 'Content moderation', 'System administration']
+    };
+    return capabilities[role] || [];
+  }
 
 } 

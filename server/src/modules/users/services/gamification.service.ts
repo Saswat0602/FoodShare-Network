@@ -36,6 +36,20 @@ export class GamificationService {
   }
 
   /**
+   * Create a new achievement for user (alias for unlockAchievement)
+   */
+  async createAchievement(userId: string, achievementData: {
+    type: AchievementType;
+    title: string;
+    description: string;
+    icon?: string;
+    points: number;
+    metadata?: any;
+  }) {
+    return this.unlockAchievement(userId, achievementData);
+  }
+
+  /**
    * Get user badges
    */
   async getUserBadges(userId: string) {
