@@ -1,128 +1,267 @@
-import { useCallback, useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState, AppDispatch } from '../redux/store';
-import {
-  fetchRatings,
-  fetchRatingById,
-  createRating,
-  updateRating,
-  deleteRating,
-  fetchRatingStats,
-  fetchTopUsers,
-  fetchDonationRatings,
-  setFilters,
-  clearFilters,
-  setSelectedRating,
-  clearError,
-} from '../redux/slices/ratingsSlice';
-import { RatingFilters, CreateRatingDto, UpdateRatingDto } from '../types';
+import { useState, useCallback, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import ratingsService, {
+  Rating,
+  RatingsResponse,
+  RatingFilters,
+  CreateRatingData,
+  UpdateRatingData,
+  RatingStats,
+  TopUser,
+} from '../services/ratingsService';
+import { RootState } from '../redux/store';
 
 export const useRatings = () => {
-  const dispatch = useDispatch<AppDispatch>();
-  const {
-    ratings,
-    filteredRatings,
-    selectedRating,
-    filters,
-    stats,
-    isLoading,
-    error,
-    pagination,
-  } = useSelector((state: RootState) => state.ratings);
+  const user = useSelector((state: RootState) => state.auth.user);
+  const [ratings, setRatings] = useState<Rating[]>([]);
+  const [currentRating, setCurrentRating] = useState<Rating | null>(null);
+  const [stats, setStats] = useState<RatingStats | null>(null);
+  const [topUsers, setTopUsers] = useState<TopUser[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 20,
+    total: 0,
+    totalPages: 0,
+  });
 
-  // Fetch ratings with filters
-  const getRatings = useCallback((filters?: RatingFilters) => {
-    dispatch(fetchRatings(filters || {}));
-  }, [dispatch]);
+  // Get all ratings
+  const getRatings = useCallback(async (filters: RatingFilters = {}): Promise<Rating[]> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await ratingsService.getRatings(filters);
+      setRatings(response.ratings);
+      setPagination(response.pagination);
+      return response.ratings;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get ratings';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   // Get rating by ID
-  const getRatingById = useCallback((id: string) => {
-    dispatch(fetchRatingById(id));
-  }, [dispatch]);
+  const getRatingById = useCallback(async (id: string): Promise<Rating> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const rating = await ratingsService.getRatingById(id);
+      setCurrentRating(rating);
+      return rating;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get rating';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  // Create new rating
-  const createNewRating = useCallback((ratingData: CreateRatingDto) => {
-    return dispatch(createRating(ratingData));
-  }, [dispatch]);
+  // Create rating
+  const createRating = useCallback(async (ratingData: CreateRatingData): Promise<Rating> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
 
-  // Update existing rating
-  const updateExistingRating = useCallback((id: string, updateData: UpdateRatingDto) => {
-    return dispatch(updateRating({ id, updateData }));
-  }, [dispatch]);
+    setLoading(true);
+    setError(null);
+    try {
+      const rating = await ratingsService.createRating(ratingData);
+      // Add to current ratings list
+      setRatings(prev => [rating, ...prev]);
+      return rating;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to create rating';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  // Update rating
+  const updateRating = useCallback(async (id: string, ratingData: UpdateRatingData): Promise<Rating> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const updatedRating = await ratingsService.updateRating(id, ratingData);
+      
+      // Update in current ratings list
+      setRatings(prev => 
+        prev.map(rating => 
+          rating.id === id ? updatedRating : rating
+        )
+      );
+      
+      // Update current rating if it's the one being updated
+      if (currentRating?.id === id) {
+        setCurrentRating(updatedRating);
+      }
+      
+      return updatedRating;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to update rating';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id, currentRating?.id]);
 
   // Delete rating
-  const deleteExistingRating = useCallback((id: string) => {
-    return dispatch(deleteRating(id));
-  }, [dispatch]);
+  const deleteRating = useCallback(async (id: string): Promise<{ message: string }> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await ratingsService.deleteRating(id);
+      
+      // Remove from current ratings list
+      setRatings(prev => prev.filter(rating => rating.id !== id));
+      
+      // Clear current rating if it's the one being deleted
+      if (currentRating?.id === id) {
+        setCurrentRating(null);
+      }
+      
+      return result;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to delete rating';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id, currentRating?.id]);
 
   // Get rating statistics
-  const getRatingStats = useCallback(() => {
-    dispatch(fetchRatingStats());
-  }, [dispatch]);
+  const getRatingStats = useCallback(async (): Promise<RatingStats> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const ratingStats = await ratingsService.getRatingStats();
+      setStats(ratingStats);
+      return ratingStats;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get rating stats';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   // Get top users
-  const getTopUsers = useCallback(() => {
-    dispatch(fetchTopUsers());
-  }, [dispatch]);
+  const getTopUsers = useCallback(async (limit: number = 10): Promise<TopUser[]> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const topUsersList = await ratingsService.getTopUsers(limit);
+      setTopUsers(topUsersList);
+      return topUsersList;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get top users';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   // Get donation ratings
-  const getDonationRatings = useCallback((donationId: string) => {
-    dispatch(fetchDonationRatings(donationId));
-  }, [dispatch]);
-
-  // Set filters
-  const applyFilters = useCallback((newFilters: RatingFilters) => {
-    dispatch(setFilters(newFilters));
-  }, [dispatch]);
-
-  // Clear filters
-  const resetFilters = useCallback(() => {
-    dispatch(clearFilters());
-  }, [dispatch]);
-
-  // Set selected rating
-  const selectRating = useCallback((rating: any) => {
-    dispatch(setSelectedRating(rating));
-  }, [dispatch]);
-
-  // Clear error
-  const clearRatingsError = useCallback(() => {
-    dispatch(clearError());
-  }, [dispatch]);
-
-  // Auto-fetch ratings on mount
-  useEffect(() => {
-    if (ratings.length === 0 && !isLoading) {
-      // Call dispatch directly instead of using getRatings to prevent infinite loop
-      dispatch(fetchRatings({}));
+  const getDonationRatings = useCallback(async (donationId: string, filters: RatingFilters = {}): Promise<Rating[]> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await ratingsService.getDonationRatings(donationId, filters);
+      setRatings(response.ratings);
+      setPagination(response.pagination);
+      return response.ratings;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get donation ratings';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
     }
-  }, [ratings.length, isLoading, dispatch]); // Remove getRatings dependency
+  }, []);
+
+  // Get user ratings
+  const getUserRatings = useCallback(async (userId: string, type: 'given' | 'received' = 'received', filters: RatingFilters = {}): Promise<Rating[]> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await ratingsService.getUserRatings(userId, type, filters);
+      setRatings(response.ratings);
+      setPagination(response.pagination);
+      return response.ratings;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get user ratings';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Search ratings
+  const searchRatings = useCallback(async (query: string, filters: RatingFilters = {}): Promise<Rating[]> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await ratingsService.searchRatings(query, filters);
+      setRatings(response.ratings);
+      setPagination(response.pagination);
+      return response.ratings;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to search ratings';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Load initial data
+  useEffect(() => {
+    getRatingStats();
+    getTopUsers();
+  }, [getRatingStats, getTopUsers]);
 
   return {
-    // State
+    // Data
     ratings,
-    filteredRatings,
-    selectedRating,
-    filters,
+    currentRating,
     stats,
-    isLoading,
-    error,
+    topUsers,
     pagination,
-
+    
     // Actions
     getRatings,
     getRatingById,
-    createNewRating,
-    updateExistingRating,
-    deleteExistingRating,
+    createRating,
+    updateRating,
+    deleteRating,
     getRatingStats,
     getTopUsers,
     getDonationRatings,
-    applyFilters,
-    resetFilters,
-    selectRating,
-    clearRatingsError,
+    getUserRatings,
+    searchRatings,
+    
+    // State
+    loading,
+    error,
+    clearError: () => setError(null),
   };
 };
-
-export default useRatings;

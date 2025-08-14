@@ -1,97 +1,103 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { RootState } from '../redux/store';
-import searchService from '../services/searchService';
-import { 
-  SearchFilters,
-  UserSearchFilters,
-  ClaimSearchFilters,
-  DonationSearchResult,
-  UserSearchResult,
-  ClaimSearchResult,
+import searchService, {
+  SearchQuery,
+  SearchResponse,
   SearchSuggestion,
   SavedSearch,
-  SearchAnalytics
-} from '../types';
+  SearchAnalytics,
+  PopularSearch,
+} from '../services/searchService';
+import { RootState } from '../redux/store';
 
 export const useSearch = () => {
-  const [donationResults, setDonationResults] = useState<DonationSearchResult | null>(null);
-  const [userResults, setUserResults] = useState<UserSearchResult | null>(null);
-  const [claimResults, setClaimResults] = useState<ClaimSearchResult | null>(null);
+  const user = useSelector((state: RootState) => state.auth.user);
+  const [searchResults, setSearchResults] = useState<SearchResponse | null>(null);
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
-  const [popularSearches, setPopularSearches] = useState<string[]>([]);
   const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([]);
+  const [analytics, setAnalytics] = useState<SearchAnalytics | null>(null);
+  const [popularSearches, setPopularSearches] = useState<PopularSearch[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [searchHistory, setSearchHistory] = useState<string[]>([]);
-
-  const user = useSelector((state: RootState) => state.auth.user);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
 
   // Search donations
-  const searchDonations = useCallback(async (filters: SearchFilters): Promise<DonationSearchResult | null> => {
-    if (!user) return null;
-
+  const searchDonations = useCallback(async (query: SearchQuery): Promise<SearchResponse> => {
     setLoading(true);
     setError(null);
-
     try {
-      const result = await searchService.searchDonations(filters);
-      setDonationResults(result);
+      const response = await searchService.searchDonations(query);
+      setSearchResults(response);
       
-      // Add to search history
-      if (filters.query) {
-        setSearchHistory(prev => {
-          const newHistory = [filters.query!, ...prev.filter(item => item !== filters.query)];
-          return newHistory.slice(0, 10); // Keep only last 10 searches
+      // Add to recent searches
+      if (query.q.trim()) {
+        setRecentSearches(prev => {
+          const newSearches = [query.q, ...prev.filter(s => s !== query.q)].slice(0, 10);
+          return newSearches;
         });
       }
       
-      return result;
+      return response;
     } catch (err: any) {
-      setError(err.message || 'Failed to search donations');
-      return null;
+      const errorMessage = err.response?.data?.message || 'Failed to search donations';
+      setError(errorMessage);
+      throw err;
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, []);
 
   // Search users
-  const searchUsers = useCallback(async (filters: UserSearchFilters): Promise<UserSearchResult | null> => {
-    if (!user) return null;
-
+  const searchUsers = useCallback(async (query: SearchQuery): Promise<SearchResponse> => {
     setLoading(true);
     setError(null);
-
     try {
-      const result = await searchService.searchUsers(filters);
-      setUserResults(result);
-      return result;
+      const response = await searchService.searchUsers(query);
+      setSearchResults(response);
+      
+      // Add to recent searches
+      if (query.q.trim()) {
+        setRecentSearches(prev => {
+          const newSearches = [query.q, ...prev.filter(s => s !== query.q)].slice(0, 10);
+          return newSearches;
+        });
+      }
+      
+      return response;
     } catch (err: any) {
-      setError(err.message || 'Failed to search users');
-      return null;
+      const errorMessage = err.response?.data?.message || 'Failed to search users';
+      setError(errorMessage);
+      throw err;
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, []);
 
   // Search claims
-  const searchClaims = useCallback(async (filters: ClaimSearchFilters): Promise<ClaimSearchResult | null> => {
-    if (!user) return null;
-
+  const searchClaims = useCallback(async (query: SearchQuery): Promise<SearchResponse> => {
     setLoading(true);
     setError(null);
-
     try {
-      const result = await searchService.searchClaims(filters);
-      setClaimResults(result);
-      return result;
+      const response = await searchService.searchClaims(query);
+      setSearchResults(response);
+      
+      // Add to recent searches
+      if (query.q.trim()) {
+        setRecentSearches(prev => {
+          const newSearches = [query.q, ...prev.filter(s => s !== query.q)].slice(0, 10);
+          return newSearches;
+        });
+      }
+      
+      return response;
     } catch (err: any) {
-      setError(err.message || 'Failed to search claims');
-      return null;
+      const errorMessage = err.response?.data?.message || 'Failed to search claims';
+      setError(errorMessage);
+      throw err;
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, []);
 
   // Get search suggestions
   const getSearchSuggestions = useCallback(async (query: string, type: 'donations' | 'users' = 'donations'): Promise<SearchSuggestion[]> => {
@@ -101,9 +107,9 @@ export const useSearch = () => {
     }
 
     try {
-      const result = await searchService.getSearchSuggestions(query, type);
-      setSuggestions(result);
-      return result;
+      const suggestions = await searchService.getSearchSuggestions(query, type);
+      setSuggestions(suggestions);
+      return suggestions;
     } catch (err: any) {
       console.error('Error getting search suggestions:', err);
       return [];
@@ -111,183 +117,193 @@ export const useSearch = () => {
   }, []);
 
   // Get popular searches
-  const getPopularSearches = useCallback(async (): Promise<string[]> => {
+  const getPopularSearches = useCallback(async (limit: number = 10): Promise<PopularSearch[]> => {
+    setLoading(true);
+    setError(null);
     try {
-      const result = await searchService.getPopularSearches();
-      setPopularSearches(result);
-      return result;
+      const popular = await searchService.getPopularSearches(limit);
+      setPopularSearches(popular);
+      return popular;
     } catch (err: any) {
-      console.error('Error getting popular searches:', err);
-      return [];
+      const errorMessage = err.response?.data?.message || 'Failed to get popular searches';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
     }
   }, []);
 
-  // Save search query
-  const saveSearch = useCallback(async (searchQuery: any): Promise<SavedSearch | null> => {
-    if (!user) return null;
-
-    try {
-      const result = await searchService.saveSearch(searchQuery);
-      setSavedSearches(prev => [result, ...prev]);
-      return result;
-    } catch (err: any) {
-      console.error('Error saving search:', err);
-      return null;
+  // Save search
+  const saveSearch = useCallback(async (name: string, query: SearchQuery): Promise<SavedSearch> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
     }
-  }, [user]);
+
+    setLoading(true);
+    setError(null);
+    try {
+      const savedSearch = await searchService.saveSearch({ name, query });
+      setSavedSearches(prev => [savedSearch, ...prev]);
+      return savedSearch;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to save search';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
 
   // Get saved searches
   const getSavedSearches = useCallback(async (): Promise<SavedSearch[]> => {
-    if (!user) return [];
-
-    try {
-      const result = await searchService.getSavedSearches();
-      setSavedSearches(result);
-      return result;
-    } catch (err: any) {
-      console.error('Error getting saved searches:', err);
-      return [];
+    if (!user?.id) {
+      throw new Error('User not authenticated');
     }
-  }, [user]);
+
+    setLoading(true);
+    setError(null);
+    try {
+      const saved = await searchService.getSavedSearches();
+      setSavedSearches(saved);
+      return saved;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get saved searches';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
 
   // Delete saved search
-  const deleteSavedSearch = useCallback(async (searchId: string): Promise<boolean> => {
-    if (!user) return false;
-
-    try {
-      await searchService.deleteSavedSearch(searchId);
-      setSavedSearches(prev => prev.filter(search => search.id !== searchId));
-      return true;
-    } catch (err: any) {
-      console.error('Error deleting saved search:', err);
-      return false;
+  const deleteSavedSearch = useCallback(async (id: string): Promise<{ message: string }> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
     }
-  }, [user]);
 
-  // Get search analytics (admin only)
-  const getSearchAnalytics = useCallback(async (days?: number): Promise<SearchAnalytics | null> => {
-    if (!user) return null;
-
+    setLoading(true);
+    setError(null);
     try {
-      const result = await searchService.getSearchAnalytics(days);
+      const result = await searchService.deleteSavedSearch(id);
+      setSavedSearches(prev => prev.filter(search => search.id !== id));
       return result;
     } catch (err: any) {
-      console.error('Error getting search analytics:', err);
-      return null;
+      const errorMessage = err.response?.data?.message || 'Failed to delete saved search';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
     }
-  }, [user]);
+  }, [user?.id]);
+
+  // Get search analytics
+  const getSearchAnalytics = useCallback(async (timeRange: string = '30d'): Promise<SearchAnalytics> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const searchAnalytics = await searchService.getSearchAnalytics(timeRange);
+      setAnalytics(searchAnalytics);
+      return searchAnalytics;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get search analytics';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Universal search
+  const universalSearch = useCallback(async (query: SearchQuery): Promise<{
+    donations: SearchResponse;
+    users: SearchResponse;
+    claims: SearchResponse;
+  }> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const results = await searchService.universalSearch(query);
+      
+      // Add to recent searches
+      if (query.q.trim()) {
+        setRecentSearches(prev => {
+          const newSearches = [query.q, ...prev.filter(s => s !== query.q)].slice(0, 10);
+          return newSearches;
+        });
+      }
+      
+      return results;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to perform universal search';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   // Advanced search
-  const advancedSearch = useCallback(async (filters: SearchFilters): Promise<DonationSearchResult | null> => {
-    if (!user) return null;
-
+  const advancedSearch = useCallback(async (query: SearchQuery & {
+    filters?: {
+      verifiedOnly?: boolean;
+      hasImages?: boolean;
+      withinRadius?: number;
+      minRating?: number;
+      maxPrice?: number;
+    };
+  }): Promise<SearchResponse> => {
     setLoading(true);
     setError(null);
-
     try {
-      const result = await searchService.advancedSearch(filters);
-      setDonationResults(result);
-      return result;
+      const response = await searchService.advancedSearch(query);
+      setSearchResults(response);
+      
+      // Add to recent searches
+      if (query.q.trim()) {
+        setRecentSearches(prev => {
+          const newSearches = [query.q, ...prev.filter(s => s !== query.q)].slice(0, 10);
+          return newSearches;
+        });
+      }
+      
+      return response;
     } catch (err: any) {
-      setError(err.message || 'Failed to perform advanced search');
-      return null;
+      const errorMessage = err.response?.data?.message || 'Failed to perform advanced search';
+      setError(errorMessage);
+      throw err;
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, []);
 
-  // Search by location
-  const searchByLocation = useCallback(async (latitude: number, longitude: number, radius: number = 10): Promise<DonationSearchResult | null> => {
-    if (!user) return null;
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const result = await searchService.searchByLocation(latitude, longitude, radius);
-      setDonationResults(result);
-      return result;
-    } catch (err: any) {
-      setError(err.message || 'Failed to search by location');
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
-
-  // Search by category
-  const searchByCategory = useCallback(async (category: string): Promise<DonationSearchResult | null> => {
-    if (!user) return null;
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const result = await searchService.searchByCategory(category);
-      setDonationResults(result);
-      return result;
-    } catch (err: any) {
-      setError(err.message || 'Failed to search by category');
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
-
-  // Search by urgency
-  const searchByUrgency = useCallback(async (urgency: string): Promise<DonationSearchResult | null> => {
-    if (!user) return null;
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const result = await searchService.searchByUrgency(urgency);
-      setDonationResults(result);
-      return result;
-    } catch (err: any) {
-      setError(err.message || 'Failed to search by urgency');
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
-
-  // Clear error
-  const clearError = useCallback(() => {
+  // Clear search results
+  const clearSearchResults = useCallback(() => {
+    setSearchResults(null);
+    setSuggestions([]);
     setError(null);
   }, []);
 
-  // Clear results
-  const clearResults = useCallback(() => {
-    setDonationResults(null);
-    setUserResults(null);
-    setClaimResults(null);
-    setSuggestions([]);
+  // Clear recent searches
+  const clearRecentSearches = useCallback(() => {
+    setRecentSearches([]);
   }, []);
 
   // Load initial data
   useEffect(() => {
-    if (user) {
-      // Call service functions directly instead of using hook functions to prevent infinite loop
-      searchService.getPopularSearches().then(setPopularSearches).catch(console.error);
-      searchService.getSavedSearches().then(setSavedSearches).catch(console.error);
+    if (user?.id) {
+      getSavedSearches();
+      getPopularSearches();
     }
-  }, [user]); // Only depend on user, not on functions
+  }, [user?.id, getSavedSearches, getPopularSearches]);
 
   return {
-    // Results
-    donationResults,
-    userResults,
-    claimResults,
+    // Data
+    searchResults,
     suggestions,
-    popularSearches,
     savedSearches,
-    searchHistory,
-    
-    // State
-    loading,
-    error,
+    analytics,
+    popularSearches,
+    recentSearches,
     
     // Actions
     searchDonations,
@@ -299,11 +315,14 @@ export const useSearch = () => {
     getSavedSearches,
     deleteSavedSearch,
     getSearchAnalytics,
+    universalSearch,
     advancedSearch,
-    searchByLocation,
-    searchByCategory,
-    searchByUrgency,
-    clearError,
-    clearResults,
+    clearSearchResults,
+    clearRecentSearches,
+    
+    // State
+    loading,
+    error,
+    clearError: () => setError(null),
   };
 }; 

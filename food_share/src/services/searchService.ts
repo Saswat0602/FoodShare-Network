@@ -1,243 +1,381 @@
 import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
-import { 
-  SearchFilters,
-  UserSearchFilters,
-  ClaimSearchFilters,
-  DonationSearchResult,
-  UserSearchResult,
-  ClaimSearchResult,
-  SearchSuggestion,
-  PopularSearch,
-  SavedSearch,
-  SearchAnalytics
-} from '../types';
 
+// Types
 export interface SearchQuery {
-  query: string;
-  filters?: SearchFilters;
-  sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
+  q: string;
+  type?: 'donations' | 'users' | 'claims';
+  category?: string;
+  subcategory?: string;
+  status?: string;
+  location?: {
+    latitude: number;
+    longitude: number;
+    radius: number;
+  };
+  dateRange?: {
+    start: string;
+    end: string;
+  };
   page?: number;
   limit?: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
 }
 
+export interface SearchResult {
+  id: string;
+  type: 'donation' | 'user' | 'claim';
+  title: string;
+  description?: string;
+  category?: string;
+  subcategory?: string;
+  status?: string;
+  location?: {
+    address: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    latitude?: number;
+    longitude?: number;
+  };
+  user?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    displayName?: string;
+    avatar?: string;
+    rating?: number;
+  };
+  metadata?: any;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SearchResponse {
+  results: SearchResult[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+  facets?: {
+    categories?: { [key: string]: number };
+    statuses?: { [key: string]: number };
+    locations?: { [key: string]: number };
+  };
+}
+
+export interface SearchSuggestion {
+  id: string;
+  type: 'donation' | 'user';
+  title: string;
+  category?: string;
+  subcategory?: string;
+  relevance: number;
+}
+
+export interface SavedSearch {
+  id: string;
+  userId: string;
+  name: string;
+  query: SearchQuery;
+  isActive: boolean;
+  lastRun?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SearchAnalytics {
+  totalSearches: number;
+  uniqueSearchers: number;
+  averageResultsPerSearch: number;
+  topSearchedTerms: {
+    term: string;
+    count: number;
+  }[];
+  searchTrends: {
+    date: string;
+    searches: number;
+    results: number;
+  }[];
+  popularCategories: {
+    category: string;
+    searches: number;
+  }[];
+}
+
+export interface PopularSearch {
+  term: string;
+  count: number;
+  lastSearched: string;
+  category?: string;
+}
+
+// Search Service Class
 class SearchService {
-  // Search donations
-  async searchDonations(filters: SearchFilters): Promise<DonationSearchResult> {
+  /**
+   * Search donations
+   */
+  async searchDonations(query: SearchQuery): Promise<SearchResponse> {
     try {
       const params = new URLSearchParams();
+      params.append('q', query.q);
       
-      if (filters.query) params.append('query', filters.query);
-      if (filters.category) filters.category.forEach(cat => params.append('category', cat));
-      if (filters.urgency) filters.urgency.forEach(urg => params.append('urgency', urg));
-      if (filters.latitude) params.append('latitude', filters.latitude.toString());
-      if (filters.longitude) params.append('longitude', filters.longitude.toString());
-      if (filters.radius) params.append('radius', filters.radius.toString());
-      if (filters.page) params.append('page', filters.page.toString());
-      if (filters.limit) params.append('limit', filters.limit.toString());
-      if (filters.sortBy) params.append('sortBy', filters.sortBy);
-      if (filters.sortOrder) params.append('sortOrder', filters.sortOrder);
-      if (filters.minQuantity) params.append('minQuantity', filters.minQuantity.toString());
-      if (filters.maxQuantity) params.append('maxQuantity', filters.maxQuantity.toString());
-      if (filters.requiresTransport !== undefined) params.append('requiresTransport', filters.requiresTransport.toString());
-      if (filters.requiresRefrigeration !== undefined) params.append('requiresRefrigeration', filters.requiresRefrigeration.toString());
-      if (filters.dietaryInfo) filters.dietaryInfo.forEach(diet => params.append('dietaryInfo', diet));
-      if (filters.allergens) filters.allergens.forEach(allergen => params.append('allergens', allergen));
-      if (filters.availableFrom) params.append('availableFrom', filters.availableFrom);
-      if (filters.availableUntil) params.append('availableUntil', filters.availableUntil);
+      if (query.category) params.append('category', query.category);
+      if (query.subcategory) params.append('subcategory', query.subcategory);
+      if (query.status) params.append('status', query.status);
+      if (query.page) params.append('page', query.page.toString());
+      if (query.limit) params.append('limit', query.limit.toString());
+      if (query.sortBy) params.append('sortBy', query.sortBy);
+      if (query.sortOrder) params.append('sortOrder', query.sortOrder);
+      if (query.location) {
+        params.append('latitude', query.location.latitude.toString());
+        params.append('longitude', query.location.longitude.toString());
+        params.append('radius', query.location.radius.toString());
+      }
+      if (query.dateRange) {
+        params.append('startDate', query.dateRange.start);
+        params.append('endDate', query.dateRange.end);
+      }
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.SEARCH.DONATIONS}?${params}`);
+      const response = await axiosInstance.get<SearchResponse>(
+        `${API_ENDPOINTS.SEARCH.DONATIONS}?${params.toString()}`
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error searching donations:', error);
       throw error;
     }
   }
 
-  // Search users
-  async searchUsers(filters: UserSearchFilters): Promise<UserSearchResult> {
+  /**
+   * Search users
+   */
+  async searchUsers(query: SearchQuery): Promise<SearchResponse> {
     try {
       const params = new URLSearchParams();
+      params.append('q', query.q);
       
-      if (filters.query) params.append('query', filters.query);
-      if (filters.role) params.append('role', filters.role);
-      if (filters.userType) params.append('userType', filters.userType);
-      if (filters.latitude) params.append('latitude', filters.latitude.toString());
-      if (filters.longitude) params.append('longitude', filters.longitude.toString());
-      if (filters.radius) params.append('radius', filters.radius.toString());
-      if (filters.page) params.append('page', filters.page.toString());
-      if (filters.limit) params.append('limit', filters.limit.toString());
-      if (filters.isVerified !== undefined) params.append('isVerified', filters.isVerified.toString());
-      if (filters.minRating) params.append('minRating', filters.minRating.toString());
+      if (query.category) params.append('category', query.category);
+      if (query.status) params.append('status', query.status);
+      if (query.page) params.append('page', query.page.toString());
+      if (query.limit) params.append('limit', query.limit.toString());
+      if (query.sortBy) params.append('sortBy', query.sortBy);
+      if (query.sortOrder) params.append('sortOrder', query.sortOrder);
+      if (query.location) {
+        params.append('latitude', query.location.latitude.toString());
+        params.append('longitude', query.location.longitude.toString());
+        params.append('radius', query.location.radius.toString());
+      }
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.SEARCH.USERS}?${params}`);
+      const response = await axiosInstance.get<SearchResponse>(
+        `${API_ENDPOINTS.SEARCH.USERS}?${params.toString()}`
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error searching users:', error);
       throw error;
     }
   }
 
-  // Search claims
-  async searchClaims(filters: ClaimSearchFilters): Promise<ClaimSearchResult> {
+  /**
+   * Search claims
+   */
+  async searchClaims(query: SearchQuery): Promise<SearchResponse> {
     try {
       const params = new URLSearchParams();
+      params.append('q', query.q);
       
-      if (filters.status) params.append('status', filters.status);
-      if (filters.claimantId) params.append('claimantId', filters.claimantId);
-      if (filters.donorId) params.append('donorId', filters.donorId);
-      if (filters.page) params.append('page', filters.page.toString());
-      if (filters.limit) params.append('limit', filters.limit.toString());
+      if (query.status) params.append('status', query.status);
+      if (query.page) params.append('page', query.page.toString());
+      if (query.limit) params.append('limit', query.limit.toString());
+      if (query.sortBy) params.append('sortBy', query.sortBy);
+      if (query.sortOrder) params.append('sortOrder', query.sortOrder);
+      if (query.dateRange) {
+        params.append('startDate', query.dateRange.start);
+        params.append('endDate', query.dateRange.end);
+      }
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.SEARCH.CLAIMS}?${params}`);
+      const response = await axiosInstance.get<SearchResponse>(
+        `${API_ENDPOINTS.SEARCH.CLAIMS}?${params.toString()}`
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error searching claims:', error);
       throw error;
     }
   }
 
-  // Get search suggestions
+  /**
+   * Get search suggestions
+   */
   async getSearchSuggestions(query: string, type: 'donations' | 'users' = 'donations'): Promise<SearchSuggestion[]> {
     try {
       const params = new URLSearchParams();
-      params.append('query', query);
+      params.append('q', query);
       params.append('type', type);
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.SEARCH.SUGGESTIONS}?${params}`);
+      const response = await axiosInstance.get<SearchSuggestion[]>(
+        `${API_ENDPOINTS.SEARCH.SUGGESTIONS}?${params.toString()}`
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting search suggestions:', error);
       throw error;
     }
   }
 
-  // Get popular searches
-  async getPopularSearches(): Promise<string[]> {
+  /**
+   * Get popular searches
+   */
+  async getPopularSearches(limit: number = 10): Promise<PopularSearch[]> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.SEARCH.POPULAR);
+      const response = await axiosInstance.get<PopularSearch[]>(
+        `${API_ENDPOINTS.SEARCH.POPULAR}?limit=${limit}`
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting popular searches:', error);
       throw error;
     }
   }
 
-  // Save search query
-  async saveSearch(searchQuery: SearchQuery): Promise<SavedSearch> {
+  /**
+   * Save a search
+   */
+  async saveSearch(searchData: { name: string; query: SearchQuery }): Promise<SavedSearch> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.SEARCH.SAVE, searchQuery);
+      const response = await axiosInstance.post<SavedSearch>(
+        API_ENDPOINTS.SEARCH.SAVE,
+        searchData
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error saving search:', error);
       throw error;
     }
   }
 
-  // Get saved searches
+  /**
+   * Get saved searches
+   */
   async getSavedSearches(): Promise<SavedSearch[]> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.SEARCH.SAVED);
+      const response = await axiosInstance.get<SavedSearch[]>(
+        API_ENDPOINTS.SEARCH.SAVED
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting saved searches:', error);
       throw error;
     }
   }
 
-  // Delete saved search
-  async deleteSavedSearch(searchId: string): Promise<{ message: string }> {
+  /**
+   * Delete a saved search
+   */
+  async deleteSavedSearch(id: string): Promise<{ message: string }> {
     try {
-      const response = await axiosInstance.delete(`${API_ENDPOINTS.SEARCH.SAVED}/${searchId}`);
+      const response = await axiosInstance.delete<{ message: string }>(
+        API_ENDPOINTS.SEARCH.DELETE_SAVED(id)
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting saved search:', error);
       throw error;
     }
   }
 
-  // Get search analytics (admin only)
-  async getSearchAnalytics(days?: number): Promise<SearchAnalytics> {
+  /**
+   * Get search analytics
+   */
+  async getSearchAnalytics(timeRange: string = '30d'): Promise<SearchAnalytics> {
     try {
-      const params = new URLSearchParams();
-      if (days) params.append('days', days.toString());
-
-      const response = await axiosInstance.get(`${API_ENDPOINTS.SEARCH.ANALYTICS}?${params}`);
+      const response = await axiosInstance.get<SearchAnalytics>(
+        `${API_ENDPOINTS.SEARCH.ANALYTICS}?timeRange=${timeRange}`
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting search analytics:', error);
       throw error;
     }
   }
 
-  // Advanced search with multiple filters
-  async advancedSearch(filters: SearchFilters): Promise<DonationSearchResult> {
+  /**
+   * Universal search across all types
+   */
+  async universalSearch(query: SearchQuery): Promise<{
+    donations: SearchResponse;
+    users: SearchResponse;
+    claims: SearchResponse;
+  }> {
+    try {
+      const [donations, users, claims] = await Promise.all([
+        this.searchDonations(query),
+        this.searchUsers(query),
+        this.searchClaims(query),
+      ]);
+
+      return { donations, users, claims };
+    } catch (error: any) {
+      console.error('Error in universal search:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Advanced search with filters
+   */
+  async advancedSearch(query: SearchQuery & {
+    filters?: {
+      verifiedOnly?: boolean;
+      hasImages?: boolean;
+      withinRadius?: number;
+      minRating?: number;
+      maxPrice?: number;
+    };
+  }): Promise<SearchResponse> {
     try {
       const params = new URLSearchParams();
+      params.append('q', query.q);
       
-      // Add all filters to params
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
-          if (Array.isArray(value)) {
-            value.forEach(item => params.append(key, item.toString()));
-          } else {
-            params.append(key, value.toString());
-          }
-        }
-      });
+      if (query.type) params.append('type', query.type);
+      if (query.category) params.append('category', query.category);
+      if (query.subcategory) params.append('subcategory', query.subcategory);
+      if (query.status) params.append('status', query.status);
+      if (query.page) params.append('page', query.page.toString());
+      if (query.limit) params.append('limit', query.limit.toString());
+      if (query.sortBy) params.append('sortBy', query.sortBy);
+      if (query.sortOrder) params.append('sortOrder', query.sortOrder);
+      if (query.location) {
+        params.append('latitude', query.location.latitude.toString());
+        params.append('longitude', query.location.longitude.toString());
+        params.append('radius', query.location.radius.toString());
+      }
+      if (query.dateRange) {
+        params.append('startDate', query.dateRange.start);
+        params.append('endDate', query.dateRange.end);
+      }
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.SEARCH.DONATIONS}/advanced?${params}`);
+      // Add advanced filters
+      if (query.filters?.verifiedOnly) params.append('verifiedOnly', 'true');
+      if (query.filters?.hasImages) params.append('hasImages', 'true');
+      if (query.filters?.withinRadius) params.append('withinRadius', query.filters.withinRadius.toString());
+      if (query.filters?.minRating) params.append('minRating', query.filters.minRating.toString());
+      if (query.filters?.maxPrice) params.append('maxPrice', query.filters.maxPrice.toString());
+
+      const response = await axiosInstance.get<SearchResponse>(
+        `${API_ENDPOINTS.SEARCH.DONATIONS}?${params.toString()}`
+      );
       return response.data;
-    } catch (error) {
-      console.error('Error performing advanced search:', error);
-      throw error;
-    }
-  }
-
-  // Search by location
-  async searchByLocation(latitude: number, longitude: number, radius: number = 10): Promise<DonationSearchResult> {
-    try {
-      const params = new URLSearchParams();
-      params.append('latitude', latitude.toString());
-      params.append('longitude', longitude.toString());
-      params.append('radius', radius.toString());
-
-      const response = await axiosInstance.get(`${API_ENDPOINTS.SEARCH.DONATIONS}/location?${params}`);
-      return response.data;
-    } catch (error) {
-      console.error('Error searching by location:', error);
-      throw error;
-    }
-  }
-
-  // Search by category
-  async searchByCategory(category: string): Promise<DonationSearchResult> {
-    try {
-      const params = new URLSearchParams();
-      params.append('category', category);
-
-      const response = await axiosInstance.get(`${API_ENDPOINTS.SEARCH.DONATIONS}/category?${params}`);
-      return response.data;
-    } catch (error) {
-      console.error('Error searching by category:', error);
-      throw error;
-    }
-  }
-
-  // Search by urgency
-  async searchByUrgency(urgency: string): Promise<DonationSearchResult> {
-    try {
-      const params = new URLSearchParams();
-      params.append('urgency', urgency);
-
-      const response = await axiosInstance.get(`${API_ENDPOINTS.SEARCH.DONATIONS}/urgency?${params}`);
-      return response.data;
-    } catch (error) {
-      console.error('Error searching by urgency:', error);
+    } catch (error: any) {
+      console.error('Error in advanced search:', error);
       throw error;
     }
   }
 }
 
-export const searchService = new SearchService();
+// Create and export a singleton instance
+const searchService = new SearchService();
 export default searchService; 

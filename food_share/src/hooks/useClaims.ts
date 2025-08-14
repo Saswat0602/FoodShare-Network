@@ -1,135 +1,315 @@
-import { useCallback, useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState, AppDispatch } from '../redux/store';
-import {
-  fetchClaims,
-  fetchClaimById,
-  createClaim,
-  updateClaim,
-  confirmClaim,
-  cancelClaim,
-  completeClaim,
-  fetchClaimStats,
-  searchClaims,
-  setFilters,
-  clearFilters,
-  setSelectedClaim,
-  clearError,
-} from '../redux/slices/claimsSlice';
-import { ClaimFilters, CreateClaimDto, UpdateClaimDto } from '../types';
+import { useState, useCallback, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import claimsService, {
+  Claim,
+  ClaimsResponse,
+  ClaimFilters,
+  CreateClaimData,
+  ClaimStats,
+  ClaimTimeline,
+} from '../services/claimsService';
+import { RootState } from '../redux/store';
 
 export const useClaims = () => {
-  const dispatch = useDispatch<AppDispatch>();
-  const {
-    claims,
-    filteredClaims,
-    selectedClaim,
-    filters,
-    stats,
-    isLoading,
-    error,
-    pagination,
-  } = useSelector((state: RootState) => state.claims);
+  const user = useSelector((state: RootState) => state.auth.user);
+  const [claims, setClaims] = useState<Claim[]>([]);
+  const [currentClaim, setCurrentClaim] = useState<Claim | null>(null);
+  const [stats, setStats] = useState<ClaimStats | null>(null);
+  const [timeline, setTimeline] = useState<ClaimTimeline[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 20,
+    total: 0,
+    totalPages: 0,
+  });
 
-  // Fetch claims with filters
-  const getClaims = useCallback((filters?: ClaimFilters) => {
-    dispatch(fetchClaims(filters || {}));
-  }, [dispatch]);
+  // Get all claims
+  const getClaims = useCallback(async (filters: ClaimFilters = {}): Promise<Claim[]> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await claimsService.getClaims(filters);
+      setClaims(response.claims);
+      setPagination(response.pagination);
+      return response.claims;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get claims';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   // Get claim by ID
-  const getClaimById = useCallback((id: string) => {
-    dispatch(fetchClaimById(id));
-  }, [dispatch]);
+  const getClaimById = useCallback(async (id: string): Promise<Claim> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const claim = await claimsService.getClaimById(id);
+      setCurrentClaim(claim);
+      return claim;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get claim';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  // Create new claim
-  const createNewClaim = useCallback((claimData: CreateClaimDto) => {
-    return dispatch(createClaim(claimData));
-  }, [dispatch]);
+  // Create claim
+  const createClaim = useCallback(async (claimData: CreateClaimData): Promise<Claim> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
 
-  // Update existing claim
-  const updateExistingClaim = useCallback((id: string, updateData: UpdateClaimDto) => {
-    return dispatch(updateClaim({ id, updateData }));
-  }, [dispatch]);
+    setLoading(true);
+    setError(null);
+    try {
+      const claim = await claimsService.createClaim(claimData);
+      // Add to current claims list
+      setClaims(prev => [claim, ...prev]);
+      return claim;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to create claim';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
 
   // Confirm claim
-  const confirmExistingClaim = useCallback((id: string, updateData: UpdateClaimDto) => {
-    return dispatch(confirmClaim({ id, updateData }));
-  }, [dispatch]);
+  const confirmClaim = useCallback(async (id: string): Promise<Claim> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const updatedClaim = await claimsService.confirmClaim(id);
+      
+      // Update in current claims list
+      setClaims(prev => 
+        prev.map(claim => 
+          claim.id === id ? updatedClaim : claim
+        )
+      );
+      
+      // Update current claim if it's the one being updated
+      if (currentClaim?.id === id) {
+        setCurrentClaim(updatedClaim);
+      }
+      
+      return updatedClaim;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to confirm claim';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id, currentClaim?.id]);
 
   // Cancel claim
-  const cancelExistingClaim = useCallback((id: string, reason: string) => {
-    return dispatch(cancelClaim({ id, reason }));
-  }, [dispatch]);
+  const cancelClaim = useCallback(async (id: string, reason?: string): Promise<Claim> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const updatedClaim = await claimsService.cancelClaim(id, reason);
+      
+      // Update in current claims list
+      setClaims(prev => 
+        prev.map(claim => 
+          claim.id === id ? updatedClaim : claim
+        )
+      );
+      
+      // Update current claim if it's the one being updated
+      if (currentClaim?.id === id) {
+        setCurrentClaim(updatedClaim);
+      }
+      
+      return updatedClaim;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to cancel claim';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id, currentClaim?.id]);
 
   // Complete claim
-  const completeExistingClaim = useCallback((id: string) => {
-    return dispatch(completeClaim(id));
-  }, [dispatch]);
+  const completeClaim = useCallback(async (id: string): Promise<Claim> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const updatedClaim = await claimsService.completeClaim(id);
+      
+      // Update in current claims list
+      setClaims(prev => 
+        prev.map(claim => 
+          claim.id === id ? updatedClaim : claim
+        )
+      );
+      
+      // Update current claim if it's the one being updated
+      if (currentClaim?.id === id) {
+        setCurrentClaim(updatedClaim);
+      }
+      
+      return updatedClaim;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to complete claim';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id, currentClaim?.id]);
+
+  // Get claim timeline
+  const getClaimTimeline = useCallback(async (id: string): Promise<ClaimTimeline[]> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const claimTimeline = await claimsService.getClaimTimeline(id);
+      setTimeline(claimTimeline);
+      return claimTimeline;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get claim timeline';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   // Get claim statistics
-  const getClaimStats = useCallback(() => {
-    dispatch(fetchClaimStats());
-  }, [dispatch]);
+  const getClaimStats = useCallback(async (): Promise<ClaimStats> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const claimStats = await claimsService.getClaimStats();
+      setStats(claimStats);
+      return claimStats;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get claim stats';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  // Get claim trends
+  const getClaimTrends = useCallback(async (timeRange: string = '30d'): Promise<any> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const trends = await claimsService.getClaimTrends(timeRange);
+      return trends;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get claim trends';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Get user's claims
+  const getMyClaims = useCallback(async (filters: {
+    page?: number;
+    limit?: number;
+    status?: string;
+  } = {}): Promise<Claim[]> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await claimsService.getMyClaims(filters);
+      setClaims(response.claims);
+      setPagination(response.pagination);
+      return response.claims;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get my claims';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
 
   // Search claims
-  const searchForClaims = useCallback((query: string, filters?: ClaimFilters) => {
-    dispatch(searchClaims({ query, filters }));
-  }, [dispatch]);
-
-  // Set filters
-  const applyFilters = useCallback((newFilters: ClaimFilters) => {
-    dispatch(setFilters(newFilters));
-  }, [dispatch]);
-
-  // Clear filters
-  const resetFilters = useCallback(() => {
-    dispatch(clearFilters());
-  }, [dispatch]);
-
-  // Set selected claim
-  const selectClaim = useCallback((claim: any) => {
-    dispatch(setSelectedClaim(claim));
-  }, [dispatch]);
-
-  // Clear error
-  const clearClaimsError = useCallback(() => {
-    dispatch(clearError());
-  }, [dispatch]);
-
-  // Auto-fetch claims on mount
-  useEffect(() => {
-    if (claims.length === 0 && !isLoading) {
-      // Call dispatch directly instead of using getClaims to prevent infinite loop
-      dispatch(fetchClaims({}));
+  const searchClaims = useCallback(async (query: string, filters: ClaimFilters = {}): Promise<Claim[]> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await claimsService.searchClaims(query, filters);
+      setClaims(response.claims);
+      setPagination(response.pagination);
+      return response.claims;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to search claims';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
     }
-  }, [claims.length, isLoading, dispatch]); // Remove getClaims dependency
+  }, []);
+
+  // Load initial data
+  useEffect(() => {
+    if (user?.id) {
+      getClaimStats();
+    }
+  }, [user?.id, getClaimStats]);
 
   return {
-    // State
+    // Data
     claims,
-    filteredClaims,
-    selectedClaim,
-    filters,
+    currentClaim,
     stats,
-    isLoading,
-    error,
+    timeline,
     pagination,
-
+    
     // Actions
     getClaims,
     getClaimById,
-    createNewClaim,
-    updateExistingClaim,
-    confirmExistingClaim,
-    cancelExistingClaim,
-    completeExistingClaim,
+    createClaim,
+    confirmClaim,
+    cancelClaim,
+    completeClaim,
+    getClaimTimeline,
     getClaimStats,
-    searchForClaims,
-    applyFilters,
-    resetFilters,
-    selectClaim,
-    clearClaimsError,
+    getClaimTrends,
+    getMyClaims,
+    searchClaims,
+    
+    // State
+    loading,
+    error,
+    clearError: () => setError(null),
   };
 };
-
-export default useClaims;

@@ -177,13 +177,26 @@ export const API_ENDPOINTS = {
     ANALYTICS: '/users/analytics',
     DONATIONS: '/users/donations',
     CLAIMS: '/users/claims',
-    PUBLIC_PROFILE: '/users/profile',
+    PUBLIC_PROFILE: (userId: string) => `/users/profile/${userId}/public`,
+    // Addresses
+    GET_ADDRESSES: '/users/addresses',
     ADD_ADDRESS: '/users/addresses',
-    UPLOAD_AVATAR: '/users/avatar',
+    UPDATE_ADDRESS: (addressId: string) => `/users/addresses/${addressId}`,
+    DELETE_ADDRESS: (addressId: string) => `/users/addresses/${addressId}`,
+    // Achievements & Badges
+    ACHIEVEMENTS: '/users/achievements',
+    BADGES: '/users/badges',
+    STREAKS: '/users/streaks',
+    // Role Management
+    AVAILABLE_ROLES: '/users/roles/available',
+    CHANGE_ROLE: '/users/roles/change',
     // Social endpoints
-    FOLLOW: (id: string) => `/users/follow/${id}`,
+    FOLLOW: (userId: string) => `/users/follow/${userId}`,
+    UNFOLLOW: (userId: string) => `/users/follow/${userId}`,
     FOLLOWERS: '/users/followers',
     FOLLOWING: '/users/following',
+    MUTUAL_FOLLOWERS: (userId: string) => `/users/mutual-followers/${userId}`,
+    // Social features
     SOCIAL_FEED: '/users/social-feed',
     SOCIAL_RECOMMENDATIONS: '/users/social-recommendations',
     SOCIAL_NOTIFICATIONS: '/users/social-notifications',
@@ -194,7 +207,14 @@ export const API_ENDPOINTS = {
     SOCIAL_GROUPS: '/users/social-groups',
     SOCIAL_EVENTS: '/users/social-events',
     SHARE_ACTIVITY: '/users/share-activity',
-    MUTUAL_FOLLOWERS: '/users/mutual-followers',
+    // Preferences
+    PREFERENCES: '/users/preferences',
+    UPDATE_PREFERENCES: '/users/preferences',
+    DIETARY_PREFERENCES: '/users/dietary-preferences',
+    UPDATE_DIETARY_PREFERENCES: '/users/dietary-preferences',
+    // Impact Stats
+    IMPACT_STATS: '/users/impact-stats',
+    ADD_IMPACT_STAT: '/users/impact-stats',
   },
   // Donations
   DONATIONS: {
@@ -228,7 +248,12 @@ export const API_ENDPOINTS = {
     CREATE: '/pickups',
     DETAILS: (id: string) => `/pickups/${id}`,
     UPDATE: (id: string) => `/pickups/${id}`,
+    ACCEPT: (id: string) => `/pickups/${id}/accept`,
+    START: (id: string) => `/pickups/${id}/start`,
     COMPLETE: (id: string) => `/pickups/${id}/complete`,
+    VERIFY: (id: string) => `/pickups/${id}/verify`,
+    LOGS: (id: string) => `/pickups/${id}/logs`,
+    LOCATIONS: (id: string) => `/pickups/${id}/locations`,
   },
   // Ratings
   RATINGS: {
@@ -245,7 +270,11 @@ export const API_ENDPOINTS = {
   NOTIFICATIONS: {
     LIST: '/notifications',
     MARK_READ: (id: string) => `/notifications/${id}/read`,
-    MARK_ALL_READ: '/notifications/mark-all-read',
+    MARK_ALL_READ: '/notifications/read-all',
+    SETTINGS: '/notifications/settings',
+    UPDATE_SETTINGS: '/notifications/settings',
+    ADD_PUSH_TOKEN: '/notifications/push-token',
+    REMOVE_PUSH_TOKEN: '/notifications/push-token/remove',
   },
   // Search
   SEARCH: {
@@ -256,6 +285,7 @@ export const API_ENDPOINTS = {
     POPULAR: '/search/popular',
     SAVE: '/search/save',
     SAVED: '/search/saved',
+    DELETE_SAVED: (id: string) => `/search/saved/${id}`,
     ANALYTICS: '/search/analytics',
   },
   // Analytics
@@ -267,62 +297,50 @@ export const API_ENDPOINTS = {
     RATINGS: '/analytics/ratings',
     GEOGRAPHIC: '/analytics/geographic',
     PERFORMANCE: '/analytics/performance',
-    REPORTS: '/analytics/reports',
     // Personal Analytics
     PERSONAL: '/analytics/personal',
     PERSONAL_IMPACT: '/analytics/personal/impact',
     PERSONAL_TRENDS: '/analytics/personal/trends',
     PERSONAL_ACHIEVEMENTS: '/analytics/personal/achievements',
-    PERSONAL_STATS: '/analytics/personal/stats',
-    ACTIVITY_HISTORY: '/analytics/personal/activity-history',
-    MONTHLY_REPORTS: '/analytics/personal/monthly-reports',
-    // Community Analytics
-    COMMUNITY: '/analytics/community',
-    COMMUNITY_OVERVIEW: '/analytics/community/overview',
-    COMMUNITY_TRENDS: '/analytics/community/trends',
-    TOP_CONTRIBUTORS: '/analytics/community/top-contributors',
-    COMMUNITY_EVENTS: '/analytics/community/events',
-    // Reports
-    REPORT_HISTORY: '/analytics/reports/history',
-    DOWNLOAD_REPORT: '/analytics/reports/download',
-    // Real-time
-    REAL_TIME: '/analytics/real-time',
-    LIVE_ACTIVITY: '/analytics/live-activity',
-    // Settings
-    SETTINGS: '/analytics/settings',
-    // Export
-    EXPORT: '/analytics/export',
+  },
+  // Gamification
+  GAMIFICATION: {
+    USER_ACHIEVEMENTS: (userId: string) => `/gamification/achievements/${userId}`,
+    USER_BADGES: (userId: string) => `/gamification/badges/${userId}`,
+    USER_STREAKS: (userId: string) => `/gamification/streaks/${userId}`,
+    LEADERBOARD: '/gamification/leaderboard',
+    UNLOCK_ACHIEVEMENT: '/gamification/unlock-achievement',
+    AWARD_BADGE: '/gamification/award-badge',
   },
   // Matching
   MATCHING: {
     SMART_MATCHES: '/matching/smart-matches',
-    PERSONALIZED_RECOMMENDATIONS: '/matching/personalized-recommendations',
-    SEARCH: '/matching/search',
-    INSIGHTS: '/matching/insights',
-    STATS: '/matching/stats',
-    HISTORY: '/matching/history',
-    // Availability Alerts
-    AVAILABILITY_ALERTS: '/matching/availability-alerts',
-    // Preferences
     PREFERENCES: '/matching/preferences',
-    RESET_PREFERENCES: '/matching/preferences/reset',
-    // Settings
-    SETTINGS: '/matching/settings',
-    // Reports
-    GENERATE_REPORT: '/matching/reports/generate',
-    REPORTS: '/matching/reports',
-    DOWNLOAD_REPORT: '/matching/reports/download',
-    // Real-time
-    LIVE_MATCHES: '/matching/live-matches',
-    // Actions
-    LIKE_MATCH: '/matching/like',
-    SAVE_MATCH: '/matching/save',
-    SAVED_MATCHES: '/matching/saved-matches',
-    // Feedback
-    FEEDBACK: '/matching/feedback',
-    // Learning
-    IMPROVE: '/matching/improve',
-    SUGGESTIONS: '/matching/suggestions',
+    UPDATE_PREFERENCES: '/matching/preferences',
+  },
+  // Sustainability
+  SUSTAINABILITY: {
+    FOOD_WASTE_PREVENTED: '/sustainability/food-waste-prevented',
+    CALCULATE_IMPACT: '/sustainability/calculate-impact',
+  },
+  // Verification
+  VERIFICATION: {
+    STATUS: '/verification/status',
+    DOCUMENTS: '/verification/documents',
+    HISTORY: '/verification/history',
+  },
+  // Uploads
+  UPLOADS: {
+    UPLOAD_FILE: '/uploads/file',
+    UPLOAD_FILES: '/uploads/files',
+    UPLOAD_IMAGE: '/uploads/image',
+    UPLOAD_DOCUMENT: '/uploads/document',
+    GET_FILES_BY_ENTITY: (entityType: string, entityId: string) => `/uploads/entity/${entityType}/${entityId}`,
+    GET_FILE_BY_ID: (id: string) => `/uploads/file/${id}`,
+    DELETE_FILE: (id: string) => `/uploads/file/${id}`,
+    PRESIGNED_URL: (id: string) => `/uploads/file/${id}/presigned-url`,
+    STATS: '/uploads/stats',
+    CLEANUP: '/uploads/cleanup',
   },
 };
 

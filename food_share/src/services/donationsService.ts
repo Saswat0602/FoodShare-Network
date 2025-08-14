@@ -6,6 +6,7 @@ export interface Donation {
   title: string;
   description: string;
   category: string;
+  subcategory: string;
   quantity: number;
   unit: string;
   expiryDate: string;
@@ -28,7 +29,7 @@ export interface Donation {
     avatar?: string;
     rating?: number;
   };
-  status: 'available' | 'claimed' | 'completed' | 'expired' | 'cancelled';
+  status: 'ACTIVE' | 'CLAIMED' | 'COMPLETED' | 'EXPIRED' | 'CANCELLED';
   images?: string[];
   dietaryInfo?: {
     isVegetarian: boolean;
@@ -52,7 +53,7 @@ export interface DonationClaim {
     displayName?: string;
     avatar?: string;
   };
-  status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+  status: 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
   message?: string;
   createdAt: string;
   updatedAt: string;
@@ -75,6 +76,7 @@ export interface DonationsResponse {
 
 export interface DonationFilters {
   category?: string;
+  subcategory?: string;
   status?: string;
   location?: {
     latitude: number;
@@ -87,6 +89,7 @@ export interface DonationFilters {
   };
   page?: number;
   limit?: number;
+  search?: string;
 }
 
 export interface DonationStats {
@@ -107,6 +110,7 @@ export interface CreateDonationData {
   title: string;
   description: string;
   category: string;
+  subcategory: string;
   quantity: number;
   unit: string;
   expiryDate: string;
@@ -131,7 +135,7 @@ export interface CreateDonationData {
 }
 
 export interface UpdateDonationData extends Partial<CreateDonationData> {
-  status?: 'available' | 'claimed' | 'completed' | 'expired' | 'cancelled';
+  status?: 'ACTIVE' | 'CLAIMED' | 'COMPLETED' | 'EXPIRED' | 'CANCELLED';
 }
 
 export interface SmartMatchPreferences {
@@ -156,11 +160,28 @@ class DonationsService {
    */
   async getDonations(filters: DonationFilters = {}): Promise<DonationsResponse> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.LIST, {
-        params: filters,
-      });
+      const params = new URLSearchParams();
+      if (filters.category) params.append('category', filters.category);
+      if (filters.subcategory) params.append('subcategory', filters.subcategory);
+      if (filters.status) params.append('status', filters.status);
+      if (filters.page) params.append('page', filters.page.toString());
+      if (filters.limit) params.append('limit', filters.limit.toString());
+      if (filters.search) params.append('search', filters.search);
+      if (filters.location) {
+        params.append('latitude', filters.location.latitude.toString());
+        params.append('longitude', filters.location.longitude.toString());
+        params.append('radius', filters.location.radius.toString());
+      }
+      if (filters.dateRange) {
+        params.append('startDate', filters.dateRange.start);
+        params.append('endDate', filters.dateRange.end);
+      }
+
+      const response = await axiosInstance.get<DonationsResponse>(
+        `${API_ENDPOINTS.DONATIONS.LIST}?${params.toString()}`
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching donations:', error);
       throw error;
     }
@@ -176,16 +197,22 @@ class DonationsService {
     filters: DonationFilters = {}
   ): Promise<DonationsResponse> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.NEARBY, {
-        params: {
-          latitude,
-          longitude,
-          radius,
-          ...filters,
-        },
-      });
+      const params = new URLSearchParams();
+      params.append('latitude', latitude.toString());
+      params.append('longitude', longitude.toString());
+      params.append('radius', radius.toString());
+      
+      if (filters.category) params.append('category', filters.category);
+      if (filters.subcategory) params.append('subcategory', filters.subcategory);
+      if (filters.status) params.append('status', filters.status);
+      if (filters.page) params.append('page', filters.page.toString());
+      if (filters.limit) params.append('limit', filters.limit.toString());
+
+      const response = await axiosInstance.get<DonationsResponse>(
+        `${API_ENDPOINTS.DONATIONS.NEARBY}?${params.toString()}`
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching nearby donations:', error);
       throw error;
     }
@@ -194,11 +221,13 @@ class DonationsService {
   /**
    * Get donation by ID
    */
-  async getDonationById(id: string): Promise<DonationResponse> {
+  async getDonationById(id: string): Promise<Donation> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.DETAILS(id));
+      const response = await axiosInstance.get<Donation>(
+        API_ENDPOINTS.DONATIONS.DETAILS(id)
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching donation:', error);
       throw error;
     }
@@ -207,11 +236,14 @@ class DonationsService {
   /**
    * Create a new donation
    */
-  async createDonation(donationData: CreateDonationData): Promise<DonationResponse> {
+  async createDonation(donationData: CreateDonationData): Promise<Donation> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.DONATIONS.CREATE, donationData);
+      const response = await axiosInstance.post<Donation>(
+        API_ENDPOINTS.DONATIONS.CREATE,
+        donationData
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating donation:', error);
       throw error;
     }
@@ -220,11 +252,14 @@ class DonationsService {
   /**
    * Update a donation
    */
-  async updateDonation(id: string, donationData: UpdateDonationData): Promise<DonationResponse> {
+  async updateDonation(id: string, donationData: UpdateDonationData): Promise<Donation> {
     try {
-      const response = await axiosInstance.put(API_ENDPOINTS.DONATIONS.UPDATE(id), donationData);
+      const response = await axiosInstance.put<Donation>(
+        API_ENDPOINTS.DONATIONS.UPDATE(id),
+        donationData
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating donation:', error);
       throw error;
     }
@@ -235,9 +270,11 @@ class DonationsService {
    */
   async deleteDonation(id: string): Promise<{ message: string }> {
     try {
-      const response = await axiosInstance.delete(API_ENDPOINTS.DONATIONS.DELETE(id));
+      const response = await axiosInstance.delete<{ message: string }>(
+        API_ENDPOINTS.DONATIONS.DELETE(id)
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting donation:', error);
       throw error;
     }
@@ -252,11 +289,16 @@ class DonationsService {
     status?: string;
   } = {}): Promise<DonationsResponse> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.MY_DONATIONS, {
-        params: filters,
-      });
+      const params = new URLSearchParams();
+      if (filters.page) params.append('page', filters.page.toString());
+      if (filters.limit) params.append('limit', filters.limit.toString());
+      if (filters.status) params.append('status', filters.status);
+
+      const response = await axiosInstance.get<DonationsResponse>(
+        `${API_ENDPOINTS.DONATIONS.MY_DONATIONS}?${params.toString()}`
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching my donations:', error);
       throw error;
     }
@@ -267,9 +309,11 @@ class DonationsService {
    */
   async getDonationStats(): Promise<DonationStats> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.USERS.DONATIONS);
+      const response = await axiosInstance.get<DonationStats>(
+        API_ENDPOINTS.USERS.DONATIONS
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching donation stats:', error);
       throw error;
     }
@@ -280,14 +324,20 @@ class DonationsService {
    */
   async searchDonations(query: string, filters: DonationFilters = {}): Promise<DonationsResponse> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.SEARCH.DONATIONS, {
-        params: {
-          q: query,
-          ...filters,
-        },
-      });
+      const params = new URLSearchParams();
+      params.append('q', query);
+      
+      if (filters.category) params.append('category', filters.category);
+      if (filters.subcategory) params.append('subcategory', filters.subcategory);
+      if (filters.status) params.append('status', filters.status);
+      if (filters.page) params.append('page', filters.page.toString());
+      if (filters.limit) params.append('limit', filters.limit.toString());
+
+      const response = await axiosInstance.get<DonationsResponse>(
+        `${API_ENDPOINTS.SEARCH.DONATIONS}?${params.toString()}`
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error searching donations:', error);
       throw error;
     }
@@ -296,16 +346,14 @@ class DonationsService {
   /**
    * Get smart matches for user
    */
-  async getSmartMatches(userType: string, preferences: SmartMatchPreferences = {}): Promise<DonationsResponse> {
+  async getSmartMatches(preferences: SmartMatchPreferences = {}): Promise<DonationsResponse> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.SMART_MATCHES, {
-        params: {
-          userType,
-          ...preferences,
-        },
-      });
+      const response = await axiosInstance.post<DonationsResponse>(
+        API_ENDPOINTS.DONATIONS.SMART_MATCHES,
+        preferences
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching smart matches:', error);
       throw error;
     }
@@ -316,11 +364,12 @@ class DonationsService {
    */
   async uploadDonationImages(donationId: string, images: string[]): Promise<{ images: string[] }> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.DONATIONS.UPLOAD_IMAGES(donationId), {
-        images,
-      });
+      const response = await axiosInstance.post<{ images: string[] }>(
+        API_ENDPOINTS.DONATIONS.UPLOAD_IMAGES(donationId),
+        { images }
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error uploading donation images:', error);
       throw error;
     }
@@ -331,15 +380,17 @@ class DonationsService {
    */
   async getDonationTrends(timeRange: string = '30d'): Promise<any> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.TRENDS, {
-        params: { timeRange },
-      });
+      const response = await axiosInstance.get(
+        `${API_ENDPOINTS.DONATIONS.TRENDS}?timeRange=${timeRange}`
+      );
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching donation trends:', error);
       throw error;
     }
   }
 }
 
-export default new DonationsService(); 
+// Create and export a singleton instance
+const donationsService = new DonationsService();
+export default donationsService; 

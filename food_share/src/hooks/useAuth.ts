@@ -1,209 +1,223 @@
 import { useState, useCallback } from 'react';
-import { useDispatch } from 'react-redux';
-import { Platform } from 'react-native';
-import DeviceInfo from 'react-native-device-info';
-import authService, {
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState, AppDispatch } from '../redux/store';
+import authService from '../services/authService';
+import userService from '../services/userService';
+import {
   LoginCredentials,
   RegisterData,
   ForgotPasswordData,
   ResetPasswordData,
   VerifyOTPData,
   GoogleLoginData,
-} from '../services/authService';
-import googleSignInService from '../services/googleSignInService';
-import { setUser, resetAuth, setToken } from '../redux/slices/authSlice';
-import { AppDispatch } from '../redux/store';
-import { performLocalLogout } from '../utils/authUtils';
-import { persistAuthData } from '../utils/authPersistence';
+  RefreshTokenData,
+} from '../types/auth';
+import {
+  loginUser,
+  registerUser,
+  logoutUser,
+  refreshToken,
+  getCurrentUser,
+  restoreAuthState,
+} from '../redux/slices/authSlice';
 
 export const useAuth = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { user, token, isAuthenticated, isLoading, error } = useSelector(
+    (state: RootState) => state.auth
+  );
 
   // Login
-  const login = useCallback(async (credentials: LoginCredentials): Promise<boolean> => {
-    console.log('🔐 useAuth.login called with credentials:', {
-      email: credentials.email,
-      password: credentials.password ? '***' : 'undefined',
-    });
-
-    setLoading(true);
-    setError(null);
-    
-    try {
-      console.log('🔐 Calling authService.login...');
-      const { user, accessToken, refreshToken } = await authService.login(credentials);
-      
-      console.log('✅ Login successful, persisting auth data');
-      await persistAuthData(user, accessToken, refreshToken);
-
-      // Update Redux
-      dispatch(setUser(user));
-      dispatch(setToken(accessToken));
-      console.log('✅ User and token set in Redux');
-      
-      return true;
-    } catch (err: any) {
-      console.error('❌ Login failed in useAuth hook:', {
-        message: err.message,
-        response: err.response?.data,
-        status: err.response?.status,
-        statusText: err.response?.statusText,
-        stack: err.stack,
-      });
-
-      const errorMessage = err.response?.data?.message || 'Login failed. Please try again.';
-      setError(errorMessage);
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  }, [dispatch]);
+  const login = useCallback(
+    async (credentials: LoginCredentials) => {
+      return dispatch(loginUser(credentials));
+    },
+    [dispatch]
+  );
 
   // Register
-  const register = useCallback(async (userData: RegisterData): Promise<boolean> => {
-    setLoading(true);
-    setError(null);
-    try {
-      const { user, accessToken, refreshToken } = await authService.register(userData);
-      await persistAuthData(user, accessToken, refreshToken);
-      dispatch(setUser(user));
-      dispatch(setToken(accessToken));
-      return true;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Registration failed. Please try again.';
-      setError(errorMessage);
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  }, [dispatch]);
+  const register = useCallback(
+    async (userData: RegisterData) => {
+      return dispatch(registerUser(userData));
+    },
+    [dispatch]
+  );
 
   // Logout
-  const logout = useCallback(async (): Promise<void> => {
+  const logout = useCallback(async () => {
+    return dispatch(logoutUser());
+  }, [dispatch]);
+
+  // Refresh token
+  const refreshAuthToken = useCallback(
+    async (refreshTokenData: RefreshTokenData) => {
+      return dispatch(refreshToken(refreshTokenData.refreshToken));
+    },
+    [dispatch]
+  );
+
+  // Get current user
+  const getCurrentUserProfile = useCallback(async () => {
     try {
-      await performLocalLogout(dispatch);
-    } catch (error) {
-      console.error('Logout error:', error);
+      const userData = await userService.getCurrentUser();
+      dispatch(getCurrentUser.fulfilled(userData, '', undefined));
+      return userData;
+    } catch (error: any) {
+      console.error('Error getting current user:', error);
+      throw error;
     }
   }, [dispatch]);
 
-  // Forgot Password
-  const forgotPassword = useCallback(async (email: string): Promise<boolean> => {
-    setLoading(true);
-    setError(null);
+  // Update profile
+  const updateProfile = useCallback(async (userData: Partial<any>) => {
     try {
-      await authService.forgotPassword({ email });
-      return true;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to send reset email.';
-      setError(errorMessage);
-      return false;
-    } finally {
-      setLoading(false);
+      const updatedUser = await userService.updateUserProfile(userData);
+      dispatch(getCurrentUser.fulfilled(updatedUser, '', undefined));
+      return updatedUser;
+    } catch (error: any) {
+      console.error('Error updating profile:', error);
+      throw error;
+    }
+  }, [dispatch]);
+
+  // Forgot password
+  const forgotPassword = useCallback(async (data: ForgotPasswordData) => {
+    try {
+      return await authService.forgotPassword(data);
+    } catch (error: any) {
+      console.error('Error in forgot password:', error);
+      throw error;
     }
   }, []);
 
-  // Reset Password
-  const resetPassword = useCallback(async (token: string, newPassword: string): Promise<boolean> => {
-    setLoading(true);
-    setError(null);
+  // Reset password
+  const resetPassword = useCallback(async (data: ResetPasswordData) => {
     try {
-      await authService.resetPassword({ token, newPassword });
-      return true;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to reset password.';
-      setError(errorMessage);
-      return false;
-    } finally {
-      setLoading(false);
+      return await authService.resetPassword(data);
+    } catch (error: any) {
+      console.error('Error in reset password:', error);
+      throw error;
     }
   }, []);
 
   // Verify OTP
-  const verifyOTP = useCallback(async (email: string, otp: string): Promise<boolean> => {
-    setLoading(true);
-    setError(null);
+  const verifyOTP = useCallback(async (data: VerifyOTPData) => {
     try {
-      const { user, accessToken, refreshToken } = await authService.verifyOTP({ email, otp });
-      await persistAuthData(user, accessToken, refreshToken);
-      dispatch(setUser(user));
-      dispatch(setToken(accessToken));
-      return true;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Invalid OTP. Please try again.';
-      setError(errorMessage);
-      return false;
-    } finally {
-      setLoading(false);
+      return await authService.verifyOTP(data);
+    } catch (error: any) {
+      console.error('Error in verify OTP:', error);
+      throw error;
     }
-  }, [dispatch]);
+  }, []);
 
-  // Google Login
-  const googleLogin = useCallback(async (): Promise<boolean> => {
-    setLoading(true);
-    setError(null);
+  // Google login
+  const googleLogin = useCallback(async (data: GoogleLoginData) => {
     try {
-      // First, get Google user info from Google Sign-In
-      const googleUser = await googleSignInService.signIn();
-      
-      // Prepare device info
-      const deviceInfo = {
-        deviceId: await DeviceInfo.getUniqueId(),
-        platform: Platform.OS,
-        version: DeviceInfo.getVersion(),
-      };
-
-      // Send to backend
-      const { user, accessToken, refreshToken, isNewUser } = await authService.googleLogin({
-        idToken: googleUser.idToken,
-        accessToken: googleUser.accessToken,
-        deviceInfo,
-      });
-
-      // Store tokens and user data
-      await persistAuthData(user, accessToken, refreshToken);
-
-      // Update Redux
-      dispatch(setUser(user));
-      dispatch(setToken(accessToken));
-      
-      // Log success with user status
-      console.log('✅ Google login successful:', {
-        email: user.email,
-        isNewUser: isNewUser || false,
-      });
-
-      return true;
-    } catch (err: any) {
-      console.error('❌ Google login error:', err);
-      
-      // Try to sign out from Google on failure
-      try {
-        await googleSignInService.signOut();
-      } catch (signOutError) {
-        console.error('Error signing out from Google after failed login:', signOutError);
-      }
-
-      const errorMessage = err.response?.data?.message || err.message || 'Google login failed.';
-      setError(errorMessage);
-      return false;
-    } finally {
-      setLoading(false);
+      return await authService.googleLogin(data);
+    } catch (error: any) {
+      console.error('Error in Google login:', error);
+      throw error;
     }
-  }, [dispatch]);
+  }, []);
+
+  // Restore auth state
+  const restoreAuth = useCallback(
+    async () => {
+      return dispatch(restoreAuthState());
+    },
+    [dispatch]
+  );
+
+  // Get user addresses
+  const getUserAddresses = useCallback(async () => {
+    try {
+      return await userService.getUserAddresses();
+    } catch (error: any) {
+      console.error('Error getting user addresses:', error);
+      throw error;
+    }
+  }, []);
+
+  // Add address
+  const addAddress = useCallback(async (addressData: any) => {
+    try {
+      return await userService.addAddress(addressData);
+    } catch (error: any) {
+      console.error('Error adding address:', error);
+      throw error;
+    }
+  }, []);
+
+  // Update address
+  const updateAddress = useCallback(async (addressId: string, addressData: any) => {
+    try {
+      return await userService.updateAddress(addressId, addressData);
+    } catch (error: any) {
+      console.error('Error updating address:', error);
+      throw error;
+    }
+  }, []);
+
+  // Delete address
+  const deleteAddress = useCallback(async (addressId: string) => {
+    try {
+      return await userService.deleteAddress(addressId);
+    } catch (error: any) {
+      console.error('Error deleting address:', error);
+      throw error;
+    }
+  }, []);
+
+  // Get available roles
+  const getAvailableRoles = useCallback(async () => {
+    try {
+      return await userService.getAvailableRoles();
+    } catch (error: any) {
+      console.error('Error getting available roles:', error);
+      throw error;
+    }
+  }, []);
+
+  // Change role
+  const changeRole = useCallback(async (roleData: { newRole: string; reason?: string; updateCapabilities?: boolean }) => {
+    try {
+      const result = await userService.changeRole(roleData);
+      // Refresh user data after role change
+      await getCurrentUserProfile();
+      return result;
+    } catch (error: any) {
+      console.error('Error changing role:', error);
+      throw error;
+    }
+  }, [getCurrentUserProfile]);
 
   return {
+    // State
+    user,
+    token,
+    isAuthenticated,
+    isLoading,
+    error,
+
+    // Auth actions
     login,
     register,
     logout,
+    refreshAuthToken,
     forgotPassword,
     resetPassword,
     verifyOTP,
     googleLogin,
-    loading,
-    error,
-    clearError: () => setError(null),
+    restoreAuth,
+
+    // User actions
+    getCurrentUser: getCurrentUserProfile,
+    updateProfile,
+    getUserAddresses,
+    addAddress,
+    updateAddress,
+    deleteAddress,
+    getAvailableRoles,
+    changeRole,
   };
 }; 

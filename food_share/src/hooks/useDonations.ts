@@ -1,12 +1,21 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import donationsService, { DonationsResponse, DonationStats } from '../services/donationsService';
-import { Donation, DonationFilters } from '../types/donations';
+import donationsService, {
+  Donation,
+  DonationsResponse,
+  DonationFilters,
+  CreateDonationData,
+  UpdateDonationData,
+  DonationStats,
+  SmartMatchPreferences,
+} from '../services/donationsService';
 import { RootState } from '../redux/store';
 
 export const useDonations = () => {
   const user = useSelector((state: RootState) => state.auth.user);
   const [donations, setDonations] = useState<Donation[]>([]);
+  const [currentDonation, setCurrentDonation] = useState<Donation | null>(null);
+  const [stats, setStats] = useState<DonationStats | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pagination, setPagination] = useState({
@@ -16,168 +25,302 @@ export const useDonations = () => {
     totalPages: 0,
   });
 
-  const fetchDonations = useCallback(async (filters: DonationFilters = {}) => {
+  // Get all donations
+  const getDonations = useCallback(async (filters: DonationFilters = {}): Promise<Donation[]> => {
     setLoading(true);
     setError(null);
     try {
-      const response: DonationsResponse = await donationsService.getDonations(filters);
+      const response = await donationsService.getDonations(filters);
       setDonations(response.donations);
       setPagination(response.pagination);
+      return response.donations;
     } catch (err: any) {
-      setError(err.message || 'Failed to fetch donations');
-      console.error('Error fetching donations:', err);
+      const errorMessage = err.response?.data?.message || 'Failed to get donations';
+      setError(errorMessage);
+      throw err;
     } finally {
       setLoading(false);
     }
   }, []);
 
-  const fetchNearbyDonations = useCallback(async (
+  // Get nearby donations
+  const getNearbyDonations = useCallback(async (
     latitude: number,
     longitude: number,
     radius: number = 10,
     filters: DonationFilters = {}
-  ) => {
+  ): Promise<Donation[]> => {
     setLoading(true);
     setError(null);
     try {
-      const response: DonationsResponse = await donationsService.getNearbyDonations(
-        latitude,
-        longitude,
-        radius,
-        filters
-      );
+      const response = await donationsService.getNearbyDonations(latitude, longitude, radius, filters);
       setDonations(response.donations);
       setPagination(response.pagination);
+      return response.donations;
     } catch (err: any) {
-      setError(err.message || 'Failed to fetch nearby donations');
-      console.error('Error fetching nearby donations:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const getDonationById = useCallback(async (id: string): Promise<Donation | null> => {
-    try {
-      const response = await donationsService.getDonationById(id);
-      return response.donation;
-    } catch (err: any) {
-      console.error('Error fetching donation by ID:', err);
-      return null;
-    }
-  }, []);
-
-  const createDonation = useCallback(async (donationData: any) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await donationsService.createDonation(donationData);
-      // Refresh the donations list
-      await fetchDonations();
-      return response.donation;
-    } catch (err: any) {
-      setError(err.message || 'Failed to create donation');
-      console.error('Error creating donation:', err);
+      const errorMessage = err.response?.data?.message || 'Failed to get nearby donations';
+      setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, [fetchDonations]);
+  }, []);
 
-  const updateDonation = useCallback(async (id: string, donationData: any) => {
+  // Get donation by ID
+  const getDonationById = useCallback(async (id: string): Promise<Donation> => {
     setLoading(true);
     setError(null);
     try {
-      const response = await donationsService.updateDonation(id, donationData);
-      // Update the donation in the list
+      const donation = await donationsService.getDonationById(id);
+      setCurrentDonation(donation);
+      return donation;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get donation';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Create donation
+  const createDonation = useCallback(async (donationData: CreateDonationData): Promise<Donation> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const donation = await donationsService.createDonation(donationData);
+      // Add to current donations list
+      setDonations(prev => [donation, ...prev]);
+      return donation;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to create donation';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  // Update donation
+  const updateDonation = useCallback(async (id: string, donationData: UpdateDonationData): Promise<Donation> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const updatedDonation = await donationsService.updateDonation(id, donationData);
+      
+      // Update in current donations list
       setDonations(prev => 
-        prev.map(d => d.id === id ? response.donation : d)
+        prev.map(donation => 
+          donation.id === id ? updatedDonation : donation
+        )
       );
-      return response.donation;
+      
+      // Update current donation if it's the one being updated
+      if (currentDonation?.id === id) {
+        setCurrentDonation(updatedDonation);
+      }
+      
+      return updatedDonation;
     } catch (err: any) {
-      setError(err.message || 'Failed to update donation');
-      console.error('Error updating donation:', err);
+      const errorMessage = err.response?.data?.message || 'Failed to update donation';
+      setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id, currentDonation?.id]);
 
-  const deleteDonation = useCallback(async (id: string) => {
+  // Delete donation
+  const deleteDonation = useCallback(async (id: string): Promise<{ message: string }> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
     setLoading(true);
     setError(null);
     try {
-      await donationsService.deleteDonation(id);
-      // Remove the donation from the list
-      setDonations(prev => prev.filter(d => d.id !== id));
+      const result = await donationsService.deleteDonation(id);
+      
+      // Remove from current donations list
+      setDonations(prev => prev.filter(donation => donation.id !== id));
+      
+      // Clear current donation if it's the one being deleted
+      if (currentDonation?.id === id) {
+        setCurrentDonation(null);
+      }
+      
+      return result;
     } catch (err: any) {
-      setError(err.message || 'Failed to delete donation');
-      console.error('Error deleting donation:', err);
+      const errorMessage = err.response?.data?.message || 'Failed to delete donation';
+      setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id, currentDonation?.id]);
 
-  const searchDonations = useCallback(async (query: string, filters: DonationFilters = {}) => {
+  // Get user's donations
+  const getMyDonations = useCallback(async (filters: {
+    page?: number;
+    limit?: number;
+    status?: string;
+  } = {}): Promise<Donation[]> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
     setLoading(true);
     setError(null);
     try {
-      const response: DonationsResponse = await donationsService.searchDonations(query, filters);
+      const response = await donationsService.getMyDonations(filters);
       setDonations(response.donations);
       setPagination(response.pagination);
+      return response.donations;
     } catch (err: any) {
-      setError(err.message || 'Failed to search donations');
-      console.error('Error searching donations:', err);
+      const errorMessage = err.response?.data?.message || 'Failed to get my donations';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  // Get donation statistics
+  const getDonationStats = useCallback(async (): Promise<DonationStats> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const donationStats = await donationsService.getDonationStats();
+      setStats(donationStats);
+      return donationStats;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get donation stats';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  // Search donations
+  const searchDonations = useCallback(async (query: string, filters: DonationFilters = {}): Promise<Donation[]> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await donationsService.searchDonations(query, filters);
+      setDonations(response.donations);
+      setPagination(response.pagination);
+      return response.donations;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to search donations';
+      setError(errorMessage);
+      throw err;
     } finally {
       setLoading(false);
     }
   }, []);
 
-  const getDonationStats = useCallback(async (): Promise<DonationStats | null> => {
+  // Get smart matches
+  const getSmartMatches = useCallback(async (preferences: SmartMatchPreferences = {}): Promise<Donation[]> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      return await donationsService.getDonationStats();
+      const response = await donationsService.getSmartMatches(preferences);
+      setDonations(response.donations);
+      setPagination(response.pagination);
+      return response.donations;
     } catch (err: any) {
-      console.error('Error fetching donation stats:', err);
-      return null;
+      const errorMessage = err.response?.data?.message || 'Failed to get smart matches';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  // Upload donation images
+  const uploadDonationImages = useCallback(async (donationId: string, images: string[]): Promise<{ images: string[] }> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await donationsService.uploadDonationImages(donationId, images);
+      return result;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to upload images';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  // Get donation trends
+  const getDonationTrends = useCallback(async (timeRange: string = '30d'): Promise<any> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const trends = await donationsService.getDonationTrends(timeRange);
+      return trends;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get donation trends';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
     }
   }, []);
 
-  // Load initial donations
+  // Load initial data
   useEffect(() => {
-    // Call fetchDonations directly without dependency to prevent infinite loop
-    if (user) {
-      donationsService.getDonations().then(response => {
-        setDonations(response.donations);
-        setPagination(response.pagination);
-      }).catch(err => {
-        setError(err.message || 'Failed to fetch donations');
-        console.error('Error fetching donations:', err);
-      });
-    } else {
-      // Clear donations when user is not available
-      setDonations([]);
-      setPagination({
-        page: 1,
-        limit: 20,
-        total: 0,
-        totalPages: 0,
-      });
+    if (user?.id) {
+      getDonationStats();
     }
-  }, [user]); // Only depend on user, not on fetchDonations
+  }, [user?.id, getDonationStats]);
 
   return {
+    // Data
     donations,
-    loading,
-    error,
+    currentDonation,
+    stats,
     pagination,
-    fetchDonations,
-    fetchNearbyDonations,
+    
+    // Actions
+    getDonations,
+    getNearbyDonations,
     getDonationById,
     createDonation,
     updateDonation,
     deleteDonation,
-    searchDonations,
+    getMyDonations,
     getDonationStats,
+    searchDonations,
+    getSmartMatches,
+    uploadDonationImages,
+    getDonationTrends,
+    
+    // State
+    loading,
+    error,
     clearError: () => setError(null),
   };
 }; 
