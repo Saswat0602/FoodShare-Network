@@ -1,4 +1,6 @@
-import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
+import axiosInstance from './axiosInstance';
+import { API_ENDPOINTS } from '../config/endpoints';
+import { ParamBuilder } from '../utils/paramBuilder';
 
 // Types
 export interface SearchQuery {
@@ -122,25 +124,23 @@ class SearchService {
       const params = new URLSearchParams();
       params.append('q', query.q);
       
-      if (query.category) params.append('category', query.category);
-      if (query.subcategory) params.append('subcategory', query.subcategory);
-      if (query.status) params.append('status', query.status);
-      if (query.page) params.append('page', query.page.toString());
-      if (query.limit) params.append('limit', query.limit.toString());
-      if (query.sortBy) params.append('sortBy', query.sortBy);
-      if (query.sortOrder) params.append('sortOrder', query.sortOrder);
+      // Build parameters using ParamBuilder
+      const searchParams = ParamBuilder.buildSimpleParams(query, ['q']);
+      
+      // Handle nested objects manually
       if (query.location) {
-        params.append('latitude', query.location.latitude.toString());
-        params.append('longitude', query.location.longitude.toString());
-        params.append('radius', query.location.radius.toString());
+        searchParams.append('latitude', query.location.latitude.toString());
+        searchParams.append('longitude', query.location.longitude.toString());
+        searchParams.append('radius', query.location.radius.toString());
       }
+      
       if (query.dateRange) {
-        params.append('startDate', query.dateRange.start);
-        params.append('endDate', query.dateRange.end);
+        searchParams.append('startDate', query.dateRange.start);
+        searchParams.append('endDate', query.dateRange.end);
       }
 
       const response = await axiosInstance.get<SearchResponse>(
-        `${API_ENDPOINTS.SEARCH.DONATIONS}?${params.toString()}`
+        `${API_ENDPOINTS.SEARCH.DONATIONS}?${searchParams.toString()}`
       );
       return response.data;
     } catch (error: any) {
@@ -157,20 +157,18 @@ class SearchService {
       const params = new URLSearchParams();
       params.append('q', query.q);
       
-      if (query.category) params.append('category', query.category);
-      if (query.status) params.append('status', query.status);
-      if (query.page) params.append('page', query.page.toString());
-      if (query.limit) params.append('limit', query.limit.toString());
-      if (query.sortBy) params.append('sortBy', query.sortBy);
-      if (query.sortOrder) params.append('sortOrder', query.sortOrder);
+      // Build parameters using ParamBuilder
+      const searchParams = ParamBuilder.buildSimpleParams(query, ['q']);
+      
+      // Handle nested objects manually
       if (query.location) {
-        params.append('latitude', query.location.latitude.toString());
-        params.append('longitude', query.location.longitude.toString());
-        params.append('radius', query.location.radius.toString());
+        searchParams.append('latitude', query.location.latitude.toString());
+        searchParams.append('longitude', query.location.longitude.toString());
+        searchParams.append('radius', query.location.radius.toString());
       }
 
       const response = await axiosInstance.get<SearchResponse>(
-        `${API_ENDPOINTS.SEARCH.USERS}?${params.toString()}`
+        `${API_ENDPOINTS.SEARCH.USERS}?${searchParams.toString()}`
       );
       return response.data;
     } catch (error: any) {
@@ -187,18 +185,17 @@ class SearchService {
       const params = new URLSearchParams();
       params.append('q', query.q);
       
-      if (query.status) params.append('status', query.status);
-      if (query.page) params.append('page', query.page.toString());
-      if (query.limit) params.append('limit', query.limit.toString());
-      if (query.sortBy) params.append('sortBy', query.sortBy);
-      if (query.sortOrder) params.append('sortOrder', query.sortOrder);
+      // Build parameters using ParamBuilder
+      const searchParams = ParamBuilder.buildSimpleParams(query, ['q']);
+      
+      // Handle nested objects manually
       if (query.dateRange) {
-        params.append('startDate', query.dateRange.start);
-        params.append('endDate', query.dateRange.end);
+        searchParams.append('startDate', query.dateRange.start);
+        searchParams.append('endDate', query.dateRange.end);
       }
 
       const response = await axiosInstance.get<SearchResponse>(
-        `${API_ENDPOINTS.SEARCH.CLAIMS}?${params.toString()}`
+        `${API_ENDPOINTS.SEARCH.CLAIMS}?${searchParams.toString()}`
       );
       return response.data;
     } catch (error: any) {

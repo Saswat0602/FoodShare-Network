@@ -26,7 +26,7 @@ const SmartMatchingScreen: React.FC = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<'matches' | 'preferences' | 'alerts' | 'insights'>('matches');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategories, setSelectedCategories] = useState<FoodCategory[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedUrgency, setSelectedUrgency] = useState<string[]>([]);
 
   const onRefresh = useCallback(async () => {
@@ -177,7 +177,7 @@ const SmartMatchingScreen: React.FC = () => {
           Preferred Categories
         </Text>
         <View style={styles.preferencesGrid}>
-          {(['vegetables', 'fruits', 'bread', 'dairy', 'meat', 'canned', 'frozen', 'pantry', 'beverages', 'snacks'] as FoodCategory[]).map((category) => (
+          {(['vegetables', 'fruits', 'bread', 'dairy', 'meat', 'canned', 'frozen', 'pantry', 'beverages', 'snacks'] as string[]).map((category) => (
             <TouchableOpacity
               key={category}
               style={[

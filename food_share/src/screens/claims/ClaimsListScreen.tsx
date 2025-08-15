@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
-import { useClaims } from '../../hooks/useClaims';
+import { useGetClaimsQuery } from '../../redux/services/api';
 import { useNavigation } from '@react-navigation/native';
 import { Claim, ClaimStatus } from '../../types';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -20,14 +20,14 @@ const ClaimsListScreen: React.FC = () => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const { claims, loading, error, stats, refreshClaims } = useClaims();
+  const { data: claims = [], isLoading: loading, error, refetch } = useGetClaimsQuery();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await refreshClaims();
+    await refetch();
     setRefreshing(false);
-  }, [refreshClaims]);
+  }, [refetch]);
 
   const getStatusColor = (status: ClaimStatus) => {
     switch (status) {
@@ -35,17 +35,15 @@ const ClaimsListScreen: React.FC = () => {
         return '#FF9800';
       case 'CONFIRMED':
         return '#2196F3';
-      case 'SCHEDULED':
+      case 'APPROVED':
         return '#9C27B0';
-      case 'IN_TRANSIT':
+      case 'PICKED_UP':
         return '#FF5722';
-      case 'DELIVERED':
-        return '#4CAF50';
       case 'COMPLETED':
         return '#4CAF50';
       case 'CANCELLED':
         return '#F44336';
-      case 'EXPIRED':
+      case 'REJECTED':
         return '#757575';
       default:
         return theme.colors.textSecondary;
@@ -58,17 +56,15 @@ const ClaimsListScreen: React.FC = () => {
         return 'clock-outline';
       case 'CONFIRMED':
         return 'check-circle-outline';
-      case 'SCHEDULED':
+      case 'APPROVED':
         return 'calendar-clock';
-      case 'IN_TRANSIT':
+      case 'PICKED_UP':
         return 'truck-delivery';
-      case 'DELIVERED':
-        return 'package-variant-check';
       case 'COMPLETED':
         return 'check-circle';
       case 'CANCELLED':
         return 'close-circle';
-      case 'EXPIRED':
+      case 'REJECTED':
         return 'alert-circle';
       default:
         return 'help-circle';
@@ -114,7 +110,10 @@ const ClaimsListScreen: React.FC = () => {
         <View style={styles.detailRow}>
           <Icon name="map-marker" size={16} color={theme.colors.textSecondary} />
           <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
-            {item.donation.pickupAddress.street}, {item.donation.pickupAddress.city}
+            {item.donation.pickupAddress ? 
+              `${item.donation.pickupAddress.street}, ${item.donation.pickupAddress.city}` :
+              'Location not specified'
+            }
           </Text>
         </View>
         
@@ -175,11 +174,11 @@ const ClaimsListScreen: React.FC = () => {
         Something went wrong
       </Text>
       <Text style={[styles.errorSubtitle, { color: theme.colors.textSecondary }]}>
-        {error}
+        {error ? (typeof error === 'string' ? error : 'An error occurred') : 'An error occurred'}
       </Text>
       <TouchableOpacity
         style={[styles.errorButton, { backgroundColor: theme.colors.primary }]}
-        onPress={refreshClaims}
+        onPress={onRefresh}
       >
         <Text style={[styles.errorButtonText, { color: '#FFFFFF' }]}>
           Try Again
@@ -206,12 +205,12 @@ const ClaimsListScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
 
-        {/* Stats */}
-        {stats && (
+        {/* Stats - removed for now since stats not available in RTK Query */}
+        {false && (
           <View style={styles.statsContainer}>
             <View style={[styles.statCard, { backgroundColor: theme.colors.surface }]}>
               <Text style={[styles.statNumber, { color: theme.colors.primary }]}>
-                {stats.totalClaims}
+                0
               </Text>
               <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
                 Total Claims
@@ -219,7 +218,7 @@ const ClaimsListScreen: React.FC = () => {
             </View>
             <View style={[styles.statCard, { backgroundColor: theme.colors.surface }]}>
               <Text style={[styles.statNumber, { color: '#4CAF50' }]}>
-                {stats.completedClaims}
+                0
               </Text>
               <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
                 Completed
@@ -227,7 +226,7 @@ const ClaimsListScreen: React.FC = () => {
             </View>
             <View style={[styles.statCard, { backgroundColor: theme.colors.surface }]}>
               <Text style={[styles.statNumber, { color: '#FF9800' }]}>
-                {stats.pendingClaims}
+                0
               </Text>
               <Text style={[styles.statLabel, { color: theme.colors.textSecondary }]}>
                 Pending

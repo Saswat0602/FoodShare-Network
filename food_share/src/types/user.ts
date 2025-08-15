@@ -143,15 +143,9 @@ export interface UpdateProfileData {
 
 // Additional types for profile functionality
 export interface UserPreferences {
-  notifications: {
-    email: boolean;
-    push: boolean;
-    sms: boolean;
-    donationAlerts: boolean;
-    claimUpdates: boolean;
-    volunteerOpportunities: boolean;
-    communityUpdates: boolean;
-  };
+  notifications: NotificationPreferences;
+  serviceRadius: number;
+  foodCategories: string[];
   privacy: {
     showProfile: boolean;
     showDonations: boolean;

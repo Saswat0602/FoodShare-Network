@@ -1,6 +1,34 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { User, NotificationPreferences } from '../../types';
-import userService, { UserPreferences } from '../../services/userService';
+import userService from '../../services/userService';
+
+// Define UserPreferences locally since it's not exported from userService
+interface UserPreferences {
+  notifications: {
+    email: boolean;
+    push: boolean;
+    sms: boolean;
+    donationAlerts: boolean;
+    claimUpdates: boolean;
+    volunteerOpportunities: boolean;
+    communityUpdates: boolean;
+    newDonations: boolean;
+    pickupUpdates: boolean;
+    ratings: boolean;
+  };
+  privacy: {
+    showProfile: boolean;
+    showDonations: boolean;
+    showClaims: boolean;
+    showLocation: boolean;
+  };
+  matching: {
+    autoMatch: boolean;
+    maxDistance: number;
+    preferredCategories: string[];
+    preferredOrganizations: string[];
+  };
+}
 
 // State interface
 interface ProfileState {
@@ -23,11 +51,13 @@ const initialState: ProfileState = {
       push: true,
       email: true,
       sms: false,
+      donationAlerts: true,
+      claimUpdates: true,
+      volunteerOpportunities: true,
+      communityUpdates: false,
       newDonations: true,
       pickupUpdates: true,
       ratings: true,
-      verificationApproved: true,
-      verificationRejected: false,
     },
     serviceRadius: 10, // miles
     foodCategories: ['fruits', 'vegetables', 'dairy', 'bread'],
@@ -69,30 +99,14 @@ export const updatePreferences = createAsyncThunk(
       // Convert to service format
       const servicePreferences: Partial<UserPreferences> = {};
       if (preferences.notifications) {
-        servicePreferences.pushNotifications = preferences.notifications.push;
-        servicePreferences.emailNotifications = preferences.notifications.email;
-        servicePreferences.smsNotifications = preferences.notifications.sms;
-        servicePreferences.newDonations = preferences.notifications.newDonations;
-        servicePreferences.donationUpdates = preferences.notifications.pickupUpdates;
-        servicePreferences.ratingNotifications = preferences.notifications.ratings;
-        servicePreferences.achievementNotifications = preferences.notifications.verificationApproved;
-        servicePreferences.socialNotifications = preferences.notifications.verificationRejected;
+        servicePreferences.notifications = preferences.notifications;
       }
       
       const updatedPreferences = await userService.updatePreferences(servicePreferences);
       
       // Convert back to our format
       return {
-        notifications: {
-          push: updatedPreferences.pushNotifications,
-          email: updatedPreferences.emailNotifications,
-          sms: updatedPreferences.smsNotifications,
-          newDonations: updatedPreferences.newDonations,
-          pickupUpdates: updatedPreferences.donationUpdates,
-          ratings: updatedPreferences.ratingNotifications,
-          verificationApproved: updatedPreferences.achievementNotifications,
-          verificationRejected: updatedPreferences.socialNotifications,
-        },
+        notifications: updatedPreferences.notifications || preferences.notifications,
         serviceRadius: preferences.serviceRadius || 10,
         foodCategories: preferences.foodCategories || ['fruits', 'vegetables', 'dairy', 'bread'],
       };
@@ -244,11 +258,7 @@ const profileSlice = createSlice({
       })
       .addCase(updatePreferences.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.preferences = {
-          notifications: action.payload.notifications,
-          serviceRadius: action.payload.serviceRadius,
-          foodCategories: action.payload.foodCategories,
-        };
+        state.preferences = action.payload;
       })
       .addCase(updatePreferences.rejected, (state, action) => {
         state.isLoading = false;
@@ -263,11 +273,7 @@ const profileSlice = createSlice({
       })
       .addCase(updateNotificationPreferences.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.preferences = {
-          notifications: action.payload.notifications,
-          serviceRadius: action.payload.serviceRadius,
-          foodCategories: action.payload.foodCategories,
-        };
+        state.preferences = action.payload;
       })
       .addCase(updateNotificationPreferences.rejected, (state, action) => {
         state.isLoading = false;

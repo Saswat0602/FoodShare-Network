@@ -6,7 +6,7 @@ import Header from '../../components/common/Header';
 import FormInput from '../../components/common/FormInput';
 import ActionButton from '../../components/common/ActionButton';
 import styles from './CreateDonationScreenStyles';
-import { FoodCategory } from '../../types/donations';
+
 
 const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
   const { theme } = useTheme();
@@ -16,7 +16,7 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
     description: '',
     quantity: '',
     unit: '',
-    category: '' as FoodCategory,
+    category: '',
     expiryDate: '',
     allergens: [] as string[],
     dietaryInfo: [] as string[],
@@ -119,7 +119,7 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
           <FormInput
             placeholder="Category"
             value={formData.category}
-            onChangeText={(text: string) => setFormData({...formData, category: text as FoodCategory})}
+            onChangeText={(text: string) => setFormData({...formData, category: text})}
             icon="category"
             iconColor={theme.colors.primary}
           />

@@ -14,22 +14,18 @@ const DonationsListScreen: React.FC<any> = ({ navigation }) => {
     donations, 
     loading, 
     error, 
-    pagination,
-    fetchDonations,
-    clearError 
+    getDonations
   } = useDonations();
   const [refreshing, setRefreshing] = useState(false);
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    await fetchDonations();
+    await getDonations();
     setRefreshing(false);
   };
 
   const handleLoadMore = () => {
-    if (pagination.page < pagination.totalPages && !loading) {
-      fetchDonations({ page: pagination.page + 1 });
-    }
+    // RTK Query handles pagination automatically
   };
 
   const renderEmptyComponent = () => (
@@ -45,8 +41,7 @@ const DonationsListScreen: React.FC<any> = ({ navigation }) => {
             <Text 
               style={{ color: theme.colors.primary, textDecorationLine: 'underline' }}
               onPress={() => {
-                clearError();
-                fetchDonations();
+                getDonations();
               }}
             >
               Try Again
@@ -81,7 +76,7 @@ const DonationsListScreen: React.FC<any> = ({ navigation }) => {
         )}
         ListEmptyComponent={renderEmptyComponent}
         ListFooterComponent={
-          loading && pagination.page > 1 ? (
+          loading ? (
             <View style={{ padding: 20, alignItems: 'center' }}>
               <ActivityIndicator size="small" color={theme.colors.primary} />
             </View>

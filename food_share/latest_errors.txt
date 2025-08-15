@@ -1,0 +1,61 @@
+src/screens/matching/SmartMatchingScreen.tsx(186,45): error TS2345: Argument of type 'string' is not assignable to parameter of type 'FoodCategory'.
+src/screens/matching/SmartMatchingScreen.tsx(189,49): error TS2345: Argument of type 'string' is not assignable to parameter of type 'FoodCategory'.
+src/screens/matching/SmartMatchingScreen.tsx(190,72): error TS2367: This comparison appears to be unintentional because the types 'FoodCategory' and 'string' have no overlap.
+src/screens/matching/SmartMatchingScreen.tsx(192,42): error TS2322: Type 'string | FoodCategory' is not assignable to type 'FoodCategory'.
+  Type 'string' is not assignable to type 'FoodCategory'.
+src/screens/matching/SmartMatchingScreen.tsx(192,65): error TS2322: Type 'string' is not assignable to type 'FoodCategory'.
+src/screens/matching/SmartMatchingScreen.tsx(198,54): error TS2345: Argument of type 'string' is not assignable to parameter of type 'FoodCategory'.
+src/screens/pickups/PickupDetailsScreen.tsx(95,13): error TS2322: Type '{ id: string; title: string; description: string; category: string; quantity: number; unit: string; expiryDate: string; allergens: never[]; photos: never[]; pickupAddress: { id: string; type: string; street: string; ... 8 more ...; updatedAt: string; }; ... 5 more ...; donor: any; }' is not assignable to type 'Donation'.
+  Object literal may only specify known properties, but 'donorId' does not exist in type 'Donation'. Did you mean to write 'donor'?
+src/screens/pickups/PickupDetailsScreen.tsx(132,13): error TS2322: Type '{ id: string; userId: string; firstName: string; lastName: string; displayName: string; avatar: undefined; bio: string; organizationName: undefined; serviceRadius: number; canReceiveDonations: false; ... 4 more ...; updatedAt: string; }' is not assignable to type 'UserProfile'.
+  Object literal may only specify known properties, and 'totalVolunteerHours' does not exist in type 'UserProfile'.
+src/screens/profile/SettingsScreen.tsx(24,17): error TS2339: Property 'preferences' does not exist on type 'UserProfile'.
+src/screens/ratings/CreateRatingScreen.tsx(165,44): error TS2345: Argument of type 'CreateRatingDto' is not assignable to parameter of type 'CreateRatingData'.
+  Property 'rating' is missing in type 'CreateRatingDto' but required in type 'CreateRatingData'.
+src/screens/ratings/RatingDetailsScreen.tsx(24,25): error TS2339: Property 'flagRating' does not exist on type '{ ratings: Rating[]; currentRating: Rating | null; stats: RatingStats | null; topUsers: TopUser[]; pagination: { page: number; limit: number; total: number; totalPages: number; }; ... 12 more ...; clearError: () => void; }'.
+src/screens/ratings/RatingDetailsScreen.tsx(70,13): error TS2322: Type '{ id: string; userId: string; firstName: string; lastName: string; displayName: string; avatar: undefined; bio: string; organizationName: undefined; serviceRadius: number; canReceiveDonations: true; ... 9 more ...; updatedAt: string; }' is not assignable to type 'UserProfile'.
+  Object literal may only specify known properties, and 'totalDonations' does not exist in type 'UserProfile'.
+src/screens/ratings/RatingDetailsScreen.tsx(101,13): error TS2322: Type '{ id: string; userId: string; firstName: string; lastName: string; displayName: string; avatar: undefined; bio: string; organizationName: string; serviceRadius: number; canReceiveDonations: true; ... 9 more ...; updatedAt: string; }' is not assignable to type 'UserProfile'.
+  Object literal may only specify known properties, and 'totalDonations' does not exist in type 'UserProfile'.
+src/screens/ratings/RatingDetailsScreen.tsx(116,11): error TS2322: Type '{ id: string; donorId: string; donor: any; title: string; description: string; category: string; quantity: number; unit: string; expiryDate: string; allergens: never[]; photos: never[]; pickupAddress: any; availableTimeSlots: never[]; status: string; createdAt: string; updatedAt: string; }' is not assignable to type 'Donation'.
+  Object literal may only specify known properties, but 'donorId' does not exist in type 'Donation'. Did you mean to write 'donor'?
+src/screens/ratings/RatingsListScreen.tsx(22,43): error TS2339: Property 'refreshRatings' does not exist on type '{ ratings: Rating[]; currentRating: Rating | null; stats: RatingStats | null; topUsers: TopUser[]; pagination: { page: number; limit: number; total: number; totalPages: number; }; ... 12 more ...; clearError: () => void; }'.
+src/screens/ratings/RatingsListScreen.tsx(267,24): error TS2339: Property 'byType' does not exist on type 'RatingStats'.
+src/screens/ratings/RatingsListScreen.tsx(285,11): error TS2322: Type 'Rating[]' is not assignable to type 'readonly Rating[]'.
+  Type 'Rating' is missing the following properties from type 'Rating': type, score, isPublic, isFlagged
+src/screens/schedule/ScheduleDetailsScreen.tsx(48,16): error TS2304: Cannot find name 'dummyPickups'.
+src/screens/schedule/ScheduleDetailsScreen.tsx(48,36): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/screens/schedule/ScheduleDetailsScreen.tsx(50,16): error TS2304: Cannot find name 'dummyPickups'.
+src/screens/schedule/ScheduleDetailsScreen.tsx(50,36): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/screens/schedule/ScheduleDetailsScreen.tsx(52,16): error TS2304: Cannot find name 'dummyPickups'.
+src/screens/schedule/ScheduleDetailsScreen.tsx(52,36): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/screens/schedule/ScheduleDetailsScreen.tsx(61,39): error TS7006: Parameter 'pickup' implicitly has an 'any' type.
+src/screens/schedule/ScheduleOverviewScreen.tsx(63,18): error TS18048: 'pickup.claim.donation.pickupAddress' is possibly 'undefined'.
+src/screens/schedule/ScheduleOverviewScreen.tsx(63,65): error TS18048: 'pickup.claim.donation.pickupAddress' is possibly 'undefined'.
+src/screens/schedule/ScheduleOverviewScreen.tsx(74,18): error TS18048: 'pickup.claim.donation.pickupAddress' is possibly 'undefined'.
+src/screens/schedule/ScheduleOverviewScreen.tsx(74,65): error TS18048: 'pickup.claim.donation.pickupAddress' is possibly 'undefined'.
+src/screens/schedule/ScheduleOverviewScreen.tsx(85,18): error TS18048: 'pickup.claim.donation.pickupAddress' is possibly 'undefined'.
+src/screens/schedule/ScheduleOverviewScreen.tsx(85,65): error TS18048: 'pickup.claim.donation.pickupAddress' is possibly 'undefined'.
+src/screens/schedule/ScheduleOverviewScreen.tsx(136,7): error TS2345: Argument of type '{ sectionKey: any; sectionTitle: any; sectionIcon: any; }' is not assignable to parameter of type '{ date: string; }'.
+  Object literal may only specify known properties, and 'sectionKey' does not exist in type '{ date: string; }'.
+src/screens/search/SearchScreen.tsx(25,5): error TS2339: Property 'donationResults' does not exist on type '{ searchResults: SearchResponse | null; suggestions: SearchSuggestion[]; savedSearches: SavedSearch[]; analytics: SearchAnalytics | null; ... 17 more ...; clearError: () => void; }'.
+src/screens/search/SearchScreen.tsx(29,5): error TS2339: Property 'searchHistory' does not exist on type '{ searchResults: SearchResponse | null; suggestions: SearchSuggestion[]; savedSearches: SavedSearch[]; analytics: SearchAnalytics | null; ... 17 more ...; clearError: () => void; }'.
+src/screens/search/SearchScreen.tsx(34,5): error TS2339: Property 'clearResults' does not exist on type '{ searchResults: SearchResponse | null; suggestions: SearchSuggestion[]; savedSearches: SavedSearch[]; analytics: SearchAnalytics | null; ... 17 more ...; clearError: () => void; }'.
+src/screens/search/SearchScreen.tsx(125,27): error TS2345: Argument of type 'SearchFilters' is not assignable to parameter of type 'SearchQuery'.
+  Property 'q' is missing in type 'SearchFilters' but required in type 'SearchQuery'.
+src/screens/search/SearchScreen.tsx(131,18): error TS2352: Conversion of type 'string' to type 'FoodCategory' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+src/screens/search/SearchScreen.tsx(138,27): error TS2345: Argument of type 'SearchFilters' is not assignable to parameter of type 'SearchQuery'.
+src/screens/search/SearchScreen.tsx(398,59): error TS2345: Argument of type 'PopularSearch' is not assignable to parameter of type 'string'.
+src/screens/search/SearchScreen.tsx(401,21): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(props: TextProps): Text', gave the following error.
+    Type 'PopularSearch' is not assignable to type 'ReactNode'.
+  Overload 2 of 2, '(props: TextProps, context: any): Text', gave the following error.
+    Type 'PopularSearch' is not assignable to type 'ReactNode'.
+src/screens/search/SearchScreen.tsx(415,45): error TS7006: Parameter 'term' implicitly has an 'any' type.
+src/screens/search/SearchScreen.tsx(415,51): error TS7006: Parameter 'index' implicitly has an 'any' type.
+src/screens/social/SocialFeedScreen.tsx(29,5): error TS2339: Property 'refreshSocialData' does not exist on type '{ socialFeed: SocialFeed | null; followers: FollowRelationship[]; following: FollowRelationship[]; recommendations: SocialRecommendation[]; ... 30 more ...; clearError: () => void; }'.
+src/screens/social/SocialFeedScreen.tsx(292,29): error TS2339: Property 'activities' does not exist on type 'SocialFeed'.
+src/screens/social/SocialFeedScreen.tsx(314,11): error TS2322: Type 'SocialRecommendation[]' is not assignable to type 'readonly SocialRecommendation[]'.
+  Type 'SocialRecommendation' is missing the following properties from type 'SocialRecommendation': user, reason, mutualFollowers, commonInterests, score
+src/types/notifications.ts(1,10): error TS2459: Module '"./auth"' declares 'User' locally, but it is not exported.
+src/types/pickups.ts(2,23): error TS2305: Module '"./index"' has no exported member 'Address'.

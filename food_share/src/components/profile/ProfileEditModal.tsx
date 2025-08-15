@@ -77,6 +77,8 @@ const ProfileEditModal: React.FC<ProfileEditModalProps> = ({ visible, onClose, u
         notifications,
       } : {
         notifications,
+        serviceRadius,
+        foodCategories,
         privacy: {
           showProfile: true,
           showDonations: true,

@@ -1,4 +1,5 @@
-import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
+import axiosInstance from './axiosInstance';
+import { API_ENDPOINTS } from '../config/endpoints';
 
 // Types
 export interface Achievement {

@@ -1,14 +1,47 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { AnalyticsFilters } from '../../types';
-import type { 
-  AnalyticsOverview, 
-  PersonalAnalytics, 
-  UserAnalytics,
-  DonationAnalytics,
-  ClaimAnalytics,
-  GeographicAnalytics,
-  PerformanceAnalytics
-} from '../../services/analyticsService';
+// Types will be imported from RTK Query or defined locally
+interface AnalyticsOverview {
+  totalDonations: number;
+  totalClaims: number;
+  totalUsers: number;
+  totalImpact: number;
+}
+
+interface PersonalAnalytics {
+  userDonations: number;
+  userClaims: number;
+  userImpact: number;
+}
+
+interface UserAnalytics {
+  totalUsers: number;
+  activeUsers: number;
+  newUsers: number;
+}
+
+interface DonationAnalytics {
+  totalDonations: number;
+  activeDonations: number;
+  completedDonations: number;
+}
+
+interface ClaimAnalytics {
+  totalClaims: number;
+  pendingClaims: number;
+  completedClaims: number;
+}
+
+interface GeographicAnalytics {
+  topRegions: Array<{ region: string; count: number }>;
+  coverage: number;
+}
+
+interface PerformanceAnalytics {
+  responseTime: number;
+  successRate: number;
+  userSatisfaction: number;
+}
 
 // State interface
 export interface AnalyticsState {

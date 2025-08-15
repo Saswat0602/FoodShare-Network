@@ -9,10 +9,8 @@ import donationsSlice from './slices/donationsSlice';
 import scheduleSlice from './slices/scheduleSlice';
 import profileSlice from './slices/profileSlice';
 import claimsSlice from './slices/claimsSlice';
-import ratingsSlice from './slices/ratingsSlice';
 import analyticsSlice from './slices/analyticsSlice';
 import { api } from './services/api';
-import socialSlice from './slices/socialSlice';
 import notificationsSlice from './slices/notificationsSlice';
 import uiSlice from './slices/uiSlice';
 
@@ -23,9 +21,7 @@ const rootReducer = combineReducers({
   schedule: scheduleSlice,
   profile: profileSlice,
   claims: claimsSlice,
-  ratings: ratingsSlice,
   analytics: analyticsSlice,
-  social: socialSlice,
   notifications: notificationsSlice,
   ui: uiSlice,
   [api.reducerPath]: api.reducer,
@@ -36,14 +32,14 @@ const persistConfig = {
   key: 'root',
   storage: AsyncStorage,
   whitelist: ['ui', 'profile'], // Only persist UI and profile state, not auth
-  blacklist: ['auth', 'donations', 'schedule', 'claims', 'ratings', 'analytics', 'social', 'notifications'], // Don't persist these
+  blacklist: ['auth', 'donations', 'schedule', 'claims', 'analytics', 'notifications'], // Don't persist these
 };
 
 // Persisted reducer
 const persistedReducer = persistReducer(persistConfig, rootReducer);
 
 // Global error handling middleware
-const errorHandlingMiddleware = (store: any) => (next: any) => (action: any) => {
+const errorHandlingMiddleware = () => (next: any) => (action: any) => {
   // Handle network errors globally
   if (action.type && action.type.endsWith('/rejected')) {
     const error = action.payload || action.error?.message || 'An error occurred';

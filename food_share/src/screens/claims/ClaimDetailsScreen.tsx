@@ -11,9 +11,9 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
-import { useClaims } from '../../hooks/useClaims';
+import { useConfirmClaimMutation, useCancelClaimMutation, useCompleteClaimMutation } from '../../redux/services/api';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { Claim, ClaimStatus, ClaimAction } from '../../types';
+import { Claim, ClaimStatus, ClaimTimeline } from '../../types';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import ActionButton from '../../components/common/ActionButton';
 import FormInput from '../../components/common/FormInput';
@@ -37,10 +37,12 @@ const ClaimDetailsScreen: React.FC = () => {
   
   const claimId = getClaimId();
   
-  const { getClaimActions, confirmClaim, cancelClaim, completeClaim } = useClaims();
+  const [confirmClaimMutation] = useConfirmClaimMutation();
+  const [cancelClaimMutation] = useCancelClaimMutation();
+  const [completeClaimMutation] = useCompleteClaimMutation();
   
   const [claim, setClaim] = useState<Claim | null>(null);
-  const [actions, setActions] = useState<ClaimAction[]>([]);
+  const [actions, setActions] = useState<ClaimTimeline[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
@@ -68,12 +70,28 @@ const ClaimDetailsScreen: React.FC = () => {
            expiryDate: '2024-01-15',
            allergens: [],
            photos: [],
-           pickupAddress: { street: '123 Main St', city: 'Springfield', state: 'IL', zipCode: '62701', country: 'USA', latitude: 39.7817, longitude: -89.6501 },
+           pickupAddress: { 
+             id: '1',
+             type: 'pickup',
+             street: '123 Main St', 
+             city: 'Springfield', 
+             state: 'IL', 
+             postalCode: '62701', 
+             country: 'USA', 
+             latitude: 39.7817, 
+             longitude: -89.6501,
+             isDefault: false,
+             createdAt: '2024-01-10',
+             updatedAt: '2024-01-10'
+           },
+           pickupInstructions: 'Ring doorbell and leave on porch',
+           isFree: true,
+           currency: 'USD',
+           dietaryInfo: [],
            availableTimeSlots: [],
            status: 'available',
            createdAt: '2024-01-10',
            updatedAt: '2024-01-10',
-           donorId: '1',
            donor: {} as any,
          },
          claimantId: '2',
@@ -81,9 +99,7 @@ const ClaimDetailsScreen: React.FC = () => {
          status: 'PENDING',
          requestedQuantity: 5,
          confirmedQuantity: 5,
-         preferredPickupTime: '2024-01-12T14:00:00Z',
-         scheduledPickupTime: '2024-01-12T14:00:00Z',
-         requirements: 'Ring doorbell and leave on porch',
+         pickupTime: '2024-01-12T14:00:00Z',
          notes: 'Please call when arriving',
          createdAt: '2024-01-10T10:00:00Z',
          updatedAt: '2024-01-10T10:00:00Z',
@@ -91,9 +107,8 @@ const ClaimDetailsScreen: React.FC = () => {
       
       setClaim(mockClaim);
       
-      // Load claim actions
-      const claimActions = await getClaimActions(claimId);
-      setActions(claimActions);
+      // Load claim actions - not implemented in current hook
+      setActions([]);
     } catch (error) {
       console.error('Error loading claim details:', error);
     } finally {
@@ -107,17 +122,15 @@ const ClaimDetailsScreen: React.FC = () => {
         return '#FF9800';
       case 'CONFIRMED':
         return '#2196F3';
-      case 'SCHEDULED':
+      case 'APPROVED':
         return '#9C27B0';
-      case 'IN_TRANSIT':
+      case 'PICKED_UP':
         return '#FF5722';
-      case 'DELIVERED':
-        return '#4CAF50';
       case 'COMPLETED':
         return '#4CAF50';
       case 'CANCELLED':
         return '#F44336';
-      case 'EXPIRED':
+      case 'REJECTED':
         return '#757575';
       default:
         return theme.colors.textSecondary;
@@ -130,17 +143,15 @@ const ClaimDetailsScreen: React.FC = () => {
         return 'clock-outline';
       case 'CONFIRMED':
         return 'check-circle-outline';
-      case 'SCHEDULED':
+      case 'APPROVED':
         return 'calendar-clock';
-      case 'IN_TRANSIT':
+      case 'PICKED_UP':
         return 'truck-delivery';
-      case 'DELIVERED':
-        return 'package-variant-check';
       case 'COMPLETED':
         return 'check-circle';
       case 'CANCELLED':
         return 'close-circle';
-      case 'EXPIRED':
+      case 'REJECTED':
         return 'alert-circle';
       default:
         return 'help-circle';
@@ -163,11 +174,14 @@ const ClaimDetailsScreen: React.FC = () => {
 
     setActionLoading(true);
     try {
-      const updatedClaim = await confirmClaim(claim.id, {
-        confirmedQuantity: claim.confirmedQuantity || claim.requestedQuantity,
-        scheduledPickupTime: claim.scheduledPickupTime,
-        notes: claim.notes,
-      });
+      const updatedClaim = await confirmClaimMutation({
+        id: claim.id,
+        data: {
+          confirmedQuantity: claim.confirmedQuantity || claim.requestedQuantity,
+          scheduledPickupTime: claim.scheduledPickupTime,
+          notes: claim.notes,
+        }
+      }).unwrap();
       
       if (updatedClaim) {
         setClaim(updatedClaim);
@@ -185,7 +199,10 @@ const ClaimDetailsScreen: React.FC = () => {
 
     setActionLoading(true);
     try {
-      const updatedClaim = await cancelClaim(claim.id, cancelReason);
+      const updatedClaim = await cancelClaimMutation({
+        id: claim.id,
+        reason: cancelReason
+      }).unwrap();
       
       if (updatedClaim) {
         setClaim(updatedClaim);
@@ -205,7 +222,7 @@ const ClaimDetailsScreen: React.FC = () => {
 
     setActionLoading(true);
     try {
-      const updatedClaim = await completeClaim(claim.id);
+      const updatedClaim = await completeClaimMutation(claim.id).unwrap();
       
       if (updatedClaim) {
         setClaim(updatedClaim);
@@ -259,7 +276,7 @@ const ClaimDetailsScreen: React.FC = () => {
           </View>
         );
       
-      case 'SCHEDULED':
+      case 'APPROVED':
         return (
           <View style={styles.actionButtons}>
             <ActionButton
@@ -413,14 +430,14 @@ const ClaimDetailsScreen: React.FC = () => {
                 <View style={styles.actionHeader}>
                   <Icon name="history" size={16} color={theme.colors.textSecondary} />
                   <Text style={[styles.actionType, { color: theme.colors.textPrimary }]}>
-                    {action.event}
+                    {action.action}
                   </Text>
                   <Text style={[styles.actionTime, { color: theme.colors.textSecondary }]}>
-                    {formatDate(action.timestamp.toISOString())}
+                    {formatDate(action.timestamp)}
                   </Text>
                 </View>
                 <Text style={[styles.actionNotes, { color: theme.colors.textSecondary }]}>
-                  {action.description}
+                  {action.notes || 'No notes'}
                 </Text>
               </View>
             ))}

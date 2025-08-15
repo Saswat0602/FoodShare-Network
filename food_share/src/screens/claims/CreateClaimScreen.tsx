@@ -29,7 +29,7 @@ const CreateClaimScreen: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<CreateClaimDto>({
     donationId: donationId,
-    requestedQuantity: undefined,
+    requestedQuantity: 0,
     preferredPickupTime: '',
     requirements: '',
     notes: '',
@@ -54,19 +54,27 @@ const CreateClaimScreen: React.FC = () => {
         allergens: [],
         photos: [],
         pickupAddress: { 
+          id: '1',
+          type: 'pickup',
           street: '123 Main St', 
           city: 'Springfield', 
           state: 'IL', 
-          zipCode: '62701', 
+          postalCode: '62701', 
           country: 'USA', 
           latitude: 39.7817, 
-          longitude: -89.6501 
+          longitude: -89.6501,
+          isDefault: false,
+          createdAt: '2024-01-10',
+          updatedAt: '2024-01-10'
         },
+                pickupInstructions: 'Ring doorbell and leave on porch',
+        isFree: true,
+        currency: 'USD',
+        dietaryInfo: [],
         availableTimeSlots: [],
         status: 'available',
         createdAt: '2024-01-10',
         updatedAt: '2024-01-10',
-        donorId: '1',
         donor: {} as any,
       };
       
@@ -177,7 +185,7 @@ const CreateClaimScreen: React.FC = () => {
             <View style={styles.infoRow}>
               <Icon name="calendar" size={16} color={theme.colors.textSecondary} />
               <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-                Expires: {new Date(donation.expiryDate).toLocaleDateString()}
+                Expires: {donation.expiryDate ? new Date(donation.expiryDate).toLocaleDateString() : 'No expiry date'}
               </Text>
             </View>
           </View>
@@ -192,7 +200,7 @@ const CreateClaimScreen: React.FC = () => {
           <FormInput
             placeholder="Quantity"
             value={formData.requestedQuantity?.toString() || ''}
-            onChangeText={(text) => setFormData({ ...formData, requestedQuantity: parseFloat(text) || undefined })}
+            onChangeText={(text) => setFormData({ ...formData, requestedQuantity: parseFloat(text) || 0 })}
             icon="scale"
             iconColor={theme.colors.primary}
             keyboardType="numeric"

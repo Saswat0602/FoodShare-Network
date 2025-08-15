@@ -1,4 +1,6 @@
-import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
+import axiosInstance from './axiosInstance';
+import { API_ENDPOINTS } from '../config/endpoints';
+import { ParamBuilder } from '../utils/paramBuilder';
 import { 
   MatchingPreferences,
   MatchingResult,
@@ -36,28 +38,12 @@ class MatchingService {
 
   async searchMatches(filters: MatchingFilters): Promise<MatchingResult> {
     try {
-      const params = new URLSearchParams();
+      const arrayFields = ['category', 'urgency', 'status'];
+      const booleanFields = ['requiresRefrigeration', 'requiresTransport', 'verifiedDonorsOnly'];
       
-      if (filters.category) filters.category.forEach(cat => params.append('category', cat));
-      if (filters.urgency) filters.urgency.forEach(urg => params.append('urgency', urg));
-      if (filters.status) filters.status.forEach(status => params.append('status', status));
-      if (filters.latitude) params.append('latitude', filters.latitude.toString());
-      if (filters.longitude) params.append('longitude', filters.longitude.toString());
-      if (filters.radius) params.append('radius', filters.radius.toString());
-      if (filters.availableFrom) params.append('availableFrom', filters.availableFrom);
-      if (filters.availableUntil) params.append('availableUntil', filters.availableUntil);
-      if (filters.minQuantity) params.append('minQuantity', filters.minQuantity.toString());
-      if (filters.maxQuantity) params.append('maxQuantity', filters.maxQuantity.toString());
-      if (filters.requiresRefrigeration !== undefined) params.append('requiresRefrigeration', filters.requiresRefrigeration.toString());
-      if (filters.requiresTransport !== undefined) params.append('requiresTransport', filters.requiresTransport.toString());
-      if (filters.minExpirationHours) params.append('minExpirationHours', filters.minExpirationHours.toString());
-      if (filters.minDonorRating) params.append('minDonorRating', filters.minDonorRating.toString());
-      if (filters.verifiedDonorsOnly !== undefined) params.append('verifiedDonorsOnly', filters.verifiedDonorsOnly.toString());
-      if (filters.sortBy) params.append('sortBy', filters.sortBy);
-      if (filters.sortOrder) params.append('sortOrder', filters.sortOrder);
-      if (filters.page) params.append('page', filters.page.toString());
-      if (filters.limit) params.append('limit', filters.limit.toString());
-
+      const mappings = ParamBuilder.createMappings(filters, arrayFields, booleanFields);
+      const params = ParamBuilder.buildParams(filters, mappings);
+      
       const response = await axiosInstance.get(`${API_ENDPOINTS.MATCHING.SEARCH}?${params}`);
       return response.data;
     } catch (error) {

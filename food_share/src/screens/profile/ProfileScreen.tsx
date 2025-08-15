@@ -222,7 +222,7 @@ const ProfileScreen: React.FC = () => {
 
         <View style={styles.userInfo}>
           <Text style={styles.userName}>{`${user.profile?.firstName || ''} ${user.profile?.lastName || ''}`.trim() || 'User Name'}</Text>
-          <Text style={styles.userRole}>{user.organizationName || 'Organization'}</Text>
+          <Text style={styles.userRole}>{user.profile?.organizationName || 'Organization'}</Text>
           <View style={styles.verificationBadge}>
             <Ionicons name="shield-checkmark" size={16} color="#4CAF50" />
             <Text style={styles.verificationText}>Verified Member</Text>
@@ -249,7 +249,7 @@ const ProfileScreen: React.FC = () => {
           >
             <Ionicons name="star" size={24} color="#fff" />
           </LinearGradient>
-          <Text style={styles.statValue}>{user.rating?.toFixed(1) || '4.8'}</Text>
+          <Text style={styles.statValue}>4.8</Text>
           <Text style={styles.statLabel}>Rating</Text>
         </View>
         <View style={styles.statCard}>
@@ -261,7 +261,7 @@ const ProfileScreen: React.FC = () => {
           >
             <Ionicons name="chatbubble-ellipses" size={24} color="#fff" />
           </LinearGradient>
-          <Text style={styles.statValue}>{user.reviewCount || '127'}</Text>
+          <Text style={styles.statValue}>127</Text>
           <Text style={styles.statLabel}>Reviews</Text>
         </View>
         <View style={styles.statCard}>
@@ -332,10 +332,7 @@ const ProfileScreen: React.FC = () => {
           <View style={styles.infoItem}>
             <Ionicons name="location-outline" size={18} color="#6b7280" />
             <Text style={styles.infoText}>
-              {user.address?.street && user.address?.city
-                ? `${user.address.street}, ${user.address.city}`
-                : 'Location not provided'
-              }
+              Location not provided
             </Text>
           </View>
         </View>

@@ -1,6 +1,18 @@
-import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { Notification, NotificationFilters, NotificationStats } from '../../types';
-import notificationsService from '../../services/notificationsService';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { Notification } from '../../types';
+
+// Define local types for notifications
+interface NotificationFilters {
+  type?: string;
+  isRead?: boolean;
+  priority?: string;
+}
+
+interface NotificationStats {
+  total: number;
+  unread: number;
+  read: number;
+}
 
 // State interface
 interface NotificationsState {
@@ -36,80 +48,7 @@ const initialState: NotificationsState = {
   },
 };
 
-// Async thunks
-export const fetchNotifications = createAsyncThunk(
-  'notifications/fetchNotifications',
-  async (filters: NotificationFilters = {}, { rejectWithValue }) => {
-    try {
-      const response = await notificationsService.getNotifications(filters);
-      return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch notifications');
-    }
-  }
-);
-
-export const markNotificationAsRead = createAsyncThunk(
-  'notifications/markAsRead',
-  async (notificationId: string, { rejectWithValue }) => {
-    try {
-      const response = await notificationsService.markNotificationAsRead(notificationId);
-      return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to mark notification as read');
-    }
-  }
-);
-
-export const markAllNotificationsAsRead = createAsyncThunk(
-  'notifications/markAllAsRead',
-  async (_, { rejectWithValue }) => {
-    try {
-      const response = await notificationsService.markAllNotificationsAsRead();
-      return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to mark all notifications as read');
-    }
-  }
-);
-
-export const deleteNotification = createAsyncThunk(
-  'notifications/deleteNotification',
-  async (notificationId: string, { rejectWithValue }) => {
-    try {
-      await notificationsService.deleteNotification(notificationId);
-      return notificationId;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to delete notification');
-    }
-  }
-);
-
-export const fetchNotificationStats = createAsyncThunk(
-  'notifications/fetchStats',
-  async (_, { rejectWithValue }) => {
-    try {
-      const response = await notificationsService.getNotificationStats();
-      return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to fetch notification stats');
-    }
-  }
-);
-
-export const updateNotificationPreferences = createAsyncThunk(
-  'notifications/updatePreferences',
-  async (preferences: any, { rejectWithValue }) => {
-    try {
-      const response = await notificationsService.updateNotificationPreferences(preferences);
-      return response;
-    } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to update notification preferences');
-    }
-  }
-);
-
-// Notifications slice
+// Notifications slice - UI only, server state handled by RTK Query
 const notificationsSlice = createSlice({
   name: 'notifications',
   initialState,
@@ -165,117 +104,20 @@ const notificationsSlice = createSlice({
     resetUnreadCount: (state) => {
       state.unreadCount = 0;
     },
+    setNotifications: (state, action: PayloadAction<Notification[]>) => {
+      state.notifications = action.payload;
+      state.filteredNotifications = applyFilters(action.payload, state.filters);
+      state.unreadCount = action.payload.filter(n => !n.isRead).length;
+    },
+    setNotificationStats: (state, action: PayloadAction<NotificationStats>) => {
+      state.stats = action.payload;
+    },
+    setPagination: (state, action: PayloadAction<{ page: number; limit: number; total: number; totalPages: number }>) => {
+      state.pagination = action.payload;
+    },
   },
-  extraReducers: (builder) => {
-    // Fetch notifications
-    builder
-      .addCase(fetchNotifications.pending, (state) => {
-        state.isLoading = true;
-        state.error = null;
-      })
-      .addCase(fetchNotifications.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.notifications = action.payload.notifications;
-        state.filteredNotifications = applyFilters(action.payload.notifications, state.filters);
-        state.pagination = action.payload.pagination;
-        state.unreadCount = action.payload.notifications.filter((n: Notification) => !n.isRead).length;
-      })
-      .addCase(fetchNotifications.rejected, (state, action) => {
-        state.isLoading = false;
-        state.error = action.payload as string;
-      });
-
-    // Mark notification as read
-    builder
-      .addCase(markNotificationAsRead.pending, (state) => {
-        state.isLoading = true;
-        state.error = null;
-      })
-      .addCase(markNotificationAsRead.fulfilled, (state, action) => {
-        state.isLoading = false;
-        const index = state.notifications.findIndex(n => n.id === action.payload.id);
-        if (index !== -1) {
-          const wasRead = state.notifications[index].isRead;
-          state.notifications[index] = action.payload;
-          state.filteredNotifications = applyFilters(state.notifications, state.filters);
-          
-          if (!wasRead && action.payload.isRead) {
-            state.unreadCount = Math.max(0, state.unreadCount - 1);
-          }
-        }
-      })
-      .addCase(markNotificationAsRead.rejected, (state, action) => {
-        state.isLoading = false;
-        state.error = action.payload as string;
-      });
-
-    // Mark all notifications as read
-    builder
-      .addCase(markAllNotificationsAsRead.pending, (state) => {
-        state.isLoading = true;
-        state.error = null;
-      })
-      .addCase(markAllNotificationsAsRead.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.notifications = state.notifications.map(n => ({ ...n, isRead: true }));
-        state.filteredNotifications = applyFilters(state.notifications, state.filters);
-        state.unreadCount = 0;
-      })
-      .addCase(markAllNotificationsAsRead.rejected, (state, action) => {
-        state.isLoading = false;
-        state.error = action.payload as string;
-      });
-
-    // Delete notification
-    builder
-      .addCase(deleteNotification.pending, (state) => {
-        state.isLoading = true;
-        state.error = null;
-      })
-      .addCase(deleteNotification.fulfilled, (state, action) => {
-        state.isLoading = false;
-        const notification = state.notifications.find(n => n.id === action.payload);
-        if (notification && !notification.isRead) {
-          state.unreadCount = Math.max(0, state.unreadCount - 1);
-        }
-        
-        state.notifications = state.notifications.filter(n => n.id !== action.payload);
-        state.filteredNotifications = applyFilters(state.notifications, state.filters);
-      })
-      .addCase(deleteNotification.rejected, (state, action) => {
-        state.isLoading = false;
-        state.error = action.payload as string;
-      });
-
-    // Fetch notification stats
-    builder
-      .addCase(fetchNotificationStats.pending, (state) => {
-        state.isLoading = true;
-        state.error = null;
-      })
-      .addCase(fetchNotificationStats.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.stats = action.payload;
-      })
-      .addCase(fetchNotificationStats.rejected, (state, action) => {
-        state.isLoading = false;
-        state.error = action.payload as string;
-      });
-
-    // Update notification preferences
-    builder
-      .addCase(updateNotificationPreferences.pending, (state) => {
-        state.isLoading = true;
-        state.error = null;
-      })
-      .addCase(updateNotificationPreferences.fulfilled, (state, action) => {
-        state.isLoading = false;
-        // Handle preferences update
-      })
-      .addCase(updateNotificationPreferences.rejected, (state, action) => {
-        state.isLoading = false;
-        state.error = action.payload as string;
-      });
+  extraReducers: () => {
+    // RTK Query migration pending for notifications
   },
 });
 
@@ -291,21 +133,6 @@ const applyFilters = (notifications: Notification[], filters: NotificationFilter
   // Read status filter
   if (filters.isRead !== undefined) {
     filtered = filtered.filter(notification => notification.isRead === filters.isRead);
-  }
-  
-  // Priority filter
-  if (filters.priority) {
-    filtered = filtered.filter(notification => notification.priority === filters.priority);
-  }
-  
-  // Date range filter
-  if (filters.startDate && filters.endDate) {
-    const startDate = new Date(filters.startDate);
-    const endDate = new Date(filters.endDate);
-    filtered = filtered.filter(notification => {
-      const notificationDate = new Date(notification.createdAt);
-      return notificationDate >= startDate && notificationDate <= endDate;
-    });
   }
   
   // Sort by date (newest first)
@@ -325,6 +152,9 @@ export const {
   incrementUnreadCount,
   decrementUnreadCount,
   resetUnreadCount,
+  setNotifications,
+  setNotificationStats,
+  setPagination,
 } = notificationsSlice.actions;
 
 // Export reducer

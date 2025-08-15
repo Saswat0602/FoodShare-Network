@@ -14,6 +14,8 @@ export interface Claim {
   pickupDate?: string;
   pickupTime?: string;
   pickupAddress?: string;
+  scheduledPickupTime?: string;
+  requirements?: string;
   volunteerId?: string;
   volunteer?: User;
   createdAt: string;
@@ -44,6 +46,8 @@ export interface CreateClaimDto {
   pickupDate?: string;
   pickupTime?: string;
   pickupAddress?: string;
+  requirements?: string;
+  preferredPickupTime?: string;
 }
 
 export interface UpdateClaimDto {
@@ -53,6 +57,7 @@ export interface UpdateClaimDto {
   pickupDate?: string;
   pickupTime?: string;
   pickupAddress?: string;
+  scheduledPickupTime?: string;
   volunteerId?: string;
 }
 

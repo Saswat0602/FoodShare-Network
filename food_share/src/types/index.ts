@@ -1,14 +1,45 @@
 // Re-export all types
 export * from './auth';
 export * from './user';
-export * from './donations';
-export * from './claims';
+// Export specific types from donations to avoid conflicts
+export type { 
+  Donation,
+  CreateDonationData,
+  DonationStats,
+  DonationResponse,
+  FoodCategory
+} from './donations';
+// Export specific types from claims to avoid conflicts
+export type { 
+  Claim,
+  ClaimStatus,
+  ClaimAction,
+  CreateClaimDto,
+  UpdateClaimDto,
+  ClaimStats,
+  ClaimTimeline,
+  ClaimResponse
+} from './claims';
 export * from './ratings';
 export * from './notifications';
 export * from './search';
 export * from './social';
-export * from './analytics';
-export * from './gamification';
+// Export specific types from analytics to avoid conflicts
+export type { 
+  UserAnalytics,
+  PersonalAnalytics,
+  CommunityAnalytics,
+  AnalyticsFilters,
+  AnalyticsResponse,
+  AnalyticsData
+} from './analytics';
+// Export specific types from gamification to avoid conflicts
+export type { 
+  GamificationStats,
+  PointsSystem,
+  LeaderboardEntry,
+  Leaderboard
+} from './gamification';
 export * from './matching';
 export * from './pickups';
 export * from './navigation';

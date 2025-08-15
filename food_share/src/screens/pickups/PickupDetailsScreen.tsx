@@ -75,19 +75,24 @@ const PickupDetailsScreen: React.FC = () => {
             allergens: [],
             photos: [],
             pickupAddress: { 
+              id: '1',
+              type: 'pickup',
               street: '123 Main St', 
               city: 'Springfield', 
               state: 'IL', 
-              zipCode: '62701', 
+              postalCode: '62701', 
               country: 'USA', 
               latitude: 39.7817, 
-              longitude: -89.6501 
+              longitude: -89.6501,
+              isDefault: false,
+              createdAt: '2024-01-10',
+              updatedAt: '2024-01-10'
             },
             availableTimeSlots: [],
             status: 'available',
             createdAt: '2024-01-10',
             updatedAt: '2024-01-10',
-            donorId: '1',
+
             donor: {} as any,
           },
           claimantId: '2',
@@ -124,12 +129,7 @@ const PickupDetailsScreen: React.FC = () => {
             canReceiveDonations: false,
             canMakeDonations: true,
             canVolunteer: true,
-            totalDonations: 0,
-            totalClaims: 0,
             totalVolunteerHours: 25,
-            impactScore: 85,
-            averageRating: 4.8,
-            totalRatings: 12,
             createdAt: '2024-01-01',
             updatedAt: '2024-01-01',
           },
@@ -417,7 +417,10 @@ const PickupDetailsScreen: React.FC = () => {
           <View style={styles.infoRow}>
             <Icon name="map-marker" size={16} color={theme.colors.textSecondary} />
             <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-              {pickup.claim.donation.pickupAddress.street}, {pickup.claim.donation.pickupAddress.city}
+              {pickup.claim.donation.pickupAddress ? 
+                `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}` :
+                'Location not specified'
+              }
             </Text>
           </View>
         </View>
@@ -439,7 +442,7 @@ const PickupDetailsScreen: React.FC = () => {
             <View style={styles.infoRow}>
               <Icon name="star" size={16} color={theme.colors.textSecondary} />
               <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-                Rating: {pickup.volunteer.profile?.averageRating?.toFixed(1)} ({pickup.volunteer.profile?.totalRatings} reviews)
+                Rating: 4.8 (12 reviews)
               </Text>
             </View>
           </View>

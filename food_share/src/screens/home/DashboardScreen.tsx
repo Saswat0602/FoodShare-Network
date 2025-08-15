@@ -30,28 +30,31 @@ const DashboardScreen: React.FC = () => {
   const navigation = useNavigation();
   const { user } = useAuth();
   const { 
-    personalAnalytics, 
-    personalImpact, 
+    userAnalytics, 
+    donationAnalytics,
+    claimAnalytics,
     loading: analyticsLoading, 
     error: analyticsError,
-    getPersonalAnalytics,
-    getPersonalImpact
+    getUserAnalytics,
+    getDonationAnalytics,
+    getClaimAnalytics
   } = useAnalytics();
   
   // Convert backend role to frontend role for UI logic
-  const frontendRole = user?.role ? mapBackendToFrontendRole(user.role) : 'donor';
+  const frontendRole = user?.role ? mapBackendToFrontendRole(user.role as any) : 'donor';
 
   // Fetch analytics on mount
   useEffect(() => {
     if (user?.id) {
-      getPersonalAnalytics();
-      getPersonalImpact();
+      getUserAnalytics();
+      getDonationAnalytics();
+      getClaimAnalytics();
     }
-  }, [user?.id, getPersonalAnalytics, getPersonalImpact]);
+  }, [user?.id, getUserAnalytics, getDonationAnalytics, getClaimAnalytics]);
 
   // Role-based stats with analytics data
   const getStats = () => {
-    if (!personalAnalytics || !personalImpact) {
+    if (!userAnalytics || !donationAnalytics || !claimAnalytics) {
       return [
         { label: 'Loading...', value: '...', icon: 'spinner', color: '#757575', bgColor: '#F5F5F5' },
         { label: 'Loading...', value: '...', icon: 'spinner', color: '#757575', bgColor: '#F5F5F5' },
@@ -63,22 +66,22 @@ const DashboardScreen: React.FC = () => {
       return [
         { 
           label: 'Total Donations', 
-          value: personalAnalytics.totalDonations?.toString() || '0', 
+          value: donationAnalytics?.totalDonations?.toString() || '0', 
           icon: 'gift', 
           color: '#4CAF50', 
           bgColor: '#E8F5E8' 
         },
         { 
-          label: 'Carbon Saved', 
-          value: `${personalImpact.totalImpact.carbonSaved?.toFixed(1) || '0'}kg`, 
-          icon: 'leaf', 
+          label: 'Active Users', 
+          value: userAnalytics?.activeUsers?.toString() || '0', 
+          icon: 'users', 
           color: '#8BC34A', 
           bgColor: '#F1F8E9' 
         },
         { 
-          label: 'People Helped', 
-          value: personalImpact.totalImpact.peopleHelped?.toString() || '0', 
-          icon: 'users', 
+          label: 'New Users', 
+          value: userAnalytics?.newUsers?.toString() || '0', 
+          icon: 'user-plus', 
           color: '#FF9800', 
           bgColor: '#FFF3E0' 
         },
@@ -87,22 +90,22 @@ const DashboardScreen: React.FC = () => {
       return [
         { 
           label: 'Total Claims', 
-          value: personalAnalytics.totalClaims?.toString() || '0', 
+          value: claimAnalytics?.totalClaims?.toString() || '0', 
           icon: 'check-circle', 
           color: '#2196F3', 
           bgColor: '#E3F2FD' 
         },
         { 
-          label: 'People Helped', 
-          value: personalImpact.totalImpact.peopleHelped?.toString() || '0', 
+          label: 'Active Users', 
+          value: userAnalytics?.activeUsers?.toString() || '0', 
           icon: 'users', 
           color: '#FF9800', 
           bgColor: '#FFF3E0' 
         },
         { 
-          label: 'Money Saved', 
-          value: `$${personalImpact.totalImpact.moneySaved?.toFixed(0) || '0'}`, 
-          icon: 'dollar-sign', 
+          label: 'Total Users', 
+          value: userAnalytics?.totalUsers?.toString() || '0', 
+          icon: 'users', 
           color: '#9C27B0', 
           bgColor: '#F3E5F5' 
         },
@@ -111,22 +114,22 @@ const DashboardScreen: React.FC = () => {
       return [
         { 
           label: 'Donations Made', 
-          value: personalAnalytics.totalDonations?.toString() || '0', 
+          value: donationAnalytics?.totalDonations?.toString() || '0', 
           icon: 'gift', 
           color: '#4CAF50', 
           bgColor: '#E8F5E8' 
         },
         { 
           label: 'Claims Received', 
-          value: personalAnalytics.totalClaims?.toString() || '0', 
+          value: claimAnalytics?.totalClaims?.toString() || '0', 
           icon: 'check-circle', 
           color: '#2196F3', 
           bgColor: '#E3F2FD' 
         },
         { 
           label: 'Total Impact', 
-          value: ((personalAnalytics.totalDonations || 0) + (personalAnalytics.totalClaims || 0)).toString(), 
-          icon: 'star', 
+          value: ((donationAnalytics?.totalDonations || 0) + (claimAnalytics?.totalClaims || 0)).toString(), 
+          icon: 'star',
           color: '#FFC107', 
           bgColor: '#FFF8E1' 
         },
@@ -134,23 +137,23 @@ const DashboardScreen: React.FC = () => {
     } else if (frontendRole === 'volunteer') {
       return [
         { 
-          label: 'Total Ratings', 
-          value: personalAnalytics.totalRatings?.toString() || '0', 
-          icon: 'star', 
+          label: 'Total Users', 
+          value: userAnalytics?.totalUsers?.toString() || '0', 
+          icon: 'users', 
           color: '#9C27B0', 
           bgColor: '#F3E5F5' 
         },
         { 
-          label: 'People Helped', 
-          value: personalImpact.totalImpact.peopleHelped?.toString() || '0', 
+          label: 'Active Users', 
+          value: userAnalytics?.activeUsers?.toString() || '0', 
           icon: 'users', 
           color: '#FF9800', 
           bgColor: '#FFF3E0' 
         },
         { 
-          label: 'Carbon Saved', 
-          value: `${personalImpact.totalImpact.carbonSaved?.toFixed(1) || '0'}kg`, 
-          icon: 'leaf', 
+          label: 'New Users', 
+          value: userAnalytics?.newUsers?.toString() || '0', 
+          icon: 'user-plus', 
           color: '#8BC34A', 
           bgColor: '#F1F8E9' 
         },
@@ -158,23 +161,23 @@ const DashboardScreen: React.FC = () => {
     } else {
       return [
         { 
-          label: 'Total Ratings', 
-          value: personalAnalytics.totalRatings?.toString() || '0', 
-          icon: 'star', 
+          label: 'Total Users', 
+          value: userAnalytics?.totalUsers?.toString() || '0', 
+          icon: 'users', 
           color: '#9C27B0', 
           bgColor: '#F3E5F5' 
         },
         { 
-          label: 'People Helped', 
-          value: personalImpact.totalImpact.peopleHelped?.toString() || '0', 
+          label: 'Active Users', 
+          value: userAnalytics?.activeUsers?.toString() || '0', 
           icon: 'users', 
           color: '#FF9800', 
           bgColor: '#FFF3E0' 
         },
         { 
-          label: 'Carbon Saved', 
-          value: `${personalImpact.totalImpact.carbonSaved?.toFixed(1) || '0'}kg`, 
-          icon: 'leaf', 
+          label: 'New Users', 
+          value: userAnalytics?.newUsers?.toString() || '0', 
+          icon: 'user-plus', 
           color: '#8BC34A', 
           bgColor: '#F1F8E9' 
         },
@@ -344,7 +347,7 @@ const DashboardScreen: React.FC = () => {
           <Text style={[DashboardScreenStyles.errorText, { color: theme.colors.error }]}>
             {analyticsError}
           </Text>
-          <TouchableOpacity onPress={() => getPersonalAnalytics()}>
+          <TouchableOpacity onPress={() => getUserAnalytics()}>
             <MaterialIcons name="refresh" size={16} color={theme.colors.error} />
           </TouchableOpacity>
         </View>
@@ -355,7 +358,7 @@ const DashboardScreen: React.FC = () => {
         refreshControl={
           <RefreshControl
             refreshing={analyticsLoading}
-            onRefresh={() => getPersonalAnalytics()}
+            onRefresh={() => getUserAnalytics()}
             colors={[theme.colors.primary]}
           />
         }

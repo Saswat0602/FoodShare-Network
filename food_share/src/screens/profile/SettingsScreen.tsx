@@ -11,7 +11,7 @@ import { useProfile } from '../../hooks/useProfile';
 
 const SettingsScreen: React.FC<any> = ({ navigation }) => {
   const { theme, themeMode, setThemeMode } = useTheme();
-  const { user } = useProfile();
+  const { profile } = useProfile();
   
   // Use real user preferences or default values
   const [notifications, setNotifications] = useState({
@@ -21,7 +21,7 @@ const SettingsScreen: React.FC<any> = ({ navigation }) => {
     newDonations: true,
     pickupUpdates: true,
     ratings: true,
-    ...user?.preferences?.notifications
+    ...profile?.preferences?.notifications
   });
 
   return (
@@ -95,7 +95,7 @@ const SettingsScreen: React.FC<any> = ({ navigation }) => {
               </View>
               <Switch
                 value={!!value}
-                onValueChange={v => setNotifications(n => ({ ...n, [key]: v }))}
+                onValueChange={v => setNotifications((n: any) => ({ ...n, [key]: v }))}
                 thumbColor={theme.colors.primary}
                 trackColor={{ false: '#e5e7eb', true: theme.colors.primary + '40' }}
               />
