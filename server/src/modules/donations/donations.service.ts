@@ -365,5 +365,159 @@ export class DonationsService {
     return this.matchingService.getSmartMatches(userId, userType, preferences);
   }
 
+  // NEW: Get donation trends
+  async getTrends(timeframe: string = '7d') {
+    const days = timeframe === '7d' ? 7 : timeframe === '30d' ? 30 : 7;
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
+    const trends = await this.prisma.donation.groupBy({
+      by: ['createdAt'],
+      where: {
+        createdAt: {
+          gte: startDate,
+        },
+      },
+      _count: {
+        id: true,
+      },
+      orderBy: {
+        createdAt: 'asc',
+      },
+    });
+
+    return {
+      timeframe,
+      data: trends.map(trend => ({
+        date: trend.createdAt.toISOString().split('T')[0],
+        count: trend._count.id,
+      })),
+    };
+  }
+
+  // NEW: Get donation statistics (without userId parameter)
+  async getStats() {
+    const [totalDonations, activeDonations, completedDonations] = await Promise.all([
+      this.prisma.donation.count(),
+      this.prisma.donation.count({ where: { status: 'ACTIVE' } }),
+      this.prisma.donation.count({ where: { status: 'COMPLETED' } }),
+    ]);
+
+    return {
+      totalDonations,
+      activeDonations,
+      completedDonations,
+      averageValue: 0, // Calculate based on your business logic
+    };
+  }
+
+  // NEW: Search donations
+  async searchDonations(searchFilters: any) {
+    const { q, category, status, page = 1, limit = 20 } = searchFilters;
+    
+    const where: any = {};
+    
+    if (q) {
+      where.OR = [
+        { title: { contains: q, mode: 'insensitive' } },
+        { description: { contains: q, mode: 'insensitive' } },
+      ];
+    }
+    
+    if (category) {
+      where.category = category;
+    }
+    
+    if (status) {
+      where.status = status;
+    }
+
+    const [donations, total] = await Promise.all([
+      this.prisma.donation.findMany({
+        where,
+        include: {
+          donor: {
+            select: {
+              id: true,
+              profile: {
+                select: {
+                  firstName: true,
+                  lastName: true,
+                  displayName: true,
+                  avatar: true,
+                },
+              },
+            },
+          },
+          address: {
+            select: {
+              city: true,
+              state: true,
+              country: true,
+            },
+          },
+          images: {
+            select: {
+              imageUrl: true,
+              thumbnailUrl: true,
+            },
+            take: 1,
+          },
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.donation.count({ where }),
+    ]);
+
+    return {
+      donations,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  // NEW: Upload images for a donation
+  async uploadImages(donationId: string, userId: string, files: any[]) {
+    // Verify donation exists and user owns it
+    const donation = await this.prisma.donation.findUnique({
+      where: { id: donationId },
+      select: { donorId: true },
+    });
+
+    if (!donation) {
+      throw new NotFoundException('Donation not found');
+    }
+
+    if (donation.donorId !== userId) {
+      throw new BadRequestException('You can only upload images to your own donations');
+    }
+
+    // Process and upload images (this is a simplified version)
+    const imageUrls = files.map((file, index) => ({
+      imageUrl: `/uploads/donations/${donationId}/${file.filename}`,
+      thumbnailUrl: `/uploads/donations/${donationId}/thumbnails/${file.filename}`,
+      altText: `Donation image ${index + 1}`,
+      order: index,
+    }));
+
+    // Save image records to database
+    const savedImages = await this.prisma.donationImage.createMany({
+      data: imageUrls.map(img => ({
+        donationId,
+        ...img,
+      })),
+    });
+
+    return {
+      images: imageUrls.map(img => img.imageUrl),
+      message: `${files.length} images uploaded successfully`,
+    };
+  }
 
 } 

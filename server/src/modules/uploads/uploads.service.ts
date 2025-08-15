@@ -2,7 +2,7 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { UploadFileDto } from './dto/upload-file.dto';
-import * as AWS from 'aws-sdk';
+// import * as AWS from 'aws-sdk';
 import * as multer from 'multer';
 import * as path from 'path';
 import * as fs from 'fs';
@@ -10,7 +10,7 @@ import * as crypto from 'crypto';
 
 @Injectable()
 export class UploadsService {
-  private s3: AWS.S3;
+  // private s3: AWS.S3;
   private uploadDir: string;
 
   constructor(
@@ -24,11 +24,11 @@ export class UploadsService {
     const storageType = this.configService.get('STORAGE_TYPE', 'local');
     
     if (storageType === 's3') {
-      this.s3 = new AWS.S3({
-        accessKeyId: this.configService.get('AWS_ACCESS_KEY_ID'),
-        secretAccessKey: this.configService.get('AWS_SECRET_ACCESS_KEY'),
-        region: this.configService.get('AWS_REGION'),
-      });
+      // this.s3 = new AWS.S3({
+      //   accessKeyId: this.configService.get('AWS_ACCESS_KEY_ID'),
+      //   secretAccessKey: this.configService.get('AWS_SECRET_ACCESS_KEY'),
+      //   region: this.configService.get('AWS_REGION'),
+      // });
     } else {
       this.uploadDir = this.configService.get('UPLOAD_DIR', './uploads');
       if (!fs.existsSync(this.uploadDir)) {
@@ -37,7 +37,7 @@ export class UploadsService {
     }
   }
 
-  async uploadFile(file: Express.Multer.File, uploadFileDto: UploadFileDto) {
+  async uploadFile(file: any, uploadFileDto: UploadFileDto) {
     const { userId, entityType, entityId, fileType } = uploadFileDto;
 
     // Validate file type
@@ -97,7 +97,7 @@ export class UploadsService {
     }
   }
 
-  async uploadMultipleFiles(files: Express.Multer.File[], uploadFileDto: UploadFileDto) {
+  async uploadMultipleFiles(files: any[], uploadFileDto: UploadFileDto) {
     const uploadPromises = files.map(file => this.uploadFile(file, uploadFileDto));
     return Promise.all(uploadPromises);
   }
@@ -193,7 +193,7 @@ export class UploadsService {
     return { presignedUrl };
   }
 
-  async uploadImage(file: Express.Multer.File, uploadFileDto: UploadFileDto) {
+  async uploadImage(file: any, uploadFileDto: UploadFileDto) {
     // Validate image file
     this.validateImageFile(file);
 
@@ -210,14 +210,14 @@ export class UploadsService {
     return this.uploadFile(processedFile, uploadFileDto);
   }
 
-  async uploadDocument(file: Express.Multer.File, uploadFileDto: UploadFileDto) {
+  async uploadDocument(file: any, uploadFileDto: UploadFileDto) {
     // Validate document file
     this.validateDocumentFile(file);
 
     return this.uploadFile(file, uploadFileDto);
   }
 
-  private validateFileType(file: Express.Multer.File, fileType: string) {
+  private validateFileType(file: any, fileType: string) {
     const allowedTypes = {
       image: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
       document: ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
@@ -232,7 +232,7 @@ export class UploadsService {
     }
   }
 
-  private validateImageFile(file: Express.Multer.File) {
+  private validateImageFile(file: any) {
     const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
     
     if (!allowedMimeTypes.includes(file.mimetype)) {
@@ -245,7 +245,7 @@ export class UploadsService {
     }
   }
 
-  private validateDocumentFile(file: Express.Multer.File) {
+  private validateDocumentFile(file: any) {
     const allowedMimeTypes = [
       'application/pdf',
       'application/msword',

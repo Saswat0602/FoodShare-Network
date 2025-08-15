@@ -96,4 +96,9 @@ export class SearchFiltersDto {
   @IsOptional()
   @IsDateString()
   availableUntil?: string;
+
+  @ApiProperty({ description: 'Filter by verification status', required: false })
+  @IsOptional()
+  @IsBoolean()
+  isVerified?: boolean;
 } 

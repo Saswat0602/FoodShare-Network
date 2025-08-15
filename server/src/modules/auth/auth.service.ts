@@ -437,7 +437,7 @@ export class AuthService {
         where: { id: payload.sub },
       });
 
-      if (!user || user.resetToken !== token || user.resetTokenExpiresAt < new Date()) {
+      if (!user || user.resetToken !== token || !user.resetTokenExpiresAt || user.resetTokenExpiresAt < new Date()) {
         throw new UnauthorizedException('Invalid or expired reset token');
       }
 

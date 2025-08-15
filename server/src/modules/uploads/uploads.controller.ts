@@ -41,7 +41,7 @@ export class UploadsController {
         ],
       }),
     )
-    file: Express.Multer.File,
+    file: any,
     @Body() uploadFileDto: UploadFileDto,
     @Request() req,
   ) {
@@ -55,7 +55,7 @@ export class UploadsController {
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(FilesInterceptor('files', 10)) // Max 10 files
   async uploadMultipleFiles(
-    @UploadedFiles() files: Express.Multer.File[],
+    @UploadedFiles() files: any[],
     @Body() uploadFileDto: UploadFileDto,
     @Request() req,
   ) {
@@ -77,7 +77,7 @@ export class UploadsController {
         ],
       }),
     )
-    file: Express.Multer.File,
+    file: any,
     @Body() uploadFileDto: UploadFileDto,
     @Request() req,
   ) {
@@ -99,7 +99,7 @@ export class UploadsController {
         ],
       }),
     )
-    file: Express.Multer.File,
+    file: any,
     @Body() uploadFileDto: UploadFileDto,
     @Request() req,
   ) {

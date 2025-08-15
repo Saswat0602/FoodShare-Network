@@ -1,5 +1,7 @@
-import { Controller, Get, Post, Body, Param, Delete, Put, Query, UseGuards, Request } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Put, Query, UseGuards, Request, UploadedFiles, UseInterceptors } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { Express } from 'express';
 import { DonationsService } from './donations.service';
 import { CreateDonationDto } from './dto/create-donation.dto';
 import { UpdateDonationDto } from './dto/update-donation.dto';
@@ -83,5 +85,57 @@ export class DonationsController {
     @Query() preferences: any,
   ) {
     return this.donationsService.getSmartMatches(req.user.id, req.user.userType, preferences);
+  }
+
+  // NEW: Upload images endpoint
+  @Post(':id/upload-images')
+  @UseGuards(JwtAuthGuard)
+  @UseInterceptors(FilesInterceptor('images', 10))
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Upload images for a donation' })
+  @ApiResponse({ status: 200, description: 'Images uploaded successfully' })
+  async uploadImages(
+    @Param('id') id: string,
+    @Request() req,
+    @UploadedFiles() files: any[],
+  ) {
+    return this.donationsService.uploadImages(id, req.user.id, files);
+  }
+
+  // NEW: Get donation trends
+  @Get('trends')
+  @ApiOperation({ summary: 'Get donation trends' })
+  @ApiResponse({ status: 200, description: 'Donation trends retrieved successfully' })
+  async getTrends(@Query('timeframe') timeframe: string = '7d') {
+    return this.donationsService.getTrends(timeframe);
+  }
+
+  // NEW: Get donation statistics
+  @Get('stats')
+  @ApiOperation({ summary: 'Get donation statistics' })
+  @ApiResponse({ status: 200, description: 'Donation statistics retrieved successfully' })
+  async getStats() {
+    return this.donationsService.getStats();
+  }
+
+  // NEW: Search donations
+  @Get('search')
+  @ApiOperation({ summary: 'Search donations' })
+  @ApiResponse({ status: 200, description: 'Donation search results' })
+  async searchDonations(@Query() searchFilters: any) {
+    return this.donationsService.searchDonations(searchFilters);
+  }
+
+  // NEW: Get my donations
+  @Get('my-donations')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get user\'s donations' })
+  @ApiResponse({ status: 200, description: 'User donations retrieved successfully' })
+  async getMyDonations(
+    @Request() req,
+    @Query() filters: any,
+  ) {
+    return this.donationsService.getUserDonations(req.user.id, filters);
   }
 } 

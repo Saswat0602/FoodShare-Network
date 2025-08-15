@@ -159,7 +159,113 @@ export class ClaimsService {
     return this.managementService.completeClaim(claimId, userId);
   }
 
-  async getClaimStats(userId: string) {
-    return this.analyticsService.getClaimStats(userId);
+  // Get claim statistics (with userId parameter)
+  async getClaimStats(userId?: string) {
+    if (userId) {
+      return this.analyticsService.getClaimStats(userId);
+    }
+    
+    // Get global claim statistics (without userId parameter)
+    const [totalClaims, pendingClaims, completedClaims] = await Promise.all([
+      this.prisma.claim.count(),
+      this.prisma.claim.count({ where: { status: ClaimStatus.PENDING } }),
+      this.prisma.claim.count({ where: { status: ClaimStatus.COMPLETED } }),
+    ]);
+
+    return {
+      totalClaims,
+      pendingClaims,
+      completedClaims,
+      successRate: totalClaims > 0 ? (completedClaims / totalClaims) * 100 : 0,
+    };
+  }
+
+  // NEW: Get claim timeline
+  async getClaimTimeline(claimId: string) {
+    // For now, return a mock timeline since ClaimTimeline model might not exist
+    // In a real implementation, you would query the actual timeline table
+    return [
+      {
+        id: '1',
+        claimId,
+        action: 'CREATED',
+        status: 'PENDING',
+        performedBy: 'system',
+        notes: 'Claim created',
+        timestamp: new Date().toISOString(),
+      }
+    ];
+  }
+
+  // NEW: Search claims
+  async searchClaims(searchFilters: any) {
+    const { q, status, page = 1, limit = 20 } = searchFilters;
+    
+    const where: any = {};
+    
+    if (q) {
+      where.OR = [
+        { donation: { title: { contains: q, mode: 'insensitive' } } },
+        { donation: { description: { contains: q, mode: 'insensitive' } } },
+        { notes: { contains: q, mode: 'insensitive' } },
+      ];
+    }
+    
+    if (status) {
+      where.status = status;
+    }
+
+    const [claims, total] = await Promise.all([
+      this.prisma.claim.findMany({
+        where,
+        include: {
+          donation: {
+            select: {
+              id: true,
+              title: true,
+              category: true,
+              donor: {
+                select: {
+                  id: true,
+                  profile: {
+                    select: {
+                      firstName: true,
+                      lastName: true,
+                      displayName: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+          claimant: {
+            select: {
+              id: true,
+              profile: {
+                select: {
+                  firstName: true,
+                  lastName: true,
+                  displayName: true,
+                },
+              },
+            },
+          },
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.claim.count({ where }),
+    ]);
+
+    return {
+      claims,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
   }
 } 

@@ -106,6 +106,8 @@ model User {
   // Authentication
   refreshTokens     RefreshToken[]
   passwordResets    PasswordReset[]
+  resetToken        String?             // Password reset token
+  resetTokenExpiresAt DateTime?         // Password reset token expiry
 
   // Location
   addresses         Address[]

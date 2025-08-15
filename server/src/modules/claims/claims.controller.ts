@@ -73,4 +73,28 @@ export class ClaimsController {
   async completeClaim(@Param('id') id: string, @Request() req) {
     return this.claimsService.completeClaim(id, req.user.id);
   }
+
+  // NEW: Get claim timeline
+  @Get(':id/timeline')
+  @ApiOperation({ summary: 'Get claim timeline' })
+  @ApiResponse({ status: 200, description: 'Claim timeline retrieved successfully' })
+  async getClaimTimeline(@Param('id') id: string) {
+    return this.claimsService.getClaimTimeline(id);
+  }
+
+  // NEW: Get claim statistics
+  @Get('stats')
+  @ApiOperation({ summary: 'Get claim statistics' })
+  @ApiResponse({ status: 200, description: 'Claim statistics retrieved successfully' })
+  async getClaimStats() {
+    return this.claimsService.getClaimStats();
+  }
+
+  // NEW: Search claims
+  @Get('search')
+  @ApiOperation({ summary: 'Search claims' })
+  @ApiResponse({ status: 200, description: 'Claim search results' })
+  async searchClaims(@Query() searchFilters: any) {
+    return this.claimsService.searchClaims(searchFilters);
+  }
 } 
