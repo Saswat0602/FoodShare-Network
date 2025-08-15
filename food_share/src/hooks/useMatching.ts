@@ -1,6 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
-import { matchingService } from '../services/matchingService';
-import {
+import { useState, useCallback } from 'react';
+import { useSelector } from 'react-redux';
+import matchingService from '../services/matchingService';
+import { 
   MatchingPreferences,
   MatchingResult,
   MatchingFilters,
@@ -12,468 +13,605 @@ import {
   MatchingSettings,
   MatchingReport
 } from '../types';
+import { RootState } from '../redux/store';
 
 export const useMatching = () => {
+  const user = useSelector((state: RootState) => state.auth.user);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [matches, setMatches] = useState<MatchingResult | null>(null);
-  const [recommendations, setRecommendations] = useState<PersonalizedRecommendation[]>([]);
-  const [insights, setInsights] = useState<MatchingInsights | null>(null);
-  const [stats, setStats] = useState<MatchingStats | null>(null);
-  const [history, setHistory] = useState<MatchingHistory[]>([]);
-  const [alerts, setAlerts] = useState<AvailabilityAlert[]>([]);
-  const [preferences, setPreferences] = useState<MatchingPreferences | null>(null);
-  const [settings, setSettings] = useState<MatchingSettings | null>(null);
 
-  // Smart Matching
-  const getSmartMatches = useCallback(async (preferences: MatchingPreferences) => {
+  // ============================================
+  // SMART MATCHING
+  // ============================================
+
+  // Get smart matches
+  const getSmartMatches = useCallback(async (preferences: MatchingPreferences): Promise<MatchingResult> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.getSmartMatches(preferences);
-      setMatches(data);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to get smart matches';
+      const result = await matchingService.getSmartMatches(preferences);
+      return result;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get smart matches';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  const getPersonalizedRecommendations = useCallback(async () => {
+  // Get personalized recommendations
+  const getPersonalizedRecommendations = useCallback(async (): Promise<PersonalizedRecommendation[]> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.getPersonalizedRecommendations();
-      setRecommendations(data);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to get personalized recommendations';
+      const recommendations = await matchingService.getPersonalizedRecommendations();
+      return recommendations;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get personalized recommendations';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  const searchMatches = useCallback(async (filters: MatchingFilters) => {
+  // ============================================
+  // SEARCH & FILTERS
+  // ============================================
+
+  // Search matches with filters
+  const searchMatches = useCallback(async (filters: MatchingFilters): Promise<MatchingResult> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.searchMatches(filters);
-      setMatches(data);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to search matches';
+      const result = await matchingService.searchMatches(filters);
+      return result;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to search matches';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  // Matching Insights
-  const getMatchingInsights = useCallback(async () => {
+  // ============================================
+  // INSIGHTS & STATISTICS
+  // ============================================
+
+  // Get matching insights
+  const getMatchingInsights = useCallback(async (): Promise<MatchingInsights> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.getMatchingInsights();
-      setInsights(data);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to get matching insights';
+      const insights = await matchingService.getMatchingInsights();
+      return insights;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get matching insights';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  const getMatchingStats = useCallback(async () => {
+  // Get matching statistics
+  const getMatchingStats = useCallback(async (): Promise<MatchingStats> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.getMatchingStats();
-      setStats(data);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to get matching stats';
+      const stats = await matchingService.getMatchingStats();
+      return stats;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get matching stats';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  const getMatchingHistory = useCallback(async () => {
+  // Get matching history
+  const getMatchingHistory = useCallback(async (): Promise<MatchingHistory[]> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.getMatchingHistory();
-      setHistory(data);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to get matching history';
+      const history = await matchingService.getMatchingHistory();
+      return history;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get matching history';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  // Availability Alerts
-  const getAvailabilityAlerts = useCallback(async () => {
+  // ============================================
+  // AVAILABILITY ALERTS
+  // ============================================
+
+  // Get availability alerts
+  const getAvailabilityAlerts = useCallback(async (): Promise<AvailabilityAlert[]> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.getAvailabilityAlerts();
-      setAlerts(data);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to get availability alerts';
+      const alerts = await matchingService.getAvailabilityAlerts();
+      return alerts;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get availability alerts';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  const createAvailabilityAlert = useCallback(async (alert: Partial<AvailabilityAlert>) => {
+  // Create availability alert
+  const createAvailabilityAlert = useCallback(async (alert: Partial<AvailabilityAlert>): Promise<AvailabilityAlert> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.createAvailabilityAlert(alert);
-      // Refresh alerts list
-      await getAvailabilityAlerts();
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to create availability alert';
+      const newAlert = await matchingService.createAvailabilityAlert(alert);
+      return newAlert;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to create availability alert';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, [getAvailabilityAlerts]);
+  }, [user?.id]);
 
-  const updateAvailabilityAlert = useCallback(async (alertId: string, updates: Partial<AvailabilityAlert>) => {
+  // Update availability alert
+  const updateAvailabilityAlert = useCallback(async (alertId: string, alert: Partial<AvailabilityAlert>): Promise<AvailabilityAlert> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.updateAvailabilityAlert(alertId, updates);
-      // Refresh alerts list
-      await getAvailabilityAlerts();
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to update availability alert';
+      const updatedAlert = await matchingService.updateAvailabilityAlert(alertId, alert);
+      return updatedAlert;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to update availability alert';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, [getAvailabilityAlerts]);
+  }, [user?.id]);
 
-  const deleteAvailabilityAlert = useCallback(async (alertId: string) => {
+  // Delete availability alert
+  const deleteAvailabilityAlert = useCallback(async (alertId: string): Promise<{ message: string }> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.deleteAvailabilityAlert(alertId);
-      // Refresh alerts list
-      await getAvailabilityAlerts();
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to delete availability alert';
+      const result = await matchingService.deleteAvailabilityAlert(alertId);
+      return result;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to delete availability alert';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, [getAvailabilityAlerts]);
+  }, [user?.id]);
 
-  // Matching Preferences
-  const getMatchingPreferences = useCallback(async () => {
+  // ============================================
+  // PREFERENCES
+  // ============================================
+
+  // Get matching preferences
+  const getMatchingPreferences = useCallback(async (): Promise<MatchingPreferences> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.getMatchingPreferences();
-      setPreferences(data);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to get matching preferences';
+      const preferences = await matchingService.getMatchingPreferences();
+      return preferences;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get matching preferences';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  const updateMatchingPreferences = useCallback(async (preferences: Partial<MatchingPreferences>) => {
+  // Update matching preferences
+  const updateMatchingPreferences = useCallback(async (preferences: MatchingPreferences): Promise<MatchingPreferences> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.updateMatchingPreferences(preferences);
-      setPreferences(data);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to update matching preferences';
+      const updatedPreferences = await matchingService.updateMatchingPreferences(preferences);
+      return updatedPreferences;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to update matching preferences';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  const resetMatchingPreferences = useCallback(async () => {
+  // Reset matching preferences
+  const resetMatchingPreferences = useCallback(async (): Promise<{ message: string }> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.resetMatchingPreferences();
-      setPreferences(data);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to reset matching preferences';
+      const result = await matchingService.resetMatchingPreferences();
+      return result;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to reset matching preferences';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  // Matching Settings
-  const getMatchingSettings = useCallback(async () => {
+  // ============================================
+  // SETTINGS
+  // ============================================
+
+  // Get matching settings
+  const getMatchingSettings = useCallback(async (): Promise<MatchingSettings> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.getMatchingSettings();
-      setSettings(data);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to get matching settings';
+      const settings = await matchingService.getMatchingSettings();
+      return settings;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get matching settings';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  const updateMatchingSettings = useCallback(async (settings: Partial<MatchingSettings>) => {
+  // Update matching settings
+  const updateMatchingSettings = useCallback(async (settings: Partial<MatchingSettings>): Promise<MatchingSettings> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.updateMatchingSettings(settings);
-      setSettings(data);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to update matching settings';
+      const updatedSettings = await matchingService.updateMatchingSettings(settings);
+      return updatedSettings;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to update matching settings';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  // Matching Reports
-  const generateMatchingReport = useCallback(async (period: { startDate: string; endDate: string }) => {
+  // ============================================
+  // REPORTS
+  // ============================================
+
+  // Generate matching report
+  const generateMatchingReport = useCallback(async (period: { startDate: string; endDate: string }): Promise<MatchingReport> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.generateMatchingReport(period);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to generate matching report';
+      const report = await matchingService.generateMatchingReport(period);
+      return report;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to generate matching report';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  const getMatchingReports = useCallback(async () => {
+  // Get matching reports
+  const getMatchingReports = useCallback(async (): Promise<MatchingReport[]> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.getMatchingReports();
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to get matching reports';
+      const reports = await matchingService.getMatchingReports();
+      return reports;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get matching reports';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  const downloadMatchingReport = useCallback(async (reportId: string) => {
+  // Download matching report
+  const downloadMatchingReport = useCallback(async (reportId: string): Promise<{ downloadUrl: string }> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.downloadMatchingReport(reportId);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to download matching report';
+      const result = await matchingService.downloadMatchingReport(reportId);
+      return result;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to download matching report';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  // Real-time Matching
-  const getLiveMatches = useCallback(async () => {
+  // ============================================
+  // LIVE MATCHES
+  // ============================================
+
+  // Get live matches
+  const getLiveMatches = useCallback(async (): Promise<MatchingResult> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.getLiveMatches();
-      setMatches(data);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to get live matches';
+      const matches = await matchingService.getLiveMatches();
+      return matches;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get live matches';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  const subscribeToMatches = useCallback(async (callback: (matches: MatchingResult) => void) => {
-    try {
-      await matchingService.subscribeToMatches(callback);
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to subscribe to matches';
-      setError(errorMessage);
-      throw err;
+  // ============================================
+  // MATCH ACTIONS
+  // ============================================
+
+  // Like a match
+  const likeMatch = useCallback(async (donationId: string): Promise<{ message: string }> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
     }
-  }, []);
 
-  // Match Actions
-  const likeMatch = useCallback(async (donationId: string) => {
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.likeMatch(donationId);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to like match';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const unlikeMatch = useCallback(async (donationId: string) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.unlikeMatch(donationId);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to unlike match';
+      const result = await matchingService.likeMatch(donationId);
+      return result;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to like match';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  const saveMatch = useCallback(async (donationId: string) => {
+  // Unlike a match
+  const unlikeMatch = useCallback(async (donationId: string): Promise<{ message: string }> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.saveMatch(donationId);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to save match';
+      const result = await matchingService.unlikeMatch(donationId);
+      return result;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to unlike match';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  const unsaveMatch = useCallback(async (donationId: string) => {
+  // Save a match
+  const saveMatch = useCallback(async (donationId: string, notes?: string, priority?: string): Promise<{ message: string }> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.unsaveMatch(donationId);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to unsave match';
+      const result = await matchingService.saveMatch(donationId, notes, priority);
+      return result;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to save match';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  const getSavedMatches = useCallback(async () => {
+  // Unsave a match
+  const unsaveMatch = useCallback(async (donationId: string): Promise<{ message: string }> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.getSavedMatches();
-      setMatches(data);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to get saved matches';
+      const result = await matchingService.unsaveMatch(donationId);
+      return result;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to unsave match';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  // Match Feedback
+  // Get saved matches
+  const getSavedMatches = useCallback(async (): Promise<MatchingResult> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const matches = await matchingService.getSavedMatches();
+      return matches;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get saved matches';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  // ============================================
+  // FEEDBACK
+  // ============================================
+
+  // Provide match feedback
   const provideMatchFeedback = useCallback(async (donationId: string, feedback: {
     rating: number;
-    comment?: string;
-    wasHelpful: boolean;
-  }) => {
+    feedback?: string;
+    categories?: string[];
+    helpful?: boolean;
+    wouldClaimAgain?: boolean;
+    suggestions?: string;
+  }): Promise<{ message: string }> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.provideMatchFeedback(donationId, feedback);
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to provide match feedback';
+      const result = await matchingService.provideMatchFeedback(donationId, feedback);
+      return result;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to provide match feedback';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  // Match Learning
-  const improveMatching = useCallback(async () => {
+  // ============================================
+  // LEARNING & IMPROVEMENT
+  // ============================================
+
+  // Improve matching algorithm
+  const improveMatching = useCallback(async (): Promise<{ message: string }> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.improveMatching();
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to improve matching';
+      const result = await matchingService.improveMatching();
+      return result;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to improve matching';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
-  const getMatchingSuggestions = useCallback(async () => {
+  // Get matching suggestions
+  const getMatchingSuggestions = useCallback(async (): Promise<PersonalizedRecommendation[]> => {
+    if (!user?.id) {
+      throw new Error('User not authenticated');
+    }
+
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const data = await matchingService.getMatchingSuggestions();
-      return data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to get matching suggestions';
+      const suggestions = await matchingService.getMatchingSuggestions();
+      return suggestions;
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Failed to get matching suggestions';
       setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user?.id]);
 
+  // Clear error
   const clearError = useCallback(() => {
     setError(null);
   }, []);
@@ -482,21 +620,16 @@ export const useMatching = () => {
     // State
     loading,
     error,
-    matches,
-    recommendations,
-    insights,
-    stats,
-    history,
-    alerts,
-    preferences,
-    settings,
+    clearError,
 
     // Smart Matching
     getSmartMatches,
     getPersonalizedRecommendations,
+
+    // Search & Filters
     searchMatches,
 
-    // Matching Insights
+    // Insights & Statistics
     getMatchingInsights,
     getMatchingStats,
     getMatchingHistory,
@@ -507,23 +640,22 @@ export const useMatching = () => {
     updateAvailabilityAlert,
     deleteAvailabilityAlert,
 
-    // Matching Preferences
+    // Preferences
     getMatchingPreferences,
     updateMatchingPreferences,
     resetMatchingPreferences,
 
-    // Matching Settings
+    // Settings
     getMatchingSettings,
     updateMatchingSettings,
 
-    // Matching Reports
+    // Reports
     generateMatchingReport,
     getMatchingReports,
     downloadMatchingReport,
 
-    // Real-time Matching
+    // Live Matches
     getLiveMatches,
-    subscribeToMatches,
 
     // Match Actions
     likeMatch,
@@ -532,14 +664,11 @@ export const useMatching = () => {
     unsaveMatch,
     getSavedMatches,
 
-    // Match Feedback
+    // Feedback
     provideMatchFeedback,
 
-    // Match Learning
+    // Learning & Improvement
     improveMatching,
     getMatchingSuggestions,
-
-    // Utilities
-    clearError,
   };
 }; 
