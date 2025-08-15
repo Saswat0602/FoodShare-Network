@@ -1,6 +1,6 @@
 // Pickup Types
 import { User, Claim } from './index';
-import { Address } from './user';
+import { Address } from './donations';
 
 export type PickupStatus = 
   | 'ASSIGNED'

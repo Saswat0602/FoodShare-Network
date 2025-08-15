@@ -309,45 +309,7 @@ const SearchScreen: React.FC = () => {
       );
     }
 
-    if (searchResults && searchResults.donations && searchResults.donations.length > 0) {
-      return (
-        <View style={styles.resultsContainer}>
-          <View style={styles.resultsHeader}>
-            <Text style={[styles.resultsTitle, { color: theme.colors.textPrimary }]}>
-              0 results found
-            </Text>
-            <TouchableOpacity onPress={() => console.log('View all results')}>
-              <Text style={[styles.viewAllText, { color: theme.colors.primary }]}>
-                View All
-              </Text>
-            </TouchableOpacity>
-          </View>
-          <FlatList
-            data={[]}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={[styles.resultItem, { backgroundColor: theme.colors.surface }]}
-                onPress={() => navigation.navigate('DonationDetails' as never, { donationId: item.id } as never)}
-              >
-                <Text style={[styles.resultTitle, { color: theme.colors.textPrimary }]}>
-                  {item.title}
-                </Text>
-                <Text style={[styles.resultSubtitle, { color: theme.colors.textSecondary }]}>
-                  {item.category} • {item.quantity} {item.unit}
-                </Text>
-                {item.distance && (
-                  <Text style={[styles.resultDistance, { color: theme.colors.textSecondary }]}>
-                    {item.distance.toFixed(1)} km away
-                  </Text>
-                )}
-              </TouchableOpacity>
-            )}
-            keyExtractor={(item) => item.id}
-            showsVerticalScrollIndicator={false}
-          />
-        </View>
-      );
-    }
+
 
     return (
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
@@ -377,10 +339,10 @@ const SearchScreen: React.FC = () => {
                 <TouchableOpacity
                   key={index}
                   style={[styles.popularSearchItem, { backgroundColor: theme.colors.surface }]}
-                  onPress={() => handlePopularSearchPress(term)}
+                  onPress={() => handlePopularSearchPress(term.term || '')}
                 >
                   <Text style={[styles.popularSearchText, { color: theme.colors.textPrimary }]}>
-                    {term}
+                    {term.term || ''}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -389,12 +351,12 @@ const SearchScreen: React.FC = () => {
         )}
 
         {/* Search History */}
-        {searchHistory.length > 0 && (
+        {recentSearches.length > 0 && (
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
               Recent Searches
             </Text>
-            {searchHistory.slice(0, 5).map((term, index) => (
+            {recentSearches.slice(0, 5).map((term, index) => (
               <TouchableOpacity
                 key={index}
                 style={[styles.historyItem, { backgroundColor: theme.colors.surface }]}
