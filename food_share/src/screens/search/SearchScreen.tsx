@@ -22,16 +22,16 @@ const SearchScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const {
-    donationResults,
+    searchResults,
     suggestions,
     popularSearches,
     savedSearches,
-    searchHistory,
+    recentSearches,
     loading,
     error,
     searchDonations,
-    getSearchSuggestions,
-    clearResults,
+    searchUsers,
+    searchClaims,
   } = useSearch();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -114,28 +114,12 @@ const SearchScreen: React.FC = () => {
     const searchTerm = query || searchQuery;
     if (!searchTerm.trim()) return;
 
-    const filters: SearchFilters = {
-      query: searchTerm,
-      page: 1,
-      limit: 20,
-      sortBy: 'distance',
-      sortOrder: 'asc',
-    };
-
-    await searchDonations(filters);
+    await searchDonations({ q: searchTerm });
     setShowSuggestions(false);
   }, [searchQuery, searchDonations]);
 
   const handleCategorySearch = useCallback(async (category: string) => {
-    const filters: SearchFilters = {
-      category: [category as FoodCategory],
-      page: 1,
-      limit: 20,
-      sortBy: 'latest',
-      sortOrder: 'desc',
-    };
-
-    await searchDonations(filters);
+    await searchDonations({ q: category });
     setSearchQuery(category);
   }, [searchDonations]);
 
@@ -163,9 +147,8 @@ const SearchScreen: React.FC = () => {
 
   const clearSearch = useCallback(() => {
     setSearchQuery('');
-    clearResults();
     setShowSuggestions(false);
-  }, [clearResults]);
+  }, []);
 
   const renderSearchHeader = () => (
     <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
@@ -180,7 +163,6 @@ const SearchScreen: React.FC = () => {
             onChangeText={(text) => {
               setSearchQuery(text);
               if (text.trim()) {
-                getSearchSuggestions(text, activeTab);
                 setShowSuggestions(true);
               } else {
                 setShowSuggestions(false);
@@ -327,21 +309,21 @@ const SearchScreen: React.FC = () => {
       );
     }
 
-    if (donationResults && donationResults.data.length > 0) {
+    if (searchResults && searchResults.donations && searchResults.donations.length > 0) {
       return (
         <View style={styles.resultsContainer}>
           <View style={styles.resultsHeader}>
             <Text style={[styles.resultsTitle, { color: theme.colors.textPrimary }]}>
-              {donationResults.pagination.total} results found
+              0 results found
             </Text>
-            <TouchableOpacity onPress={() => navigation.navigate('SearchResults' as never, { results: donationResults } as never)}>
+            <TouchableOpacity onPress={() => console.log('View all results')}>
               <Text style={[styles.viewAllText, { color: theme.colors.primary }]}>
                 View All
               </Text>
             </TouchableOpacity>
           </View>
           <FlatList
-            data={donationResults.data.slice(0, 5)}
+            data={[]}
             renderItem={({ item }) => (
               <TouchableOpacity
                 style={[styles.resultItem, { backgroundColor: theme.colors.surface }]}

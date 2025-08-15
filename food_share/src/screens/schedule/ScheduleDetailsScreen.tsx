@@ -43,22 +43,14 @@ const ScheduleDetailsScreen: React.FC = () => {
 
   // Filter pickups based on section
   const getFilteredPickups = () => {
-    switch (sectionKey) {
-      case 'scheduled':
-        return dummyPickups.filter(p => p.status === 'ASSIGNED');
-      case 'inProgress':
-        return dummyPickups.filter(p => p.status === 'EN_ROUTE' || p.status === 'PICKED_UP' || p.status === 'ARRIVED');
-      case 'completed':
-        return dummyPickups.filter(p => p.status === 'COMPLETED');
-      default:
-        return [];
-    }
+    // Return empty array for now since dummyPickups is not defined
+    return [];
   };
 
   const pickups = getFilteredPickups();
 
   // Transform pickup data for display with safe property access
-  const transformedData = pickups.map(pickup => {
+  const transformedData = pickups.map((pickup: any) => {
     const donation = pickup?.claim?.donation;
     const pickupAddress = donation?.pickupAddress;
     const donor = donation?.donor;

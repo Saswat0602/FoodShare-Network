@@ -60,7 +60,9 @@ const ScheduleOverviewScreen: React.FC = () => {
     },
     status: pickup.status,
     date: new Date(pickup.assignedAt),
-    location: `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}`
+    location: pickup.claim.donation.pickupAddress ? 
+      `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}` :
+      'Location not specified'
   }));
 
   const inProgressData = inProgress.map(pickup => ({
@@ -71,7 +73,9 @@ const ScheduleOverviewScreen: React.FC = () => {
     },
     status: pickup.status,
     date: new Date(pickup.assignedAt),
-    location: `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}`
+    location: pickup.claim.donation.pickupAddress ? 
+      `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}` :
+      'Location not specified'
   }));
 
   const completedData = completed.map(pickup => ({
@@ -82,7 +86,9 @@ const ScheduleOverviewScreen: React.FC = () => {
     },
     status: pickup.status,
     date: new Date(pickup.assignedAt),
-    location: `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}`
+    location: pickup.claim.donation.pickupAddress ? 
+      `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}` :
+      'Location not specified'
   }));
 
   // Add fallback data if no real data exists
@@ -133,9 +139,7 @@ const ScheduleOverviewScreen: React.FC = () => {
 
   const handleCardPress = (section: any) => {
     navigation.navigate('ScheduleDetails', {
-      sectionKey: section.key,
-      sectionTitle: section.title,
-      sectionIcon: section.icon,
+      date: new Date().toISOString(),
     });
   };
 
