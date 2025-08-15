@@ -21,7 +21,7 @@ const SettingsScreen: React.FC<any> = ({ navigation }) => {
     newDonations: true,
     pickupUpdates: true,
     ratings: true,
-    ...profile?.preferences?.notifications
+    // Use default values since profile doesn't have preferences
   });
 
   return (

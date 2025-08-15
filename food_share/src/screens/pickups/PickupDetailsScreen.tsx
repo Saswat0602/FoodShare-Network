@@ -88,11 +88,15 @@ const PickupDetailsScreen: React.FC = () => {
               createdAt: '2024-01-10',
               updatedAt: '2024-01-10'
             },
-            availableTimeSlots: [],
+                        availableTimeSlots: [],
             status: 'available',
+            dietaryInfo: [],
+            pickupInstructions: 'Ring doorbell and leave on porch',
+            isFree: true,
+            currency: 'USD',
             createdAt: '2024-01-10',
             updatedAt: '2024-01-10',
-
+ 
             donor: {} as any,
           },
           claimantId: '2',
@@ -100,7 +104,7 @@ const PickupDetailsScreen: React.FC = () => {
           status: 'CONFIRMED',
           requestedQuantity: 5,
           confirmedQuantity: 5,
-          preferredPickupTime: '2024-01-12T14:00:00Z',
+
           scheduledPickupTime: '2024-01-12T14:00:00Z',
           requirements: 'Ring doorbell and leave on porch',
           notes: 'Please call when arriving',
@@ -112,8 +116,8 @@ const PickupDetailsScreen: React.FC = () => {
           id: '3',
           email: 'volunteer@example.com',
           role: 'volunteer',
-          // userType: 'individual', // Removed as it's not in User type
-          // isActive: true, // Removed as it's not in User type
+          userType: 'individual',
+          isActive: true,
           isVerified: true,
           // verificationStatus: 'verified', // Removed as it's not in User type
           profile: {
@@ -129,7 +133,7 @@ const PickupDetailsScreen: React.FC = () => {
             canReceiveDonations: false,
             canMakeDonations: true,
             canVolunteer: true,
-            totalVolunteerHours: 25,
+
             createdAt: '2024-01-01',
             updatedAt: '2024-01-01',
           },

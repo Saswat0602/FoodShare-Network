@@ -1,22 +1,20 @@
 import axiosInstance from './axiosInstance';
 import { API_ENDPOINTS } from '../config/endpoints';
-import { 
-  PickupAssignment, 
-  PickupLocation, 
-  PickupLog, 
-  CreatePickupLogDto, 
+import { ParamBuilder } from '../utils/paramBuilder';
+import {
+  PickupAssignment,
   PickupFilters,
-  PickupStats 
+  PickupLog,
+  PickupLocation,
+  CreatePickupLogDto,
+  PickupStats
 } from '../types';
 
 class PickupService {
   // Get pickup assignments
   async getPickupAssignments(filters?: PickupFilters): Promise<PickupAssignment[]> {
     try {
-      const params = new URLSearchParams();
-      if (filters?.status) params.append('status', filters.status);
-      if (filters?.volunteerId) params.append('volunteerId', filters.volunteerId);
-      if (filters?.date) params.append('date', filters.date);
+      const params = ParamBuilder.buildSimpleParams(filters || {});
 
       const response = await axiosInstance.get(`${API_ENDPOINTS.PICKUPS.LIST}?${params}`);
       return response.data;

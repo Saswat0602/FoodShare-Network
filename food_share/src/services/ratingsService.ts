@@ -1,5 +1,6 @@
 import axiosInstance from './axiosInstance';
 import { API_ENDPOINTS } from '../config/endpoints';
+import { ParamBuilder } from '../utils/paramBuilder';
 
 // Types
 export interface Rating {
@@ -116,15 +117,11 @@ class RatingsService {
    */
   async getRatings(filters: RatingFilters = {}): Promise<RatingsResponse> {
     try {
-      const params = new URLSearchParams();
-      if (filters.fromUserId) params.append('fromUserId', filters.fromUserId);
-      if (filters.toUserId) params.append('toUserId', filters.toUserId);
-      if (filters.donationId) params.append('donationId', filters.donationId);
-      if (filters.claimId) params.append('claimId', filters.claimId);
-      if (filters.rating) params.append('rating', filters.rating.toString());
-      if (filters.isVerified !== undefined) params.append('isVerified', filters.isVerified.toString());
-      if (filters.page) params.append('page', filters.page.toString());
-      if (filters.limit) params.append('limit', filters.limit.toString());
+      const booleanFields = ['isVerified'];
+      const mappings = ParamBuilder.createMappings(filters, [], booleanFields);
+      const params = ParamBuilder.buildParams(filters, mappings);
+      
+      // Handle date range manually
       if (filters.dateRange) {
         params.append('startDate', filters.dateRange.start);
         params.append('endDate', filters.dateRange.end);
@@ -237,11 +234,9 @@ class RatingsService {
    */
   async getDonationRatings(donationId: string, filters: RatingFilters = {}): Promise<RatingsResponse> {
     try {
-      const params = new URLSearchParams();
-      if (filters.rating) params.append('rating', filters.rating.toString());
-      if (filters.isVerified !== undefined) params.append('isVerified', filters.isVerified.toString());
-      if (filters.page) params.append('page', filters.page.toString());
-      if (filters.limit) params.append('limit', filters.limit.toString());
+      const booleanFields = ['isVerified'];
+      const mappings = ParamBuilder.createMappings(filters, [], booleanFields);
+      const params = ParamBuilder.buildParams(filters, mappings);
 
       const response = await axiosInstance.get<RatingsResponse>(
         `${API_ENDPOINTS.RATINGS.DONATION_RATINGS(donationId)}?${params.toString()}`
@@ -260,10 +255,13 @@ class RatingsService {
     try {
       const params = new URLSearchParams();
       params.append('type', type);
-      if (filters.rating) params.append('rating', filters.rating.toString());
-      if (filters.isVerified !== undefined) params.append('isVerified', filters.isVerified.toString());
-      if (filters.page) params.append('page', filters.page.toString());
-      if (filters.limit) params.append('limit', filters.limit.toString());
+      
+      const booleanFields = ['isVerified'];
+      const mappings = ParamBuilder.createMappings(filters, [], booleanFields);
+      const filterParams = ParamBuilder.buildParams(filters, mappings);
+      
+      // Merge parameters
+      filterParams.forEach((value, key) => params.append(key, value));
 
       const response = await axiosInstance.get<RatingsResponse>(
         `${API_ENDPOINTS.RATINGS.LIST}?${params.toString()}`
@@ -283,14 +281,12 @@ class RatingsService {
       const params = new URLSearchParams();
       params.append('q', query);
       
-      if (filters.fromUserId) params.append('fromUserId', filters.fromUserId);
-      if (filters.toUserId) params.append('toUserId', filters.toUserId);
-      if (filters.donationId) params.append('donationId', filters.donationId);
-      if (filters.claimId) params.append('claimId', filters.claimId);
-      if (filters.rating) params.append('rating', filters.rating.toString());
-      if (filters.isVerified !== undefined) params.append('isVerified', filters.isVerified.toString());
-      if (filters.page) params.append('page', filters.page.toString());
-      if (filters.limit) params.append('limit', filters.limit.toString());
+      const booleanFields = ['isVerified'];
+      const mappings = ParamBuilder.createMappings(filters, [], booleanFields);
+      const filterParams = ParamBuilder.buildParams(filters, mappings);
+      
+      // Merge parameters
+      filterParams.forEach((value, key) => params.append(key, value));
 
       const response = await axiosInstance.get<RatingsResponse>(
         `${API_ENDPOINTS.RATINGS.LIST}?${params.toString()}`

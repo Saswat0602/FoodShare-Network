@@ -1,4 +1,5 @@
 import axiosInstance from './axiosInstance';
+import { ParamBuilder } from '../utils/paramBuilder';
 import { API_ENDPOINTS } from '../config/endpoints';
 
 // Types

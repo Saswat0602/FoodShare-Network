@@ -1,18 +1,3 @@
-src/screens/home/DashboardScreen.tsx(33,5): error TS2339: Property 'personalAnalytics' does not exist on type '{ overview: AnalyticsOverview | undefined; userAnalytics: UserAnalytics | undefined; donationAnalytics: DonationAnalytics | undefined; ... 18 more ...; clearError: () => void; }'.
-src/screens/home/DashboardScreen.tsx(34,5): error TS2339: Property 'personalImpact' does not exist on type '{ overview: AnalyticsOverview | undefined; userAnalytics: UserAnalytics | undefined; donationAnalytics: DonationAnalytics | undefined; ... 18 more ...; clearError: () => void; }'.
-src/screens/home/DashboardScreen.tsx(42,62): error TS2345: Argument of type 'string' is not assignable to parameter of type 'UserRole'.
-src/screens/matching/SmartMatchingScreen.tsx(186,45): error TS2345: Argument of type 'string' is not assignable to parameter of type 'FoodCategory'.
-src/screens/matching/SmartMatchingScreen.tsx(189,49): error TS2345: Argument of type 'string' is not assignable to parameter of type 'FoodCategory'.
-src/screens/matching/SmartMatchingScreen.tsx(190,72): error TS2367: This comparison appears to be unintentional because the types 'FoodCategory' and 'string' have no overlap.
-src/screens/matching/SmartMatchingScreen.tsx(192,42): error TS2322: Type 'string | FoodCategory' is not assignable to type 'FoodCategory'.
-  Type 'string' is not assignable to type 'FoodCategory'.
-src/screens/matching/SmartMatchingScreen.tsx(192,65): error TS2322: Type 'string' is not assignable to type 'FoodCategory'.
-src/screens/matching/SmartMatchingScreen.tsx(198,54): error TS2345: Argument of type 'string' is not assignable to parameter of type 'FoodCategory'.
-src/screens/pickups/PickupDetailsScreen.tsx(95,13): error TS2322: Type '{ id: string; title: string; description: string; category: string; quantity: number; unit: string; expiryDate: string; allergens: never[]; photos: never[]; pickupAddress: { id: string; type: string; street: string; ... 8 more ...; updatedAt: string; }; ... 5 more ...; donor: any; }' is not assignable to type 'Donation'.
-  Object literal may only specify known properties, but 'donorId' does not exist in type 'Donation'. Did you mean to write 'donor'?
-src/screens/pickups/PickupDetailsScreen.tsx(132,13): error TS2322: Type '{ id: string; userId: string; firstName: string; lastName: string; displayName: string; avatar: undefined; bio: string; organizationName: undefined; serviceRadius: number; canReceiveDonations: false; ... 4 more ...; updatedAt: string; }' is not assignable to type 'UserProfile'.
-  Object literal may only specify known properties, and 'totalVolunteerHours' does not exist in type 'UserProfile'.
-src/screens/profile/SettingsScreen.tsx(24,17): error TS2339: Property 'preferences' does not exist on type 'UserProfile'.
 src/screens/ratings/CreateRatingScreen.tsx(165,44): error TS2345: Argument of type 'CreateRatingDto' is not assignable to parameter of type 'CreateRatingData'.
   Property 'rating' is missing in type 'CreateRatingDto' but required in type 'CreateRatingData'.
 src/screens/ratings/RatingDetailsScreen.tsx(24,25): error TS2339: Property 'flagRating' does not exist on type '{ ratings: Rating[]; currentRating: Rating | null; stats: RatingStats | null; topUsers: TopUser[]; pagination: { page: number; limit: number; total: number; totalPages: number; }; ... 12 more ...; clearError: () => void; }'.
@@ -60,6 +45,5 @@ src/screens/social/SocialFeedScreen.tsx(29,5): error TS2339: Property 'refreshSo
 src/screens/social/SocialFeedScreen.tsx(292,29): error TS2339: Property 'activities' does not exist on type 'SocialFeed'.
 src/screens/social/SocialFeedScreen.tsx(314,11): error TS2322: Type 'SocialRecommendation[]' is not assignable to type 'readonly SocialRecommendation[]'.
   Type 'SocialRecommendation' is missing the following properties from type 'SocialRecommendation': user, reason, mutualFollowers, commonInterests, score
-src/services/matchingService.ts(42,87): error TS2345: Argument of type 'FoodCategory' is not assignable to parameter of type 'string'.
 src/types/notifications.ts(1,10): error TS2459: Module '"./auth"' declares 'User' locally, but it is not exported.
 src/types/pickups.ts(2,23): error TS2305: Module '"./index"' has no exported member 'Address'.

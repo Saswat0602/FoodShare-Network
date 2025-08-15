@@ -1,5 +1,6 @@
 import axiosInstance from './axiosInstance';
 import { API_ENDPOINTS } from '../config/endpoints';
+import { ParamBuilder } from '../utils/paramBuilder';
 
 // Types
 export interface Notification {
@@ -52,7 +53,12 @@ export interface NotificationFilters {
 // Notifications Service Class
 class NotificationsService {
   // Get user notifications
-  async getUserNotifications(filters?: NotificationFilters): Promise<{
+  async getUserNotifications(filters?: {
+    page?: number;
+    limit?: number;
+    unreadOnly?: boolean;
+    type?: string;
+  }): Promise<{
     notifications: Notification[];
     pagination: {
       page: number;
@@ -62,11 +68,9 @@ class NotificationsService {
     };
   }> {
     try {
-      const params = new URLSearchParams();
-      if (filters?.page) params.append('page', filters.page.toString());
-      if (filters?.limit) params.append('limit', filters.limit.toString());
-      if (filters?.unreadOnly) params.append('unreadOnly', filters.unreadOnly.toString());
-      if (filters?.type) params.append('type', filters.type);
+      const booleanFields = ['unreadOnly'];
+      const mappings = ParamBuilder.createMappings(filters || {}, [], booleanFields);
+      const params = ParamBuilder.buildParams(filters || {}, mappings);
 
       const response = await axiosInstance.get<{
         notifications: Notification[];

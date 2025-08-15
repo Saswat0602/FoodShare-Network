@@ -1,5 +1,6 @@
 import axiosInstance from './axiosInstance';
 import { API_ENDPOINTS } from '../config/endpoints';
+import { ParamBuilder } from '../utils/paramBuilder';
 import {
   ChangeRoleRequest,
   RoleInfo,
@@ -86,12 +87,7 @@ class UserService {
 
   async getUserDonations(filters?: DonationFilters): Promise<{ donations: any[]; pagination: any }> {
     try {
-      const params = new URLSearchParams();
-      if (filters?.status) params.append('status', filters.status);
-      if (filters?.category) params.append('category', filters.category);
-      if (filters?.page) params.append('page', filters.page.toString());
-      if (filters?.limit) params.append('limit', filters.limit.toString());
-      if (filters?.search) params.append('search', filters.search);
+      const params = ParamBuilder.buildSimpleParams(filters || {});
 
       const response = await axiosInstance.get(
         `${API_ENDPOINTS.USERS.DONATIONS}?${params.toString()}`
@@ -105,11 +101,7 @@ class UserService {
 
   async getUserClaims(filters?: ClaimFilters): Promise<{ claims: any[]; pagination: any }> {
     try {
-      const params = new URLSearchParams();
-      if (filters?.status) params.append('status', filters.status);
-      if (filters?.page) params.append('page', filters.page.toString());
-      if (filters?.limit) params.append('limit', filters.limit.toString());
-      if (filters?.search) params.append('search', filters.search);
+      const params = ParamBuilder.buildSimpleParams(filters || {});
 
       const response = await axiosInstance.get(
         `${API_ENDPOINTS.USERS.CLAIMS}?${params.toString()}`

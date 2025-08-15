@@ -15,7 +15,86 @@ export interface FilterObject {
   [key: string]: any;
 }
 
+export interface DateRange {
+  start: string;
+  end: string;
+}
+
 export class ParamBuilder {
+  private params: URLSearchParams;
+
+  constructor() {
+    this.params = new URLSearchParams();
+  }
+
+  /**
+   * Add a parameter if it exists and is not null/undefined
+   */
+  add(key: string, value: any): ParamBuilder {
+    if (value !== undefined && value !== null && value !== '') {
+      this.params.append(key, value.toString());
+    }
+    return this;
+  }
+
+  /**
+   * Add a boolean parameter (handles undefined specifically)
+   */
+  addBoolean(key: string, value: boolean | undefined): ParamBuilder {
+    if (value !== undefined) {
+      this.params.append(key, value.toString());
+    }
+    return this;
+  }
+
+  /**
+   * Add an array parameter
+   */
+  addArray(key: string, values: any[] | undefined): ParamBuilder {
+    if (values && Array.isArray(values)) {
+      values.forEach(value => {
+        if (value !== undefined && value !== null) {
+          this.params.append(key, value.toString());
+        }
+      });
+    }
+    return this;
+  }
+
+  /**
+   * Add date range parameters
+   */
+  addDateRange(startKey: string, endKey: string, dateRange: DateRange | undefined): ParamBuilder {
+    if (dateRange) {
+      this.add(startKey, dateRange.start);
+      this.add(endKey, dateRange.end);
+    }
+    return this;
+  }
+
+  /**
+   * Add multiple parameters from an object
+   */
+  addFromObject(obj: FilterObject, excludeKeys: string[] = []): ParamBuilder {
+    Object.entries(obj).forEach(([key, value]) => {
+      if (!excludeKeys.includes(key) && value !== undefined && value !== null && value !== '') {
+        if (Array.isArray(value)) {
+          this.addArray(key, value);
+        } else {
+          this.add(key, value);
+        }
+      }
+    });
+    return this;
+  }
+
+  /**
+   * Build and return the URLSearchParams
+   */
+  build(): URLSearchParams {
+    return this.params;
+  }
+
   /**
    * Build URLSearchParams from a filter object using parameter mappings
    * @param filterObject - The object containing filter values
