@@ -3,6 +3,8 @@ import { API_CONFIG } from '../config';
 import { API_ENDPOINTS } from '../config/endpoints';
 import { ApiValidator } from '../utils/apiValidator';
 import { getStoredAccessToken, getStoredRefreshToken, updateStoredTokens, clearAuthData } from '../utils/authPersistence';
+import { handleError, logError, AppError } from '../utils/errorHandler';
+import { handleLogout } from '../utils/logoutHandler';
 
 // Debug flag - set to false to disable debug logging
 const DEBUG_MODE = false;
@@ -94,68 +96,79 @@ axiosInstance.interceptors.response.use(
     }
     return response;
   },
-  async (error) => {
-    console.error('❌ Response Interceptor Error:', {
-      status: error.response?.status,
-      statusText: error.response?.statusText,
-      url: error.config?.url,
-      method: error.config?.method?.toUpperCase(),
-      data: error.response?.data,
-      message: error.message,
-      code: error.code,
-      config: {
-        baseURL: error.config?.baseURL,
-        timeout: error.config?.timeout,
-        headers: error.config?.headers,
-      },
-    });
+       async (error) => {
+       const appError = handleError(error);
+       logError(appError, 'Response Interceptor');
 
-    const originalRequest = error.config;
+       if (DEBUG_MODE) {
+         console.error('❌ Response Interceptor Error:', {
+           status: error.response?.status,
+           statusText: error.response?.statusText,
+           url: error.config?.url,
+           method: error.config?.method?.toUpperCase(),
+           data: error.response?.data,
+           message: error.message,
+           code: error.code,
+           config: {
+             baseURL: error.config?.baseURL,
+             timeout: error.config?.timeout,
+             headers: error.config?.headers,
+           },
+         });
+       }
 
-    // Handle 401 errors and token refresh
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      if (DEBUG_MODE) {
-        console.log('🔄 Attempting token refresh...');
-      }
-      originalRequest._retry = true;
+       const originalRequest = error.config;
 
-      try {
-        const refreshToken = await getStoredRefreshToken();
-        if (refreshToken) {
-          if (DEBUG_MODE) {
-            console.log('🔄 Refresh token found, attempting refresh...');
-          }
-          const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
-            refreshToken,
-          });
+       // Handle 401 errors and token refresh
+       if (error.response?.status === 401 && !originalRequest._retry) {
+         if (DEBUG_MODE) {
+           console.log('🔄 Attempting token refresh...');
+         }
+         originalRequest._retry = true;
 
-          const { accessToken, refreshToken: newRefreshToken } = response.data;
-          
-          // Update stored tokens using persistence utility
-          await updateStoredTokens(accessToken, newRefreshToken);
+         try {
+           const refreshToken = await getStoredRefreshToken();
+           if (refreshToken) {
+             if (DEBUG_MODE) {
+               console.log('🔄 Refresh token found, attempting refresh...');
+             }
+             const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
+               refreshToken,
+             });
 
-          if (DEBUG_MODE) {
-            console.log('✅ Token refresh successful');
-          }
+             const { accessToken, refreshToken: newRefreshToken } = response.data;
+             
+             // Update stored tokens using persistence utility
+             await updateStoredTokens(accessToken, newRefreshToken);
 
-          // Retry original request with new token
-          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-          return axiosInstance(originalRequest);
-        } else {
-          if (DEBUG_MODE) {
-            console.log('❌ No refresh token found');
-          }
-        }
-      } catch (refreshError) {
-        console.error('❌ Token refresh failed:', refreshError);
-        // Refresh failed, clear auth data
-        await clearAuthData();
-        // You can dispatch a logout action here if using Redux
-      }
-    }
+             if (DEBUG_MODE) {
+               console.log('✅ Token refresh successful');
+             }
 
-    return Promise.reject(error);
-  }
+             // Retry original request with new token
+             originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+             return axiosInstance(originalRequest);
+           } else {
+             if (DEBUG_MODE) {
+               console.log('❌ No refresh token found');
+             }
+             // No refresh token, logout user
+             await handleLogout();
+           }
+         } catch (refreshError) {
+           console.error('❌ Token refresh failed:', refreshError);
+           // Refresh failed, logout user
+           await handleLogout();
+         }
+       }
+
+       // If it's still a 401 after refresh attempt, logout
+       if (error.response?.status === 401) {
+         await handleLogout();
+       }
+
+       return Promise.reject(appError);
+     }
 );
 
 // Re-export endpoints for backward compatibility

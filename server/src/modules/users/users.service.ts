@@ -9,27 +9,7 @@ import { GamificationService } from './services/gamification.service';
 import { SocialService } from './services/social.service';
 import { PreferencesService } from './services/preferences.service';
 import { ImpactService } from './services/impact.service';
-
-export interface CreateUserData {
-  email: string;
-  phone?: string;
-  password: string;
-  role: UserRole;
-  userType: UserType;
-  isVerified?: boolean;
-  verificationStatus?: VerificationStatus;
-  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput;
-}
-
-export interface UpdateUserData {
-  email?: string;
-  phone?: string;
-  role?: UserRole;
-  userType?: UserType;
-  isVerified?: boolean;
-  verificationStatus?: VerificationStatus;
-  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput;
-}
+import { CreateUserData, UpdateUserData } from '../../types/users';
 
 @Injectable()
 export class UsersService {
