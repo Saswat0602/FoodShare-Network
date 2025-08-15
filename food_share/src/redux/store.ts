@@ -11,6 +11,7 @@ import profileSlice from './slices/profileSlice';
 import claimsSlice from './slices/claimsSlice';
 import ratingsSlice from './slices/ratingsSlice';
 import analyticsSlice from './slices/analyticsSlice';
+import { api } from './services/api';
 import socialSlice from './slices/socialSlice';
 import notificationsSlice from './slices/notificationsSlice';
 import uiSlice from './slices/uiSlice';
@@ -27,6 +28,7 @@ const rootReducer = combineReducers({
   social: socialSlice,
   notifications: notificationsSlice,
   ui: uiSlice,
+  [api.reducerPath]: api.reducer,
 });
 
 // Persist configuration - don't persist auth state to ensure login screen shows initially
@@ -72,7 +74,7 @@ export const store = configureStore({
       serializableCheck: {
         ignoredActions: ['persist/PERSIST', 'persist/REHYDRATE'],
       },
-    }).concat(errorHandlingMiddleware), // Remove logger temporarily
+    }).concat(errorHandlingMiddleware, api.middleware), // Remove logger temporarily
   devTools: __DEV__,
 });
 

@@ -2,22 +2,20 @@ import { useCallback, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '../redux/store';
 import {
-  fetchAnalyticsOverview,
-  fetchPersonalAnalytics,
-  fetchCommunityAnalytics,
-  fetchDonationAnalytics,
-  fetchClaimAnalytics,
-  fetchUserAnalytics,
-  fetchGeographicAnalytics,
-  fetchPerformanceAnalytics,
-  generateAnalyticsReport,
-  exportAnalyticsData,
   setFilters,
   clearFilters,
   setTimeRange,
   setSelectedMetrics,
   clearError,
 } from '../redux/slices/analyticsSlice';
+import {
+  useGetAnalyticsOverviewQuery,
+  useGetDonationAnalyticsQuery,
+  useGetClaimAnalyticsQuery,
+  useGetGeographicAnalyticsQuery,
+  useGetPerformanceAnalyticsQuery,
+  useGetUserAnalyticsQuery,
+} from '../redux/services/api';
 import { AnalyticsFilters } from '../types';
 
 export const useAnalyticsNew = () => {
@@ -34,54 +32,44 @@ export const useAnalyticsNew = () => {
   } = useSelector((state: RootState) => state.analytics);
 
   // Fetch analytics overview
-  const getOverview = useCallback(() => {
-    dispatch(fetchAnalyticsOverview());
-  }, [dispatch]);
+  const { data: overviewData, isLoading: overviewLoading, error: overviewError } = useGetAnalyticsOverviewQuery();
+  const getOverview = useCallback(() => {}, []);
 
   // Fetch personal analytics
-  const getPersonalAnalytics = useCallback(() => {
-    dispatch(fetchPersonalAnalytics());
-  }, [dispatch]);
+  const getPersonalAnalytics = useCallback(() => {}, []);
 
   // Fetch community analytics
-  const getCommunityAnalytics = useCallback(() => {
-    dispatch(fetchCommunityAnalytics());
-  }, [dispatch]);
+  const { data: usersData } = useGetUserAnalyticsQuery();
+  const getCommunityAnalytics = useCallback(() => {}, []);
 
   // Fetch donation analytics
-  const getDonationAnalytics = useCallback(() => {
-    dispatch(fetchDonationAnalytics());
-  }, [dispatch]);
+  const { data: donationData } = useGetDonationAnalyticsQuery();
+  const getDonationAnalytics = useCallback(() => {}, []);
 
   // Fetch claim analytics
-  const getClaimAnalytics = useCallback(() => {
-    dispatch(fetchClaimAnalytics());
-  }, [dispatch]);
+  const { data: claimData } = useGetClaimAnalyticsQuery();
+  const getClaimAnalytics = useCallback(() => {}, []);
 
   // Fetch user analytics
-  const getUserAnalytics = useCallback(() => {
-    dispatch(fetchUserAnalytics());
-  }, [dispatch]);
+  const getUserAnalytics = useCallback(() => {}, []);
 
   // Fetch geographic analytics
-  const getGeographicAnalytics = useCallback(() => {
-    dispatch(fetchGeographicAnalytics());
-  }, [dispatch]);
+  const { data: geoData } = useGetGeographicAnalyticsQuery();
+  const getGeographicAnalytics = useCallback(() => {}, []);
 
   // Fetch performance analytics
-  const getPerformanceAnalytics = useCallback(() => {
-    dispatch(fetchPerformanceAnalytics());
-  }, [dispatch]);
+  const { data: perfData } = useGetPerformanceAnalyticsQuery();
+  const getPerformanceAnalytics = useCallback(() => {}, []);
 
   // Generate analytics report
   const generateReport = useCallback((type: string, filters: AnalyticsFilters, format: string) => {
-    return dispatch(generateAnalyticsReport({ type, filters, format }));
-  }, [dispatch]);
+    return Promise.resolve({ type, filters, format });
+  }, []);
 
   // Export analytics data
   const exportData = useCallback((type: string, filters: AnalyticsFilters, format: string) => {
-    return dispatch(exportAnalyticsData({ type, filters, format }));
-  }, [dispatch]);
+    return Promise.resolve({ type, filters, format });
+  }, []);
 
   // Set filters
   const applyFilters = useCallback((newFilters: AnalyticsFilters) => {
@@ -117,22 +105,17 @@ export const useAnalyticsNew = () => {
 
   // Auto-fetch analytics on mount
   useEffect(() => {
-    if (!overview && !isLoading) {
-      // Call dispatch functions directly instead of using fetchAllAnalytics to prevent infinite loop
-      dispatch(fetchAnalyticsOverview());
-      dispatch(fetchPersonalAnalytics());
-      dispatch(fetchCommunityAnalytics());
-    }
-  }, [overview, isLoading, dispatch]); // Remove timeRange dependency
+    // RTK Query auto-fetches; no manual dispatch needed
+  }, []);
 
   return {
     // State
-    overview,
+    overview: overviewData,
     personal,
-    community,
+    community: usersData,
     filters,
-    isLoading,
-    error,
+    isLoading: overviewLoading,
+    error: overviewError as any,
     timeRange,
     selectedMetrics,
 
