@@ -1,148 +1,21 @@
 import axiosInstance from './axiosInstance';
 import { ParamBuilder } from '../utils/paramBuilder';
 import { API_ENDPOINTS } from '../config/endpoints';
-
-// Types
-export interface Achievement {
-  id: string;
-  userId: string;
-  type: string;
-  title: string;
-  description: string;
-  icon?: string;
-  points: number;
-  unlockedAt: string;
-  metadata?: any;
-  createdAt: string;
-}
-
-export interface Badge {
-  id: string;
-  userId: string;
-  type: string;
-  title: string;
-  description: string;
-  icon: string;
-  color: string;
-  earnedAt: string;
-  metadata?: any;
-  createdAt: string;
-}
-
-export interface Streak {
-  id: string;
-  userId: string;
-  type: string;
-  currentStreak: number;
-  longestStreak: number;
-  lastActivityDate?: string;
-  startDate: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface LeaderboardEntry {
-  id: string;
-  email: string;
-  firstName?: string;
-  lastName?: string;
-  avatar?: string;
-  achievementsCount: number;
-  badgesCount: number;
-  totalPoints: number;
-  rank: number;
-  recentImpact?: {
-    id: string;
-    userId: string;
-    date: string;
-    donationsMade: number;
-    donationsReceived: number;
-    claimsMade: number;
-    claimsReceived: number;
-    volunteerHours: number;
-    carbonSaved: number;
-    moneySaved: number;
-    peopleHelped: number;
-    createdAt: string;
-  };
-}
-
-export interface UnlockAchievementData {
-  type: string;
-  title: string;
-  description: string;
-  icon?: string;
-  points?: number;
-  metadata?: Record<string, any>;
-}
-
-export interface AwardBadgeData {
-  type: string;
-  title: string;
-  description: string;
-  icon: string;
-  color: string;
-  metadata?: Record<string, any>;
-}
-
-export interface UpdateStreakData {
-  type: string;
-  currentStreak?: number;
-  longestStreak?: number;
-  lastActivityDate?: string;
-}
-
-export interface UpdatePointsData {
-  action: 'ADD' | 'SUBTRACT' | 'SET';
-  points: number;
-  reason?: string;
-  metadata?: Record<string, any>;
-}
-
-export interface Challenge {
-  id: string;
-  title: string;
-  description: string;
-  type: string;
-  target: number;
-  current: number;
-  reward: {
-    type: string;
-    points: number;
-  };
-  isCompleted: boolean;
-}
-
-export interface AchievementStats {
-  totalPoints: number;
-  achievementCount: number;
-  typeStats: Record<string, number>;
-  recentAchievements: Achievement[];
-}
-
-export interface BadgeStats {
-  badgeCount: number;
-  typeStats: Record<string, number>;
-  recentBadges: Badge[];
-}
-
-export interface UserPoints {
-  totalPoints: number;
-  achievementCount: number;
-  pointsBreakdown: Array<{
-    id: string;
-    title: string;
-    points: number;
-    unlockedAt: string;
-  }>;
-}
-
-export interface Rewards {
-  totalPoints: number;
-  recentAchievements: Achievement[];
-  recentBadges: Badge[];
-  totalRewards: number;
-}
+import {
+  Achievement,
+  Badge,
+  Streak,
+  LeaderboardEntry,
+  UnlockAchievementData,
+  AwardBadgeData,
+  UpdateStreakData,
+  UpdatePointsData,
+  Challenge,
+  AchievementStats,
+  BadgeStats,
+  UserPoints,
+  Rewards
+} from '../types/gamification';
 
 // Gamification Service Class
 class GamificationService {

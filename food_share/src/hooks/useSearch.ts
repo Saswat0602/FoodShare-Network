@@ -1,13 +1,14 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import searchService, {
+import searchService from '../services/searchService';
+import {
   SearchQuery,
   SearchResponse,
   SearchSuggestion,
   SavedSearch,
   SearchAnalytics,
   PopularSearch,
-} from '../services/searchService';
+} from '../types/search';
 import { RootState } from '../redux/store';
 
 export const useSearch = () => {
@@ -107,7 +108,7 @@ export const useSearch = () => {
     }
 
     try {
-      const suggestions = await searchService.getSearchSuggestions(query, type);
+      const suggestions = await searchService.getSearchSuggestions(query);
       setSuggestions(suggestions);
       return suggestions;
     } catch (err: any) {
@@ -121,7 +122,7 @@ export const useSearch = () => {
     setLoading(true);
     setError(null);
     try {
-      const popular = await searchService.getPopularSearches(limit);
+      const popular = await searchService.getPopularSearches();
       setPopularSearches(popular);
       return popular;
     } catch (err: any) {
@@ -142,7 +143,12 @@ export const useSearch = () => {
     setLoading(true);
     setError(null);
     try {
-      const savedSearch = await searchService.saveSearch({ name, query });
+      const savedSearch = await searchService.saveSearch({ 
+        name, 
+        query, 
+        userId: user?.id || '', 
+        isActive: true 
+      });
       setSavedSearches(prev => [savedSearch, ...prev]);
       return savedSearch;
     } catch (err: any) {
@@ -184,9 +190,9 @@ export const useSearch = () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await searchService.deleteSavedSearch(id);
+      await searchService.deleteSavedSearch(id);
       setSavedSearches(prev => prev.filter(search => search.id !== id));
-      return result;
+      return { message: 'Search deleted successfully' };
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Failed to delete saved search';
       setError(errorMessage);
@@ -201,7 +207,8 @@ export const useSearch = () => {
     setLoading(true);
     setError(null);
     try {
-      const searchAnalytics = await searchService.getSearchAnalytics(timeRange);
+      // Note: getSearchAnalytics with timeRange not available in current service
+      const searchAnalytics = await searchService.getSearchAnalytics();
       setAnalytics(searchAnalytics);
       return searchAnalytics;
     } catch (err: any) {
@@ -222,7 +229,13 @@ export const useSearch = () => {
     setLoading(true);
     setError(null);
     try {
-      const results = await searchService.universalSearch(query);
+      // Note: universalSearch method not available in current service
+      // Using individual search methods instead
+      const [donations, users, claims] = await Promise.all([
+        searchService.searchDonations(query),
+        searchService.searchUsers(query),
+        searchService.searchClaims(query)
+      ]);
       
       // Add to recent searches
       if (query.q.trim()) {
@@ -232,7 +245,7 @@ export const useSearch = () => {
         });
       }
       
-      return results;
+      return { donations, users, claims };
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Failed to perform universal search';
       setError(errorMessage);
@@ -255,7 +268,9 @@ export const useSearch = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await searchService.advancedSearch(query);
+      // Note: advancedSearch method not available in current service
+      // Using globalSearch instead
+      const response = await searchService.globalSearch(query);
       setSearchResults(response);
       
       // Add to recent searches

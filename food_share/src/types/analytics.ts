@@ -98,29 +98,117 @@ export interface PersonalAnalytics {
   totalVolunteerHours: number;
   impactScore: number;
   achievements: Achievement[];
-  badges: Badge[];
-  streaks: Streak[];
+  totalImpact: number;
+  averageRating: number;
+  completionRate: number;
+  responseTime: number;
+  badges: string[];
+  streaks: {
+    current: number;
+    longest: number;
+  };
+}
+
+// Service-specific analytics interfaces
+export interface AnalyticsOverview {
+  totalDonations: number;
+  totalClaims: number;
+  totalUsers: number;
+  totalImpact: number;
+  recentActivity: {
+    donations: number;
+    claims: number;
+    newUsers: number;
+  };
 }
 
 export interface CommunityAnalytics {
   totalUsers: number;
-  totalDonations: number;
-  totalClaims: number;
-  totalImpact: {
-    foodWastePrevented: number;
-    peopleFed: number;
-    carbonFootprintReduced: number;
-  };
-  topContributors: Array<{
+  activeUsers: number;
+  topDonors: Array<{
     userId: string;
     name: string;
     donations: number;
     impact: number;
   }>;
-  trends: {
-    donations: number[];
-    claims: number[];
-    users: number[];
-    dates: string[];
-  };
+  topRecipients: Array<{
+    userId: string;
+    name: string;
+    claims: number;
+    impact: number;
+  }>;
+  popularCategories: Array<{
+    category: string;
+    count: number;
+  }>;
+}
+
+export interface DonationAnalytics {
+  totalDonations: number;
+  activeDonations: number;
+  completedDonations: number;
+  averageDonationValue: number;
+  categoryBreakdown: Array<{
+    category: string;
+    count: number;
+    percentage: number;
+  }>;
+  timeSeries: Array<{
+    date: string;
+    count: number;
+    value: number;
+  }>;
+}
+
+export interface ClaimAnalytics {
+  totalClaims: number;
+  pendingClaims: number;
+  completedClaims: number;
+  averageCompletionTime: number;
+  successRate: number;
+  timeSeries: Array<{
+    date: string;
+    count: number;
+    completed: number;
+  }>;
+}
+
+export interface GeographicAnalytics {
+  topRegions: Array<{
+    region: string;
+    count: number;
+    percentage: number;
+  }>;
+  coverage: number;
+  hotspots: Array<{
+    latitude: number;
+    longitude: number;
+    intensity: number;
+  }>;
+}
+
+export interface PerformanceAnalytics {
+  responseTime: number;
+  successRate: number;
+  userSatisfaction: number;
+  errorRate: number;
+  uptime: number;
+}
+
+export interface TrendsAnalytics {
+  donations: Array<{
+    date: string;
+    count: number;
+    value: number;
+  }>;
+  claims: Array<{
+    date: string;
+    count: number;
+    completed: number;
+  }>;
+  users: Array<{
+    date: string;
+    newUsers: number;
+    activeUsers: number;
+  }>;
 } 

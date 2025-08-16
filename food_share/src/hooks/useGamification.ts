@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import gamificationService, {
+import gamificationService from '../services/gamificationService';
+import {
   Achievement,
   Badge,
   Streak,
@@ -14,7 +15,7 @@ import gamificationService, {
   BadgeStats,
   UserPoints,
   Rewards,
-} from '../services/gamificationService';
+} from '../types/gamification';
 import { RootState } from '../redux/store';
 
 export const useGamification = () => {

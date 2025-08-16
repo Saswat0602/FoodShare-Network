@@ -1,10 +1,11 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import notificationsService, {
+import notificationsService from '../services/notificationsService';
+import {
   Notification,
   NotificationSettings,
   NotificationFilters,
-} from '../services/notificationsService';
+} from '../types/notifications';
 import { RootState } from '../redux/store';
 
 export const useNotifications = () => {

@@ -1,64 +1,16 @@
 import axiosInstance from './axiosInstance';
 import { API_ENDPOINTS } from '../config/endpoints';
 import { ParamBuilder } from '../utils/paramBuilder';
-
-// Types
-export interface Notification {
-  id: string;
-  userId: string;
-  type: string;
-  priority: string;
-  title: string;
-  message: string;
-  data?: any;
-  metadata?: any;
-  actionUrl?: string;
-  actionLabel?: string;
-  isRead: boolean;
-  isDeleted: boolean;
-  isPushed: boolean;
-  pushError?: string;
-  scheduledFor?: string;
-  createdAt: string;
-  readAt?: string;
-}
-
-export interface NotificationSettings {
-  id: string;
-  userId: string;
-  pushEnabled: boolean;
-  pushTokens: string[];
-  emailEnabled: boolean;
-  emailFrequency: string;
-  smsEnabled: boolean;
-  newDonations: boolean;
-  pickupReminders: boolean;
-  ratings: boolean;
-  systemMessages: boolean;
-  marketing: boolean;
-  quietHoursEnabled: boolean;
-  quietHoursStart?: string;
-  quietHoursEnd?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface NotificationFilters {
-  page?: number;
-  limit?: number;
-  unreadOnly?: boolean;
-  type?: string;
-}
+import {
+  Notification,
+  NotificationSettings,
+  NotificationFilters
+} from '../types/notifications';
 
 // Notifications Service Class
 class NotificationsService {
   // Get user notifications
-  async getUserNotifications(filters?: {
-    page?: number;
-    limit?: number;
-    unreadOnly?: boolean;
-    type?: string;
-  }): Promise<{
+  async getUserNotifications(filters?: NotificationFilters): Promise<{
     notifications: Notification[];
     pagination: {
       page: number;
@@ -215,6 +167,4 @@ class NotificationsService {
   }
 }
 
-// Create and export a singleton instance
-const notificationsService = new NotificationsService();
-export default notificationsService;
+export default new NotificationsService();

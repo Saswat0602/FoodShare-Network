@@ -1,140 +1,17 @@
 import axiosInstance from './axiosInstance';
 import { API_ENDPOINTS } from '../config/endpoints';
 import { ParamBuilder } from '../utils/paramBuilder';
-
-// Analytics Types
-export interface AnalyticsOverview {
-  totalDonations: number;
-  totalClaims: number;
-  totalUsers: number;
-  totalImpact: number;
-  recentActivity: {
-    donations: number;
-    claims: number;
-    newUsers: number;
-  };
-}
-
-export interface PersonalAnalytics {
-  totalDonations: number;
-  totalClaims: number;
-  totalImpact: number;
-  averageRating: number;
-  completionRate: number;
-  responseTime: number;
-  badges: string[];
-  achievements: string[];
-  streaks: {
-    current: number;
-    longest: number;
-  };
-}
-
-export interface CommunityAnalytics {
-  totalUsers: number;
-  activeUsers: number;
-  topDonors: Array<{
-    userId: string;
-    name: string;
-    donations: number;
-    impact: number;
-  }>;
-  topRecipients: Array<{
-    userId: string;
-    name: string;
-    claims: number;
-    impact: number;
-  }>;
-  popularCategories: Array<{
-    category: string;
-    count: number;
-  }>;
-}
-
-export interface DonationAnalytics {
-  totalDonations: number;
-  activeDonations: number;
-  completedDonations: number;
-  averageDonationValue: number;
-  categoryBreakdown: Array<{
-    category: string;
-    count: number;
-    percentage: number;
-  }>;
-  timeSeries: Array<{
-    date: string;
-    count: number;
-    value: number;
-  }>;
-}
-
-export interface ClaimAnalytics {
-  totalClaims: number;
-  pendingClaims: number;
-  completedClaims: number;
-  averageCompletionTime: number;
-  successRate: number;
-  timeSeries: Array<{
-    date: string;
-    count: number;
-    completed: number;
-  }>;
-}
-
-export interface GeographicAnalytics {
-  topRegions: Array<{
-    region: string;
-    count: number;
-    percentage: number;
-  }>;
-  coverage: number;
-  hotspots: Array<{
-    latitude: number;
-    longitude: number;
-    intensity: number;
-  }>;
-}
-
-export interface PerformanceAnalytics {
-  responseTime: number;
-  successRate: number;
-  userSatisfaction: number;
-  errorRate: number;
-  uptime: number;
-}
-
-export interface UserAnalytics {
-  totalUsers: number;
-  activeUsers: number;
-  newUsers: number;
-  userGrowth: Array<{
-    date: string;
-    count: number;
-  }>;
-  userTypes: Array<{
-    type: string;
-    count: number;
-    percentage: number;
-  }>;
-}
-
-export interface TrendsAnalytics {
-  donations: Array<{
-    date: string;
-    count: number;
-    value: number;
-  }>;
-  claims: Array<{
-    date: string;
-    count: number;
-    completed: number;
-  }>;
-  users: Array<{
-    date: string;
-    newUsers: number;
-    activeUsers: number;
-  }>;
-}
+import {
+  AnalyticsOverview,
+  PersonalAnalytics,
+  CommunityAnalytics,
+  DonationAnalytics,
+  ClaimAnalytics,
+  GeographicAnalytics,
+  PerformanceAnalytics,
+  TrendsAnalytics,
+  UserAnalytics
+} from '../types/analytics';
 
 class AnalyticsService {
   // Get analytics overview
@@ -296,5 +173,4 @@ class AnalyticsService {
   }
 }
 
-const analyticsService = new AnalyticsService();
-export default analyticsService;
+export default new AnalyticsService();

@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import ratingsService, {
+import ratingsService from '../services/ratingsService';
+import {
   Rating,
   RatingsResponse,
   RatingFilters,
@@ -8,7 +9,7 @@ import ratingsService, {
   UpdateRatingData,
   RatingStats,
   TopUser,
-} from '../services/ratingsService';
+} from '../types/ratings';
 import { RootState } from '../redux/store';
 
 export const useRatings = () => {
@@ -167,7 +168,7 @@ export const useRatings = () => {
     setLoading(true);
     setError(null);
     try {
-      const topUsersList = await ratingsService.getTopUsers(limit);
+      const topUsersList = await ratingsService.getTopRatedUsers(limit);
       setTopUsers(topUsersList);
       return topUsersList;
     } catch (err: any) {
@@ -202,7 +203,7 @@ export const useRatings = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await ratingsService.getUserRatings(userId, type, filters);
+      const response = await ratingsService.getUserRatings(userId, filters);
       setRatings(response.ratings);
       setPagination(response.pagination);
       return response.ratings;
@@ -220,7 +221,9 @@ export const useRatings = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await ratingsService.searchRatings(query, filters);
+      // Note: searchRatings method not available in current service
+      // Using getRatings with filters instead
+      const response = await ratingsService.getRatings(filters);
       setRatings(response.ratings);
       setPagination(response.pagination);
       return response.ratings;

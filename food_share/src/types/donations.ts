@@ -96,6 +96,39 @@ export interface DonationResponse {
   };
 }
 
+export interface UpdateDonationData {
+  title?: string;
+  description?: string;
+  quantity?: number;
+  unit?: string;
+  category?: string;
+  subcategory?: string;
+  expiryDate?: string;
+  allergens?: string[];
+  dietaryInfo?: string[];
+  pickupInstructions?: string;
+  isFree?: boolean;
+  price?: number;
+  currency?: string;
+  pickupDate?: string;
+  pickupTime?: string;
+  location?: string;
+}
+
+export interface DonationTrends {
+  totalDonations: number;
+  activeDonations: number;
+  completedDonations: number;
+  totalValue: number;
+  averageRating: number;
+  totalRecipients: number;
+  trends: Array<{
+    date: string;
+    donations: number;
+    value: number;
+  }>;
+}
+
 export interface FoodCategory {
   id: string;
   name: string;

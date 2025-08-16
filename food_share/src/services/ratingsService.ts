@@ -1,114 +1,15 @@
 import axiosInstance from './axiosInstance';
 import { API_ENDPOINTS } from '../config/endpoints';
 import { ParamBuilder } from '../utils/paramBuilder';
-
-// Types
-export interface Rating {
-  id: string;
-  fromUserId: string;
-  toUserId: string;
-  donationId?: string;
-  claimId?: string;
-  rating: number;
-  review: string;
-  isAnonymous: boolean;
-  isVerified: boolean;
-  moderatedBy?: string;
-  moderatedAt?: string;
-  moderationReason?: string;
-  fromUser: {
-    id: string;
-    firstName: string;
-    lastName: string;
-    displayName?: string;
-    avatar?: string;
-  };
-  toUser: {
-    id: string;
-    firstName: string;
-    lastName: string;
-    displayName?: string;
-    avatar?: string;
-  };
-  donation?: {
-    id: string;
-    title: string;
-    category: string;
-    subcategory: string;
-  };
-  claim?: {
-    id: string;
-    status: string;
-  };
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface RatingsResponse {
-  ratings: Rating[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
-}
-
-export interface RatingFilters {
-  fromUserId?: string;
-  toUserId?: string;
-  donationId?: string;
-  claimId?: string;
-  rating?: number;
-  isVerified?: boolean;
-  page?: number;
-  limit?: number;
-  dateRange?: {
-    start: string;
-    end: string;
-  };
-}
-
-export interface CreateRatingData {
-  toUserId: string;
-  donationId?: string;
-  claimId?: string;
-  rating: number;
-  review: string;
-  isAnonymous?: boolean;
-}
-
-export interface UpdateRatingData {
-  rating?: number;
-  review?: string;
-  isAnonymous?: boolean;
-}
-
-export interface RatingStats {
-  totalRatings: number;
-  averageRating: number;
-  ratingDistribution: {
-    [key: number]: number;
-  };
-  verifiedRatings: number;
-  anonymousRatings: number;
-  monthlyStats: {
-    ratings: number;
-    averageRating: number;
-  }[];
-}
-
-export interface TopUser {
-  id: string;
-  firstName: string;
-  lastName: string;
-  displayName?: string;
-  avatar?: string;
-  averageRating: number;
-  totalRatings: number;
-  totalDonations: number;
-  totalClaims: number;
-}
+import {
+  Rating,
+  RatingsResponse,
+  RatingFilters,
+  CreateRatingData,
+  UpdateRatingData,
+  RatingStats,
+  TopUser
+} from '../types/ratings';
 
 // Ratings Service Class
 class RatingsService {
@@ -200,31 +101,17 @@ class RatingsService {
   }
 
   /**
-   * Get rating statistics
+   * Get ratings for a specific user
    */
-  async getRatingStats(): Promise<RatingStats> {
+  async getUserRatings(userId: string, filters: RatingFilters = {}): Promise<RatingsResponse> {
     try {
-      const response = await axiosInstance.get<RatingStats>(
-        API_ENDPOINTS.RATINGS.STATS
+      const params = ParamBuilder.buildSimpleParams(filters);
+      const response = await axiosInstance.get<RatingsResponse>(
+        `${API_ENDPOINTS.RATINGS.USER_RATINGS(userId)}?${params.toString()}`
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error fetching rating stats:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Get top users by rating
-   */
-  async getTopUsers(limit: number = 10): Promise<TopUser[]> {
-    try {
-      const response = await axiosInstance.get<TopUser[]>(
-        `${API_ENDPOINTS.RATINGS.TOP_USERS}?limit=${limit}`
-      );
-      return response.data;
-    } catch (error: any) {
-      console.error('Error fetching top users:', error);
+      console.error('Error fetching user ratings:', error);
       throw error;
     }
   }
@@ -234,10 +121,7 @@ class RatingsService {
    */
   async getDonationRatings(donationId: string, filters: RatingFilters = {}): Promise<RatingsResponse> {
     try {
-      const booleanFields = ['isVerified'];
-      const mappings = ParamBuilder.createMappings(filters, [], booleanFields);
-      const params = ParamBuilder.buildParams(filters, mappings);
-
+      const params = ParamBuilder.buildSimpleParams(filters);
       const response = await axiosInstance.get<RatingsResponse>(
         `${API_ENDPOINTS.RATINGS.DONATION_RATINGS(donationId)}?${params.toString()}`
       );
@@ -249,56 +133,40 @@ class RatingsService {
   }
 
   /**
-   * Get user's ratings (given and received)
+   * Get rating statistics
    */
-  async getUserRatings(userId: string, type: 'given' | 'received' = 'received', filters: RatingFilters = {}): Promise<RatingsResponse> {
+  async getRatingStats(userId?: string): Promise<RatingStats> {
     try {
-      const params = new URLSearchParams();
-      params.append('type', type);
+      const url = userId 
+        ? `${API_ENDPOINTS.RATINGS.STATS}?userId=${userId}`
+        : API_ENDPOINTS.RATINGS.STATS;
       
-      const booleanFields = ['isVerified'];
-      const mappings = ParamBuilder.createMappings(filters, [], booleanFields);
-      const filterParams = ParamBuilder.buildParams(filters, mappings);
-      
-      // Merge parameters
-      filterParams.forEach((value, key) => params.append(key, value));
-
-      const response = await axiosInstance.get<RatingsResponse>(
-        `${API_ENDPOINTS.RATINGS.LIST}?${params.toString()}`
-      );
+      const response = await axiosInstance.get<RatingStats>(url);
       return response.data;
     } catch (error: any) {
-      console.error('Error fetching user ratings:', error);
+      console.error('Error fetching rating stats:', error);
       throw error;
     }
   }
 
   /**
-   * Search ratings
+   * Get top rated users
    */
-  async searchRatings(query: string, filters: RatingFilters = {}): Promise<RatingsResponse> {
+  async getTopRatedUsers(limit: number = 10): Promise<TopUser[]> {
     try {
-      const params = new URLSearchParams();
-      params.append('q', query);
-      
-      const booleanFields = ['isVerified'];
-      const mappings = ParamBuilder.createMappings(filters, [], booleanFields);
-      const filterParams = ParamBuilder.buildParams(filters, mappings);
-      
-      // Merge parameters
-      filterParams.forEach((value, key) => params.append(key, value));
-
-      const response = await axiosInstance.get<RatingsResponse>(
-        `${API_ENDPOINTS.RATINGS.LIST}?${params.toString()}`
+      const response = await axiosInstance.get<TopUser[]>(
+        `${API_ENDPOINTS.RATINGS.TOP_USERS}?limit=${limit}`
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error searching ratings:', error);
+      console.error('Error fetching top rated users:', error);
       throw error;
     }
   }
+
+  // Note: Some endpoints like REPORT, MODERATE, PENDING, ANALYTICS
+  // are not available in the current API_ENDPOINTS configuration
+  // These methods can be implemented when the backend endpoints are available
 }
 
-// Create and export a singleton instance
-const ratingsService = new RatingsService();
-export default ratingsService; 
+export default new RatingsService(); 

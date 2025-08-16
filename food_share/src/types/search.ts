@@ -1,8 +1,31 @@
-// Search & Discovery Types
+// Search & Discovery Types - consolidated from services and components
 import { User, Donation, Claim, FoodCategory } from './index';
 
 export type DonationUrgency = 'low' | 'medium' | 'high';
 
+// Core Search Query interface
+export interface SearchQuery {
+  q: string;
+  type?: 'donations' | 'users' | 'claims';
+  category?: string;
+  subcategory?: string;
+  status?: string;
+  location?: {
+    latitude: number;
+    longitude: number;
+    radius: number;
+  };
+  dateRange?: {
+    start: string;
+    end: string;
+  };
+  page?: number;
+  limit?: number;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+}
+
+// Search Filters - consolidated from different sources
 export interface SearchFilters {
   query?: string;
   category?: FoodCategory[];
@@ -45,6 +68,7 @@ export interface ClaimSearchFilters {
   limit?: number;
 }
 
+// Generic search result interface
 export interface SearchResult<T> {
   data: T[];
   pagination: {
@@ -79,7 +103,8 @@ export interface ClaimSearchResult extends SearchResult<Claim> {
   data: Claim[];
 }
 
-export interface SearchSuggestion {
+// Component-specific search suggestion interface
+export interface SearchSuggestionComponent {
   title?: string;
   category?: string;
   subcategory?: string;
@@ -92,25 +117,90 @@ export interface SearchSuggestion {
 export interface PopularSearch {
   term: string;
   count: number;
+  lastSearched: string;
+  category?: string;
+}
+
+// Service-specific search result item interface
+export interface SearchResultItem {
+  id: string;
+  type: 'donation' | 'user' | 'claim';
+  title: string;
+  description?: string;
+  category?: string;
+  subcategory?: string;
+  status?: string;
+  location?: {
+    address: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    latitude?: number;
+    longitude?: number;
+  };
+  user?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    displayName?: string;
+    avatar?: string;
+    rating?: number;
+  };
+  metadata?: any;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SearchResponse {
+  results: SearchResultItem[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+  facets?: {
+    categories?: { [key: string]: number };
+    statuses?: { [key: string]: number };
+    locations?: { [key: string]: number };
+  };
+}
+
+export interface SearchSuggestion {
+  id: string;
+  type: 'donation' | 'user';
+  title: string;
+  category?: string;
+  subcategory?: string;
+  relevance: number;
 }
 
 export interface SavedSearch {
   id: string;
   userId: string;
   name: string;
-  searchQuery: SearchFilters;
+  query: SearchQuery;
   isActive: boolean;
+  lastRun?: string;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface SearchAnalytics {
   totalSearches: number;
-  uniqueUsers: number;
+  uniqueSearchers: number;
   averageResultsPerSearch: number;
-  mostSearchedTerms: PopularSearch[];
+  topSearchedTerms: {
+    term: string;
+    count: number;
+  }[];
   searchTrends: {
     date: string;
+    searches: number;
+    results: number;
+  }[];
+  popularCategories: {
+    category: string;
     searches: number;
   }[];
 }
