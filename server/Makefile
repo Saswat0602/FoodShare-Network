@@ -43,6 +43,20 @@ down: dev-down
 restart: dev-restart
 logs: dev-logs
 
+# Quick rebuild and restart (useful for fixing wait-for issues)
+rebuild:
+	docker compose -p $(PROJECT) -f docker-compose.yml down
+	docker compose -p $(PROJECT) -f docker-compose.yml build --no-cache
+	docker compose -p $(PROJECT) -f docker-compose.yml up -d
+
+# Check database connection
+check-db:
+	docker compose -p $(PROJECT) -f docker-compose.yml exec backend pg_isready -h host.docker.internal -p 5432
+
+# View backend logs specifically
+backend-logs:
+	docker compose -p $(PROJECT) -f docker-compose.yml logs -f backend
+
 # Prisma commands (runs inside the backend container)
 # Development (local Postgres/Redis)
 dev-generate:
