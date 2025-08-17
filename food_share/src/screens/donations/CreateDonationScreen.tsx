@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, Alert, ActivityIndicator, TouchableOpacity, Modal } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useDonations } from '../../hooks/useDonations';
 import Header from '../../components/common/Header';
 import FormInput from '../../components/common/FormInput';
 import ActionButton from '../../components/common/ActionButton';
 import styles from './CreateDonationScreenStyles';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
 
 const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
@@ -23,13 +24,50 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
     pickupInstructions: '',
     isFree: true,
     price: '',
-    currency: 'USD',
+    currency: 'INR',
+    addressId: '', // Required by backend
+    availableFrom: new Date().toISOString(),
+    availableUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days from now
+    urgency: 'MEDIUM' as const,
   });
 
+  // Indian food categories with icons (matching backend enum)
+  const categories = [
+    { value: 'GRAINS_CEREALS', label: 'Grains & Cereals', icon: 'grain' },
+    { value: 'FRUITS_VEGETABLES', label: 'Fruits & Vegetables', icon: 'eco' },
+    { value: 'DAIRY_PRODUCTS', label: 'Dairy Products', icon: 'local-drink' },
+    { value: 'MEAT_SEAFOOD', label: 'Meat & Seafood', icon: 'restaurant' },
+    { value: 'BAKERY_ITEMS', label: 'Bakery Items', icon: 'cake-variant' },
+    { value: 'PREPARED_MEALS', label: 'Prepared Meals', icon: 'food-variant' },
+    { value: 'PACKAGED_FOODS', label: 'Packaged Foods', icon: 'package-variant' },
+    { value: 'BEVERAGES', label: 'Beverages', icon: 'local-cafe' },
+    { value: 'FROZEN_FOODS', label: 'Frozen Foods', icon: 'snowflake' },
+    { value: 'CONDIMENTS_SPICES', label: 'Condiments & Spices', icon: 'spice' },
+    { value: 'OTHER', label: 'Other', icon: 'more-horiz' },
+  ];
+
+  // Indian units
+  const units = [
+    'kg', 'grams', 'liters', 'pieces', 'packets', 'boxes', 'bottles', 'cans', 'dozens'
+  ];
+
+  // Currency options
+  const currencies = [
+    { code: 'INR', symbol: '₹', name: 'Indian Rupee' },
+    { code: 'USD', symbol: '$', name: 'US Dollar' },
+    { code: 'EUR', symbol: '€', name: 'Euro' },
+    { code: 'GBP', symbol: '£', name: 'British Pound' },
+  ];
+
+  const [showCurrencyModal, setShowCurrencyModal] = useState(false);
+
   const handleSubmit = async () => {
+    console.log('🚀 Starting donation creation...');
+    console.log('📝 Form data:', formData);
+    
     // Validate form data
-    if (!formData.title || !formData.description || !formData.quantity || !formData.unit) {
-      Alert.alert('Error', 'Please fill in all required fields');
+    if (!formData.title || !formData.description || !formData.quantity || !formData.unit || !formData.category) {
+      Alert.alert('Error', 'Please fill in all required fields (Title, Description, Quantity, Unit, Category)');
       return;
     }
 
@@ -38,28 +76,43 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
       return;
     }
 
-    try {
-      const donationData = {
-        title: formData.title,
-        description: formData.description,
-        quantity: Number(formData.quantity),
-        unit: formData.unit,
-        category: formData.category,
-        expiryDate: formData.expiryDate ? new Date(formData.expiryDate).toISOString() : undefined,
-        allergens: formData.allergens,
-        dietaryInfo: formData.dietaryInfo,
-        pickupInstructions: formData.pickupInstructions,
-        isFree: formData.isFree,
-        price: formData.price ? Number(formData.price) : undefined,
-        currency: formData.currency,
-      };
+    if (!formData.isFree && (!formData.price || isNaN(Number(formData.price)) || Number(formData.price) <= 0)) {
+      Alert.alert('Error', 'Please enter a valid price for paid donations');
+      return;
+    }
 
-      await createDonation(donationData);
+    try {
+      console.log('🔧 Preparing donation data...');
+              const donationData = {
+          title: formData.title,
+          description: formData.description,
+          quantity: Number(formData.quantity),
+          unit: formData.unit,
+          category: formData.category,
+          expiryDate: formData.expiryDate ? new Date(formData.expiryDate).toISOString() : undefined,
+          allergens: formData.allergens,
+          dietaryInfo: formData.dietaryInfo,
+          pickupInstructions: formData.pickupInstructions,
+          isFree: formData.isFree,
+          price: formData.price ? Number(formData.price) : undefined,
+          currency: formData.currency,
+          // addressId is optional - backend will create default address if not provided
+          availableFrom: formData.availableFrom,
+          availableUntil: formData.availableUntil,
+          urgency: formData.urgency,
+        };
+
+      console.log('📤 Sending donation data to API:', donationData);
+      const result = await createDonation(donationData);
+      console.log('✅ Donation created successfully:', result);
+      
       Alert.alert('Success', 'Donation created successfully!', [
         { text: 'OK', onPress: () => navigation.goBack() }
       ]);
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Failed to create donation');
+      console.error('❌ Error creating donation:', error);
+      console.error('❌ Error details:', error.response?.data || error.message);
+      Alert.alert('Error', error.message || 'Failed to create donation. Please try again.');
     }
   };
 
@@ -107,22 +160,48 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
             </View>
             <View style={{ flex: 1, marginLeft: 8 }}>
               <FormInput
-                placeholder="Unit (lbs, cans) *"
+                placeholder="Unit *"
                 value={formData.unit}
                 onChangeText={(text: string) => setFormData({...formData, unit: text})}
                 icon="tag"
                 iconColor={theme.colors.primary}
               />
+              <Text style={[styles.helperText, { color: theme.colors.textSecondary }]}>
+                Common: kg, grams, liters, pieces, packets
+              </Text>
             </View>
           </View>
 
-          <FormInput
-            placeholder="Category"
-            value={formData.category}
-            onChangeText={(text: string) => setFormData({...formData, category: text})}
-            icon="category"
-            iconColor={theme.colors.primary}
-          />
+          {/* Category Selection */}
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
+              Category *
+            </Text>
+            <View style={styles.categoryGrid}>
+              {categories.map((cat, index) => (
+                <TouchableOpacity
+                  key={`${cat.value}-${index}`}
+                  style={[
+                    styles.categoryItem,
+                    formData.category === cat.value && { backgroundColor: theme.colors.primary + '20', borderColor: theme.colors.primary }
+                  ]}
+                  onPress={() => setFormData({...formData, category: cat.value})}
+                >
+                  <MaterialIcons 
+                    name={cat.icon} 
+                    size={24} 
+                    color={formData.category === cat.value ? theme.colors.primary : theme.colors.textSecondary} 
+                  />
+                  <Text style={[
+                    styles.categoryLabel,
+                    { color: formData.category === cat.value ? theme.colors.primary : theme.colors.textSecondary }
+                  ]}>
+                    {cat.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
 
           <FormInput
             placeholder="Expiry Date (optional)"
@@ -136,34 +215,77 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
             placeholder="Pickup Instructions"
             value={formData.pickupInstructions}
             onChangeText={(text: string) => setFormData({...formData, pickupInstructions: text})}
-            icon="location"
+            icon="directions"
             iconColor={theme.colors.primary}
             multiline
             numberOfLines={2}
           />
 
-          <View style={styles.row}>
-            <View style={{ flex: 1, marginRight: 8 }}>
-              <FormInput
-                placeholder="Price (optional)"
-                value={formData.price}
-                onChangeText={(text: string) => setFormData({...formData, price: text})}
-                icon="currency-usd"
-                iconColor={theme.colors.primary}
-                keyboardType="numeric"
-                disabled={formData.isFree}
-              />
+          {/* Pricing Section */}
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
+              Pricing
+            </Text>
+            
+            {/* Free/Paid Toggle */}
+            <View style={styles.toggleContainer}>
+              <TouchableOpacity
+                style={[
+                  styles.toggleButton,
+                  formData.isFree && { backgroundColor: theme.colors.primary }
+                ]}
+                onPress={() => setFormData({...formData, isFree: true, price: ''})}
+              >
+                <Text style={[
+                  styles.toggleText,
+                  { color: formData.isFree ? '#fff' : theme.colors.textSecondary }
+                ]}>
+                  Free
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.toggleButton,
+                  !formData.isFree && { backgroundColor: theme.colors.primary }
+                ]}
+                onPress={() => setFormData({...formData, isFree: false})}
+              >
+                <Text style={[
+                  styles.toggleText,
+                  { color: !formData.isFree ? '#fff' : theme.colors.textSecondary }
+                ]}>
+                  Paid
+                </Text>
+              </TouchableOpacity>
             </View>
-            <View style={{ flex: 1, marginLeft: 8 }}>
-              <FormInput
-                placeholder="Currency"
-                value={formData.currency}
-                onChangeText={(text: string) => setFormData({...formData, currency: text})}
-                icon="currency-usd"
-                iconColor={theme.colors.primary}
-                disabled={formData.isFree}
-              />
-            </View>
+
+            {/* Price Input (only if not free) */}
+            {!formData.isFree && (
+              <View style={styles.row}>
+                <View style={{ flex: 1, marginRight: 8 }}>
+                  <FormInput
+                    placeholder="Price"
+                    value={formData.price}
+                    onChangeText={(text: string) => setFormData({...formData, price: text})}
+                    icon="currency-inr"
+                    iconColor={theme.colors.primary}
+                    keyboardType="numeric"
+                  />
+                </View>
+                <View style={{ flex: 1, marginLeft: 8 }}>
+                  <TouchableOpacity
+                    style={[styles.currencySelector, { borderColor: theme.colors.border }]}
+                    onPress={() => setShowCurrencyModal(true)}
+                  >
+                    <MaterialIcons name="currency-exchange" size={20} color={theme.colors.primary} />
+                    <Text style={[styles.currencyText, { color: theme.colors.textPrimary }]}>
+                      {currencies.find(c => c.code === formData.currency)?.symbol || '₹'} {formData.currency}
+                    </Text>
+                    <MaterialIcons name="arrow-drop-down" size={24} color={theme.colors.textSecondary} />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
           </View>
         </View>
 
@@ -177,6 +299,58 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
           loading={loading}
         />
       </ScrollView>
+
+      {/* Currency Selection Modal */}
+      <Modal
+        visible={showCurrencyModal}
+        transparent={true}
+        animationType="slide"
+        onRequestClose={() => setShowCurrencyModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: theme.colors.surface }]}>
+            <View style={styles.modalHeader}>
+              <Text style={[styles.modalTitle, { color: theme.colors.textPrimary }]}>
+                Select Currency
+              </Text>
+              <TouchableOpacity onPress={() => setShowCurrencyModal(false)}>
+                <MaterialIcons name="close" size={24} color={theme.colors.textSecondary} />
+              </TouchableOpacity>
+            </View>
+            
+            <ScrollView style={styles.currencyList}>
+              {currencies.map((currency) => (
+                <TouchableOpacity
+                  key={currency.code}
+                  style={[
+                    styles.currencyItem,
+                    formData.currency === currency.code && { backgroundColor: theme.colors.primary + '20' }
+                  ]}
+                  onPress={() => {
+                    setFormData({...formData, currency: currency.code});
+                    setShowCurrencyModal(false);
+                  }}
+                >
+                  <Text style={[styles.currencySymbol, { color: theme.colors.primary }]}>
+                    {currency.symbol}
+                  </Text>
+                  <View style={styles.currencyInfo}>
+                    <Text style={[styles.currencyCode, { color: theme.colors.textPrimary }]}>
+                      {currency.code}
+                    </Text>
+                    <Text style={[styles.currencyName, { color: theme.colors.textSecondary }]}>
+                      {currency.name}
+                    </Text>
+                  </View>
+                  {formData.currency === currency.code && (
+                    <MaterialIcons name="check" size={20} color={theme.colors.primary} />
+                  )}
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };

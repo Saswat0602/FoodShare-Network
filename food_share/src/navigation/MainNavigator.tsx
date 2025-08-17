@@ -3,6 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useTheme } from '../contexts/ThemeContext';
 import { MainTabParamList } from '../types';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
+import CustomTabBar from '../components/common/CustomTabBar';
 
 // Import screens (we'll create these later)
 import HomeNavigator from './HomeNavigator';
@@ -80,6 +81,7 @@ const MainNavigator: React.FC = () => {
           fontWeight: '500',
         },
       }}
+      tabBar={props => <CustomTabBar {...props} />}
     >
       <Tab.Screen 
         name="Home" 
