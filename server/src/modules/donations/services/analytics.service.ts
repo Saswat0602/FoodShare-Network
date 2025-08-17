@@ -87,7 +87,8 @@ export class AnalyticsService {
     }
 
     // Check if user can view this donation
-    if (donation.status !== 'ACTIVE' && donation.donorId !== userId) {
+    // Only restrict access if donation is not ACTIVE and user is not the donor
+    if (donation.status !== 'ACTIVE' && userId && donation.donorId !== userId) {
       throw new Error('Donation not available');
     }
 

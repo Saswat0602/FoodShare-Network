@@ -19,6 +19,9 @@ export class DonationsService {
   ) {}
 
   async createDonation(userId: string, createDonationDto: CreateDonationDto) {
+    console.log('🚀 Creating donation for user:', userId);
+    console.log('📝 Donation data:', createDonationDto);
+    
     const {
       title,
       description,
@@ -54,10 +57,35 @@ export class DonationsService {
       priorityRecipients,
     } = createDonationDto;
 
-    // Use transaction for atomic operation
-    const donation = await this.prisma.$transaction(async (tx) => {
-      // Create donation with optimized includes
-      const newDonation = await tx.donation.create({
+    try {
+      // Use transaction for atomic operation
+      const donation = await this.prisma.$transaction(async (tx) => {
+        console.log('🔧 Starting database transaction...');
+        
+        // Handle address - create default if not provided
+        let finalAddressId = addressId;
+        if (!finalAddressId) {
+          console.log('📍 No address provided, creating default address...');
+          const defaultAddress = await tx.address.create({
+            data: {
+              userId: userId,
+              street: 'Default Location',
+              city: 'Default City',
+              state: 'Default State',
+              country: 'India',
+              postalCode: '000000',
+              latitude: 0,
+              longitude: 0,
+              isDefault: true,
+              label: 'Default',
+            },
+          });
+          finalAddressId = defaultAddress.id;
+          console.log('✅ Default address created:', finalAddressId);
+        }
+        
+        // Create donation with optimized includes
+        const newDonation = await tx.donation.create({
         data: {
           donorId: userId,
           title,
@@ -75,7 +103,7 @@ export class DonationsService {
           dietaryInfo,
           ingredients,
           nutritionalInfo,
-          addressId,
+          addressId: finalAddressId,
           pickupInstructions,
           availableFrom,
           availableUntil,
@@ -156,10 +184,17 @@ export class DonationsService {
         },
       });
 
-      return newDonation;
-    });
+        console.log('✅ Donation created successfully:', newDonation.id);
+        return newDonation;
+      });
 
-    return donation;
+      console.log('🎉 Transaction completed successfully');
+      return donation;
+    } catch (error) {
+      console.error('❌ Error creating donation:', error);
+      console.error('❌ Error details:', error.message);
+      throw error;
+    }
   }
 
   async findNearbyDonations(
@@ -180,7 +215,12 @@ export class DonationsService {
     limit?: number;
     status?: DonationStatus;
   }) {
-    return this.analyticsService.getUserDonations(userId, filters);
+    // Convert DonationStatus enum to string for analytics service
+    const analyticsFilters = {
+      ...filters,
+      status: filters.status ? filters.status.toString() : undefined
+    };
+    return this.analyticsService.getUserDonations(userId, analyticsFilters);
   }
 
   async updateDonation(id: string, userId: string, updateDonationDto: UpdateDonationDto) {

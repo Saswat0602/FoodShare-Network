@@ -75,9 +75,10 @@ export class CreateDonationDto {
   @IsOptional()
   nutritionalInfo?: any;
 
-  @ApiProperty()
+  @ApiProperty({ required: false })
+  @IsOptional()
   @IsString()
-  addressId: string;
+  addressId?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()

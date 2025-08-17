@@ -43,12 +43,59 @@ export class DonationsController {
     return this.donationsService.findNearbyDonations(latitude, longitude, radius, filters);
   }
 
+  @Get('smart-matches')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get smart matches for user based on preferences and user type' })
+  @ApiResponse({ status: 200, description: 'Smart matches retrieved successfully' })
+  async getSmartMatches(
+    @Request() req,
+    @Query() preferences: any,
+  ) {
+    return this.donationsService.getSmartMatches(req.user.id, req.user.userType, preferences);
+  }
+
+  @Get('trends')
+  @ApiOperation({ summary: 'Get donation trends' })
+  @ApiResponse({ status: 200, description: 'Donation trends retrieved successfully' })
+  async getTrends(@Query('timeframe') timeframe: string = '7d') {
+    return this.donationsService.getTrends(timeframe);
+  }
+
+  @Get('stats')
+  @ApiOperation({ summary: 'Get donation statistics' })
+  @ApiResponse({ status: 200, description: 'Donation statistics retrieved successfully' })
+  async getStats() {
+    return this.donationsService.getStats();
+  }
+
+  @Get('search')
+  @ApiOperation({ summary: 'Search donations' })
+  @ApiResponse({ status: 200, description: 'Donation search results' })
+  async searchDonations(@Query() searchFilters: any) {
+    return this.donationsService.searchDonations(searchFilters);
+  }
+
+  @Get('my-donations')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get user\'s donations' })
+  @ApiResponse({ status: 200, description: 'User donations retrieved successfully' })
+  async getMyDonations(
+    @Request() req,
+    @Query() filters: any,
+  ) {
+    return this.donationsService.getUserDonations(req.user.id, filters);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get donation by ID' })
   @ApiResponse({ status: 200, description: 'Donation retrieved successfully' })
   @ApiResponse({ status: 404, description: 'Donation not found' })
-  async findOne(@Param('id') id: string) {
-    return this.donationsService.getDonationById(id);
+  async findOne(@Param('id') id: string, @Request() req) {
+    // Pass user ID if available (from JWT token), otherwise undefined
+    const userId = req.user?.id;
+    return this.donationsService.getDonationById(id, userId);
   }
 
   @Put(':id')
@@ -75,18 +122,6 @@ export class DonationsController {
     return this.donationsService.deleteDonation(id, req.user.id);
   }
 
-  @Get('smart-matches')
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get smart matches for user based on preferences and user type' })
-  @ApiResponse({ status: 200, description: 'Smart matches retrieved successfully' })
-  async getSmartMatches(
-    @Request() req,
-    @Query() preferences: any,
-  ) {
-    return this.donationsService.getSmartMatches(req.user.id, req.user.userType, preferences);
-  }
-
   // NEW: Upload images endpoint
   @Post(':id/upload-images')
   @UseGuards(JwtAuthGuard)
@@ -100,42 +135,5 @@ export class DonationsController {
     @UploadedFiles() files: any[],
   ) {
     return this.donationsService.uploadImages(id, req.user.id, files);
-  }
-
-  // NEW: Get donation trends
-  @Get('trends')
-  @ApiOperation({ summary: 'Get donation trends' })
-  @ApiResponse({ status: 200, description: 'Donation trends retrieved successfully' })
-  async getTrends(@Query('timeframe') timeframe: string = '7d') {
-    return this.donationsService.getTrends(timeframe);
-  }
-
-  // NEW: Get donation statistics
-  @Get('stats')
-  @ApiOperation({ summary: 'Get donation statistics' })
-  @ApiResponse({ status: 200, description: 'Donation statistics retrieved successfully' })
-  async getStats() {
-    return this.donationsService.getStats();
-  }
-
-  // NEW: Search donations
-  @Get('search')
-  @ApiOperation({ summary: 'Search donations' })
-  @ApiResponse({ status: 200, description: 'Donation search results' })
-  async searchDonations(@Query() searchFilters: any) {
-    return this.donationsService.searchDonations(searchFilters);
-  }
-
-  // NEW: Get my donations
-  @Get('my-donations')
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get user\'s donations' })
-  @ApiResponse({ status: 200, description: 'User donations retrieved successfully' })
-  async getMyDonations(
-    @Request() req,
-    @Query() filters: any,
-  ) {
-    return this.donationsService.getUserDonations(req.user.id, filters);
   }
 } 
