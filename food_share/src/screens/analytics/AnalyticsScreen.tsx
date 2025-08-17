@@ -23,7 +23,7 @@ const AnalyticsScreen: React.FC = () => {
     isLoading: profileLoading, 
     error: profileError,
     refetch: fetchAnalytics 
-  } = useGetUserAnalyticsQuery();
+  } = useGetUserAnalyticsQuery(undefined, { skip: true });
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);

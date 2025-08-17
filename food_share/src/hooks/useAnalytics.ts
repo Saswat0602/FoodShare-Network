@@ -14,10 +14,16 @@ export const useAnalytics = () => {
   const user = useSelector((state: RootState) => state.auth.user);
 
   // RTK Query hooks
-  const { data: overview, isLoading: isOverviewLoading, error: overviewError, refetch: refetchOverview } = useGetAnalyticsOverviewQuery();
+  const { data: overview, isLoading: isOverviewLoading, error: overviewError, refetch: refetchOverview } = useGetAnalyticsOverviewQuery(undefined, {
+  skip: true, // Don't auto-fetch
+});
   const { data: userAnalytics, isLoading: isUserAnalyticsLoading, error: userAnalyticsError, refetch: refetchUserAnalytics } = useGetUserAnalyticsQuery();
-  const { data: donationAnalytics, isLoading: isDonationAnalyticsLoading, error: donationAnalyticsError, refetch: refetchDonationAnalytics } = useGetDonationAnalyticsQuery();
-  const { data: claimAnalytics, isLoading: isClaimAnalyticsLoading, error: claimAnalyticsError, refetch: refetchClaimAnalytics } = useGetClaimAnalyticsQuery();
+  const { data: donationAnalytics, isLoading: isDonationAnalyticsLoading, error: donationAnalyticsError, refetch: refetchDonationAnalytics } = useGetDonationAnalyticsQuery(undefined, {
+  skip: true, // Don't auto-fetch
+});
+  const { data: claimAnalytics, isLoading: isClaimAnalyticsLoading, error: claimAnalyticsError, refetch: refetchClaimAnalytics } = useGetClaimAnalyticsQuery(undefined, {
+  skip: true, // Don't auto-fetch
+});
   const { data: geographicAnalytics, isLoading: isGeographicAnalyticsLoading, error: geographicAnalyticsError, refetch: refetchGeographicAnalytics } = useGetGeographicAnalyticsQuery();
   const { data: performanceAnalytics, isLoading: isPerformanceAnalyticsLoading, error: performanceAnalyticsError, refetch: refetchPerformanceAnalytics } = useGetPerformanceAnalyticsQuery();
 

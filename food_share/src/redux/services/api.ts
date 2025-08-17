@@ -1,6 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { API_CONFIG } from '../../config';
 import { API_ENDPOINTS } from '../../config/endpoints';
+import { getStoredAccessToken } from '../../utils/authPersistence';
 // Define analytics types locally
 interface AnalyticsOverview {
   totalDonations: number;
@@ -41,32 +42,57 @@ import type { Claim, ClaimFilters, CreateClaimDto, UpdateClaimDto, ClaimStats } 
 
 export const api = createApi({
   reducerPath: 'api',
-  baseQuery: fetchBaseQuery({ baseUrl: API_CONFIG.BASE_URL }),
-  tagTypes: ['Analytics', 'Claims', 'Donations', 'Notifications'],
+  baseQuery: fetchBaseQuery({
+    baseUrl: API_CONFIG.BASE_URL,
+    prepareHeaders: async (headers) => {
+      try {
+        const token = await getStoredAccessToken();
+        if (token) {
+          headers.set('Authorization', `Bearer ${token}`);
+        }
+      } catch (error) {
+        console.error('Error getting token:', error);
+      }
+      return headers;
+    },
+  }),
+  tagTypes: ['Analytics', 'Claims', 'Donations', 'Notifications', 'UserStats'],
+  // Disable all caching to prevent infinite loops
+  keepUnusedDataFor: 0,
+  refetchOnMountOrArgChange: false, // Don't refetch on mount
+  refetchOnFocus: false, // Don't refetch on focus
+  refetchOnReconnect: false, // Don't refetch on reconnect
   endpoints: (builder) => ({
     getAnalyticsOverview: builder.query<AnalyticsOverview, void>({
       query: () => API_ENDPOINTS.ANALYTICS.OVERVIEW,
       providesTags: ['Analytics'],
+      // Disable auto-fetching completely
+      keepUnusedDataFor: 0,
     }),
     getDonationAnalytics: builder.query<DonationAnalytics, void>({
       query: () => API_ENDPOINTS.ANALYTICS.DONATIONS,
       providesTags: ['Analytics'],
+      keepUnusedDataFor: 0,
     }),
     getClaimAnalytics: builder.query<ClaimAnalytics, void>({
       query: () => API_ENDPOINTS.ANALYTICS.CLAIMS,
       providesTags: ['Analytics'],
+      keepUnusedDataFor: 0,
     }),
     getGeographicAnalytics: builder.query<GeographicAnalytics, void>({
       query: () => API_ENDPOINTS.ANALYTICS.GEOGRAPHIC,
       providesTags: ['Analytics'],
+      keepUnusedDataFor: 0,
     }),
     getPerformanceAnalytics: builder.query<PerformanceAnalytics, void>({
       query: () => API_ENDPOINTS.ANALYTICS.PERFORMANCE,
       providesTags: ['Analytics'],
+      keepUnusedDataFor: 0,
     }),
     getUserAnalytics: builder.query<UserAnalytics, void>({
       query: () => API_ENDPOINTS.ANALYTICS.USERS,
       providesTags: ['Analytics'],
+      keepUnusedDataFor: 0,
     }),
 
     // Claims
@@ -170,6 +196,23 @@ export const api = createApi({
       query: () => API_ENDPOINTS.NOTIFICATIONS.SETTINGS,
       providesTags: ['Notifications'],
     }),
+
+    // Simple User Analytics - just basic stats
+    getUserStats: builder.query<{
+      totalDonations: number;
+      totalClaims: number;
+      recentActivity: Array<{
+        id: string;
+        type: 'donation' | 'claim';
+        title: string;
+        date: string;
+      }>;
+    }, void>({
+      query: () => '/api/v1/users/me/stats',
+      providesTags: ['UserStats'],
+      // Disable auto-fetching to prevent infinite loops
+      keepUnusedDataFor: 300, // Keep for 5 minutes
+    }),
     updateNotificationSettings: builder.mutation<any, any>({
       query: (settings) => ({ url: API_ENDPOINTS.NOTIFICATIONS.UPDATE_SETTINGS, method: 'PUT', body: settings }),
       invalidatesTags: ['Notifications'],
@@ -209,6 +252,7 @@ export const {
   useDeleteNotificationMutation,
   useGetNotificationSettingsQuery,
   useUpdateNotificationSettingsMutation,
+  useGetUserStatsQuery,
 } = api;
 
 

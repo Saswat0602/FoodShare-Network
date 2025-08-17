@@ -267,4 +267,10 @@ export class UsersController {
   async getMutualFollowers(@Request() req, @Param('userId') userId: string) {
     return this.usersService.getMutualFollowers(req.user.id, userId);
   }
+
+  @Get('me/stats')
+  @UseGuards(JwtAuthGuard)
+  async getUserStats(@Request() req: any) {
+    return this.usersService.getUserStats(req.user.id);
+  }
 } 

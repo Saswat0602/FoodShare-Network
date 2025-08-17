@@ -8,7 +8,7 @@ import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import HomeNavigator from './HomeNavigator';
 import DonationsNavigator from './DonationsNavigator';
 import ClaimsNavigator from './ClaimsNavigator';
-import PickupNavigator from './PickupNavigator';
+// import PickupNavigator from './PickupNavigator'; // Removed pickup screen
 import MatchingNavigator from './MatchingNavigator';
 import ScheduleNavigator from './ScheduleNavigator';
 import ProfileNavigator from './ProfileNavigator';
@@ -35,11 +35,11 @@ const ClaimsNavigatorWithErrorBoundary = () => (
   </ErrorBoundary>
 );
 
-const PickupNavigatorWithErrorBoundary = () => (
-  <ErrorBoundary>
-    <PickupNavigator />
-  </ErrorBoundary>
-);
+// const PickupNavigatorWithErrorBoundary = () => (
+//   <ErrorBoundary>
+//     <PickupNavigator />
+//   </ErrorBoundary>
+// );
 
 const MatchingNavigatorWithErrorBoundary = () => (
   <ErrorBoundary>
@@ -111,16 +111,7 @@ const MainNavigator: React.FC = () => {
           ),
         }}
       />
-      <Tab.Screen
-        name="Pickups"
-        component={PickupNavigatorWithErrorBoundary}
-        options={{
-          tabBarLabel: 'Pickups',
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="truck-delivery" size={size} color={color} />
-          ),
-        }}
-      />
+      {/* Removed Pickups tab to prevent infinite errors */}
       <Tab.Screen
         name="Matching"
         component={MatchingNavigatorWithErrorBoundary}

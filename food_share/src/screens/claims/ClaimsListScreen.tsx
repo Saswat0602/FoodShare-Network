@@ -20,7 +20,7 @@ const ClaimsListScreen: React.FC = () => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const { data: claims = [], isLoading: loading, error, refetch } = useGetClaimsQuery();
+  const { data: claims = [], isLoading: loading, error, refetch } = useGetClaimsQuery(undefined, { skip: true });
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = useCallback(async () => {

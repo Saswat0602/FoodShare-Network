@@ -12,7 +12,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
-import { useProfile } from '../../hooks/useProfile';
+import { useUserStats } from '../../hooks/useUserStats';
 import { useAuth } from '../../hooks/useAuth';
 import { RootState } from '../../redux/store';
 import { AppDispatch } from '../../redux/store';
@@ -36,26 +36,24 @@ const ProfileScreen: React.FC = () => {
   const { logout } = useAuth();
   const { user } = useSelector((state: RootState) => state.auth);
   const { 
-    analytics, 
-    achievements, 
-    badges, 
-    loading: profileLoading, 
-    error: profileError,
-    fetchAnalytics,
-    fetchAchievements,
-    fetchBadges
-  } = useProfile();
+    totalDonations, 
+    totalClaims,
+    recentActivity,
+    isLoading: statsLoading, 
+    error: statsError,
+    refetch: refetchStats
+  } = useUserStats();
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [showAnalytics, setShowAnalytics] = useState(false);
 
-  // Fetch data when component mounts
-  useEffect(() => {
-    if (user) {
-      fetchAnalytics();
-      fetchAchievements();
-      fetchBadges();
-    }
-  }, [user, fetchAnalytics, fetchAchievements, fetchBadges]);
+  // Fetch data when component mounts - DISABLED to prevent infinite loop
+  // useEffect(() => {
+  //   if (user) {
+  //     fetchAnalytics();
+  //     fetchAchievements();
+  //     fetchBadges();
+  //   }
+  // }, [user, fetchAnalytics, fetchAchievements, fetchBadges]);
 
   // Show profile content
   if (!user) {
@@ -122,26 +120,20 @@ const ProfileScreen: React.FC = () => {
     { icon: 'star', label: 'Excellence Award', color: '#FF9800' },
   ];
 
-  // Recent activity with better formatting
-  const recentActivity = [
+  // Use recent activity from API or show placeholder
+  // @ts-ignore
+  const displayRecentActivity = recentActivity.length > 0 ? recentActivity.map((item) => ({
+    icon: item.type === 'donation' ? 'gift-outline' : 'check-circle-outline',
+    label: item.title,
+    date: new Date(item.date).toLocaleDateString(),
+    status: 'completed'
+  })) : [
     {
       icon: 'gift-outline',
-      label: 'Donated 15 meals to local shelter',
-      date: '2 hours ago',
-      status: 'completed'
-    },
-    {
-      icon: 'car-outline',
-      label: 'Food pickup completed successfully',
-      date: 'Yesterday',
-      status: 'completed'
-    },
-    {
-      icon: 'people-outline',
-      label: 'Joined community event',
-      date: '3 days ago',
-      status: 'active'
-    },
+      label: 'No recent activity',
+      date: 'Start donating or claiming!',
+      status: 'pending'
+    }
   ];
 
   // Quick action items
@@ -196,9 +188,9 @@ const ProfileScreen: React.FC = () => {
           <Text style={styles.headerTitle}>Profile</Text>
           <TouchableOpacity
             style={styles.moreButton}
-            onPress={() => console.log('Open settings menu')}
+            onPress={() => refetchStats()}
           >
-            <Ionicons name="ellipsis-horizontal" size={24} color="#fff" />
+            <Ionicons name="refresh" size={24} color="#fff" />
           </TouchableOpacity>
         </View>
       </LinearGradient>
@@ -242,41 +234,39 @@ const ProfileScreen: React.FC = () => {
       <View style={styles.statsContainer}>
         <View style={styles.statCard}>
           <LinearGradient
-            colors={['#FFD700', '#FFA000']}
+            colors={['#4CAF50', '#2E7D32']}
             style={styles.statGradient}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
           >
-            <Ionicons name="star" size={24} color="#fff" />
+            <Ionicons name="gift" size={24} color="#fff" />
           </LinearGradient>
-          <Text style={styles.statValue}>4.8</Text>
-          <Text style={styles.statLabel}>Rating</Text>
+          <Text style={styles.statValue}>{statsLoading ? '...' : totalDonations}</Text>
+          <Text style={styles.statLabel}>Donations</Text>
         </View>
         <View style={styles.statCard}>
           <LinearGradient
-            colors={['#3b82f6', '#1d4ed8']}
+            colors={['#2196F3', '#1976D2']}
             style={styles.statGradient}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
           >
-            <Ionicons name="chatbubble-ellipses" size={24} color="#fff" />
+            <Ionicons name="checkmark-circle" size={24} color="#fff" />
           </LinearGradient>
-          <Text style={styles.statValue}>127</Text>
-          <Text style={styles.statLabel}>Reviews</Text>
+          <Text style={styles.statValue}>{statsLoading ? '...' : totalClaims}</Text>
+          <Text style={styles.statLabel}>Claims</Text>
         </View>
         <View style={styles.statCard}>
           <LinearGradient
-            colors={['#10b981', '#059669']}
+            colors={['#FF9800', '#F57C00']}
             style={styles.statGradient}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
           >
-            <Ionicons name="calendar" size={24} color="#fff" />
+            <Ionicons name="activity" size={24} color="#fff" />
           </LinearGradient>
-          <Text style={styles.statValue}>
-            {user.createdAt ? new Date(user.createdAt).getFullYear() : '2024'}
-          </Text>
-          <Text style={styles.statLabel}>Joined</Text>
+          <Text style={styles.statValue}>{statsLoading ? '...' : recentActivity.length}</Text>
+          <Text style={styles.statLabel}>Activities</Text>
         </View>
       </View>
 
@@ -310,7 +300,7 @@ const ProfileScreen: React.FC = () => {
               <Ionicons name="close" size={20} color={theme.colors.textSecondary} />
             </TouchableOpacity>
           </View>
-          <AnalyticsDashboard analytics={analytics} />
+          <AnalyticsDashboard analytics={{ totalDonations, totalClaims, recentActivity }} />
         </View>
       )}
 
@@ -340,9 +330,9 @@ const ProfileScreen: React.FC = () => {
 
       {/* Achievements & Badges */}
       <View style={styles.card}>
-        <AchievementsBadges 
-          achievements={achievements}
-          badges={badges}
+                <AchievementsBadges
+          achievements={[]}
+          badges={displayBadges}
           onAchievementPress={(achievement) => {
             Alert.alert(
               achievement.title,
@@ -367,7 +357,8 @@ const ProfileScreen: React.FC = () => {
           <Text style={styles.sectionTitle}>Recent Activity</Text>
         </View>
         <View style={styles.activityList}>
-          {recentActivity.map((item, index) => (
+                      {/* @ts-ignore */}
+            {displayRecentActivity.map((item, index) => (
             <View key={index} style={styles.activityItem}>
               <View style={[styles.activityIcon, { backgroundColor: getStatusColor(item.status) + '20' }]}>
                 <Ionicons name={item.icon} size={18} color={getStatusColor(item.status)} />

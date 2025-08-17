@@ -22,11 +22,11 @@ async function bootstrap() {
         'http://127.0.0.1:3001',  // IP version
         'http://127.0.0.1:3002',  // IP version
         // React Native development
-        'http://172.16.6.5:3000',
-        'http://172.16.6.5:3001',
-        'http://172.16.6.5:3002',
-        'http://172.16.6.5:8081', // React Native Metro bundler
-        'http://172.16.6.5:19006', // Expo development
+        'http://10.41.78.79:3000',
+        'http://10.41.78.79:3001',
+        'http://10.41.78.79:3002',
+        'http://10.41.78.79:8081', // React Native Metro bundler
+        'http://10.41.78.79:19006', // Expo development
         // Allow all local network connections for React Native
         /^http:\/\/172\.16\.\d+\.\d+:\d+$/,
         /^http:\/\/192\.168\.\d+\.\d+:\d+$/,

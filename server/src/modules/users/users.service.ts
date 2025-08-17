@@ -345,6 +345,68 @@ export class UsersService {
     return this.socialService.getMutualFollowers(userId, targetUserId);
   }
 
+  async getUserStats(userId: string) {
+    // Get total donations count
+    const totalDonations = await this.prisma.donation.count({
+      where: { donorId: userId }
+    });
+
+    // Get total claims count
+    const totalClaims = await this.prisma.claim.count({
+      where: { claimantId: userId }
+    });
+
+    // Get recent activity (last 5 donations and claims)
+    const recentDonations = await this.prisma.donation.findMany({
+      where: { donorId: userId },
+      select: {
+        id: true,
+        title: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+
+    const recentClaims = await this.prisma.claim.findMany({
+      where: { claimantId: userId },
+      select: {
+        id: true,
+        donation: {
+          select: {
+            title: true,
+          }
+        },
+        createdAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+
+    // Combine and format recent activity
+    const recentActivity = [
+      ...recentDonations.map(d => ({
+        id: d.id,
+        type: 'donation' as const,
+        title: d.title,
+        date: d.createdAt.toISOString(),
+      })),
+      ...recentClaims.map(c => ({
+        id: c.id,
+        type: 'claim' as const,
+        title: c.donation.title,
+        date: c.createdAt.toISOString(),
+      })),
+    ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+     .slice(0, 10); // Get top 10 most recent
+
+    return {
+      totalDonations,
+      totalClaims,
+      recentActivity,
+    };
+  }
+
   /**
    * Change user role with proper validation and capability updates
    */

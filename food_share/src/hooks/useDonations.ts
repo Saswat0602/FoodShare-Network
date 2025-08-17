@@ -14,13 +14,13 @@ import { RootState } from '../redux/store';
 export const useDonations = () => {
   const user = useSelector((state: RootState) => state.auth.user);
 
-  // RTK Query hooks
-  const { data: donations = [], isLoading: isDonationsLoading, error: donationsError, refetch: refetchDonations } = useGetDonationsQuery();
+  // RTK Query hooks - Disabled auto-fetching to prevent infinite loops
+  const { data: donations = [], isLoading: isDonationsLoading, error: donationsError, refetch: refetchDonations } = useGetDonationsQuery(undefined, { skip: true });
   const [createDonationMutation, { isLoading: isCreatingDonation }] = useCreateDonationMutation();
   const [updateDonationMutation, { isLoading: isUpdatingDonation }] = useUpdateDonationMutation();
   const [deleteDonationMutation, { isLoading: isDeletingDonation }] = useDeleteDonationMutation();
-  const { data: myDonations = [], isLoading: isMyDonationsLoading, error: myDonationsError, refetch: refetchMyDonations } = useGetMyDonationsQuery();
-  const { data: searchResults = [], isLoading: isSearchingDonations } = useSearchDonationsQuery({ q: '', ...{} });
+  const { data: myDonations = [], isLoading: isMyDonationsLoading, error: myDonationsError, refetch: refetchMyDonations } = useGetMyDonationsQuery(undefined, { skip: true });
+  const { data: searchResults = [], isLoading: isSearchingDonations } = useSearchDonationsQuery({ q: '', ...{} }, { skip: true });
 
   const isLoading = isDonationsLoading || isCreatingDonation || isUpdatingDonation || isDeletingDonation || isMyDonationsLoading || isSearchingDonations;
   const error = donationsError || myDonationsError;

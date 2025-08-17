@@ -1,7 +1,7 @@
 import Config from 'react-native-config';
 
 // Debug flag - set to false to disable debug logging
-const DEBUG_MODE = false;
+const DEBUG_MODE = true;
 
 // Debug logging for configuration
 if (DEBUG_MODE) {
@@ -31,18 +31,10 @@ if (DEBUG_MODE) {
   console.log('  - APP_CONFIG.ENVIRONMENT:', APP_CONFIG.ENVIRONMENT);
 }
 
-// API URLs for different environments
+// API URL from environment variable
 export const getApiUrl = () => {
-  if (IS_DEVELOPMENT) {
-    // Development: Use local IP for React Native
-    return 'http://172.16.6.5:5500/api/v1';
-  } else if (IS_STAGING) {
-    // Staging: Use staging server
-    return 'https://staging-api.foodshare.app/api/v1';
-  } else {
-    // Production: Use production server
-    return 'https://api.foodshare.app/api/v1';
-  }
+  // Temporary hardcoded URL for testing
+  return 'http://10.41.78.79:5500/api/v1';
 };
 
 if (DEBUG_MODE) {

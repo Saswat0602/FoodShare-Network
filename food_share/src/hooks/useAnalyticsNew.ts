@@ -32,33 +32,33 @@ export const useAnalyticsNew = () => {
   } = useSelector((state: RootState) => state.analytics);
 
   // Fetch analytics overview
-  const { data: overviewData, isLoading: overviewLoading, error: overviewError } = useGetAnalyticsOverviewQuery();
+  const { data: overviewData, isLoading: overviewLoading, error: overviewError } = useGetAnalyticsOverviewQuery(undefined, { skip: true });
   const getOverview = useCallback(() => {}, []);
 
   // Fetch personal analytics
   const getPersonalAnalytics = useCallback(() => {}, []);
 
   // Fetch community analytics
-  const { data: usersData } = useGetUserAnalyticsQuery();
+  const { data: usersData } = useGetUserAnalyticsQuery(undefined, { skip: true });
   const getCommunityAnalytics = useCallback(() => {}, []);
 
   // Fetch donation analytics
-  const { data: donationData } = useGetDonationAnalyticsQuery();
+  const { data: donationData } = useGetDonationAnalyticsQuery(undefined, { skip: true });
   const getDonationAnalytics = useCallback(() => {}, []);
 
   // Fetch claim analytics
-  const { data: claimData } = useGetClaimAnalyticsQuery();
+  const { data: claimData } = useGetClaimAnalyticsQuery(undefined, { skip: true });
   const getClaimAnalytics = useCallback(() => {}, []);
 
   // Fetch user analytics
   const getUserAnalytics = useCallback(() => {}, []);
 
   // Fetch geographic analytics
-  const { data: geoData } = useGetGeographicAnalyticsQuery();
+  const { data: geoData } = useGetGeographicAnalyticsQuery(undefined, { skip: true });
   const getGeographicAnalytics = useCallback(() => {}, []);
 
   // Fetch performance analytics
-  const { data: perfData } = useGetPerformanceAnalyticsQuery();
+  const { data: perfData } = useGetPerformanceAnalyticsQuery(undefined, { skip: true });
   const getPerformanceAnalytics = useCallback(() => {}, []);
 
   // Generate analytics report

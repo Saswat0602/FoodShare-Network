@@ -11,9 +11,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../hooks/useAuth';
-import { useAnalytics } from '../../hooks/useAnalytics';
-import { useDonations } from '../../hooks/useDonations';
-import { useClaims } from '../../hooks/useClaims';
+import { useUserStats } from '../../hooks/useUserStats';
 import { RootState } from '../../redux/store';
 import { useSelector } from 'react-redux';
 import { DashboardScreenStyles } from './DashboardScreenStyles';
@@ -30,31 +28,29 @@ const DashboardScreen: React.FC = () => {
   const navigation = useNavigation();
   const { user } = useAuth();
   const { 
-    userAnalytics, 
-    donationAnalytics,
-    claimAnalytics,
-    loading: analyticsLoading, 
-    error: analyticsError,
-    getUserAnalytics,
-    getDonationAnalytics,
-    getClaimAnalytics
-  } = useAnalytics();
+    totalDonations, 
+    totalClaims,
+    recentActivity,
+    isLoading: statsLoading, 
+    error: statsError,
+    refetch: refetchStats
+  } = useUserStats();
   
   // Convert backend role to frontend role for UI logic
   const frontendRole = user?.role ? mapBackendToFrontendRole(user.role as any) : 'donor';
 
-  // Fetch analytics on mount
-  useEffect(() => {
-    if (user?.id) {
-      getUserAnalytics();
-      getDonationAnalytics();
-      getClaimAnalytics();
-    }
-  }, [user?.id, getUserAnalytics, getDonationAnalytics, getClaimAnalytics]);
+  // Fetch analytics on mount - DISABLED to prevent infinite loop
+  // useEffect(() => {
+  //   if (user?.id) {
+  //     getUserAnalytics();
+  //     getDonationAnalytics();
+  //     getClaimAnalytics();
+  //   }
+  // }, [user?.id, getUserAnalytics, getDonationAnalytics, getClaimAnalytics]);
 
-  // Role-based stats with analytics data
+  // Simple stats based on user role
   const getStats = () => {
-    if (!userAnalytics || !donationAnalytics || !claimAnalytics) {
+    if (statsLoading) {
       return [
         { label: 'Loading...', value: '...', icon: 'spinner', color: '#757575', bgColor: '#F5F5F5' },
         { label: 'Loading...', value: '...', icon: 'spinner', color: '#757575', bgColor: '#F5F5F5' },
@@ -66,22 +62,22 @@ const DashboardScreen: React.FC = () => {
       return [
         { 
           label: 'Total Donations', 
-          value: donationAnalytics?.totalDonations?.toString() || '0', 
+          value: totalDonations.toString(), 
           icon: 'gift', 
           color: '#4CAF50', 
           bgColor: '#E8F5E8' 
         },
         { 
-          label: 'Active Users', 
-          value: userAnalytics?.activeUsers?.toString() || '0', 
-          icon: 'users', 
-          color: '#8BC34A', 
-          bgColor: '#F1F8E9' 
+          label: 'Total Claims', 
+          value: totalClaims.toString(), 
+          icon: 'check-circle', 
+          color: '#2196F3', 
+          bgColor: '#E3F2FD' 
         },
         { 
-          label: 'New Users', 
-          value: userAnalytics?.newUsers?.toString() || '0', 
-          icon: 'user-plus', 
+          label: 'Recent Activity', 
+          value: recentActivity.length.toString(), 
+          icon: 'activity', 
           color: '#FF9800', 
           bgColor: '#FFF3E0' 
         },
@@ -90,96 +86,73 @@ const DashboardScreen: React.FC = () => {
       return [
         { 
           label: 'Total Claims', 
-          value: claimAnalytics?.totalClaims?.toString() || '0', 
+          value: totalClaims.toString(), 
           icon: 'check-circle', 
           color: '#2196F3', 
           bgColor: '#E3F2FD' 
         },
         { 
-          label: 'Active Users', 
-          value: userAnalytics?.activeUsers?.toString() || '0', 
-          icon: 'users', 
-          color: '#FF9800', 
-          bgColor: '#FFF3E0' 
-        },
-        { 
-          label: 'Total Users', 
-          value: userAnalytics?.totalUsers?.toString() || '0', 
-          icon: 'users', 
-          color: '#9C27B0', 
-          bgColor: '#F3E5F5' 
-        },
-      ];
-    } else if (frontendRole === 'both') {
-      return [
-        { 
-          label: 'Donations Made', 
-          value: donationAnalytics?.totalDonations?.toString() || '0', 
+          label: 'Total Donations', 
+          value: totalDonations.toString(), 
           icon: 'gift', 
           color: '#4CAF50', 
           bgColor: '#E8F5E8' 
         },
         { 
-          label: 'Claims Received', 
-          value: claimAnalytics?.totalClaims?.toString() || '0', 
+          label: 'Recent Activity', 
+          value: recentActivity.length.toString(), 
+          icon: 'activity', 
+          color: '#FF9800', 
+          bgColor: '#FFF3E0' 
+        },
+      ];
+    } else if (frontendRole === 'both') {
+      return [
+        { 
+          label: 'Total Donations', 
+          value: totalDonations.toString(), 
+          icon: 'gift', 
+          color: '#4CAF50', 
+          bgColor: '#E8F5E8' 
+        },
+        { 
+          label: 'Total Claims', 
+          value: totalClaims.toString(), 
           icon: 'check-circle', 
           color: '#2196F3', 
           bgColor: '#E3F2FD' 
         },
         { 
-          label: 'Total Impact', 
-          value: ((donationAnalytics?.totalDonations || 0) + (claimAnalytics?.totalClaims || 0)).toString(), 
-          icon: 'star',
-          color: '#FFC107', 
-          bgColor: '#FFF8E1' 
-        },
-      ];
-    } else if (frontendRole === 'volunteer') {
-      return [
-        { 
-          label: 'Total Users', 
-          value: userAnalytics?.totalUsers?.toString() || '0', 
-          icon: 'users', 
-          color: '#9C27B0', 
-          bgColor: '#F3E5F5' 
-        },
-        { 
-          label: 'Active Users', 
-          value: userAnalytics?.activeUsers?.toString() || '0', 
-          icon: 'users', 
+          label: 'Recent Activity', 
+          value: recentActivity.length.toString(), 
+          icon: 'activity', 
           color: '#FF9800', 
           bgColor: '#FFF3E0' 
-        },
-        { 
-          label: 'New Users', 
-          value: userAnalytics?.newUsers?.toString() || '0', 
-          icon: 'user-plus', 
-          color: '#8BC34A', 
-          bgColor: '#F1F8E9' 
         },
       ];
     } else {
+      // Default stats for any other role
       return [
         { 
-          label: 'Total Users', 
-          value: userAnalytics?.totalUsers?.toString() || '0', 
-          icon: 'users', 
-          color: '#9C27B0', 
-          bgColor: '#F3E5F5' 
+          label: 'Total Donations', 
+          value: totalDonations.toString(), 
+          icon: 'gift', 
+          color: '#4CAF50', 
+          bgColor: '#E8F5E8' 
         },
         { 
-          label: 'Active Users', 
-          value: userAnalytics?.activeUsers?.toString() || '0', 
-          icon: 'users', 
+          label: 'Total Claims', 
+          value: totalClaims.toString(), 
+          icon: 'check-circle', 
+          color: '#2196F3', 
+          bgColor: '#E3F2FD' 
+        },
+        { 
+          label: 'Recent Activity', 
+          value: recentActivity.length.toString(), 
+          icon: 'activity', 
           color: '#FF9800', 
           bgColor: '#FFF3E0' 
-        },
-        { 
-          label: 'New Users', 
-          value: userAnalytics?.newUsers?.toString() || '0', 
-          icon: 'user-plus', 
-          color: '#8BC34A', 
-          bgColor: '#F1F8E9' 
         },
       ];
     }
@@ -341,13 +314,13 @@ const DashboardScreen: React.FC = () => {
       <StatusBar barStyle="dark-content" backgroundColor={theme.colors.background} />
 
       {/* Error Display */}
-      {analyticsError && (
+      {statsError && (
         <View style={[DashboardScreenStyles.errorContainer, { backgroundColor: theme.colors.error + '10' }]}>
           <MaterialIcons name="error" size={16} color={theme.colors.error} />
           <Text style={[DashboardScreenStyles.errorText, { color: theme.colors.error }]}>
-            {analyticsError}
+            {statsError}
           </Text>
-          <TouchableOpacity onPress={() => getUserAnalytics()}>
+          <TouchableOpacity onPress={() => refetchStats()}>
             <MaterialIcons name="refresh" size={16} color={theme.colors.error} />
           </TouchableOpacity>
         </View>
@@ -357,8 +330,8 @@ const DashboardScreen: React.FC = () => {
         style={DashboardScreenStyles.container}
         refreshControl={
           <RefreshControl
-            refreshing={analyticsLoading}
-            onRefresh={() => getUserAnalytics()}
+            refreshing={statsLoading}
+            onRefresh={() => refetchStats()}
             colors={[theme.colors.primary]}
           />
         }

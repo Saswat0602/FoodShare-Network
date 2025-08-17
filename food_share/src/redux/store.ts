@@ -10,6 +10,7 @@ import scheduleSlice from './slices/scheduleSlice';
 import profileSlice from './slices/profileSlice';
 import claimsSlice from './slices/claimsSlice';
 import analyticsSlice from './slices/analyticsSlice';
+import userAnalyticsSlice from './slices/userAnalyticsSlice';
 import { api } from './services/api';
 import notificationsSlice from './slices/notificationsSlice';
 import uiSlice from './slices/uiSlice';
@@ -44,8 +45,8 @@ const errorHandlingMiddleware = () => (next: any) => (action: any) => {
   if (action.type && action.type.endsWith('/rejected')) {
     const error = action.payload || action.error?.message || 'An error occurred';
     
-    // Log error for debugging
-    if (__DEV__) {
+    // Only log non-authentication errors to prevent spam
+    if (__DEV__ && !error.includes('401') && !error.includes('authentication')) {
       console.error('Redux Error:', {
         action: action.type,
         error: error,
@@ -53,10 +54,14 @@ const errorHandlingMiddleware = () => (next: any) => (action: any) => {
       });
     }
     
-    // You can add global error handling here, such as:
-    // - Showing a global error toast
-    // - Logging to analytics service
-    // - Handling specific error types differently
+    // Don't log authentication errors repeatedly
+    if (error.includes('401') || error.includes('authentication')) {
+      // Only log once per session
+      if (!global.authErrorLogged) {
+        console.warn('Authentication error detected - some API calls may fail');
+        global.authErrorLogged = true;
+      }
+    }
   }
   
   return next(action);
