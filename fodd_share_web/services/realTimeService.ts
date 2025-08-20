@@ -6,7 +6,7 @@ import {
   RealTimeBadge, 
   RealTimeStreak,
   RealTimeImpactStat,
-  DonationResponse,
+  RealTimeDonationResponse,
   ClaimResponse,
   PickupResponse,
   Donation,

@@ -1,15 +1,4 @@
-import { User } from './user';
-
-// Address type for donations
-export interface Address {
-  street: string;
-  city: string;
-  state: string;
-  country: string;
-  zipCode?: string;
-  latitude?: number;
-  longitude?: number;
-}
+import { User, Address } from './user';
 
 // Donation Types
 export interface Donation {

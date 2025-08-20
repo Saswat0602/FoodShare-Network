@@ -94,7 +94,7 @@ export interface RealTimeImpactStat {
 }
 
 // API Response types for real-time service
-export interface DonationResponse {
+export interface RealTimeDonationResponse {
   id: string;
   title: string;
   description?: string;

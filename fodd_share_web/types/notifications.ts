@@ -1,4 +1,4 @@
-import { User } from './auth';
+import { User } from './user';
 
 // Notification Types
 export interface Notification {

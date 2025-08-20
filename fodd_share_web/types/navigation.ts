@@ -1,4 +1,4 @@
-import { Address, User } from './auth';
+import { User, Address } from './user';
 import { Donation } from './donations';
 import { Claim } from './claims';
 
