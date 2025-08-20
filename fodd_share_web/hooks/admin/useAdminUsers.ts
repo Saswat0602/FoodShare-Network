@@ -82,7 +82,7 @@ export function useAdminUsers(
   const deletedUsersData = useAdminData<DeletedUser, { page: number; limit: number }>({
     fetchFn: async ({ page, limit }): Promise<{ data: DeletedUser[]; total: number; totalPages: number }> => {
       const res = await completeAdminService.getDeletedUsers(page, limit);
-      return { data: res.users, total: res.total, totalPages: Math.ceil(res.total / (limit || 10)) };
+      return { data: res.data, total: res.total, totalPages: res.totalPages };
     },
     initialQuery: { page: 1, limit: 10 }
   });

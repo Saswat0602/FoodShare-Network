@@ -1,190 +1,235 @@
-import { useState, useCallback } from 'react';
-import { useDispatch } from 'react-redux';
-import authService, {
+import { useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState, AppDispatch } from '../redux/store';
+import authService from '../services/authService';
+import userService from '../services/userService';
+import {
   LoginCredentials,
   RegisterData,
-  // ForgotPasswordData,
-  // ResetPasswordData,
-  // VerifyOTPData,
+  ForgotPasswordData,
+  ResetPasswordData,
+  VerifyOTPData,
   GoogleLoginData,
-} from '../services/authService';
-import { getErrorMessage } from '../utils/errorUtils';
-import { setUser, resetAuth, fetchUserWithToken, loginUser, registerUser, setToken } from '../redux/slices/authSlice';
-import { AppDispatch } from '../redux/store';
+  RefreshTokenData,
+} from '../types/auth';
+import {
+  loginUser,
+  registerUser,
+  logoutUser,
+  refreshToken,
+  getCurrentUser,
+  restoreAuthState,
+  clearError,
+} from '../redux/slices/authSlice';
 
 export const useAuthWeb = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { user, token, isAuthenticated, isLoading, error } = useSelector(
+    (state: RootState) => state.auth
+  );
 
   // Login
-  const login = useCallback(async (credentials: LoginCredentials): Promise<boolean> => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await dispatch(loginUser(credentials));
-      if (loginUser.fulfilled.match(result)) {
-        return true;
-      }
-      setError((result.payload as string) || 'Login failed. Please try again.');
-      return false;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Login failed. Please try again.'));
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  }, [dispatch]);
+  const login = useCallback(
+    async (credentials: LoginCredentials) => {
+      return dispatch(loginUser(credentials));
+    },
+    [dispatch]
+  );
 
   // Register
-  const register = useCallback(async (userData: RegisterData): Promise<boolean> => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await dispatch(registerUser(userData));
-      if (registerUser.fulfilled.match(result)) {
-        return true;
-      }
-      setError((result.payload as string) || 'Registration failed. Please try again.');
-      return false;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Registration failed. Please try again.'));
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  }, [dispatch]);
+  const register = useCallback(
+    async (userData: RegisterData) => {
+      return dispatch(registerUser(userData));
+    },
+    [dispatch]
+  );
 
   // Logout
-  const logout = useCallback(async (): Promise<void> => {
+  const logout = useCallback(async () => {
+    return dispatch(logoutUser());
+  }, [dispatch]);
+
+  // Refresh token
+  const refreshAuthToken = useCallback(
+    async (refreshTokenData: RefreshTokenData) => {
+      return dispatch(refreshToken(refreshTokenData.refreshToken));
+    },
+    [dispatch]
+  );
+
+  // Get current user
+  const getCurrentUserProfile = useCallback(async () => {
     try {
-      // Get refresh token from localStorage
-      const refreshToken = localStorage.getItem('refreshToken');
-      if (refreshToken) {
-        // Logout from backend
-        await authService.logout(refreshToken);
-      }
-    } catch (error) {
-      console.error('Logout API error:', error);
-    } finally {
-      // Clear localStorage and reset state
-      localStorage.removeItem('refreshToken');
-      dispatch(resetAuth());
-      console.log('✅ Logout completed');
+      const userData = await userService.getCurrentUser();
+      dispatch(getCurrentUser.fulfilled(userData, '', undefined));
+      return userData;
+    } catch (error: any) {
+      console.error('Error getting current user:', error);
+      throw error;
     }
   }, [dispatch]);
 
-  // Forgot Password
-  const forgotPassword = useCallback(async (email: string): Promise<boolean> => {
-    setLoading(true);
-    setError(null);
+  // Update profile
+  const updateProfile = useCallback(async (userData: Partial<any>) => {
     try {
-      await authService.forgotPassword({ email });
-      return true;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to send reset email.'));
-      return false;
-    } finally {
-      setLoading(false);
+      const updatedProfile = await userService.updateUserProfile(userData as any);
+      // Re-fetch full user to keep store in sync
+      const userDataFull = await userService.getCurrentUser();
+      dispatch(getCurrentUser.fulfilled(userDataFull, '', undefined));
+      return updatedProfile;
+    } catch (error: any) {
+      console.error('Error updating profile:', error);
+      throw error;
+    }
+  }, [dispatch]);
+
+  // Forgot password
+  const forgotPassword = useCallback(async (data: ForgotPasswordData) => {
+    try {
+      return await authService.forgotPassword(data);
+    } catch (error: any) {
+      console.error('Error in forgot password:', error);
+      throw error;
     }
   }, []);
 
-  // Reset Password
-  const resetPassword = useCallback(async (token: string, newPassword: string): Promise<boolean> => {
-    setLoading(true);
-    setError(null);
+  // Reset password
+  const resetPassword = useCallback(async (data: ResetPasswordData) => {
     try {
-      await authService.resetPassword({ token, newPassword });
-      return true;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to reset password.'));
-      return false;
-    } finally {
-      setLoading(false);
+      return await authService.resetPassword(data);
+    } catch (error: any) {
+      console.error('Error in reset password:', error);
+      throw error;
     }
   }, []);
 
   // Verify OTP
-  const verifyOTP = useCallback(async (email: string, otp: string): Promise<boolean> => {
-    setLoading(true);
-    setError(null);
+  const verifyOTP = useCallback(async (data: VerifyOTPData) => {
     try {
-      const { user, refreshToken, accessToken } = await authService.verifyOTP({ email, otp });
-      
-      // Store only refresh token in localStorage
-      localStorage.setItem('refreshToken', refreshToken);
-      
-      dispatch(setUser(user));
-      if (accessToken) {
-        dispatch(setToken(accessToken));
-      }
-      return true;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Invalid OTP. Please try again.'));
-      return false;
-    } finally {
-      setLoading(false);
+      return await authService.verifyOTP(data);
+    } catch (error: any) {
+      console.error('Error in verify OTP:', error);
+      throw error;
     }
-  }, [dispatch]);
+  }, []);
 
-  // Google Login
-  const googleLogin = useCallback(async (googleData: GoogleLoginData): Promise<boolean> => {
-    setLoading(true);
-    setError(null);
+  // Google login
+  const googleLogin = useCallback(async (data: GoogleLoginData) => {
     try {
-      const { user, refreshToken, accessToken, isNewUser } = await authService.googleLogin(googleData);
-
-      // Store only refresh token in localStorage
-      localStorage.setItem('refreshToken', refreshToken);
-
-      dispatch(setUser(user));
-      if (accessToken) {
-        dispatch(setToken(accessToken));
-      }
-      
-      console.log('✅ Google login successful:', {
-        email: user.email,
-        isNewUser: isNewUser || false,
-      });
-
-      return true;
-    } catch (err: unknown) {
-      console.error('❌ Google login error:', err);
-      setError(getErrorMessage(err, 'Google login failed.'));
-      return false;
-    } finally {
-      setLoading(false);
+      return await authService.googleLogin(data);
+    } catch (error: any) {
+      console.error('Error in Google login:', error);
+      throw error;
     }
-  }, [dispatch]);
+  }, []);
 
-  // Check if user is authenticated
-  const checkAuthStatus = useCallback(async (): Promise<boolean> => {
+  // Restore auth state
+  const restoreAuth = useCallback(
+    async () => {
+      return dispatch(restoreAuthState());
+    },
+    [dispatch]
+  );
+
+  // Get user addresses
+  const getUserAddresses = useCallback(async () => {
     try {
-      const refreshToken = localStorage.getItem('refreshToken');
-      
-      if (refreshToken) {
-        // Try to fetch user data using refresh token
-        const result = await dispatch(fetchUserWithToken(refreshToken));
-        return fetchUserWithToken.fulfilled.match(result);
-      }
-      return false;
-    } catch (error) {
-      console.error('Error checking auth status:', error);
-      return false;
+      return await userService.getUserAddresses();
+    } catch (error: any) {
+      console.error('Error getting user addresses:', error);
+      throw error;
     }
+  }, []);
+
+  // Add address
+  const addAddress = useCallback(async (addressData: any) => {
+    try {
+      return await userService.addAddress(addressData);
+    } catch (error: any) {
+      console.error('Error adding address:', error);
+      throw error;
+    }
+  }, []);
+
+  // Update address
+  const updateAddress = useCallback(async (addressId: string, addressData: any) => {
+    try {
+      return await userService.updateAddress(addressId, addressData);
+    } catch (error: any) {
+      console.error('Error updating address:', error);
+      throw error;
+    }
+  }, []);
+
+  // Delete address
+  const deleteAddress = useCallback(async (addressId: string) => {
+    try {
+      return await userService.deleteAddress(addressId);
+    } catch (error: any) {
+      console.error('Error deleting address:', error);
+      throw error;
+    }
+  }, []);
+
+  // Get available roles
+  const getAvailableRoles = useCallback(async () => {
+    try {
+      return await userService.getAvailableRoles();
+    } catch (error: any) {
+      console.error('Error getting available roles:', error);
+      throw error;
+    }
+  }, []);
+
+  // Change role
+  const changeRole = useCallback(async (roleData: { newRole: string; reason?: string; updateCapabilities?: boolean }) => {
+    try {
+      const result = await userService.changeRole(roleData);
+      // Refresh user data after role change
+      await getCurrentUserProfile();
+      return result;
+    } catch (error: any) {
+      console.error('Error changing role:', error);
+      throw error;
+    }
+  }, [getCurrentUserProfile]);
+
+  // Clear error
+  const clearAuthError = useCallback(() => {
+    dispatch(clearError());
   }, [dispatch]);
 
   return {
+    // State
+    user,
+    token,
+    isAuthenticated,
+    isLoading,
+    error,
+    loading: isLoading, // Alias for backward compatibility
+
+    // Auth actions
     login,
     register,
     logout,
+    refreshAuthToken,
     forgotPassword,
     resetPassword,
     verifyOTP,
     googleLogin,
-    checkAuthStatus,
-    loading,
-    error,
-    clearError: () => setError(null),
+    restoreAuth,
+
+    // User actions
+    getCurrentUser: getCurrentUserProfile,
+    updateProfile,
+    getUserAddresses,
+    addAddress,
+    updateAddress,
+    deleteAddress,
+    getAvailableRoles,
+    changeRole,
+
+    // Utility actions
+    clearError: clearAuthError,
   };
 }; 

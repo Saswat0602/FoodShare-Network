@@ -1,143 +1,119 @@
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState, AppDispatch } from '../redux/store';
 import ratingsService from '../services/ratingsService';
-import { RatingFilters, CreateRatingDto, UpdateRatingDto } from '../types';
-import { getErrorMessage } from '@/utils/errorUtils';
+import {
+  fetchRatings,
+  createRating,
+  updateRating,
+  deleteRating,
+  fetchRatingById,
+  fetchUserRatings,
+  fetchDonationRatings,
+  clearError,
+} from '../redux/slices/ratingsSlice';
+import { CreateRatingDto, UpdateRatingDto } from '../types/ratings';
 
 export const useRatingsWeb = () => {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const dispatch = useDispatch<AppDispatch>();
+  const { ratings, selectedRating, isLoading, error } = useSelector(
+    (state: RootState) => state.ratings
+  );
+
+  // Fetch ratings
+  const fetchAllRatings = useCallback(
+    async (filters?: Record<string, unknown>) => {
+      return dispatch(fetchRatings(filters as any || {}));
+    },
+    [dispatch]
+  );
 
   // Create rating
-  const createRating = useCallback(async (ratingData: CreateRatingDto) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await ratingsService.createRating(ratingData);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to create rating.'));
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const createNewRating = useCallback(
+    async (ratingData: CreateRatingDto) => {
+      return dispatch(createRating(ratingData));
+    },
+    [dispatch]
+  );
 
   // Get rating by ID
-  const getRatingById = useCallback(async (id: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await ratingsService.getRatingById(id);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch rating.'));
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const getRating = useCallback(
+    async (id: string) => {
+      return dispatch(fetchRatingById(id));
+    },
+    [dispatch]
+  );
 
   // Update rating
-  const updateRating = useCallback(async (id: string, updateData: UpdateRatingDto) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await ratingsService.updateRating(id, updateData);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to update rating.'));
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const updateRatingById = useCallback(
+    async (id: string, updateData: UpdateRatingDto) => {
+      return dispatch(updateRating({ id, updateData }));
+    },
+    [dispatch]
+  );
 
   // Delete rating
-  const deleteRating = useCallback(async (id: string) => {
-    setLoading(true);
-    setError(null);
+  const deleteRatingById = useCallback(
+    async (id: string) => {
+      return dispatch(deleteRating(id));
+    },
+    [dispatch]
+  );
+
+  // Get user's ratings
+  const getMyRatings = useCallback(
+    async (userId?: string) => {
+      return dispatch(fetchUserRatings({ userId }));
+    },
+    [dispatch]
+  );
+
+  // Get donation ratings
+  const getRatingsForDonation = useCallback(
+    async (donationId: string) => {
+      return dispatch(fetchDonationRatings(donationId));
+    },
+    [dispatch]
+  );
+
+  // Get rating statistics (service call only)
+  const getRatingStats = useCallback(async () => {
     try {
-      await ratingsService.deleteRating(id);
-      return true;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to delete rating.'));
-      throw err;
-    } finally {
-      setLoading(false);
+      return await ratingsService.getUserRatingStats();
+    } catch (error: any) {
+      console.error('Error getting rating stats:', error);
+      throw error;
     }
   }, []);
 
-  // Get user ratings
-  const getUserRatings = useCallback(async (filters?: RatingFilters) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await ratingsService.getUserRatings(filters);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch user ratings.'));
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
-  // Get ratings for a donation
-  const getDonationRatings = useCallback(async (donationId: string, filters?: { page?: number; limit?: number }) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await ratingsService.getDonationRatings(donationId, filters);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch donation ratings.'));
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
-  // Get user rating statistics
-  const getUserRatingStats = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await ratingsService.getUserRatingStats();
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch rating stats.'));
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  // Get top rated users
-  const getTopRatedUsers = useCallback(async (limit?: number) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await ratingsService.getTopRatedUsers(limit);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch top rated users.'));
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Clear error
+  const clearRatingError = useCallback(() => {
+    dispatch(clearError());
+  }, [dispatch]);
 
   return {
-    loading,
+    // State
+    ratings,
+    currentRating: selectedRating, // Alias for backward compatibility
+    isLoading,
     error,
-    createRating,
-    getRatingById,
-    updateRating,
-    deleteRating,
-    getUserRatings,
-    getDonationRatings,
-    getUserRatingStats,
-    getTopRatedUsers,
-    clearError: () => setError(null),
+    loading: isLoading, // Alias for backward compatibility
+
+    // Redux actions
+    fetchRatings: fetchAllRatings,
+    createRating: createNewRating,
+    getRatingById: getRating,
+    updateRating: updateRatingById,
+    deleteRating: deleteRatingById,
+    getUserRatings: getMyRatings,
+    getDonationRatings: getRatingsForDonation,
+
+    // Service calls
+    getRatingStats,
+
+    // Utility actions
+    clearError: clearRatingError,
   };
 }; 

@@ -1,14 +1,32 @@
-// Authentication Types
-export type UserRole = 'DONOR' | 'RECIPIENT' | 'VOLUNTEER' | 'ADMIN';
+import { User } from './user';
 
-export interface AuthState {
-  user: User | null;
-  token: string | null;
-  refreshToken: string | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-  error: string | null;
-}
+// Authentication Types
+export type UserRole = 'DONOR' | 'RECIPIENT' | 'BOTH' | 'VOLUNTEER' | 'ADMIN';
+
+// Frontend role types for UI
+export type FrontendRole = 'donor' | 'recipient' | 'both' | 'volunteer';
+
+// Role mapping functions
+export const mapBackendToFrontendRole = (backendRole: UserRole): FrontendRole => {
+  switch (backendRole) {
+    case 'DONOR': return 'donor';
+    case 'RECIPIENT': return 'recipient';
+    case 'BOTH': return 'both';
+    case 'VOLUNTEER': return 'volunteer';
+    case 'ADMIN': return 'donor'; // Default to donor for admin in frontend
+    default: return 'donor'; // Fallback
+  }
+};
+
+export const mapFrontendToBackendRole = (frontendRole: FrontendRole): UserRole => {
+  switch (frontendRole) {
+    case 'donor': return 'DONOR';
+    case 'recipient': return 'RECIPIENT';
+    case 'both': return 'BOTH';
+    case 'volunteer': return 'VOLUNTEER';
+    default: return 'DONOR'; // Fallback
+  }
+};
 
 export interface LoginCredentials {
   email: string;
@@ -17,157 +35,93 @@ export interface LoginCredentials {
 }
 
 export interface RegisterData {
-  fullName: string;
   email: string;
-  phone: string;
   password: string;
-  confirmPassword: string;
   role: UserRole;
-  profilePhoto?: string;
-  address: Address;
-  organizationName?: string;
-  verificationDocuments?: string[];
-  preferences: UserPreferences;
+  userType: 'INDIVIDUAL' | 'RESTAURANT' | 'HOTEL' | 'GROCERY_STORE' | 'FOOD_MANUFACTURER' | 'CATERING_SERVICE' | 'CHARITY_ORGANIZATION' | 'NGO' | 'COMMUNITY_CENTER' | 'FOOD_BANK' | 'SOCIAL_WORKER' | 'VOLUNTEER_ORGANIZATION' | 'RELIGIOUS_ORGANIZATION' | 'SCHOOL_UNIVERSITY' | 'HOSPITAL_CLINIC' | 'CORPORATE_OFFICE';
+  profile: {
+    firstName: string;
+    lastName: string;
+    displayName?: string;
+    bio?: string;
+    organizationName?: string;
+    organizationLicense?: string;
+    taxId?: string;
+    website?: string;
+    contactPerson?: string;
+    contactPhone?: string;
+    contactEmail?: string;
+    serviceRadius?: number;
+    specializations?: string[];
+    canReceiveDonations?: boolean;
+    canMakeDonations?: boolean;
+    canVolunteer?: boolean;
+    preferredDonationTypes?: string[];
+    maxPickupDistance?: number;
+    vehicleType?: string;
+    availabilitySchedule?: any;
+    isPublic?: boolean;
+    showEmail?: boolean;
+    showPhone?: boolean;
+    showAddress?: boolean;
+  };
+  address: {
+    type: string;
+    label?: string;
+    street: string;
+    city: string;
+    state: string;
+    country: string;
+    postalCode: string;
+    latitude: number;
+    longitude: number;
+    landmark?: string;
+    instructions?: string;
+    isDefault?: boolean;
+  };
 }
 
-export interface User {
-  id: string;
+export interface AuthResponse {
+  user: User;
+  accessToken: string;
+  refreshToken: string;
+  isNewUser?: boolean;
+}
+
+export interface ForgotPasswordData {
   email: string;
-  name?: string;
-  phone?: string;
-  role: UserRole;
-  fullName?: string;
-  profilePhoto?: string;
-  profile?: UserProfile;
-  address?: Address;
-  organizationName?: string;
-  rating?: number;
-  reviewCount?: number;
-  isVerified: boolean;
-  createdAt: string;
-  updatedAt: string;
-  bio?: string;
-  preferences?: UserPreferences;
 }
 
-export interface UserProfile {
-  id: string;
-  userId: string;
-  firstName: string;
-  lastName: string;
-  displayName?: string;
-  avatar?: string;
-  bio?: string;
-  story?: string;
-  organizationName?: string;
-  organizationLicense?: string;
-  taxId?: string;
-  website?: string;
-  contactPerson?: string;
-  contactPhone?: string;
-  contactEmail?: string;
-  serviceRadius?: number;
-  specializations?: string[];
-  canReceiveDonations?: boolean;
-  canMakeDonations?: boolean;
-  canVolunteer?: boolean;
-  preferredDonationTypes?: string[];
-  maxPickupDistance?: number;
-  vehicleType?: string;
-  availabilitySchedule?: AvailabilitySchedule;
-  totalDonations?: number;
-  totalClaims?: number;
-  totalVolunteerHours?: number;
-  impactScore?: number;
-  averageRating?: number;
-  totalRatings?: number;
-  isPublic?: boolean;
-  showEmail?: boolean;
-  showPhone?: boolean;
-  showAddress?: boolean;
-  profileTheme?: string;
-  profileLayout?: string;
-  socialLinks?: SocialLinks;
-  createdAt: string;
-  updatedAt: string;
+export interface ResetPasswordData {
+  token: string;
+  newPassword: string;
 }
 
-export interface Address {
-  street: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  country: string;
-  latitude: number;
-  longitude: number;
+export interface VerifyOTPData {
+  email: string;
+  otp: string;
 }
 
-export interface UserPreferences {
-  notifications: UserNotificationPreferences;
-  serviceRadius: number;
-  foodCategories: string[];
+export interface GoogleLoginData {
+  idToken: string;
+  accessToken?: string;
+  deviceInfo?: {
+    deviceId?: string;
+    platform?: string;
+    version?: string;
+  };
 }
 
-export interface UserNotificationPreferences {
-  push: boolean;
-  email: boolean;
-  sms: boolean;
-  newDonations: boolean;
-  pickupUpdates: boolean;
-  ratings: boolean;
-  verificationApproved: boolean;
-  verificationRejected: boolean;
+export interface RefreshTokenData {
+  refreshToken: string;
 }
 
-export interface MonthlyStats {
-  month: string;
-  donations: number;
-  claims: number;
-  volunteerHours: number;
-  carbonSaved: number;
-  moneySaved: number;
-  peopleHelped: number;
-}
-
-export interface AvailabilitySchedule {
-  monday?: { start: string; end: string; available: boolean };
-  tuesday?: { start: string; end: string; available: boolean };
-  wednesday?: { start: string; end: string; available: boolean };
-  thursday?: { start: string; end: string; available: boolean };
-  friday?: { start: string; end: string; available: boolean };
-  saturday?: { start: string; end: string; available: boolean };
-  sunday?: { start: string; end: string; available: boolean };
-}
-
-export interface SocialLinks {
-  facebook?: string;
-  twitter?: string;
-  instagram?: string;
-  linkedin?: string;
-  website?: string;
-  blog?: string;
-}
-
-export interface AddressData {
-  type?: string;
-  label?: string;
-  street: string;
-  city: string;
-  state: string;
-  country: string;
-  postalCode: string;
-  latitude: number;
-  longitude: number;
-  landmark?: string;
-  instructions?: string;
-  isDefault?: boolean;
-}
-
-export interface PaginationInfo {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-  hasNext: boolean;
-  hasPrev: boolean;
+// Redux State Types
+export interface AuthState {
+  user: User | null;
+  token: string | null;
+  refreshToken: string | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  error: string | null;
 } 

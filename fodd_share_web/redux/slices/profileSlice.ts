@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { UserNotificationPreferences } from '../../types';
-import { UserProfile } from '../../types/auth';
+import { UserProfile } from '../../types/user';
 import userService, { UserPreferences } from '../../services/userService';
 import { getErrorMessage } from '../../utils/errorUtils';
 

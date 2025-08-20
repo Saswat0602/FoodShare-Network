@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Donation, DonationFilters, CreateDonationData, UpdateDonationData } from '../../types';
-import donationsService, { DonationsResponse } from '../../services/donationsService';
+import donationsService from '../../services/donationsService';
+import { DonationsResponse } from '../../types/donations';
 import { getErrorMessage } from '../../utils/errorUtils';
 
 // State interface

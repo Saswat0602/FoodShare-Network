@@ -157,7 +157,7 @@ const AdminUsersPage: React.FC = () => {
   };
 
   const handleSoftDelete = async () => {
-    if (!deleteData.reason.trim()) return;
+    if (!deleteData.reason?.trim()) return;
 
     try {
       await softDeleteUser(deleteModal.userId, deleteData);
@@ -771,7 +771,7 @@ const AdminUsersPage: React.FC = () => {
               
               <button
                 onClick={handleSoftDelete}
-                disabled={!deleteData.reason.trim()}
+                disabled={!deleteData.reason?.trim()}
                 className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 Soft Delete User

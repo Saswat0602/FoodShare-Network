@@ -3,7 +3,7 @@ import { socialService } from '../../services/socialService';
 import { getErrorMessage } from '../../utils/errorUtils';
 
 import { SocialActivity, SocialPost, UserFollow, SocialStats } from '../../types/social';
-import { User } from '../../types/auth';
+import { User } from '../../types/user';
 
 // Extended SocialActivity type for posts with like/comment functionality
 interface SocialActivityWithInteractions extends SocialActivity {

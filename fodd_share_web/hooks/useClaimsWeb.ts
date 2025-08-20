@@ -1,160 +1,152 @@
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState, AppDispatch } from '../redux/store';
 import claimsService from '../services/claimsService';
-import { CreateClaimDto } from '../types/claims';
-import { getErrorMessage } from '../utils/errorUtils';
+import {
+  fetchClaims,
+  createClaim,
+  updateClaim,
+  deleteClaim,
+  fetchClaimById,
+  fetchUserClaims,
+  fetchDonationClaims,
+  approveClaim,
+  rejectClaim,
+  cancelClaim,
+  clearError,
+} from '../redux/slices/claimsSlice';
+import { CreateClaimDto, UpdateClaimDto } from '../types/claims';
 
 export const useClaimsWeb = () => {
-
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const dispatch = useDispatch<AppDispatch>();
+  const { claims, selectedClaim, isLoading, error } = useSelector(
+    (state: RootState) => state.claims
+  );
 
   // Create claim
-  const createClaim = useCallback(async (claimData: CreateClaimDto) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await claimsService.createClaim(claimData);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to create claim.'));
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const createNewClaim = useCallback(
+    async (claimData: CreateClaimDto) => {
+      return dispatch(createClaim(claimData));
+    },
+    [dispatch]
+  );
 
   // Get claim by ID
-  const getClaimById = useCallback(async (id: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await claimsService.getClaimById(id);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch claim.'));
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const getClaim = useCallback(
+    async (id: string) => {
+      return dispatch(fetchClaimById(id));
+    },
+    [dispatch]
+  );
 
   // Update claim
-  const updateClaim = useCallback(async (id: string, updateData: Record<string, unknown>) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await claimsService.updateClaim(id, updateData);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to update claim.'));
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const updateClaimById = useCallback(
+    async (id: string, updateData: UpdateClaimDto) => {
+      return dispatch(updateClaim({ id, updateData }));
+    },
+    [dispatch]
+  );
 
   // Delete claim
-  const deleteClaim = useCallback(async (id: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      await claimsService.deleteClaim(id);
-      return true;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to delete claim.'));
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const deleteClaimById = useCallback(
+    async (id: string) => {
+      return dispatch(deleteClaim(id));
+    },
+    [dispatch]
+  );
 
   // Get user's claims
-  const getUserClaims = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await claimsService.getUserClaims();
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch user claims.'));
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const getMyClaims = useCallback(
+    async (filters?: Record<string, unknown>) => {
+      return dispatch(fetchUserClaims(filters || {}));
+    },
+    [dispatch]
+  );
 
   // Get claims for a donation
-  const getDonationClaims = useCallback(async (donationId: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await claimsService.getDonationClaims(donationId);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch donation claims.'));
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const getClaimsForDonation = useCallback(
+    async (donationId: string) => {
+      return dispatch(fetchDonationClaims(donationId));
+    },
+    [dispatch]
+  );
 
   // Accept claim
-  const acceptClaim = useCallback(async (claimId: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await claimsService.acceptClaim(claimId);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to accept claim.'));
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const acceptClaimById = useCallback(
+    async (claimId: string) => {
+      return dispatch(approveClaim(claimId));
+    },
+    [dispatch]
+  );
 
   // Reject claim
-  const rejectClaim = useCallback(async (claimId: string, reason?: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await claimsService.rejectClaim(claimId, reason || 'No reason provided');
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to reject claim.'));
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const rejectClaimById = useCallback(
+    async (claimId: string, reason?: string) => {
+      return dispatch(rejectClaim({ claimId, reason: reason || 'No reason provided' }));
+    },
+    [dispatch]
+  );
 
   // Complete claim
-  const completeClaim = useCallback(async (claimId: string) => {
-    setLoading(true);
-    setError(null);
+  const completeClaimById = useCallback(
+    async (claimId: string) => {
+      return dispatch(cancelClaim({ claimId, reason: 'Completed' }));
+    },
+    [dispatch]
+  );
+
+  // Get all claims (service call only)
+  const getAllClaims = useCallback(
+    async (filters?: Record<string, unknown>) => {
+      try {
+        return await claimsService.getUserClaims(filters as any);
+      } catch (error: any) {
+        console.error('Error getting all claims:', error);
+        throw error;
+      }
+    },
+    []
+  );
+
+  // Get claim statistics (service call only)
+  const getClaimStats = useCallback(async () => {
     try {
-      const response = await claimsService.completeClaim(claimId);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to complete claim.'));
-      throw err;
-    } finally {
-      setLoading(false);
+      return await claimsService.getClaimStats();
+    } catch (error: any) {
+      console.error('Error getting claim stats:', error);
+      throw error;
     }
   }, []);
 
+  // Clear error
+  const clearClaimError = useCallback(() => {
+    dispatch(clearError());
+  }, [dispatch]);
+
   return {
-    loading,
+    // State
+    claims,
+    currentClaim: selectedClaim,
+    isLoading,
     error,
-    createClaim,
-    getClaimById,
-    updateClaim,
-    deleteClaim,
-    getUserClaims,
-    getDonationClaims,
-    acceptClaim,
-    rejectClaim,
-    completeClaim,
-    clearError: () => setError(null),
+    loading: isLoading, // Alias for backward compatibility
+
+    // Redux actions
+    createClaim: createNewClaim,
+    getClaimById: getClaim,
+    updateClaim: updateClaimById,
+    deleteClaim: deleteClaimById,
+    getUserClaims: getMyClaims,
+    getDonationClaims: getClaimsForDonation,
+    acceptClaim: acceptClaimById,
+    rejectClaim: rejectClaimById,
+    completeClaim: completeClaimById,
+
+    // Service calls
+    getAllClaims,
+    getClaimStats,
+
+    // Utility actions
+    clearError: clearClaimError,
   };
 }; 

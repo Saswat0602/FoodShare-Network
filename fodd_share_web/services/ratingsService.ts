@@ -41,7 +41,7 @@ class RatingsService {
   // Get rating by ID
   async getRatingById(id: string): Promise<Rating> {
     try {
-      const response = await axiosInstance.get(`${API_ENDPOINTS.RATINGS.DETAILS(id)}`);
+      const response = await axiosInstance.get(`${API_ENDPOINTS.RATINGS.GET_BY_ID(id)}`);
       return response.data;
     } catch (error) {
       console.error('Error fetching rating:', error);
@@ -52,7 +52,7 @@ class RatingsService {
   // Update rating
   async updateRating(id: string, updateData: UpdateRatingDto): Promise<Rating> {
     try {
-      const response = await axiosInstance.put(`${API_ENDPOINTS.RATINGS.DETAILS(id)}`, updateData);
+      const response = await axiosInstance.put(`${API_ENDPOINTS.RATINGS.UPDATE(id)}`, updateData);
       return response.data;
     } catch (error) {
       console.error('Error updating rating:', error);
@@ -63,7 +63,7 @@ class RatingsService {
   // Delete rating
   async deleteRating(id: string): Promise<{ message: string }> {
     try {
-      const response = await axiosInstance.delete(`${API_ENDPOINTS.RATINGS.DETAILS(id)}`);
+      const response = await axiosInstance.delete(`${API_ENDPOINTS.RATINGS.DELETE(id)}`);
       return response.data;
     } catch (error) {
       console.error('Error deleting rating:', error);
@@ -99,7 +99,7 @@ class RatingsService {
   // Flag a rating for moderation
   async flagRating(id: string, reason: string): Promise<Rating> {
     try {
-      const response = await axiosInstance.post(`${API_ENDPOINTS.RATINGS.DETAILS(id)}/flag`, { reason });
+      const response = await axiosInstance.post(`${API_ENDPOINTS.RATINGS.GET_BY_ID(id)}/flag`, { reason });
       return response.data;
     } catch (error) {
       console.error('Error flagging rating:', error);

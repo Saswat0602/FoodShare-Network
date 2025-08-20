@@ -12,7 +12,8 @@ import {
   Calendar,
   MessageCircle
 } from 'lucide-react';
-import adminService, { AdminReport } from '../../../services/adminService';
+import adminService from '../../../services/adminService';
+import { AdminReport } from '../../../types/admin';
 
 export default function AdminReports() {
   const [reports, setReports] = useState<AdminReport[]>([]);
@@ -40,7 +41,7 @@ export default function AdminReports() {
           status: filters.status || undefined,
         }
       );
-      setReports(response.reports);
+      setReports(response.data);
       setPagination(prev => ({
         ...prev,
         total: response.total,

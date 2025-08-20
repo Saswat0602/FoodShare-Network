@@ -16,7 +16,7 @@ class MatchingService {
   // Smart Matching
   async getSmartMatches(preferences: MatchingPreferences): Promise<MatchingResult> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.SMART_MATCHES, preferences);
+      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.SUGGESTIONS, preferences);
       return response.data;
     } catch (error) {
       console.error('Error getting smart matches:', error);
@@ -58,7 +58,7 @@ class MatchingService {
       if (filters.page) params.append('page', filters.page.toString());
       if (filters.limit) params.append('limit', filters.limit.toString());
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.MATCHING.SEARCH}?${params}`);
+      const response = await axiosInstance.get(`${API_ENDPOINTS.MATCHING.LIST}?${params}`);
       return response.data;
     } catch (error) {
       console.error('Error searching matches:', error);
@@ -69,7 +69,7 @@ class MatchingService {
   // Matching Insights
   async getMatchingInsights(): Promise<MatchingInsights> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.INSIGHTS);
+      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.STATS);
       return response.data;
     } catch (error) {
       console.error('Error getting matching insights:', error);
@@ -89,7 +89,7 @@ class MatchingService {
 
   async getMatchingHistory(): Promise<MatchingHistory[]> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.HISTORY);
+      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.LIST);
       return response.data;
     } catch (error) {
       console.error('Error getting matching history:', error);
@@ -100,7 +100,7 @@ class MatchingService {
   // Availability Alerts
   async getAvailabilityAlerts(): Promise<AvailabilityAlert[]> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.AVAILABILITY_ALERTS);
+      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.LIST);
       return response.data;
     } catch (error) {
       console.error('Error getting availability alerts:', error);
@@ -110,7 +110,7 @@ class MatchingService {
 
   async createAvailabilityAlert(alert: Partial<AvailabilityAlert>): Promise<AvailabilityAlert> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.AVAILABILITY_ALERTS, alert);
+      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.CREATE, alert);
       return response.data;
     } catch (error) {
       console.error('Error creating availability alert:', error);
@@ -120,7 +120,7 @@ class MatchingService {
 
   async updateAvailabilityAlert(alertId: string, updates: Partial<AvailabilityAlert>): Promise<AvailabilityAlert> {
     try {
-      const response = await axiosInstance.put(`${API_ENDPOINTS.MATCHING.AVAILABILITY_ALERTS}/${alertId}`, updates);
+      const response = await axiosInstance.put(API_ENDPOINTS.MATCHING.UPDATE(alertId), updates);
       return response.data;
     } catch (error) {
       console.error('Error updating availability alert:', error);
@@ -130,7 +130,7 @@ class MatchingService {
 
   async deleteAvailabilityAlert(alertId: string): Promise<{ message: string }> {
     try {
-      const response = await axiosInstance.delete(`${API_ENDPOINTS.MATCHING.AVAILABILITY_ALERTS}/${alertId}`);
+      const response = await axiosInstance.delete(API_ENDPOINTS.MATCHING.DELETE(alertId));
       return response.data;
     } catch (error) {
       console.error('Error deleting availability alert:', error);
@@ -161,7 +161,7 @@ class MatchingService {
 
   async resetMatchingPreferences(): Promise<MatchingPreferences> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.RESET_PREFERENCES);
+      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.PREFERENCES);
       return response.data;
     } catch (error) {
       console.error('Error resetting matching preferences:', error);
@@ -172,7 +172,7 @@ class MatchingService {
   // Matching Settings
   async getMatchingSettings(): Promise<MatchingSettings> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.SETTINGS);
+      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.PREFERENCES);
       return response.data;
     } catch (error) {
       console.error('Error getting matching settings:', error);
@@ -182,7 +182,7 @@ class MatchingService {
 
   async updateMatchingSettings(settings: Partial<MatchingSettings>): Promise<MatchingSettings> {
     try {
-      const response = await axiosInstance.put(API_ENDPOINTS.MATCHING.SETTINGS, settings);
+      const response = await axiosInstance.put(API_ENDPOINTS.MATCHING.UPDATE_PREFERENCES, settings);
       return response.data;
     } catch (error) {
       console.error('Error updating matching settings:', error);
@@ -203,7 +203,7 @@ class MatchingService {
 
   async getMatchingReports(): Promise<MatchingReport[]> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.REPORTS);
+      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.STATS);
       return response.data;
     } catch (error) {
       console.error('Error getting matching reports:', error);
@@ -213,7 +213,7 @@ class MatchingService {
 
   async downloadMatchingReport(reportId: string): Promise<Blob> {
     try {
-      const response = await axiosInstance.get(`${API_ENDPOINTS.MATCHING.DOWNLOAD_REPORT}/${reportId}`, {
+      const response = await axiosInstance.get(`${API_ENDPOINTS.MATCHING.STATS}/${reportId}`, {
         responseType: 'blob',
       });
       return response.data;
@@ -226,7 +226,7 @@ class MatchingService {
   // Real-time Matching
   async getLiveMatches(): Promise<MatchingResult> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.LIVE_MATCHES);
+      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.LIST);
       return response.data;
     } catch (error) {
       console.error('Error getting live matches:', error);
@@ -258,7 +258,7 @@ class MatchingService {
   // Match Actions
   async likeMatch(donationId: string): Promise<{ message: string }> {
     try {
-      const response = await axiosInstance.post(`${API_ENDPOINTS.MATCHING.LIKE_MATCH}/${donationId}`);
+      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.ACCEPT(donationId));
       return response.data;
     } catch (error) {
       console.error('Error liking match:', error);
@@ -268,7 +268,7 @@ class MatchingService {
 
   async unlikeMatch(donationId: string): Promise<{ message: string }> {
     try {
-      const response = await axiosInstance.delete(`${API_ENDPOINTS.MATCHING.LIKE_MATCH}/${donationId}`);
+      const response = await axiosInstance.delete(API_ENDPOINTS.MATCHING.DELETE(donationId));
       return response.data;
     } catch (error) {
       console.error('Error unliking match:', error);
@@ -278,7 +278,7 @@ class MatchingService {
 
   async saveMatch(donationId: string): Promise<{ message: string }> {
     try {
-      const response = await axiosInstance.post(`${API_ENDPOINTS.MATCHING.SAVE_MATCH}/${donationId}`);
+      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.ACCEPT(donationId));
       return response.data;
     } catch (error) {
       console.error('Error saving match:', error);
@@ -288,7 +288,7 @@ class MatchingService {
 
   async unsaveMatch(donationId: string): Promise<{ message: string }> {
     try {
-      const response = await axiosInstance.delete(`${API_ENDPOINTS.MATCHING.SAVE_MATCH}/${donationId}`);
+      const response = await axiosInstance.delete(API_ENDPOINTS.MATCHING.DELETE(donationId));
       return response.data;
     } catch (error) {
       console.error('Error unsaving match:', error);
@@ -298,7 +298,7 @@ class MatchingService {
 
   async getSavedMatches(): Promise<MatchingResult> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.SAVED_MATCHES);
+      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.LIST);
       return response.data;
     } catch (error) {
       console.error('Error getting saved matches:', error);
@@ -313,7 +313,7 @@ class MatchingService {
     wasHelpful: boolean;
   }): Promise<{ message: string }> {
     try {
-      const response = await axiosInstance.post(`${API_ENDPOINTS.MATCHING.FEEDBACK}/${donationId}`, feedback);
+      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.CREATE, feedback);
       return response.data;
     } catch (error) {
       console.error('Error providing match feedback:', error);
@@ -324,7 +324,7 @@ class MatchingService {
   // Match Learning
   async improveMatching(): Promise<{ message: string }> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.IMPROVE);
+      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.CREATE);
       return response.data;
     } catch (error) {
       console.error('Error improving matching:', error);

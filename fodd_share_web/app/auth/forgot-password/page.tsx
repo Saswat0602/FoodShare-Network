@@ -28,7 +28,7 @@ export default function ForgotPasswordPage() {
       return;
     }
     
-    const success = await forgotPassword(email);
+    const success = await forgotPassword({ email });
     if (success) {
       setIsSubmitted(true);
     }

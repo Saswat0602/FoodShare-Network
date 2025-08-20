@@ -1,5 +1,5 @@
 import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
-import { UserProfile, MonthlyStats, AvailabilitySchedule, SocialLinks, AddressData, PaginationInfo } from '../types/auth';
+import { User, UserProfile, MonthlyStats, AvailabilitySchedule, SocialLinks, AddressData, PaginationInfo } from '../types/user';
 import { Donation } from '../types/donations';
 import { Claim } from '../types/claims';
 
@@ -184,6 +184,47 @@ class UserService {
   async getProfile(): Promise<UserProfile> {
     const response = await axiosInstance.get(API_ENDPOINTS.USERS.PROFILE);
     return response.data;
+  }
+
+  // Get current user (alias for getProfile)
+  async getCurrentUser(): Promise<User> {
+    const response = await axiosInstance.get(API_ENDPOINTS.USERS.PROFILE);
+    return response.data;
+  }
+
+  // Update user profile
+  async updateUserProfile(userData: Partial<UserProfile>): Promise<UserProfile> {
+    const response = await axiosInstance.put(API_ENDPOINTS.USERS.UPDATE_PROFILE, userData);
+    return response.data;
+  }
+
+  // Get available roles
+  async getAvailableRoles(): Promise<{ roles: string[] }> {
+    const response = await axiosInstance.get('/users/available-roles');
+    return response.data;
+  }
+
+  // Change user role
+  async changeRole(roleData: { newRole: string; reason?: string; updateCapabilities?: boolean }): Promise<{ message: string }> {
+    const response = await axiosInstance.put('/users/change-role', roleData);
+    return response.data;
+  }
+
+  // Get user addresses
+  async getUserAddresses(): Promise<AddressData[]> {
+    const response = await axiosInstance.get('/users/addresses');
+    return response.data;
+  }
+
+  // Update address
+  async updateAddress(addressId: string, addressData: AddressData): Promise<AddressData> {
+    const response = await axiosInstance.put(`/users/addresses/${addressId}`, addressData);
+    return response.data;
+  }
+
+  // Delete address
+  async deleteAddress(addressId: string): Promise<void> {
+    await axiosInstance.delete(`/users/addresses/${addressId}`);
   }
 
   async updateProfile(data: UpdateProfileData): Promise<UserProfile> {

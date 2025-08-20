@@ -36,7 +36,7 @@ class AnalyticsService {
       const params = new URLSearchParams();
       if (days) params.append('days', days.toString());
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.USERS}?${params}`);
+      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.OVERVIEW}?${params}`);
       return response.data;
     } catch (error) {
       console.error('Error getting user analytics:', error);
@@ -49,7 +49,7 @@ class AnalyticsService {
       const params = new URLSearchParams();
       if (days) params.append('days', days.toString());
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.DONATIONS}?${params}`);
+      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.OVERVIEW}?${params}`);
       return response.data;
     } catch (error) {
       console.error('Error getting donation analytics:', error);
@@ -62,7 +62,7 @@ class AnalyticsService {
       const params = new URLSearchParams();
       if (days) params.append('days', days.toString());
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.CLAIMS}?${params}`);
+      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.OVERVIEW}?${params}`);
       return response.data;
     } catch (error) {
       console.error('Error getting claim analytics:', error);
@@ -75,7 +75,7 @@ class AnalyticsService {
       const params = new URLSearchParams();
       if (days) params.append('days', days.toString());
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.RATINGS}?${params}`);
+      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.OVERVIEW}?${params}`);
       return response.data;
     } catch (error) {
       console.error('Error getting rating analytics:', error);
@@ -119,7 +119,7 @@ class AnalyticsService {
 
   async getPersonalImpact(): Promise<PersonalAnalytics['personalImpact']> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL_IMPACT);
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL);
       return response.data;
     } catch (error) {
       console.error('Error getting personal impact:', error);
@@ -129,7 +129,7 @@ class AnalyticsService {
 
   async getPersonalTrends(): Promise<PersonalAnalytics['personalTrends']> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL_TRENDS);
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL);
       return response.data;
     } catch (error) {
       console.error('Error getting personal trends:', error);
@@ -139,7 +139,7 @@ class AnalyticsService {
 
   async getPersonalAchievements(): Promise<PersonalAnalytics['achievements']> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL_ACHIEVEMENTS);
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL);
       return response.data;
     } catch (error) {
       console.error('Error getting personal achievements:', error);
@@ -149,7 +149,7 @@ class AnalyticsService {
 
   async getPersonalStats(): Promise<PersonalAnalytics['personalStats']> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL_STATS);
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL);
       return response.data;
     } catch (error) {
       console.error('Error getting personal stats:', error);
@@ -159,7 +159,7 @@ class AnalyticsService {
 
   async getActivityHistory(): Promise<PersonalAnalytics['activityHistory']> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.ACTIVITY_HISTORY);
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL);
       return response.data;
     } catch (error) {
       console.error('Error getting activity history:', error);
@@ -169,7 +169,7 @@ class AnalyticsService {
 
   async getMonthlyReports(): Promise<PersonalAnalytics['monthlyReports']> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.MONTHLY_REPORTS);
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL);
       return response.data;
     } catch (error) {
       console.error('Error getting monthly reports:', error);
@@ -190,7 +190,7 @@ class AnalyticsService {
 
   async getCommunityOverview(): Promise<CommunityAnalytics['communityOverview']> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.COMMUNITY_OVERVIEW);
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.COMMUNITY);
       return response.data;
     } catch (error) {
       console.error('Error getting community overview:', error);
@@ -200,7 +200,7 @@ class AnalyticsService {
 
   async getCommunityTrends(): Promise<CommunityAnalytics['communityTrends']> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.COMMUNITY_TRENDS);
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.COMMUNITY);
       return response.data;
     } catch (error) {
       console.error('Error getting community trends:', error);
@@ -210,7 +210,7 @@ class AnalyticsService {
 
   async getTopContributors(): Promise<CommunityAnalytics['topContributors']> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.TOP_CONTRIBUTORS);
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.COMMUNITY);
       return response.data;
     } catch (error) {
       console.error('Error getting top contributors:', error);
@@ -220,7 +220,7 @@ class AnalyticsService {
 
   async getCommunityEvents(): Promise<CommunityAnalytics['communityEvents']> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.COMMUNITY_EVENTS);
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.COMMUNITY);
       return response.data;
     } catch (error) {
       console.error('Error getting community events:', error);
@@ -231,7 +231,7 @@ class AnalyticsService {
   // Custom Reports
   async generateReport(reportType: string, filters?: AnalyticsFilters): Promise<AnalyticsReport> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.ANALYTICS.REPORTS, {
+      const response = await axiosInstance.post(API_ENDPOINTS.ANALYTICS.EXPORT, {
         reportType,
         filters,
       });
@@ -244,7 +244,7 @@ class AnalyticsService {
 
   async getReportHistory(): Promise<AnalyticsReport[]> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.REPORT_HISTORY);
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.EXPORT);
       return response.data;
     } catch (error) {
       console.error('Error getting report history:', error);
@@ -254,7 +254,7 @@ class AnalyticsService {
 
   async downloadReport(reportId: string): Promise<Blob> {
     try {
-      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.DOWNLOAD_REPORT}/${reportId}`, {
+      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.EXPORT}/${reportId}`, {
         responseType: 'blob',
       });
       return response.data;
@@ -277,7 +277,7 @@ class AnalyticsService {
 
   async getLiveActivity(): Promise<LiveActivity[]> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.LIVE_ACTIVITY);
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.REAL_TIME);
       return response.data;
     } catch (error) {
       console.error('Error getting live activity:', error);
@@ -288,7 +288,7 @@ class AnalyticsService {
   // Analytics Settings
   async getAnalyticsSettings(): Promise<AnalyticsSettings> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.SETTINGS);
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.INSIGHTS);
       return response.data;
     } catch (error) {
       console.error('Error getting analytics settings:', error);
@@ -298,7 +298,7 @@ class AnalyticsService {
 
   async updateAnalyticsSettings(settings: AnalyticsSettings): Promise<AnalyticsSettings> {
     try {
-      const response = await axiosInstance.put(API_ENDPOINTS.ANALYTICS.SETTINGS, settings);
+      const response = await axiosInstance.put(API_ENDPOINTS.ANALYTICS.INSIGHTS, settings);
       return response.data;
     } catch (error) {
       console.error('Error updating analytics settings:', error);

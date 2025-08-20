@@ -1,111 +1,134 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import matchingService from '../services/matchingService';
-import { MatchingPreferences, MatchingFilters } from '../types';
-import { getErrorMessage } from '@/utils/errorUtils';
+import { MatchingPreferences, MatchingFilters } from '../types/matching';
 
 export const useMatchingWeb = () => {
-  const [loading, setLoading] = useState(false);
+  // State for local management
+  const [matches, setMatches] = useState<any[]>([]);
+  const [currentMatch, setCurrentMatch] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Get smart matches
-  const getSmartMatches = useCallback(async (preferences: MatchingPreferences) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await matchingService.getSmartMatches(preferences);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch smart matches.'));
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const getSmartMatches = useCallback(
+    async (preferences: MatchingPreferences) => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        const response = await matchingService.getSmartMatches(preferences);
+        setMatches(response.matches || []);
+        return response;
+      } catch (error: any) {
+        setError(error.message || 'Failed to get smart matches');
+        throw error;
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    []
+  );
 
   // Search matches
-  const searchMatches = useCallback(async (filters: MatchingFilters) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await matchingService.searchMatches(filters);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to search matches.'));
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const searchMatches = useCallback(
+    async (filters: MatchingFilters) => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        const response = await matchingService.searchMatches(filters);
+        setMatches(response.matches || []);
+        return response;
+      } catch (error: any) {
+        setError(error.message || 'Failed to search matches');
+        throw error;
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    []
+  );
 
   // Get personalized recommendations
   const getPersonalizedRecommendations = useCallback(async () => {
-    setLoading(true);
-    setError(null);
     try {
+      setIsLoading(true);
+      setError(null);
       const response = await matchingService.getPersonalizedRecommendations();
       return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch personalized recommendations.'));
-      return [];
+    } catch (error: any) {
+      setError(error.message || 'Failed to get personalized recommendations');
+      throw error;
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   }, []);
 
-  // Get live matches
-  const getLiveMatches = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  // Get matching insights
+  const getMatchingInsights = useCallback(async () => {
     try {
-      const response = await matchingService.getLiveMatches();
+      setIsLoading(true);
+      setError(null);
+      const response = await matchingService.getMatchingInsights();
       return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch live matches.'));
-      return [];
+    } catch (error: any) {
+      setError(error.message || 'Failed to get matching insights');
+      throw error;
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   }, []);
 
-  // Get saved matches
-  const getSavedMatches = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  // Get matching stats
+  const getMatchingStats = useCallback(async () => {
     try {
-      const response = await matchingService.getSavedMatches();
+      setIsLoading(true);
+      setError(null);
+      const response = await matchingService.getMatchingStats();
       return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch saved matches.'));
-      return [];
+    } catch (error: any) {
+      setError(error.message || 'Failed to get matching stats');
+      throw error;
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
   }, []);
 
-  // Get matching suggestions
-  const getMatchingSuggestions = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  // Get matching history
+  const getMatchingHistory = useCallback(async () => {
     try {
-      const response = await matchingService.getMatchingSuggestions();
+      setIsLoading(true);
+      setError(null);
+      const response = await matchingService.getMatchingHistory();
       return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch matching suggestions.'));
-      return [];
+    } catch (error: any) {
+      setError(error.message || 'Failed to get matching history');
+      throw error;
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
+  }, []);
+
+  // Clear error
+  const clearMatchingError = useCallback(() => {
+    setError(null);
   }, []);
 
   return {
-    loading,
+    // State
+    matches,
+    currentMatch,
+    isLoading,
     error,
+    loading: isLoading, // Alias for backward compatibility
+
+    // Actions
     getSmartMatches,
     searchMatches,
     getPersonalizedRecommendations,
-    getLiveMatches,
-    getSavedMatches,
-    getMatchingSuggestions,
-    clearError: () => setError(null),
+    getMatchingInsights,
+    getMatchingStats,
+    getMatchingHistory,
+
+    // Utility actions
+    clearError: clearMatchingError,
   };
 }; 

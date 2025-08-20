@@ -59,7 +59,7 @@ class NotificationsService {
    */
   async markAsRead(notificationId: string): Promise<{ success: boolean }> {
     try {
-      const response = await axiosInstance.patch(API_ENDPOINTS.NOTIFICATIONS.MARK_READ(notificationId));
+      const response = await axiosInstance.patch(API_ENDPOINTS.NOTIFICATIONS.MARK_AS_READ(notificationId));
       return response.data;
     } catch (error) {
       console.error('Error marking notification as read:', error);
@@ -72,7 +72,7 @@ class NotificationsService {
    */
   async markAllAsRead(): Promise<{ success: boolean }> {
     try {
-      const response = await axiosInstance.patch(API_ENDPOINTS.NOTIFICATIONS.MARK_ALL_READ);
+      const response = await axiosInstance.patch(API_ENDPOINTS.NOTIFICATIONS.MARK_ALL_AS_READ);
       return response.data;
     } catch (error) {
       console.error('Error marking all notifications as read:', error);

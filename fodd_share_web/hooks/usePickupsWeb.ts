@@ -1,143 +1,176 @@
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState, AppDispatch } from '../redux/store';
 import pickupService from '../services/pickupService';
-import { PickupFilters, PickupAssignment } from '../types';
-import { getErrorMessage } from '@/utils/errorUtils';
+import {
+  fetchPickups,
+  createPickup,
+  updatePickupStatus,
+  cancelPickup,
+  clearError,
+} from '../redux/slices/pickupsSlice';
+import { PickupAssignment, PickupStatus } from '../types/pickups';
 
 export const usePickupsWeb = () => {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const dispatch = useDispatch<AppDispatch>();
+  const { pickups, currentPickup, isLoading, error } = useSelector(
+    (state: RootState) => state.pickups
+  );
 
-  // Get pickup assignments
-  const getPickupAssignments = useCallback(async (filters?: PickupFilters) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await pickupService.getPickupAssignments(filters);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch pickup assignments.'));
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Fetch pickups
+  const fetchAllPickups = useCallback(
+    async (filters?: Record<string, unknown>) => {
+      return dispatch(fetchPickups(filters || {}));
+    },
+    [dispatch]
+  );
 
-  // Get pickup assignment by ID
-  const getPickupAssignmentById = useCallback(async (id: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await pickupService.getPickupAssignmentById(id);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch pickup assignment.'));
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Create pickup
+  const createNewPickup = useCallback(
+    async (pickupData: Partial<PickupAssignment> & { id: string }) => {
+      return dispatch(createPickup(pickupData));
+    },
+    [dispatch]
+  );
 
-  // Accept pickup assignment
-  const acceptPickup = useCallback(async (id: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await pickupService.acceptPickup(id);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to accept pickup.'));
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Get pickup by ID (service call only)
+  const getPickup = useCallback(
+    async (id: string) => {
+      try {
+        return await pickupService.getPickupAssignmentById(id);
+      } catch (error: any) {
+        console.error('Error getting pickup:', error);
+        throw error;
+      }
+    },
+    []
+  );
 
-  // Start pickup journey
-  const startPickup = useCallback(async (id: string, location: { latitude: number; longitude: number }) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await pickupService.startPickup(id, location);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to start pickup.'));
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Update pickup status
+  const updatePickupById = useCallback(
+    async (id: string, status: PickupStatus) => {
+      return dispatch(updatePickupStatus({ pickupId: id, status }));
+    },
+    [dispatch]
+  );
 
-  // Complete pickup
-  const completePickup = useCallback(async (id: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await pickupService.completePickup(id);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to complete pickup.'));
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Cancel pickup
+  const cancelPickupById = useCallback(
+    async (pickupId: string, reason?: string) => {
+      return dispatch(cancelPickup({ pickupId, reason }));
+    },
+    [dispatch]
+  );
 
-  // Update pickup assignment
-  const updatePickupAssignment = useCallback(async (id: string, updateData: Partial<PickupAssignment>) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await pickupService.updatePickupAssignment(id, updateData);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to update pickup assignment.'));
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Get user's pickups (service call only)
+  const getMyPickups = useCallback(
+    async (userId?: string) => {
+      try {
+        return await pickupService.getPickupAssignments({ volunteerId: userId });
+      } catch (error: any) {
+        console.error('Error getting user pickups:', error);
+        throw error;
+      }
+    },
+    []
+  );
 
-  // Get pickup statistics
+  // Get donation pickups (service call only)
+  const getPickupsForDonation = useCallback(
+    async (donationId: string) => {
+      try {
+        // Use search filter to find pickups related to the donation
+        return await pickupService.getPickupAssignments({ search: donationId });
+      } catch (error: any) {
+        console.error('Error getting donation pickups:', error);
+        throw error;
+      }
+    },
+    []
+  );
+
+  // Accept pickup (service call only)
+  const acceptPickupById = useCallback(
+    async (pickupId: string) => {
+      try {
+        return await pickupService.updatePickupAssignment(pickupId, { status: 'ACCEPTED' });
+      } catch (error: any) {
+        console.error('Error accepting pickup:', error);
+        throw error;
+      }
+    },
+    []
+  );
+
+  // Reject pickup (service call only)
+  const rejectPickupById = useCallback(
+    async (pickupId: string, reason?: string) => {
+      try {
+        return await pickupService.updatePickupAssignment(pickupId, { 
+          status: 'CANCELLED'
+        });
+      } catch (error: any) {
+        console.error('Error rejecting pickup:', error);
+        throw error;
+      }
+    },
+    []
+  );
+
+  // Complete pickup (service call only)
+  const completePickupById = useCallback(
+    async (pickupId: string) => {
+      try {
+        return await pickupService.updatePickupAssignment(pickupId, { status: 'COMPLETED' });
+      } catch (error: any) {
+        console.error('Error completing pickup:', error);
+        throw error;
+      }
+    },
+    []
+  );
+
+  // Get pickup statistics (service call only)
   const getPickupStats = useCallback(async () => {
-    setLoading(true);
-    setError(null);
     try {
-      const response = await pickupService.getPickupStats();
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to fetch pickup stats.'));
-      throw err;
-    } finally {
-      setLoading(false);
+      return await pickupService.getPickupStats();
+    } catch (error: any) {
+      console.error('Error getting pickup stats:', error);
+      throw error;
     }
   }, []);
 
-  // Search pickup assignments
-  const searchPickupAssignments = useCallback(async (query: string, filters?: PickupFilters) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await pickupService.searchPickupAssignments(query, filters);
-      return response;
-    } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to search pickup assignments.'));
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+
+
+  // Clear error
+  const clearPickupError = useCallback(() => {
+    dispatch(clearError());
+  }, [dispatch]);
 
   return {
-    loading,
+    // State
+    pickups,
+    currentPickup,
+    isLoading,
     error,
-    getPickupAssignments,
-    getPickupAssignmentById,
-    acceptPickup,
-    startPickup,
-    completePickup,
-    updatePickupAssignment,
+    loading: isLoading, // Alias for backward compatibility
+
+    // Redux actions
+    fetchPickups: fetchAllPickups,
+    createPickup: createNewPickup,
+    updatePickupStatus: updatePickupById,
+    cancelPickup: cancelPickupById,
+
+    // Service calls
+    getPickupById: getPickup,
+    getUserPickups: getMyPickups,
+    getDonationPickups: getPickupsForDonation,
+    acceptPickup: acceptPickupById,
+    rejectPickup: rejectPickupById,
+    completePickup: completePickupById,
     getPickupStats,
-    searchPickupAssignments,
-    clearError: () => setError(null),
+
+    // Utility actions
+    clearError: clearPickupError,
   };
 }; 

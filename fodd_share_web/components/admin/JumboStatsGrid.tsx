@@ -65,9 +65,10 @@ const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
     >
       {stats.map((rawStat, index) => {
         const stat: JumboStat = {
+          title: (rawStat.title as string) ?? (rawStat.label as string) ?? '',
           label: (rawStat.label as string) ?? '',
           value: (rawStat.value as number) ?? 0,
-          formattedValue: (rawStat.formattedValue as string | number) ?? (rawStat.value as number) ?? '',
+          formattedValue: (rawStat.formattedValue as string) ?? String(rawStat.value ?? ''),
           color: (rawStat.color as string) ?? '#111827',
           icon: rawStat.icon,
           subtitle: rawStat.subtitle,
@@ -120,9 +121,9 @@ const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
               
               {comparison && (
                 <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${comparison.color} bg-opacity-10`}>
-                  {stat.trend === 'up' && <TrendingUp className="h-3 w-3" />}
-                  {stat.trend === 'down' && <TrendingDown className="h-3 w-3" />}
-                  {stat.trend === 'stable' && <Minus className="h-3 w-3" />}
+                  {stat.trend?.direction === 'up' && <TrendingUp className="h-3 w-3" />}
+                  {stat.trend?.direction === 'down' && <TrendingDown className="h-3 w-3" />}
+                  {stat.trend?.direction === 'stable' && <Minus className="h-3 w-3" />}
                   <span>{comparison.text}</span>
                 </div>
               )}
@@ -158,7 +159,7 @@ const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
             </div>
 
             {/* Progress Bar for Percentage Metrics */}
-            {stat.label.toLowerCase().includes('rate') && stat.value <= 100 && (
+            {stat.label?.toLowerCase().includes('rate') && Number(stat.value) <= 100 && (
               <div className="mt-4">
                 <div className="w-full bg-muted rounded-full h-2">
                   <motion.div

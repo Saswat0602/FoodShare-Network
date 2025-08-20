@@ -8,7 +8,10 @@ import {
   RealTimeImpactStat,
   DonationResponse,
   ClaimResponse,
-  PickupResponse
+  PickupResponse,
+  Donation,
+  Claim,
+  PickupAssignment
 } from '../types';
 
 class RealTimeService {
@@ -26,7 +29,7 @@ class RealTimeService {
       const activities: RealTimeActivity[] = [];
 
       // Process donations
-      donationsResponse.data.donations?.forEach((donation: DonationResponse) => {
+      donationsResponse.data.donations?.forEach((donation: Donation) => {
         activities.push({
           id: donation.id,
           title: donation.title,
@@ -42,7 +45,7 @@ class RealTimeService {
       });
 
       // Process claims
-      claimsResponse.data.claims?.forEach((claim: ClaimResponse) => {
+      claimsResponse.data.claims?.forEach((claim: Claim) => {
         activities.push({
           id: claim.id,
           title: `Claim: ${claim.donation?.title || 'Food Item'}`,
@@ -58,7 +61,7 @@ class RealTimeService {
       });
 
       // Process pickups
-      pickupsResponse.data.pickups?.forEach((pickup: PickupResponse) => {
+      pickupsResponse.data.pickups?.forEach((pickup: PickupAssignment) => {
         activities.push({
           id: pickup.id,
           title: `Pickup: ${pickup.claim?.donation?.title || 'Food Item'}`,

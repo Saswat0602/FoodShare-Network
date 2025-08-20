@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { AuthState, User, LoginCredentials } from '../../types';
-import authService, { AuthResponse, RegisterData } from '../../services/authService';
+import authService from '../../services/authService';
+import { AuthResponse, RegisterData } from '../../types/auth';
 import { getErrorMessage } from '../../utils/errorUtils';
 
 // Initial state - ensure user starts as not authenticated
@@ -117,6 +118,24 @@ export const fetchUserWithToken = createAsyncThunk(
       };
     } catch (error: unknown) {
       return rejectWithValue(getErrorMessage(error, 'Failed to fetch user data'));
+    }
+  }
+);
+
+export const restoreAuthState = createAsyncThunk(
+  'auth/restoreAuthState',
+  async (_, { dispatch, rejectWithValue }) => {
+    try {
+      const refreshToken = localStorage.getItem('refreshToken');
+      if (refreshToken) {
+        const result = await dispatch(fetchUserWithToken(refreshToken));
+        if (fetchUserWithToken.fulfilled.match(result)) {
+          return result.payload;
+        }
+      }
+      return null;
+    } catch (error: unknown) {
+      return rejectWithValue(getErrorMessage(error, 'Failed to restore auth state'));
     }
   }
 );
@@ -265,6 +284,27 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchUserWithToken.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      });
+
+    // Restore Auth State
+    builder
+      .addCase(restoreAuthState.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(restoreAuthState.fulfilled, (state, action) => {
+        state.isLoading = false;
+        if (action.payload) {
+          state.user = action.payload.user;
+          state.token = action.payload.token;
+          state.refreshToken = action.payload.refreshToken;
+          state.isAuthenticated = true;
+        }
+        state.error = null;
+      })
+      .addCase(restoreAuthState.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       });

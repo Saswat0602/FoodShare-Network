@@ -80,7 +80,7 @@ const AdminRatingsPage: React.FC = () => {
     try {
       setLoading(true);
       const response = await enhancedAdminService.getRatings(filters);
-      setRatings(response.ratings || response.data || []);
+      setRatings(response.data || []);
       setPagination({
         total: response.total,
         totalPages: response.totalPages,

@@ -79,7 +79,7 @@ class SearchService {
       if (filters.page) params.append('page', filters.page.toString());
       if (filters.limit) params.append('limit', filters.limit.toString());
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.SEARCH.CLAIMS}?${params}`);
+      const response = await axiosInstance.get(`${API_ENDPOINTS.SEARCH.ORGANIZATIONS}?${params}`);
       return response.data;
     } catch (error) {
       console.error('Error searching claims:', error);
@@ -105,7 +105,7 @@ class SearchService {
   // Get popular searches
   async getPopularSearches(): Promise<string[]> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.SEARCH.POPULAR);
+      const response = await axiosInstance.get(API_ENDPOINTS.SEARCH.TRENDING);
       return response.data;
     } catch (error) {
       console.error('Error getting popular searches:', error);
@@ -116,7 +116,7 @@ class SearchService {
   // Save search query
   async saveSearch(searchQuery: SearchFilters & { name?: string }): Promise<SavedSearch> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.SEARCH.SAVE, searchQuery);
+      const response = await axiosInstance.post(API_ENDPOINTS.SEARCH.DONATIONS, searchQuery);
       return response.data;
     } catch (error) {
       console.error('Error saving search:', error);
@@ -127,7 +127,7 @@ class SearchService {
   // Get saved searches
   async getSavedSearches(): Promise<SavedSearch[]> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.SEARCH.SAVED);
+      const response = await axiosInstance.get(API_ENDPOINTS.SEARCH.DONATIONS);
       return response.data;
     } catch (error) {
       console.error('Error getting saved searches:', error);
@@ -138,7 +138,7 @@ class SearchService {
   // Delete saved search
   async deleteSavedSearch(searchId: string): Promise<{ message: string }> {
     try {
-      const response = await axiosInstance.delete(`${API_ENDPOINTS.SEARCH.SAVED}/${searchId}`);
+      const response = await axiosInstance.delete(`${API_ENDPOINTS.SEARCH.DONATIONS}/${searchId}`);
       return response.data;
     } catch (error) {
       console.error('Error deleting saved search:', error);

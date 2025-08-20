@@ -1,32 +1,15 @@
 import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
-import { Donation, DonationFilters, CreateDonationData, UpdateDonationData, DonationMatchingPreferences, DonationTrends } from '../types/donations';
-
-export interface DonationsResponse {
-  donations: Donation[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
-}
-
-export interface DonationResponse {
-  donation: Donation;
-}
-
-export interface DonationStats {
-  totalDonations: number;
-  activeDonations: number;
-  completedDonations: number;
-  totalClaims: number;
-  averageRating: number;
-  totalImpact: {
-    peopleFed: number;
-    carbonSaved: number;
-    moneySaved: number;
-  };
-}
+import {
+  Donation,
+  DonationFilters,
+  CreateDonationData,
+  UpdateDonationData,
+  DonationMatchingPreferences,
+  DonationTrends,
+  DonationsResponse,
+  DonationResponse,
+  DonationStats,
+} from '../types/donations';
 
 class DonationsService {
   /**
@@ -74,7 +57,7 @@ class DonationsService {
    */
   async getDonationById(id: string): Promise<DonationResponse> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.DETAILS(id));
+      const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.GET_BY_ID(id));
       return response.data;
     } catch (error) {
       console.error('Error fetching donation:', error);
@@ -176,7 +159,7 @@ class DonationsService {
    */
   async getSmartMatches(userType: string, preferences: Partial<DonationMatchingPreferences> = {}): Promise<DonationsResponse> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.SMART_MATCHES, {
+      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.SUGGESTIONS, {
         params: {
           userType,
           ...preferences,
@@ -194,7 +177,7 @@ class DonationsService {
    */
   async uploadDonationImages(donationId: string, images: string[]): Promise<{ images: string[] }> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.DONATIONS.UPLOAD_IMAGE(donationId), {
+      const response = await axiosInstance.post(API_ENDPOINTS.DONATIONS.UPLOAD_IMAGES, {
         images,
       });
       return response.data;
@@ -209,7 +192,7 @@ class DonationsService {
    */
   async getDonationTrends(timeRange: string = '30d'): Promise<DonationTrends> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.DONATIONS, {
+      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.OVERVIEW, {
         params: { timeRange },
       });
       return response.data;

@@ -28,7 +28,7 @@ class PickupService {
   // Get pickup assignment by ID
   async getPickupAssignmentById(id: string): Promise<PickupAssignment> {
     try {
-      const response = await axiosInstance.get(`${API_ENDPOINTS.PICKUPS.DETAILS(id)}`);
+      const response = await axiosInstance.get(API_ENDPOINTS.PICKUPS.GET_BY_ID(id));
       return response.data;
     } catch (error) {
       console.error('Error fetching pickup assignment:', error);
@@ -39,7 +39,7 @@ class PickupService {
   // Accept pickup assignment
   async acceptPickup(id: string): Promise<PickupAssignment> {
     try {
-      const response = await axiosInstance.post(`${API_ENDPOINTS.PICKUPS.DETAILS(id)}/accept`);
+      const response = await axiosInstance.post(API_ENDPOINTS.PICKUPS.ACCEPT(id));
       return response.data;
     } catch (error) {
       console.error('Error accepting pickup:', error);
@@ -50,7 +50,7 @@ class PickupService {
   // Start pickup journey
   async startPickup(id: string, location: { latitude: number; longitude: number }): Promise<PickupAssignment> {
     try {
-      const response = await axiosInstance.post(`${API_ENDPOINTS.PICKUPS.DETAILS(id)}/start`, location);
+      const response = await axiosInstance.post(`${API_ENDPOINTS.PICKUPS.GET_BY_ID(id)}/start`, location);
       return response.data;
     } catch (error) {
       console.error('Error starting pickup:', error);
@@ -61,7 +61,7 @@ class PickupService {
   // Complete pickup
   async completePickup(id: string): Promise<PickupAssignment> {
     try {
-      const response = await axiosInstance.post(`${API_ENDPOINTS.PICKUPS.DETAILS(id)}/complete`);
+      const response = await axiosInstance.post(API_ENDPOINTS.PICKUPS.COMPLETE(id));
       return response.data;
     } catch (error) {
       console.error('Error completing pickup:', error);
@@ -72,7 +72,7 @@ class PickupService {
   // Verify pickup completion
   async verifyPickup(id: string, verificationData: CreatePickupLogDto): Promise<PickupLog> {
     try {
-      const response = await axiosInstance.post(`${API_ENDPOINTS.PICKUPS.DETAILS(id)}/verify`, verificationData);
+      const response = await axiosInstance.post(`${API_ENDPOINTS.PICKUPS.GET_BY_ID(id)}/verify`, verificationData);
       return response.data;
     } catch (error) {
       console.error('Error verifying pickup:', error);
@@ -83,7 +83,7 @@ class PickupService {
   // Get pickup logs
   async getPickupLogs(id: string): Promise<PickupLog[]> {
     try {
-      const response = await axiosInstance.get(`${API_ENDPOINTS.PICKUPS.DETAILS(id)}/logs`);
+      const response = await axiosInstance.get(`${API_ENDPOINTS.PICKUPS.GET_BY_ID(id)}/logs`);
       return response.data;
     } catch (error) {
       console.error('Error fetching pickup logs:', error);
@@ -94,7 +94,7 @@ class PickupService {
   // Get pickup locations
   async getPickupLocations(id: string): Promise<PickupLocation[]> {
     try {
-      const response = await axiosInstance.get(`${API_ENDPOINTS.PICKUPS.DETAILS(id)}/locations`);
+      const response = await axiosInstance.get(`${API_ENDPOINTS.PICKUPS.GET_BY_ID(id)}/locations`);
       return response.data;
     } catch (error) {
       console.error('Error fetching pickup locations:', error);
@@ -105,7 +105,7 @@ class PickupService {
   // Update pickup assignment
   async updatePickupAssignment(id: string, updateData: Partial<PickupAssignment>): Promise<PickupAssignment> {
     try {
-      const response = await axiosInstance.put(`${API_ENDPOINTS.PICKUPS.DETAILS(id)}`, updateData);
+      const response = await axiosInstance.put(API_ENDPOINTS.PICKUPS.UPDATE(id), updateData);
       return response.data;
     } catch (error) {
       console.error('Error updating pickup assignment:', error);

@@ -64,7 +64,7 @@ const AdminClaimsPage: React.FC = () => {
     try {
       setLoading(true);
       const response = await enhancedAdminService.getClaims(filters);
-      setClaims(response.claims || response.data || []);
+      setClaims(response.data || []);
       setPagination({
         total: response.total,
         totalPages: response.totalPages,

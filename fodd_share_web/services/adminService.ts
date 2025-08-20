@@ -1,236 +1,184 @@
 import axiosInstance from './axiosInstance';
-
-export interface AdminDashboardStats {
-  totalUsers: number;
-  totalDonations: number;
-  totalClaims: number;
-  totalVolunteers: number;
-  activeDonations: number;
-  completedPickups: number;
-  pendingVerifications: number;
-  impactMetrics: {
-    foodSaved: number;
-    co2Reduced: number;
-    peopleHelped: number;
-  };
-}
-
-export interface UserAnalytics {
-  userGrowth: Array<{
-    date: string;
-    total: number;
-    new: number;
-  }>;
-  usersByRole: Array<{
-    role: string;
-    count: number;
-    percentage: number;
-  }>;
-  usersByType: Array<{
-    type: string;
-    count: number;
-  }>;
-  activeUsers: Array<{
-    date: string;
-    active: number;
-  }>;
-}
-
-export interface DonationAnalytics {
-  donationStats: Array<{
-    date: string;
-    donations: number;
-    claims: number;
-    completed: number;
-  }>;
-  donationsByCategory: Array<{
-    category: string;
-    count: number;
-    percentage: number;
-  }>;
-  donationsByUrgency: Array<{
-    urgency: string;
-    count: number;
-  }>;
-  averagePickupTime: number;
-  completionRate: number;
-}
-
-export interface GeographicAnalytics {
-  donationsByLocation: Array<{
-    city: string;
-    state: string;
-    count: number;
-    lat: number;
-    lng: number;
-  }>;
-  topDonatingAreas: Array<{
-    area: string;
-    donations: number;
-    claims: number;
-  }>;
-}
-
-export interface AdminUser {
-  id: string;
-  email: string;
-  role: string;
-  userType: string;
-  isActive: boolean;
-  isVerified: boolean;
-  verificationStatus: string;
-  profile?: {
-    firstName: string;
-    lastName: string;
-    organizationName?: string;
-  };
-  createdAt: string;
-  lastLoginAt?: string;
-  totalDonations: number;
-  totalClaims: number;
-  impactScore: number;
-}
-
-export interface AdminReport {
-  id: string;
-  type: string;
-  status: string;
-  reporterName: string;
-  reportedUserName: string;
-  description: string;
-  createdAt: string;
-  resolvedAt?: string;
-}
+import { API_ENDPOINTS } from '../config/endpoints';
+import {
+  AdminDashboardStats,
+  AdminUserAnalytics,
+  AdminDonationAnalytics,
+  AdminGeographicAnalytics,
+  AdminUser,
+  AdminReport,
+  SystemNotification,
+  UserStatusUpdate,
+  ReportStatusUpdate,
+  UserFilters,
+  ReportFilters,
+  PaginatedResponse,
+} from '../types/admin';
 
 class AdminService {
-  private baseURL = '/admin';
-
   // Dashboard
   async getDashboardStats(): Promise<AdminDashboardStats> {
-    const response = await axiosInstance.get(`${this.baseURL}/dashboard`);
-    return response.data;
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.DASHBOARD);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting dashboard stats:', error);
+      throw error;
+    }
   }
 
   // Analytics
-  async getUserAnalytics(period: string = '30d'): Promise<UserAnalytics> {
-    const response = await axiosInstance.get(`${this.baseURL}/analytics/users`, {
-      params: { period }
-    });
-    return response.data;
+  async getUserAnalytics(period: string = '30d'): Promise<AdminUserAnalytics> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS.USERS, {
+        params: { period }
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting user analytics:', error);
+      throw error;
+    }
   }
 
-  async getDonationAnalytics(period: string = '30d'): Promise<DonationAnalytics> {
-    const response = await axiosInstance.get(`${this.baseURL}/analytics/donations`, {
-      params: { period }
-    });
-    return response.data;
+  async getDonationAnalytics(period: string = '30d'): Promise<AdminDonationAnalytics> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS.DONATIONS, {
+        params: { period }
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting donation analytics:', error);
+      throw error;
+    }
   }
 
-  async getGeographicAnalytics(): Promise<GeographicAnalytics> {
-    const response = await axiosInstance.get(`${this.baseURL}/analytics/geographic`);
-    return response.data;
+  async getGeographicAnalytics(): Promise<AdminGeographicAnalytics> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS.GEOGRAPHIC);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting geographic analytics:', error);
+      throw error;
+    }
   }
 
   // User Management
   async getUsers(
     page: number = 1,
     limit: number = 10,
-    filters?: {
-      role?: string;
-      userType?: string;
-      verificationStatus?: string;
-      isActive?: boolean;
-      search?: string;
+    filters?: UserFilters
+  ): Promise<PaginatedResponse<AdminUser>> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.USERS, {
+        params: { page, limit, ...filters }
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting users:', error);
+      throw error;
     }
-  ): Promise<{
-    users: AdminUser[];
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  }> {
-    const response = await axiosInstance.get(`${this.baseURL}/users`, {
-      params: { page, limit, ...filters }
-    });
-    return response.data;
   }
 
-  async updateUserStatus(userId: string, status: { isActive?: boolean; isVerified?: boolean; verificationStatus?: string }) {
-    const response = await axiosInstance.put(`${this.baseURL}/users/${userId}/status`, status);
-    return response.data;
+  async updateUserStatus(userId: string, status: UserStatusUpdate): Promise<AdminUser> {
+    try {
+      const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.USER_STATUS(userId), status);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error updating user status:', error);
+      throw error;
+    }
   }
 
-  async deleteUser(userId: string) {
-    const response = await axiosInstance.delete(`${this.baseURL}/users/${userId}`);
-    return response.data;
+  async deleteUser(userId: string): Promise<void> {
+    try {
+      await axiosInstance.delete(API_ENDPOINTS.ADMIN.DELETE_USER(userId));
+    } catch (error: any) {
+      console.error('Error deleting user:', error);
+      throw error;
+    }
   }
 
   // Reports Management
   async getReports(
     page: number = 1,
     limit: number = 10,
-    filters?: {
-      type?: string;
-      status?: string;
-    }
-  ): Promise<{
-    reports: AdminReport[];
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  }> {
-    // Prevent sending empty string filters which backend rejects (400)
-    const params: Record<string, string | number> = { page, limit };
-    if (filters?.type) params.type = filters.type;
-    if (filters?.status) params.status = filters.status;
+    filters?: ReportFilters
+  ): Promise<PaginatedResponse<AdminReport>> {
+    try {
+      // Prevent sending empty string filters which backend rejects (400)
+      const params: Record<string, string | number> = { page, limit };
+      if (filters?.type) params.type = filters.type;
+      if (filters?.status) params.status = filters.status;
 
-    const response = await axiosInstance.get(`${this.baseURL}/reports`, {
-      params
-    });
-    return response.data;
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.REPORTS, {
+        params
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting reports:', error);
+      throw error;
+    }
   }
 
-  async updateReportStatus(reportId: string, status: string, resolution?: string) {
-    const response = await axiosInstance.put(`${this.baseURL}/reports/${reportId}`, {
-      status,
-      resolution
-    });
-    return response.data;
+  async updateReportStatus(reportId: string, status: string, resolution?: string): Promise<AdminReport> {
+    try {
+      const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.REPORT_STATUS(reportId), {
+        status,
+        resolution
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error updating report status:', error);
+      throw error;
+    }
   }
 
   // System Management
-  async getSystemStats() {
-    const response = await axiosInstance.get(`${this.baseURL}/system/stats`);
-    return response.data;
+  async getSystemStats(): Promise<Record<string, unknown>> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.SYSTEM_STATS);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting system stats:', error);
+      throw error;
+    }
   }
 
-  async sendSystemNotification(notification: {
-    title: string;
-    message: string;
-    type: 'info' | 'warning' | 'success' | 'error';
-    targetRole?: string;
-    targetUsers?: string[];
-  }) {
-    const response = await axiosInstance.post(`${this.baseURL}/notifications/broadcast`, notification);
-    return response.data;
+  async sendSystemNotification(notification: SystemNotification): Promise<Record<string, unknown>> {
+    try {
+      const response = await axiosInstance.post(API_ENDPOINTS.ADMIN.BROADCAST_NOTIFICATION, notification);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error sending system notification:', error);
+      throw error;
+    }
   }
 
   // Export Data
-  async exportUsers(format: 'csv' | 'excel' = 'csv') {
-    const response = await axiosInstance.get(`${this.baseURL}/export/users`, {
-      params: { format },
-      responseType: 'blob'
-    });
-    return response.data;
+  async exportUsers(format: 'csv' | 'excel' = 'csv'): Promise<Blob> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.EXPORT_USERS, {
+        params: { format },
+        responseType: 'blob'
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error exporting users:', error);
+      throw error;
+    }
   }
 
-  async exportDonations(format: 'csv' | 'excel' = 'csv', period?: string) {
-    const response = await axiosInstance.get(`${this.baseURL}/export/donations`, {
-      params: { format, period },
-      responseType: 'blob'
-    });
-    return response.data;
+  async exportDonations(format: 'csv' | 'excel' = 'csv', period?: string): Promise<Blob> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.EXPORT_DONATIONS, {
+        params: { format, period },
+        responseType: 'blob'
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error exporting donations:', error);
+      throw error;
+    }
   }
 }
 

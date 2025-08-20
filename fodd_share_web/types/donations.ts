@@ -1,4 +1,15 @@
-import { User, Address } from './auth';
+import { User } from './user';
+
+// Address type for donations
+export interface Address {
+  street: string;
+  city: string;
+  state: string;
+  country: string;
+  zipCode?: string;
+  latitude?: number;
+  longitude?: number;
+}
 
 // Donation Types
 export interface Donation {
@@ -135,5 +146,33 @@ export interface DonationTrends {
     averagePerDay: number;
     topCategory: string;
     growthRate: number;
+  };
+}
+
+// API Response Types
+export interface DonationsResponse {
+  donations: Donation[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface DonationResponse {
+  donation: Donation;
+}
+
+export interface DonationStats {
+  totalDonations: number;
+  activeDonations: number;
+  completedDonations: number;
+  totalClaims: number;
+  averageRating: number;
+  totalImpact: {
+    peopleFed: number;
+    carbonSaved: number;
+    moneySaved: number;
   };
 } 
