@@ -85,11 +85,17 @@ const DashboardPage = () => {
               </p>
             </div>
             <div className="flex gap-2">
-              <ActionButton className="bg-primary hover:bg-primary/90">
+              <ActionButton 
+                className="bg-primary hover:bg-primary/90"
+                onClick={() => router.push('/donations/create')}
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 Donate Food
               </ActionButton>
-              <ActionButton variant="outline">
+              <ActionButton 
+                variant="outline"
+                onClick={() => router.push('/search')}
+              >
                 <Search className="h-4 w-4 mr-2" />
                 Find Food
               </ActionButton>
@@ -207,7 +213,9 @@ const DashboardPage = () => {
                     Be the first to share food in your community!
                   </p>
                 </div>
-                <ActionButton>
+                <ActionButton
+                  onClick={() => router.push('/donations/create')}
+                >
                   <Plus className="h-4 w-4 mr-2" />
                   Donate Food
                 </ActionButton>

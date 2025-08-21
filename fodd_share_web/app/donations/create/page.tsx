@@ -1,605 +1,449 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../redux/store';
+import { useDonationsWeb } from '../../../hooks/useDonationsWeb';
+import { ProtectedRoute } from '../../../components/auth/ProtectedRoute';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { CalendarIcon, Package, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
+import FormField from '@/components/common/FormField';
+import CategorySelector from '@/components/common/CategorySelector';
+import UrgencySelector from '@/components/common/UrgencySelector';
 
-import { 
-  ArrowLeft, 
-  Package, 
-  Calendar, 
-  
-  Camera, 
-  Clock,
-    
-  AlertTriangle,
-  CheckCircle,
-  Plus,
-  X
-} from 'lucide-react';
-
-import Card from '../../../components/common/Card';
-import ActionButton from '../../../components/common/ActionButton';
-import FormInput from '../../../components/common/FormInput';
-import { useToast } from '../../../hooks/useToast';
-import { cn } from '../../../lib/utils';
-
-interface DonationFormData {
+interface FormData {
   title: string;
   description: string;
-  category: string;
-  quantity: number;
+  quantity: string;
   unit: string;
-  expiryDate: string;
+  category: string;
+  expiryDate?: Date;
   allergens: string[];
-  photos: string[];
-  pickupAddress: {
-    street: string;
-    city: string;
-    state: string;
-    zipCode: string;
-  };
-  availableTimeSlots: Array<{
-    date: string;
-    startTime: string;
-    endTime: string;
-  }>;
-  specialInstructions: string;
-  preferredRecipients: string;
-  isUrgent: boolean;
+  dietaryInfo: string[];
+  pickupInstructions: string;
+  isFree: boolean;
+  price: string;
+  currency: string;
+  availableFrom: Date;
+  availableUntil: Date;
+  urgency: 'LOW' | 'MEDIUM' | 'HIGH';
 }
 
-const foodCategories = [
-  { value: 'fruits', label: 'Fruits', emoji: '🍎' },
-  { value: 'vegetables', label: 'Vegetables', emoji: '🥕' },
-  { value: 'dairy', label: 'Dairy', emoji: '🥛' },
-  { value: 'bread', label: 'Bread & Bakery', emoji: '🍞' },
-  { value: 'canned', label: 'Canned Goods', emoji: '🥫' },
-  { value: 'frozen', label: 'Frozen Foods', emoji: '🧊' },
-  { value: 'pantry', label: 'Pantry Items', emoji: '🌾' },
-  { value: 'beverages', label: 'Beverages', emoji: '🥤' },
-  { value: 'snacks', label: 'Snacks', emoji: '🍪' },
-  { value: 'meals', label: 'Ready Meals', emoji: '🍱' },
-  { value: 'other', label: 'Other', emoji: '📦' },
+interface Category {
+  value: string;
+  label: string;
+  icon: string;
+  description: string;
+}
+
+interface Unit {
+  value: string;
+  label: string;
+  description: string;
+}
+
+const categories: Category[] = [
+  { value: 'GRAINS_CEREALS', label: 'Grains & Cereals', icon: '🌾', description: 'Rice, wheat, oats, etc.' },
+  { value: 'FRUITS_VEGETABLES', label: 'Fruits & Vegetables', icon: '🥬', description: 'Fresh produce' },
+  { value: 'DAIRY_PRODUCTS', label: 'Dairy Products', icon: '🥛', description: 'Milk, cheese, yogurt' },
+  { value: 'MEAT_SEAFOOD', label: 'Meat & Seafood', icon: '🥩', description: 'Fresh meat and fish' },
+  { value: 'BAKERY_ITEMS', label: 'Bakery Items', icon: '🥖', description: 'Bread, pastries, cakes' },
+  { value: 'PREPARED_MEALS', label: 'Prepared Meals', icon: '🍽️', description: 'Ready-to-eat food' },
+  { value: 'PACKAGED_FOODS', label: 'Packaged Foods', icon: '📦', description: 'Canned and packaged items' },
+  { value: 'BEVERAGES', label: 'Beverages', icon: '🥤', description: 'Drinks and juices' },
+  { value: 'FROZEN_FOODS', label: 'Frozen Foods', icon: '🧊', description: 'Frozen items' },
+  { value: 'CONDIMENTS_SPICES', label: 'Condiments & Spices', icon: '🧂', description: 'Sauces and seasonings' },
+  { value: 'OTHER', label: 'Other', icon: '📋', description: 'Miscellaneous items' },
 ];
 
-const commonAllergens = [
-  'Nuts', 'Dairy', 'Gluten', 'Eggs', 'Soy', 'Fish', 'Shellfish', 'Sesame'
+const units: Unit[] = [
+  { value: 'kg', label: 'Kilograms', description: 'Weight measurement' },
+  { value: 'grams', label: 'Grams', description: 'Small weight measurement' },
+  { value: 'liters', label: 'Liters', description: 'Volume measurement' },
+  { value: 'pieces', label: 'Pieces', description: 'Individual items' },
+  { value: 'packets', label: 'Packets', description: 'Small packages' },
+  { value: 'boxes', label: 'Boxes', description: 'Box containers' },
+  { value: 'bottles', label: 'Bottles', description: 'Bottle containers' },
+  { value: 'cans', label: 'Cans', description: 'Can containers' },
+  { value: 'dozens', label: 'Dozens', description: '12 items' },
 ];
 
-const units = [
-  'lbs', 'kg', 'pieces', 'bags', 'boxes', 'containers', 'servings'
+const currencies = [
+  { code: 'INR', symbol: '₹', name: 'Indian Rupee' },
+  { code: 'USD', symbol: '$', name: 'US Dollar' },
+  { code: 'EUR', symbol: '€', name: 'Euro' },
+  { code: 'GBP', symbol: '£', name: 'British Pound' },
+];
+
+const urgencyLevels = [
+  { value: 'LOW', label: 'Low', icon: Clock, color: 'text-green-600' },
+  { value: 'MEDIUM', label: 'Medium', icon: AlertTriangle, color: 'text-yellow-600' },
+  { value: 'HIGH', label: 'High', icon: AlertTriangle, color: 'text-red-600' },
 ];
 
 export default function CreateDonationPage() {
   const router = useRouter();
+  const { user } = useSelector((state: RootState) => state.auth);
+  const { createDonation, loading } = useDonationsWeb();
 
-  const { success, error } = useToast();
-  
-  const [formData, setFormData] = useState<DonationFormData>({
+  const [formData, setFormData] = useState<FormData>({
     title: '',
     description: '',
+    quantity: '',
+    unit: '',
     category: '',
-    quantity: 1,
-    unit: 'lbs',
-    expiryDate: '',
     allergens: [],
-    photos: [],
-    pickupAddress: {
-      street: '',
-      city: '',
-      state: '',
-      zipCode: '',
-    },
-    availableTimeSlots: [
-      {
-        date: '',
-        startTime: '',
-        endTime: '',
-      }
-    ],
-    specialInstructions: '',
-    preferredRecipients: '',
-    isUrgent: false,
+    dietaryInfo: [],
+    pickupInstructions: '',
+    isFree: true,
+    price: '',
+    currency: 'INR',
+    availableFrom: new Date(),
+    availableUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    urgency: 'MEDIUM',
   });
-  
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [currentStep, setCurrentStep] = useState(1);
-  const totalSteps = 4;
 
-  const updateFormData = (field: keyof DonationFormData, value: unknown) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
+  const [errors, setErrors] = useState<Partial<FormData>>({});
 
-  const updateAddress = (field: keyof DonationFormData['pickupAddress'], value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      pickupAddress: { ...prev.pickupAddress, [field]: value }
-    }));
-  };
+  const validateForm = (): boolean => {
+    const newErrors: Partial<FormData> = {};
 
-  const addTimeSlot = () => {
-    setFormData(prev => ({
-      ...prev,
-      availableTimeSlots: [
-        ...prev.availableTimeSlots,
-        { date: '', startTime: '', endTime: '' }
-      ]
-    }));
-  };
+    if (!formData.title.trim()) {
+      newErrors.title = 'Title is required';
+    }
 
-  const removeTimeSlot = (index: number) => {
-    setFormData(prev => ({
-      ...prev,
-      availableTimeSlots: prev.availableTimeSlots.filter((_, i) => i !== index)
-    }));
-  };
+    if (!formData.description.trim()) {
+      newErrors.description = 'Description is required';
+    }
 
-  const updateTimeSlot = (index: number, field: string, value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      availableTimeSlots: prev.availableTimeSlots.map((slot, i) => 
-        i === index ? { ...slot, [field]: value } : slot
-      )
-    }));
-  };
+    if (!formData.quantity || isNaN(Number(formData.quantity)) || Number(formData.quantity) <= 0) {
+      newErrors.quantity = 'Valid quantity is required';
+    }
 
-  const toggleAllergen = (allergen: string) => {
-    setFormData(prev => ({
-      ...prev,
-      allergens: prev.allergens.includes(allergen)
-        ? prev.allergens.filter(a => a !== allergen)
-        : [...prev.allergens, allergen]
-    }));
+    if (!formData.unit) {
+      newErrors.unit = 'Unit is required';
+    }
+
+    if (!formData.category) {
+      newErrors.category = 'Category is required';
+    }
+
+    if (!formData.isFree && (!formData.price || isNaN(Number(formData.price)) || Number(formData.price) <= 0)) {
+      newErrors.price = 'Valid price is required for paid donations';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async () => {
-    setIsSubmitting(true);
-    
+    if (!validateForm()) {
+      return;
+    }
+
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      success('Donation created successfully!');
+      const donationData = {
+        title: formData.title.trim(),
+        description: formData.description.trim(),
+        quantity: Number(formData.quantity),
+        unit: formData.unit,
+        category: formData.category as any, // Type assertion for now
+        expiryDate: formData.expiryDate?.toISOString(),
+        allergens: formData.allergens,
+        dietaryInfo: formData.dietaryInfo,
+        pickupInstructions: formData.pickupInstructions.trim(),
+        isFree: formData.isFree,
+        price: formData.price ? Number(formData.price) : undefined,
+        currency: formData.currency,
+        availableFrom: formData.availableFrom.toISOString(),
+        availableUntil: formData.availableUntil.toISOString(),
+        urgency: formData.urgency,
+        addressId: 'default', // TODO: Implement proper address selection
+      };
+
+      await createDonation(donationData);
       router.push('/donations');
-    } catch (err: unknown) {
-      error(err instanceof Error ? err.message : 'Failed to create donation');
-    } finally {
-      setIsSubmitting(false);
+    } catch (error) {
+      console.error('Error creating donation:', error);
     }
   };
 
-  const canProceedToNext = () => {
-    switch (currentStep) {
-      case 1:
-        return formData.title.trim() && formData.description.trim() && formData.category && formData.quantity > 0;
-      case 2:
-        return formData.expiryDate && formData.pickupAddress.street && formData.pickupAddress.city;
-      case 3:
-        return formData.availableTimeSlots.some(slot => slot.date && slot.startTime && slot.endTime);
-      case 4:
-        return true;
-      default:
-        return false;
+  const updateFormData = (field: keyof FormData, value: any) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: undefined }));
     }
   };
-
-  const renderStep1 = () => (
-    <div className="space-y-6">
-      <div className="text-center space-y-2">
-        <Package className="h-12 w-12 mx-auto text-green-600" />
-        <h2 className="text-2xl font-bold">Food Details</h2>
-        <p className="text-muted-foreground">Tell us about the food you want to donate</p>
-      </div>
-
-      <div className="space-y-4">
-        <FormInput
-          label="Donation Title"
-          placeholder="e.g., Fresh vegetables from garden"
-          value={formData.title}
-          onChange={(value) => updateFormData('title', value)}
-          required
-        />
-
-        <FormInput
-          label="Description"
-          type="textarea"
-          placeholder="Describe the food items, condition, and any relevant details..."
-          value={formData.description}
-          onChange={(value) => updateFormData('description', value)}
-          rows={3}
-          required
-        />
-
-        <div>
-          <label className="block text-sm font-medium mb-3">Food Category</label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {foodCategories.map((category) => (
-              <button
-                key={category.value}
-                onClick={() => updateFormData('category', category.value)}
-                className={cn(
-                  'p-3 border-2 rounded-lg text-center transition-all',
-                  formData.category === category.value
-                    ? 'border-green-500 bg-green-50 text-green-700'
-                    : 'border-gray-200 bg-white hover:border-gray-300'
-                )}
-              >
-                <div className="text-2xl mb-1">{category.emoji}</div>
-                <div className="text-sm font-medium">{category.label}</div>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
-          <FormInput
-            label="Quantity"
-            type="number"
-            value={formData.quantity.toString()}
-            onChange={(value) => updateFormData('quantity', parseInt(value) || 1)}
-            min={1}
-            required
-          />
-          
-          <div>
-            <label className="block text-sm font-medium mb-2">Unit</label>
-            <select
-              value={formData.unit}
-              onChange={(e) => updateFormData('unit', e.target.value)}
-              className="w-full border border-input bg-background px-3 py-2 rounded-md text-sm"
-            >
-              {units.map(unit => (
-                <option key={unit} value={unit}>{unit}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 p-4 border border-orange-200 bg-orange-50 rounded-lg">
-          <AlertTriangle className="h-5 w-5 text-orange-600" />
-          <div className="text-sm text-orange-700">
-            Please ensure all food items are safe for consumption and follow local food safety guidelines.
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderStep2 = () => (
-    <div className="space-y-6">
-      <div className="text-center space-y-2">
-        <Calendar className="h-12 w-12 mx-auto text-blue-600" />
-        <h2 className="text-2xl font-bold">Expiry & Location</h2>
-        <p className="text-muted-foreground">When does it expire and where can it be picked up?</p>
-      </div>
-
-      <div className="space-y-4">
-        <FormInput
-          label="Expiry Date"
-          type="date"
-          value={formData.expiryDate}
-          onChange={(value) => updateFormData('expiryDate', value)}
-          // min={new Date().toISOString().split('T')[0]}
-          required
-        />
-
-        <div className="flex items-center gap-3">
-          <input
-            type="checkbox"
-            id="urgent"
-            checked={formData.isUrgent}
-            onChange={(e) => updateFormData('isUrgent', e.target.checked)}
-            className="rounded border-gray-300"
-          />
-          <label htmlFor="urgent" className="text-sm font-medium">
-            This donation is urgent (expires within 24 hours)
-          </label>
-        </div>
-
-        <div>
-          <h3 className="text-lg font-medium mb-3">Pickup Address</h3>
-          <div className="space-y-3">
-            <FormInput
-              label="Street Address"
-              placeholder="123 Main Street"
-              value={formData.pickupAddress.street}
-              onChange={(value) => updateAddress('street', value)}
-              required
-            />
-            
-            <div className="grid grid-cols-2 gap-3">
-              <FormInput
-                label="City"
-                placeholder="City"
-                value={formData.pickupAddress.city}
-                onChange={(value) => updateAddress('city', value)}
-                required
-              />
-              <FormInput
-                label="State"
-                placeholder="State"
-                value={formData.pickupAddress.state}
-                onChange={(value) => updateAddress('state', value)}
-                required
-              />
-            </div>
-            
-            <FormInput
-              label="ZIP Code"
-              placeholder="12345"
-              value={formData.pickupAddress.zipCode}
-              onChange={(value) => updateAddress('zipCode', value)}
-              required
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium mb-3">Known Allergens</label>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {commonAllergens.map((allergen) => (
-              <button
-                key={allergen}
-                onClick={() => toggleAllergen(allergen)}
-                className={cn(
-                  'p-2 border rounded-lg text-sm transition-all',
-                  formData.allergens.includes(allergen)
-                    ? 'border-red-500 bg-red-50 text-red-700'
-                    : 'border-gray-200 bg-white hover:border-gray-300'
-                )}
-              >
-                {allergen}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderStep3 = () => (
-    <div className="space-y-6">
-      <div className="text-center space-y-2">
-        <Clock className="h-12 w-12 mx-auto text-purple-600" />
-        <h2 className="text-2xl font-bold">Availability</h2>
-        <p className="text-muted-foreground">When can recipients pick up the donation?</p>
-      </div>
-
-      <div className="space-y-4">
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <label className="text-sm font-medium">Available Time Slots</label>
-            <ActionButton
-              variant="outline"
-              size="sm"
-              onClick={addTimeSlot}
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Add Slot
-            </ActionButton>
-          </div>
-          
-          <div className="space-y-3">
-            {formData.availableTimeSlots.map((slot, index) => (
-              <Card key={index} className="p-4">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">Time Slot {index + 1}</span>
-                    {formData.availableTimeSlots.length > 1 && (
-                      <ActionButton
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => removeTimeSlot(index)}
-                      >
-                        <X className="h-4 w-4" />
-                      </ActionButton>
-                    )}
-                  </div>
-                  
-                  <div className="grid grid-cols-3 gap-3">
-                    <FormInput
-                      label="Date"
-                      type="date"
-                      value={slot.date}
-                      onChange={(value) => updateTimeSlot(index, 'date', value)}
-                      // min={new Date().toISOString().split('T')[0]}
-                    />
-                    <FormInput
-                      label="Start Time"
-                      type="time"
-                      value={slot.startTime}
-                      onChange={(value) => updateTimeSlot(index, 'startTime', value)}
-                    />
-                    <FormInput
-                      label="End Time"
-                      type="time"
-                      value={slot.endTime}
-                      onChange={(value) => updateTimeSlot(index, 'endTime', value)}
-                    />
-                  </div>
-                </div>
-              </Card>
-            ))}
-          </div>
-        </div>
-
-        <FormInput
-          label="Special Pickup Instructions"
-          type="textarea"
-          placeholder="e.g., Use side entrance, ring doorbell twice, available in refrigerator on porch..."
-          value={formData.specialInstructions}
-          onChange={(value) => updateFormData('specialInstructions', value)}
-          rows={3}
-        />
-      </div>
-    </div>
-  );
-
-  const renderStep4 = () => (
-    <div className="space-y-6">
-      <div className="text-center space-y-2">
-        <CheckCircle className="h-12 w-12 mx-auto text-green-600" />
-        <h2 className="text-2xl font-bold">Final Details</h2>
-        <p className="text-muted-foreground">Review your donation and add final touches</p>
-      </div>
-
-      <div className="space-y-4">
-        <FormInput
-          label="Preferred Recipients (Optional)"
-          type="textarea"
-          placeholder="e.g., Families with children, elderly residents, local food banks..."
-          value={formData.preferredRecipients}
-          onChange={(value) => updateFormData('preferredRecipients', value)}
-          rows={2}
-        />
-
-        <div>
-          <label className="block text-sm font-medium mb-3">Add Photos (Optional)</label>
-          <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-            <Camera className="h-8 w-8 mx-auto text-gray-400 mb-2" />
-            <p className="text-sm text-gray-500 mb-2">
-              Upload photos to help recipients see what you&apos;re offering
-            </p>
-            <ActionButton variant="outline" size="sm">
-              Choose Photos
-            </ActionButton>
-          </div>
-        </div>
-
-        {/* Summary */}
-        <Card className="bg-green-50 border-green-200">
-          <div className="space-y-3">
-            <h3 className="font-semibold text-green-900">Donation Summary</h3>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-green-700">Food:</span>
-                <span className="text-green-900 font-medium">{formData.title}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-green-700">Quantity:</span>
-                <span className="text-green-900 font-medium">
-                  {formData.quantity} {formData.unit}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-green-700">Category:</span>
-                <span className="text-green-900 font-medium capitalize">{formData.category}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-green-700">Expires:</span>
-                <span className="text-green-900 font-medium">
-                  {formData.expiryDate && new Date(formData.expiryDate).toLocaleDateString()}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-green-700">Time Slots:</span>
-                <span className="text-green-900 font-medium">
-                  {formData.availableTimeSlots.filter(s => s.date).length} available
-                </span>
-              </div>
-              {formData.allergens.length > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-green-700">Allergens:</span>
-                  <span className="text-green-900 font-medium">
-                    {formData.allergens.join(', ')}
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-        </Card>
-      </div>
-    </div>
-  );
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex items-center gap-4 mb-8">
-          <ActionButton
-            variant="outline"
-            size="icon"
-            onClick={() => router.back()}
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </ActionButton>
-          
-          <div>
-            <h1 className="text-3xl font-bold">Create Donation</h1>
+    <ProtectedRoute>
+      <div className="container mx-auto px-4 py-8 max-w-4xl">
+        <div className="space-y-6">
+          {/* Header */}
+          <div className="text-center space-y-2">
+            <h1 className="text-3xl font-bold text-foreground">Create Donation</h1>
             <p className="text-muted-foreground">
-              Share food with your community
+              Share food with your community and help reduce waste
             </p>
           </div>
-        </div>
 
-        {/* Progress */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-muted-foreground">
-              Step {currentStep} of {totalSteps}
-            </span>
-            <span className="text-sm text-muted-foreground">
-              {Math.round((currentStep / totalSteps) * 100)}% Complete
-            </span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
-            <motion.div
-              className="bg-green-600 h-2 rounded-full"
-              initial={{ width: 0 }}
-              animate={{ width: `${(currentStep / totalSteps) * 100}%` }}
-              transition={{ duration: 0.3 }}
-            />
-          </div>
-        </div>
+          {/* Form */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Package className="h-5 w-5" />
+                Donation Details
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Basic Information */}
+              <div className="space-y-4">
+                <FormField label="Title" required error={errors.title}>
+                  <Input
+                    placeholder="Enter donation title"
+                    value={formData.title}
+                    onChange={(e) => updateFormData('title', e.target.value)}
+                    className={cn(errors.title && 'border-red-500')}
+                  />
+                </FormField>
 
-        {/* Content */}
-        <div className="max-w-2xl mx-auto">
-          <Card className="p-8">
-            <motion.div
-              key={currentStep}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
-            >
-              {currentStep === 1 && renderStep1()}
-              {currentStep === 2 && renderStep2()}
-              {currentStep === 3 && renderStep3()}
-              {currentStep === 4 && renderStep4()}
-            </motion.div>
+                <FormField label="Description" required error={errors.description}>
+                  <Textarea
+                    placeholder="Describe the food item"
+                    value={formData.description}
+                    onChange={(e) => updateFormData('description', e.target.value)}
+                    rows={3}
+                    className={cn(errors.description && 'border-red-500')}
+                  />
+                </FormField>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField label="Quantity" required error={errors.quantity}>
+                    <Input
+                      type="number"
+                      placeholder="0"
+                      value={formData.quantity}
+                      onChange={(e) => updateFormData('quantity', e.target.value)}
+                      className={cn(errors.quantity && 'border-red-500')}
+                    />
+                  </FormField>
+
+                  <FormField label="Unit" required error={errors.unit}>
+                    <Select value={formData.unit} onValueChange={(value) => updateFormData('unit', value)}>
+                      <SelectTrigger className={cn(errors.unit && 'border-red-500')}>
+                        <SelectValue placeholder="Select unit" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {units.map((unit) => (
+                          <SelectItem key={unit.value} value={unit.value}>
+                            <div className="flex items-center gap-2">
+                              <span>{unit.label}</span>
+                              <span className="text-muted-foreground text-xs">({unit.description})</span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormField>
+                </div>
+              </div>
+
+              {/* Category Selection */}
+              <FormField label="Category" required error={errors.category}>
+                <CategorySelector
+                  categories={categories}
+                  selectedCategory={formData.category}
+                  onSelectCategory={(category) => updateFormData('category', category)}
+                  error={errors.category}
+                />
+              </FormField>
+
+              {/* Expiry Date */}
+              <FormField label="Expiry Date (Optional)">
+                <div className="relative">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          'w-full justify-start text-left font-normal',
+                          !formData.expiryDate && 'text-muted-foreground'
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {formData.expiryDate ? format(formData.expiryDate, 'PPP') : 'Select date'}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={formData.expiryDate}
+                        onSelect={(date: Date) => updateFormData('expiryDate', date)}
+                        initialFocus
+                        className="rounded-md border-0"
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              </FormField>
+
+              {/* Pickup Instructions */}
+              <FormField label="Pickup Instructions">
+                <Textarea
+                  placeholder="Instructions for pickup (location, time, etc.)"
+                  value={formData.pickupInstructions}
+                  onChange={(e) => updateFormData('pickupInstructions', e.target.value)}
+                  rows={2}
+                />
+              </FormField>
+
+              {/* Urgency Level */}
+              <FormField label="Urgency Level">
+                <UrgencySelector
+                  urgencyLevels={urgencyLevels}
+                  selectedUrgency={formData.urgency}
+                  onSelectUrgency={(urgency) => updateFormData('urgency', urgency)}
+                />
+              </FormField>
+
+              {/* Pricing Section */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">Pricing</span>
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      checked={formData.isFree}
+                      onCheckedChange={(checked) => updateFormData('isFree', checked)}
+                    />
+                    <span className="text-sm">{formData.isFree ? 'Free' : 'Paid'}</span>
+                  </div>
+                </div>
+
+                {!formData.isFree && (
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField label="Price" required error={errors.price}>
+                      <Input
+                        type="number"
+                        placeholder="0.00"
+                        value={formData.price}
+                        onChange={(e) => updateFormData('price', e.target.value)}
+                        className={cn(errors.price && 'border-red-500')}
+                      />
+                    </FormField>
+
+                    <FormField label="Currency">
+                      <Select value={formData.currency} onValueChange={(value) => updateFormData('currency', value)}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {currencies.map((currency) => (
+                            <SelectItem key={currency.code} value={currency.code}>
+                              <div className="flex items-center gap-2">
+                                <span>{currency.symbol}</span>
+                                <span>{currency.code}</span>
+                                <span className="text-muted-foreground text-xs">({currency.name})</span>
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </FormField>
+                  </div>
+                )}
+              </div>
+
+              {/* Availability */}
+              <div className="space-y-4">
+                <span className="text-sm font-medium">Availability</span>
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField label="Available From">
+                    <div className="relative">
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button variant="outline" className="w-full justify-start text-left font-normal">
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {format(formData.availableFrom, 'PPP')}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={formData.availableFrom}
+                            onSelect={(date: Date) => date && updateFormData('availableFrom', date)}
+                            initialFocus
+                            className="rounded-md border-0"
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+                  </FormField>
+
+                  <FormField label="Available Until">
+                    <div className="relative">
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button variant="outline" className="w-full justify-start text-left font-normal">
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {format(formData.availableUntil, 'PPP')}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={formData.availableUntil}
+                            onSelect={(date: Date) => date && updateFormData('availableUntil', date)}
+                            initialFocus
+                            className="rounded-md border-0"
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </div>
+                  </FormField>
+                </div>
+              </div>
+            </CardContent>
           </Card>
 
-          {/* Navigation */}
-          <div className="flex justify-between mt-6">
-            <ActionButton
+          {/* Submit Button */}
+          <div className="flex gap-4">
+            <Button
               variant="outline"
-              onClick={() => setCurrentStep(Math.max(1, currentStep - 1))}
-              disabled={currentStep === 1}
+              onClick={() => router.back()}
+              className="flex-1"
             >
-              Previous
-            </ActionButton>
-
-            {currentStep < totalSteps ? (
-              <ActionButton
-                onClick={() => setCurrentStep(currentStep + 1)}
-                disabled={!canProceedToNext()}
-              >
-                Next Step
-              </ActionButton>
-            ) : (
-              <ActionButton
-                onClick={handleSubmit}
-                disabled={!canProceedToNext() || isSubmitting}
-                loading={isSubmitting}
-              >
-                Create Donation
-              </ActionButton>
-            )}
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSubmit}
+              disabled={loading}
+              className="flex-1"
+            >
+              {loading ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                  Creating...
+                </>
+              ) : (
+                <>
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  Create Donation
+                </>
+              )}
+            </Button>
           </div>
         </div>
       </div>
-    </div>
+    </ProtectedRoute>
   );
 }

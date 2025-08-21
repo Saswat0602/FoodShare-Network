@@ -22,11 +22,13 @@ import FormInput from '../../components/common/FormInput';
 import LoadingState from '../../components/common/LoadingState';
 import { cn } from '../../lib/utils';
 import { useToast } from '@/hooks/useToast';
+import { useRouter } from 'next/navigation';
 
 export default function DonationsPage() {
   const dispatch = useDispatch<AppDispatch>();
   const { donations, isLoading, error } = useSelector((state: RootState) => state.donations);
   const { success, info } = useToast();
+  const router = useRouter();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -109,7 +111,10 @@ export default function DonationsPage() {
             </div>
           </div>
           
-          <ActionButton className="bg-green-600 hover:bg-green-700">
+          <ActionButton 
+            className="bg-green-600 hover:bg-green-700"
+            onClick={() => router.push('/donations/create')}
+          >
             <Plus className="h-4 w-4 mr-2" />
             Donate Food
           </ActionButton>
