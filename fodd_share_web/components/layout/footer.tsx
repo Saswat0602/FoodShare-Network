@@ -92,16 +92,16 @@ export function Footer() {
             
             {/* Social Media */}
             <div className="flex items-center space-x-3 pt-2">
-              <Link href="#" className="text-text-secondary hover:text-primary transition-colors duration-200 hover:scale-110">
+              <Link href="#" className="text-text-secondary hover:text-primary transition-colors duration-200">
                 <Facebook className="h-5 w-5" />
               </Link>
-              <Link href="#" className="text-text-secondary hover:text-primary transition-colors duration-200 hover:scale-110">
+              <Link href="#" className="text-text-secondary hover:text-primary transition-colors duration-200">
                 <Twitter className="h-5 w-5" />
               </Link>
-              <Link href="#" className="text-text-secondary hover:text-primary transition-colors duration-200 hover:scale-110">
+              <Link href="#" className="text-text-secondary hover:text-primary transition-colors duration-200">
                 <Instagram className="h-5 w-5" />
               </Link>
-              <Link href="#" className="text-text-secondary hover:text-primary transition-colors duration-200 hover:scale-110">
+              <Link href="#" className="text-text-secondary hover:text-primary transition-colors duration-200">
                 <Github className="h-5 w-5" />
               </Link>
             </div>

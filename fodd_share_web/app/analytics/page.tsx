@@ -1,6 +1,5 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { useState } from 'react';
 import AnalyticsDashboard from '../../components/analytics/AnalyticsDashboard';
 import ActionButton from '../../components/common/ActionButton';
@@ -15,30 +14,10 @@ export default function AnalyticsPage() {
     { id: 'community' as const, label: 'Community', icon: Users, description: 'Community stats' },
   ];
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 }
-  };
-
   return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className="container mx-auto px-4 py-8 space-y-8"
-    >
+    <div className="container mx-auto px-4 py-8 space-y-8">
       {/* Header */}
-      <motion.div variants={itemVariants} className="space-y-4">
+      <div className="space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <TrendingUp className="h-6 w-6 text-primary" />
@@ -68,12 +47,12 @@ export default function AnalyticsPage() {
             );
           })}
         </div>
-      </motion.div>
+      </div>
 
       {/* Analytics Dashboard */}
-      <motion.div variants={itemVariants}>
+      <div>
         <AnalyticsDashboard view={activeView} />
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }

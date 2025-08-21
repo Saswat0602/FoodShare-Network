@@ -1,15 +1,15 @@
 'use client';
 
+import React from 'react';
 import { motion } from 'framer-motion';
-import { Card as ShadcnCard, CardHeader, CardContent, CardFooter } from '../ui/card';
-import { cn } from '../../lib/utils';
-import { ReactNode } from 'react';
+import { Card as ShadcnCard, CardContent, CardHeader } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 interface CardProps {
-  children: ReactNode;
+  children: React.ReactNode;
   className?: string;
-  header?: ReactNode;
-  footer?: ReactNode;
+  header?: React.ReactNode;
+  footer?: React.ReactNode;
   title?: string;
   description?: string;
   hover?: boolean;
@@ -50,14 +50,13 @@ const Card = ({
 
   return (
     <motion.div
-      whileHover={hover || clickable ? { y: -2, scale: 1.01 } : undefined}
-      whileTap={clickable ? { scale: 0.98 } : undefined}
+      whileHover={hover || clickable ? { y: -2 } : undefined}
       transition={{ type: 'spring', stiffness: 400, damping: 17 }}
       className="w-full"
     >
       <ShadcnCard
         className={cn(
-          'transition-all duration-200 border border-border bg-card text-card-foreground',
+          'transition-colors duration-200 border border-border bg-card text-card-foreground',
           shadowClasses[shadow],
           hover && 'hover:shadow-lg',
           clickable && 'cursor-pointer hover:shadow-lg',
@@ -95,26 +94,13 @@ const Card = ({
         )}
         
         <CardContent className={cn(paddingClasses[padding])}>
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: header || title ? 0.2 : 0 }}
-          >
-            {children}
-          </motion.div>
+          {children}
         </CardContent>
         
         {footer && (
-          <CardFooter className={cn(paddingClasses[padding])}>
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="w-full"
-            >
-              {footer}
-            </motion.div>
-          </CardFooter>
+          <div className={cn(paddingClasses[padding], 'border-t border-border pt-4')}>
+            {footer}
+          </div>
         )}
       </ShadcnCard>
     </motion.div>

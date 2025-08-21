@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+
 import { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter } from 'next/navigation';
@@ -59,41 +59,23 @@ const DashboardPage = () => {
     foodSaved: donations?.reduce((acc, d) => acc + (d.quantity || 0), 0) || 0,
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 }
-  };
 
   return (
     <ProtectedRoute>
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="space-y-6 p-6"
-      >
+      <div className="space-y-6 p-6">
       {/* Header */}
-      <motion.div variants={itemVariants} className="space-y-2">
+      <div className="space-y-2">
         <h1 className="text-3xl font-bold text-foreground">
           Welcome back, {user?.fullName || user?.profile?.displayName || 'Friend'}! 👋
         </h1>
         <p className="text-muted-foreground">
           Here&apos;s what&apos;s happening in your food sharing community today.
         </p>
-      </motion.div>
+      </div>
 
       {/* Quick Actions */}
-      <motion.div variants={itemVariants}>
+      <div>
         <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
@@ -114,10 +96,10 @@ const DashboardPage = () => {
             </div>
           </div>
         </Card>
-      </motion.div>
+      </div>
 
       {/* Stats Grid */}
-      <motion.div variants={itemVariants}>
+      <div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatsCard
             title="Total Donations"
@@ -168,12 +150,12 @@ const DashboardPage = () => {
             }}
           />
         </div>
-      </motion.div>
+      </div>
 
       {/* Main Content */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Donations Feed */}
-        <motion.div variants={itemVariants} className="lg:col-span-2 space-y-4">
+        <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold">Available Food</h2>
             <div className="flex rounded-lg border">
@@ -206,17 +188,13 @@ const DashboardPage = () => {
           ) : recentDonations.length > 0 ? (
             <div className="space-y-4">
               {recentDonations.map((donation, index) => (
-                <motion.div
-                  key={donation.id}
-                  variants={itemVariants}
-                  transition={{ delay: index * 0.1 }}
-                >
+                <div key={donation.id}>
                   <DonationCard
                     donation={donation}
                     onClaim={(id) => console.log('Claim donation:', id)}
                     onViewDetails={(id) => console.log('View details:', id)}
                   />
-                </motion.div>
+                </div>
               ))}
             </div>
           ) : (
@@ -236,10 +214,10 @@ const DashboardPage = () => {
               </div>
             </Card>
           )}
-        </motion.div>
+        </div>
 
         {/* Sidebar */}
-        <motion.div variants={itemVariants} className="space-y-6">
+        <div className="space-y-6">
           {/* Notifications */}
          
 
@@ -251,11 +229,8 @@ const DashboardPage = () => {
             </h3>
             <div className="space-y-3">
               {recentClaims.length > 0 ? recentClaims.map((claim, index) => (
-                <motion.div
+                <div
                   key={claim.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
                   className="flex items-center gap-3 p-2 rounded-lg bg-muted/50"
                 >
                   <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
@@ -269,7 +244,7 @@ const DashboardPage = () => {
                       {new Date(claim.createdAt).toLocaleDateString()}
                     </p>
                   </div>
-                </motion.div>
+                </div>
               )) : (
                 <p className="text-sm text-muted-foreground text-center py-4">
                   No recent activity
@@ -296,9 +271,9 @@ const DashboardPage = () => {
               </div>
             </div>
           </Card>
-        </motion.div>
+        </div>
       </div>
-    </motion.div>
+    </div>
     </ProtectedRoute>
   );
 };

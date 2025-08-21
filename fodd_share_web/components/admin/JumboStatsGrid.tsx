@@ -88,10 +88,10 @@ const JumboStatsGrid: React.FC<JumboStatsGridProps> = ({
             key={`${stat.label}-${index}`}
             variants={itemVariants}
             whileHover={{ 
-              scale: 1.02,
+              y: -2,
               transition: { duration: 0.2 }
             }}
-            className="bg-card rounded-xl shadow-sm border border-border p-6 hover:shadow-lg transition-all duration-300"
+            className="bg-card rounded-xl shadow-sm border border-border p-6 hover:shadow-lg transition-shadow duration-300"
           >
             {/* Header with Icon and Trend */}
             <div className="flex items-center justify-between mb-4">

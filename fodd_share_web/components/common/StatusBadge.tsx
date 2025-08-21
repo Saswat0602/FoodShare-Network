@@ -74,12 +74,12 @@ const StatusBadge = ({
 
   return (
     <motion.span
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       transition={{ type: 'spring', stiffness: 500, damping: 25 }}
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full border font-medium',
-        'transition-all duration-200',
+        'transition-colors duration-200',
         getVariantClasses(actualVariant),
         sizeClasses[size],
         className
@@ -88,7 +88,6 @@ const StatusBadge = ({
       {pulse && (
         <motion.span
           animate={{
-            scale: [1, 1.2, 1],
             opacity: [1, 0.7, 1],
           }}
           transition={{
@@ -108,8 +107,8 @@ const StatusBadge = ({
       
       {icon && (
         <motion.span
-          initial={{ rotate: -10 }}
-          animate={{ rotate: 0 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           transition={{ delay: 0.1 }}
           className="flex-shrink-0"
         >

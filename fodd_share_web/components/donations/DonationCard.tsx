@@ -78,7 +78,7 @@ const DonationCard = ({
         clickable={!!onViewDetails}
         onClick={() => onViewDetails?.(donation.id)}
         className={cn(
-          'h-full transition-all duration-200',
+          'h-full transition-colors duration-200',
           isExpiringSoon() && 'border-orange-200 bg-orange-50/50'
         )}
       >

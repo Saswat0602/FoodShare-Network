@@ -264,7 +264,7 @@ export default function ProfilePage() {
                     <div className="w-28 h-28 bg-gradient-to-br from-primary/20 to-secondary/20 rounded-full flex items-center justify-center mx-auto border-4 border-primary/10 shadow-lg">
                       <User className="h-14 w-14 text-primary" />
                     </div>
-                    <button onClick={() => setPhotoMenuOpen(true)} className="absolute bottom-2 right-2 bg-primary text-primary-foreground rounded-full p-3 shadow-lg transition-all duration-200 hover:bg-primary/90 hover:scale-110 hover:shadow-xl">
+                    <button onClick={() => setPhotoMenuOpen(true)} className="absolute bottom-2 right-2 bg-primary text-primary-foreground rounded-full p-3 shadow-lg transition-colors duration-200 hover:bg-primary/90 hover:shadow-xl">
                       <Camera className="h-5 w-5" />
                     </button>
                   </div>
@@ -329,7 +329,7 @@ export default function ProfilePage() {
                         onClick={handleSignOut}
                         disabled={loading}
                       >
-                        <LogOut className="mr-2 h-4 w-4 group-hover:scale-110 transition-transform" />
+                        <LogOut className="mr-2 h-4 w-4 group-hover:text-destructive transition-colors" />
                         {loading ? "Signing out..." : "Sign Out"}
                       </Button>
                     </div>
@@ -393,16 +393,15 @@ export default function ProfilePage() {
                     <div
                       key={achievement.id}
                       className={cn(
-                        "flex items-center space-x-4 p-6 rounded-xl border transition-all duration-200 hover:shadow-md hover:scale-[1.02]",
+                        "flex items-center space-x-4 p-6 rounded-xl border transition-colors duration-200 hover:shadow-md",
                         achievement.earned 
                           ? "achievement-card-earned" 
                           : "achievement-card-locked"
                       )}
                     >
                       <div className={cn(
-                        "p-3 rounded-lg transition-all duration-200",
-                        achievement.earned ? "achievement-icon-earned" : "achievement-icon-locked",
-                        achievement.earned && "hover:scale-110"
+                        "p-3 rounded-lg transition-colors duration-200",
+                        achievement.earned ? "achievement-icon-earned" : "achievement-icon-locked"
                       )}>
                         <achievement.icon className="h-6 w-6" />
                       </div>
@@ -434,7 +433,7 @@ export default function ProfilePage() {
                   {quickActions.map((action, index) => (
                     <Link key={index} href={action.href}>
                       <div className="quick-action-card flex items-center space-x-4 p-4 rounded-xl border transition-all duration-200 cursor-pointer group hover:shadow-md">
-                        <div className="quick-action-icon p-2 rounded-lg transition-all duration-200 group-hover:scale-110">
+                        <div className="quick-action-icon p-2 rounded-lg transition-colors duration-200">
                           <action.icon className="h-5 w-5" />
                         </div>
                         <div className="flex-1">

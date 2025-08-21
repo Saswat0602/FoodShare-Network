@@ -111,7 +111,7 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
                 'text-sm ring-offset-background placeholder:text-muted-foreground',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                 'disabled:cursor-not-allowed disabled:opacity-50',
-                'transition-all duration-200',
+                'transition-colors duration-200',
                 error && 'border-red-500 focus-visible:ring-red-500',
                 icon && iconPosition === 'left' && 'pl-10',
                 icon && iconPosition === 'right' && 'pr-10',
@@ -137,7 +137,7 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
               max={max}
               pattern={pattern}
               className={cn(
-                'transition-all duration-200',
+                'transition-colors duration-200',
                 error && 'border-red-500 focus-visible:ring-red-500',
                 icon && iconPosition === 'left' && 'pl-10',
                 icon && iconPosition === 'right' && 'pr-10',

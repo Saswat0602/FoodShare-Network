@@ -109,7 +109,7 @@ export const AchievementCard = ({
   return (
     <Card 
       className={cn(
-        "transition-all duration-300 hover:shadow-lg cursor-pointer",
+        "transition-colors duration-300 hover:shadow-lg cursor-pointer",
         achievement.isUnlocked && "ring-2 ring-green-200",
         className
       )}
@@ -120,11 +120,10 @@ export const AchievementCard = ({
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             <div className={cn(
-              "p-3 rounded-full transition-transform duration-300",
+              "p-3 rounded-full transition-colors duration-300",
               achievement.isUnlocked 
                 ? "achievement-icon-earned" 
-                : "achievement-icon-locked",
-              isHovered && "scale-110"
+                : "achievement-icon-locked"
             )}>
               <IconComponent className="w-6 h-6" />
             </div>

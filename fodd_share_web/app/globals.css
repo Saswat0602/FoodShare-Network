@@ -354,13 +354,12 @@
     background-color: var(--color-card);
     border-color: var(--color-border);
     color: var(--color-text-primary);
-    transition: all 0.2s ease-in-out;
+    transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
   }
 
   .quick-action-card:hover {
     background-color: var(--color-quick-action-accent);
     border-color: var(--color-quick-action-primary);
-    transform: scale(1.02);
   }
 
   .quick-action-icon {

@@ -1,18 +1,18 @@
 'use client';
 
+import React from 'react';
 import { motion } from 'framer-motion';
-import { Button } from '../ui/button';
-import { cn } from '../../lib/utils';
-import { ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface ActionButtonProps {
-  children: ReactNode;
-  onClick?: (e: React.MouseEvent) => void;
+  children: React.ReactNode;
+  onClick?: () => void;
   variant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link';
   size?: 'default' | 'sm' | 'lg' | 'icon';
   disabled?: boolean;
   loading?: boolean;
-  icon?: ReactNode;
+  icon?: React.ReactNode;
   className?: string;
   type?: 'button' | 'submit' | 'reset';
   fullWidth?: boolean;
@@ -32,8 +32,7 @@ const ActionButton = ({
 }: ActionButtonProps) => {
   return (
     <motion.div
-      whileHover={{ scale: disabled || loading ? 1 : 1.02 }}
-      whileTap={{ scale: disabled || loading ? 1 : 0.98 }}
+      whileHover={{ y: disabled || loading ? 0 : -1 }}
       transition={{ type: 'spring', stiffness: 400, damping: 17 }}
       className={cn(fullWidth && 'w-full')}
     >
@@ -44,7 +43,7 @@ const ActionButton = ({
         disabled={disabled || loading}
         type={type}
         className={cn(
-          'relative transition-all duration-200',
+          'relative transition-colors duration-200',
           fullWidth && 'w-full',
           loading && 'cursor-not-allowed',
           className
@@ -71,8 +70,8 @@ const ActionButton = ({
         <span className={cn('flex items-center gap-2', loading && 'opacity-0')}>
           {icon && (
             <motion.span
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               transition={{ delay: 0.1 }}
             >
               {icon}
