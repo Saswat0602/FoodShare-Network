@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   StatusBar,
   Dimensions,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../hooks/useAuth';
@@ -16,16 +17,26 @@ import { RootState } from '../../redux/store';
 import { useSelector } from 'react-redux';
 import { DashboardScreenStyles } from './DashboardScreenStyles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient';
 import { mapBackendToFrontendRole } from '../../types/auth';
+import { 
+  getStatsConfig, 
+  getQuickActionsConfig, 
+  getGreeting, 
+  getUserDisplayName,
+  type StatItem,
+  type QuickAction 
+} from '../../utils/dashboardHelper';
 
 const { width, height } = Dimensions.get('window');
 
 const DashboardScreen: React.FC = () => {
   const { theme } = useTheme();
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { 
     totalDonations, 
@@ -36,236 +47,54 @@ const DashboardScreen: React.FC = () => {
     refetch: refetchStats
   } = useUserStats();
   
+  // Add loading timeout state
+  const [showFallback, setShowFallback] = useState(false);
+  const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  
   // Convert backend role to frontend role for UI logic
   const frontendRole = user?.role ? mapBackendToFrontendRole(user.role as any) : 'donor';
-
-  // Fetch analytics on mount - DISABLED to prevent infinite loop
-  // useEffect(() => {
-  //   if (user?.id) {
-  //     getUserAnalytics();
-  //     getDonationAnalytics();
-  //     getClaimAnalytics();
-  //   }
-  // }, [user?.id, getUserAnalytics, getDonationAnalytics, getClaimAnalytics]);
-
-  // Simple stats based on user role
-  const getStats = () => {
-    if (statsLoading) {
-      return [
-        { label: 'Loading...', value: '...', icon: 'spinner', color: '#757575', bgColor: '#F5F5F5' },
-        { label: 'Loading...', value: '...', icon: 'spinner', color: '#757575', bgColor: '#F5F5F5' },
-        { label: 'Loading...', value: '...', icon: 'spinner', color: '#757575', bgColor: '#F5F5F5' },
-      ];
-    }
-
-    if (frontendRole === 'donor') {
-      return [
-        { 
-          label: 'Total Donations', 
-          value: totalDonations.toString(), 
-          icon: 'gift', 
-          color: '#4CAF50', 
-          bgColor: '#E8F5E8' 
-        },
-        { 
-          label: 'Total Claims', 
-          value: totalClaims.toString(), 
-          icon: 'check-circle', 
-          color: '#2196F3', 
-          bgColor: '#E3F2FD' 
-        },
-        { 
-          label: 'Recent Activity', 
-          value: recentActivity.length.toString(), 
-          icon: 'activity', 
-          color: '#FF9800', 
-          bgColor: '#FFF3E0' 
-        },
-      ];
-    } else if (frontendRole === 'recipient') {
-      return [
-        { 
-          label: 'Total Claims', 
-          value: totalClaims.toString(), 
-          icon: 'check-circle', 
-          color: '#2196F3', 
-          bgColor: '#E3F2FD' 
-        },
-        { 
-          label: 'Total Donations', 
-          value: totalDonations.toString(), 
-          icon: 'gift', 
-          color: '#4CAF50', 
-          bgColor: '#E8F5E8' 
-        },
-        { 
-          label: 'Recent Activity', 
-          value: recentActivity.length.toString(), 
-          icon: 'activity', 
-          color: '#FF9800', 
-          bgColor: '#FFF3E0' 
-        },
-      ];
-    } else if (frontendRole === 'both') {
-      return [
-        { 
-          label: 'Total Donations', 
-          value: totalDonations.toString(), 
-          icon: 'gift', 
-          color: '#4CAF50', 
-          bgColor: '#E8F5E8' 
-        },
-        { 
-          label: 'Total Claims', 
-          value: totalClaims.toString(), 
-          icon: 'check-circle', 
-          color: '#2196F3', 
-          bgColor: '#E3F2FD' 
-        },
-        { 
-          label: 'Recent Activity', 
-          value: recentActivity.length.toString(), 
-          icon: 'activity', 
-          color: '#FF9800', 
-          bgColor: '#FFF3E0' 
-        },
-      ];
+  
+  // Handle loading timeout - show fallback after 10 seconds
+  useEffect(() => {
+    if (statsLoading && !statsError) {
+      // Clear any existing timeout
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current);
+      }
+      
+      // Set new timeout
+      loadingTimeoutRef.current = setTimeout(() => {
+        setShowFallback(true);
+      }, 10000); // 10 seconds
     } else {
-      // Default stats for any other role
-      return [
-        { 
-          label: 'Total Donations', 
-          value: totalDonations.toString(), 
-          icon: 'gift', 
-          color: '#4CAF50', 
-          bgColor: '#E8F5E8' 
-        },
-        { 
-          label: 'Total Claims', 
-          value: totalClaims.toString(), 
-          icon: 'check-circle', 
-          color: '#2196F3', 
-          bgColor: '#E3F2FD' 
-        },
-        { 
-          label: 'Recent Activity', 
-          value: recentActivity.length.toString(), 
-          icon: 'activity', 
-          color: '#FF9800', 
-          bgColor: '#FFF3E0' 
-        },
-      ];
+      // Clear timeout if not loading or if there's an error
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current);
+        loadingTimeoutRef.current = null;
+      }
+      setShowFallback(false);
     }
-  };
+    
+    // Cleanup on unmount
+    return () => {
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current);
+      }
+    };
+  }, [statsLoading, statsError]);
 
-  const getQuickActions = () => {
-    if (frontendRole === 'donor') {
-      return [
-        { 
-          label: 'Create Donation', 
-          icon: 'plus', 
-          action: () => navigation.navigate('CreateDonation' as never), 
-          color: '#4CAF50' 
-        },
-        { 
-          label: 'View Analytics', 
-          icon: 'bar-chart', 
-          action: () => navigation.navigate('Analytics' as never), 
-          color: '#2196F3' 
-        },
-        { 
-          label: 'My Donations', 
-          icon: 'history', 
-          action: () => navigation.navigate('MyDonations' as never), 
-          color: '#FF9800' 
-        },
-      ];
-    } else if (frontendRole === 'recipient') {
-      return [
-        { 
-          label: 'Browse Donations', 
-          icon: 'search', 
-          action: () => navigation.navigate('DonationsList' as never), 
-          color: '#4CAF50' 
-        },
-        { 
-          label: 'My Claims', 
-          icon: 'check-circle', 
-          action: () => navigation.navigate('MyClaims' as never), 
-          color: '#2196F3' 
-        },
-        { 
-          label: 'View Analytics', 
-          icon: 'bar-chart', 
-          action: () => navigation.navigate('Analytics' as never), 
-          color: '#FF9800' 
-        },
-      ];
-    } else if (frontendRole === 'both') {
-      return [
-        { 
-          label: 'Create Donation', 
-          icon: 'plus', 
-          action: () => navigation.navigate('CreateDonation' as never), 
-          color: '#4CAF50' 
-        },
-        { 
-          label: 'Browse Donations', 
-          icon: 'search', 
-          action: () => navigation.navigate('DonationsList' as never), 
-          color: '#2196F3' 
-        },
-        { 
-          label: 'My Activity', 
-          icon: 'history', 
-          action: () => navigation.navigate('Profile' as never), 
-          color: '#FF9800' 
-        },
-      ];
-    } else if (frontendRole === 'volunteer') {
-      return [
-        { 
-          label: 'Available Pickups', 
-          icon: 'truck', 
-          action: () => navigation.navigate('PickupsList' as never), 
-          color: '#4CAF50' 
-        },
-        { 
-          label: 'My Schedule', 
-          icon: 'calendar', 
-          action: () => navigation.navigate('Schedule' as never), 
-          color: '#2196F3' 
-        },
-        { 
-          label: 'View Analytics', 
-          icon: 'bar-chart', 
-          action: () => navigation.navigate('Analytics' as never), 
-          color: '#FF9800' 
-        },
-      ];
-    } else {
-      return [
-        { 
-          label: 'Browse Donations', 
-          icon: 'search', 
-          action: () => navigation.navigate('DonationsList' as never), 
-          color: '#4CAF50' 
-        },
-        { 
-          label: 'View Analytics', 
-          icon: 'bar-chart', 
-          action: () => navigation.navigate('Analytics' as never), 
-          color: '#2196F3' 
-        },
-        { 
-          label: 'Profile', 
-          icon: 'person', 
-          action: () => navigation.navigate('Profile' as never), 
-          color: '#FF9800' 
-        },
-      ];
+  // Get stats and quick actions using helper functions
+  const stats = getStatsConfig(
+    frontendRole,
+    statsLoading && !showFallback, // Don't show loading if we're showing fallback
+    {
+      totalDonations: showFallback ? 0 : totalDonations,
+      totalClaims: showFallback ? 0 : totalClaims,
+      recentActivityLength: showFallback ? 0 : recentActivity.length
     }
-  };
+  );
+
+  const quickActions = getQuickActionsConfig(frontendRole, navigation);
 
   // Use recentActivity from useUserStats hook instead of mock data
 
@@ -275,18 +104,44 @@ const DashboardScreen: React.FC = () => {
   };
 
   return (
-    <View style={[DashboardScreenStyles.container, { backgroundColor: theme.colors.background }]}>
+    <View style={[DashboardScreenStyles.container, { backgroundColor: theme.colors.background, paddingTop: insets.top }]}>
       <StatusBar barStyle="dark-content" backgroundColor={theme.colors.background} />
 
       {/* Error Display */}
       {statsError && (
         <View style={[DashboardScreenStyles.errorContainer, { backgroundColor: theme.colors.error + '10' }]}>
-          <MaterialIcons name="error" size={16} color={theme.colors.error} />
+          <MaterialCommunityIcons name="alert-circle" size={16} color={theme.colors.error} />
           <Text style={[DashboardScreenStyles.errorText, { color: theme.colors.error }]}>
             {statsError?.toString() || 'An error occurred'}
           </Text>
-          <TouchableOpacity onPress={() => refetchStats()}>
-            <MaterialIcons name="refresh" size={16} color={theme.colors.error} />
+          <TouchableOpacity onPress={() => {
+            try {
+              refetchStats();
+            } catch (error) {
+              console.error('Error refetching stats:', error);
+            }
+          }}>
+            <MaterialCommunityIcons name="refresh" size={16} color={theme.colors.error} />
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Loading Timeout Fallback */}
+      {showFallback && !statsError && (
+        <View style={[DashboardScreenStyles.errorContainer, { backgroundColor: theme.colors.warning + '10' }]}>
+          <MaterialCommunityIcons name="clock-outline" size={16} color={theme.colors.warning} />
+          <Text style={[DashboardScreenStyles.errorText, { color: theme.colors.warning }]}>
+            Stats are taking longer than expected. Showing cached data.
+          </Text>
+          <TouchableOpacity onPress={() => {
+            setShowFallback(false);
+            try {
+              refetchStats();
+            } catch (error) {
+              console.error('Error refetching stats:', error);
+            }
+          }}>
+            <MaterialCommunityIcons name="refresh" size={16} color={theme.colors.warning} />
           </TouchableOpacity>
         </View>
       )}
@@ -295,8 +150,15 @@ const DashboardScreen: React.FC = () => {
         style={DashboardScreenStyles.container}
         refreshControl={
           <RefreshControl
-            refreshing={statsLoading}
-            onRefresh={() => refetchStats()}
+            refreshing={statsLoading && !showFallback}
+            onRefresh={() => {
+              setShowFallback(false);
+              try {
+                refetchStats();
+              } catch (error) {
+                console.error('Error refetching stats:', error);
+              }
+            }}
             colors={[theme.colors.primary]}
           />
         }
@@ -306,27 +168,31 @@ const DashboardScreen: React.FC = () => {
           <View style={DashboardScreenStyles.headerContent}>
             <View>
               <Text style={[DashboardScreenStyles.greeting, { color: theme.colors.textSecondary }]}>
-                Good {new Date().getHours() < 12 ? 'Morning' : new Date().getHours() < 17 ? 'Afternoon' : 'Evening'}
+                {getGreeting()}
               </Text>
               <Text style={[DashboardScreenStyles.userName, { color: theme.colors.textPrimary }]}>
-                {`${user?.profile?.firstName || ''} ${user?.profile?.lastName || ''}`.trim() || 'User'}
+                {getUserDisplayName(user)}
               </Text>
             </View>
                           <TouchableOpacity
                 style={[DashboardScreenStyles.profileButton, { backgroundColor: theme.colors.primary }]}
                 onPress={() => console.log('Navigate to Profile')}
               >
-              <MaterialIcons name="person" size={18} color={theme.colors.onPrimary} />
+              <MaterialCommunityIcons name="account" size={18} color={theme.colors.onPrimary} />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Stats Cards */}
         <View style={DashboardScreenStyles.statsContainer}>
-          {getStats().map((stat, index) => (
+          {stats.map((stat, index) => (
             <View key={index} style={[DashboardScreenStyles.statCard, { backgroundColor: stat.bgColor }]}>
               <View style={[DashboardScreenStyles.activityIcon, { backgroundColor: stat.color + '20' }]}>
-                <MaterialIcons name={stat.icon} size={20} color={stat.color} />
+                {stat.iconType === 'community' ? (
+                  <MaterialCommunityIcons name={stat.icon} size={20} color={stat.color} />
+                ) : (
+                  <MaterialIcons name={stat.icon} size={20} color={stat.color} />
+                )}
               </View>
               <Text style={[DashboardScreenStyles.statValue, { color: stat.color }]}>
                 {stat.value}
@@ -344,7 +210,7 @@ const DashboardScreen: React.FC = () => {
             Quick Actions
           </Text>
           <View style={DashboardScreenStyles.quickActionsGrid}>
-            {getQuickActions().map((action, index) => (
+            {quickActions.map((action, index) => (
               <TouchableOpacity
                 key={index}
                 style={DashboardScreenStyles.quickActionCard}
@@ -352,7 +218,11 @@ const DashboardScreen: React.FC = () => {
                 activeOpacity={0.7}
               >
                 <View style={[DashboardScreenStyles.quickActionIcon, { backgroundColor: action.color + '20' }]}>
-                  <MaterialIcons name={action.icon} size={20} color={action.color} />
+                  {action.iconType === 'community' ? (
+                    <MaterialCommunityIcons name={action.icon} size={20} color={action.color} />
+                  ) : (
+                    <MaterialIcons name={action.icon} size={20} color={action.color} />
+                  )}
                 </View>
                 <Text style={[DashboardScreenStyles.quickActionLabel, { color: theme.colors.textPrimary }]}>
                   {action.label}
@@ -367,11 +237,29 @@ const DashboardScreen: React.FC = () => {
           <Text style={[DashboardScreenStyles.recentActivityTitle, { color: theme.colors.textPrimary }]}>
             Recent Activity
           </Text>
-          {recentActivity.length > 0 ? (
+          {showFallback ? (
+            <View style={DashboardScreenStyles.activityItem}>
+              <View style={[DashboardScreenStyles.activityIcon, { backgroundColor: theme.colors.warning + '20' }]}>
+                <MaterialCommunityIcons 
+                  name="clock-outline" 
+                  size={20} 
+                  color={theme.colors.warning} 
+                />
+              </View>
+              <View style={DashboardScreenStyles.activityContent}>
+                <Text style={[DashboardScreenStyles.activityTitle, { color: theme.colors.textSecondary }]}>
+                  Loading recent activity...
+                </Text>
+                <Text style={[DashboardScreenStyles.activityTime, { color: theme.colors.textSecondary }]}>
+                  Please wait or pull to refresh
+                </Text>
+              </View>
+            </View>
+          ) : recentActivity.length > 0 ? (
             recentActivity.map((item) => (
               <View key={item.id} style={DashboardScreenStyles.activityItem}>
                 <View style={[DashboardScreenStyles.activityIcon, { backgroundColor: (item.type === 'donation' ? '#4CAF50' : '#2196F3') + '20' }]}>
-                  <MaterialIcons 
+                  <MaterialCommunityIcons 
                     name={item.type === 'donation' ? 'gift' : 'check-circle'} 
                     size={20} 
                     color={item.type === 'donation' ? '#4CAF50' : '#2196F3'} 

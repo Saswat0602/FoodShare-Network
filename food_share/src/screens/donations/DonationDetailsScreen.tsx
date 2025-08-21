@@ -139,7 +139,10 @@ const DonationDetailsScreen: React.FC<any> = ({ route, navigation }) => {
       <Header 
         title="Donation Details"
         showBackButton
-        onBackPress={() => navigation.goBack()}
+        onBackPress={() => {
+          // Navigate back to Dashboard instead of Donations tab
+          navigation.navigate('Home' as never, { screen: 'Dashboard' } as never);
+        }}
       />
       {renderContent()}
     </View>

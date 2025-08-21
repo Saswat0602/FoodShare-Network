@@ -7,6 +7,7 @@ import FormInput from '../../components/common/FormInput';
 import ActionButton from '../../components/common/ActionButton';
 import styles from './CreateDonationScreenStyles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 
 const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
@@ -33,17 +34,17 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
 
   // Indian food categories with icons (matching backend enum)
   const categories = [
-    { value: 'GRAINS_CEREALS', label: 'Grains & Cereals', icon: 'grain' },
-    { value: 'FRUITS_VEGETABLES', label: 'Fruits & Vegetables', icon: 'eco' },
-    { value: 'DAIRY_PRODUCTS', label: 'Dairy Products', icon: 'local-drink' },
-    { value: 'MEAT_SEAFOOD', label: 'Meat & Seafood', icon: 'restaurant' },
-    { value: 'BAKERY_ITEMS', label: 'Bakery Items', icon: 'cake-variant' },
-    { value: 'PREPARED_MEALS', label: 'Prepared Meals', icon: 'food-variant' },
-    { value: 'PACKAGED_FOODS', label: 'Packaged Foods', icon: 'package-variant' },
-    { value: 'BEVERAGES', label: 'Beverages', icon: 'local-cafe' },
-    { value: 'FROZEN_FOODS', label: 'Frozen Foods', icon: 'snowflake' },
-    { value: 'CONDIMENTS_SPICES', label: 'Condiments & Spices', icon: 'spice' },
-    { value: 'OTHER', label: 'Other', icon: 'more-horiz' },
+    { value: 'GRAINS_CEREALS', label: 'Grains & Cereals', icon: 'grain', iconType: 'community' },
+    { value: 'FRUITS_VEGETABLES', label: 'Fruits & Vegetables', icon: 'food-apple', iconType: 'community' },
+    { value: 'DAIRY_PRODUCTS', label: 'Dairy Products', icon: 'cup-water', iconType: 'community' },
+    { value: 'MEAT_SEAFOOD', label: 'Meat & Seafood', icon: 'food-steak', iconType: 'community' },
+    { value: 'BAKERY_ITEMS', label: 'Bakery Items', icon: 'cake-variant', iconType: 'community' },
+    { value: 'PREPARED_MEALS', label: 'Prepared Meals', icon: 'food-variant', iconType: 'community' },
+    { value: 'PACKAGED_FOODS', label: 'Packaged Foods', icon: 'package-variant', iconType: 'community' },
+    { value: 'BEVERAGES', label: 'Beverages', icon: 'coffee', iconType: 'community' },
+    { value: 'FROZEN_FOODS', label: 'Frozen Foods', icon: 'snowflake', iconType: 'community' },
+    { value: 'CONDIMENTS_SPICES', label: 'Condiments & Spices', icon: 'spice', iconType: 'community' },
+    { value: 'OTHER', label: 'Other', icon: 'dots-horizontal', iconType: 'community' },
   ];
 
   // Indian units
@@ -121,7 +122,10 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
       <Header 
         title="Create Donation"
         showBackButton
-        onBackPress={() => navigation.goBack()}
+        onBackPress={() => {
+          // Navigate back to Dashboard instead of Donations tab
+          navigation.navigate('Home' as never, { screen: 'Dashboard' } as never);
+        }}
       />
       <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
         <View style={styles.formSection}>
@@ -187,11 +191,19 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
                   ]}
                   onPress={() => setFormData({...formData, category: cat.value})}
                 >
-                  <MaterialIcons 
-                    name={cat.icon} 
-                    size={24} 
-                    color={formData.category === cat.value ? theme.colors.primary : theme.colors.textSecondary} 
-                  />
+                  {cat.iconType === 'community' ? (
+                    <MaterialCommunityIcons 
+                      name={cat.icon} 
+                      size={24} 
+                      color={formData.category === cat.value ? theme.colors.primary : theme.colors.textSecondary} 
+                    />
+                  ) : (
+                    <MaterialIcons 
+                      name={cat.icon} 
+                      size={24} 
+                      color={formData.category === cat.value ? theme.colors.primary : theme.colors.textSecondary} 
+                    />
+                  )}
                   <Text style={[
                     styles.categoryLabel,
                     { color: formData.category === cat.value ? theme.colors.primary : theme.colors.textSecondary }

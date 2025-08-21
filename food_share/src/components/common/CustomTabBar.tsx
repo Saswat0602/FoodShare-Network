@@ -6,7 +6,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 
 const { width } = Dimensions.get('window');
-const TAB_BAR_HEIGHT = 70;
+const TAB_BAR_HEIGHT = 60;
 const TAB_COUNT = 5;
 
 const icons = [
@@ -159,14 +159,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 2,
     height: '100%',
-    paddingVertical: 6,
+    paddingVertical: 4,
   },
   iconContainer: {
     marginBottom: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    width: 40,
-    height: 40,
+    width: 32,
+    height: 32,
   },
   tabLabel: {
     fontSize: 11,

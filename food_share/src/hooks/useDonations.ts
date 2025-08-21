@@ -14,20 +14,24 @@ import { RootState } from '../redux/store';
 export const useDonations = () => {
   const user = useSelector((state: RootState) => state.auth.user);
 
-  // RTK Query hooks - Disabled auto-fetching to prevent infinite loops
-  const { data: donations = [], isLoading: isDonationsLoading, error: donationsError, refetch: refetchDonations } = useGetDonationsQuery(undefined, { skip: true });
+  // RTK Query hooks - Allow auto-fetching to prevent refetch errors
+  const { data: donations = [], isLoading: isDonationsLoading, error: donationsError, refetch: refetchDonations } = useGetDonationsQuery(undefined);
   const [createDonationMutation, { isLoading: isCreatingDonation }] = useCreateDonationMutation();
   const [updateDonationMutation, { isLoading: isUpdatingDonation }] = useUpdateDonationMutation();
   const [deleteDonationMutation, { isLoading: isDeletingDonation }] = useDeleteDonationMutation();
-  const { data: myDonations = [], isLoading: isMyDonationsLoading, error: myDonationsError, refetch: refetchMyDonations } = useGetMyDonationsQuery(undefined, { skip: true });
-  const { data: searchResults = [], isLoading: isSearchingDonations } = useSearchDonationsQuery({ q: '', ...{} }, { skip: true });
+  const { data: myDonations = [], isLoading: isMyDonationsLoading, error: myDonationsError, refetch: refetchMyDonations } = useGetMyDonationsQuery(undefined);
+  const { data: searchResults = [], isLoading: isSearchingDonations } = useSearchDonationsQuery({ q: '', ...{} });
 
   const isLoading = isDonationsLoading || isCreatingDonation || isUpdatingDonation || isDeletingDonation || isMyDonationsLoading || isSearchingDonations;
   const error = donationsError || myDonationsError;
 
   // Wrapper functions for backward compatibility
   const getDonations = useCallback(async (filters: any = {}) => {
-    await refetchDonations();
+    try {
+      await refetchDonations();
+    } catch (error) {
+      console.error('Error refetching donations:', error);
+    }
     return donations;
   }, [donations, refetchDonations]);
 
@@ -84,7 +88,11 @@ export const useDonations = () => {
   }, [user?.id, deleteDonationMutation]);
 
   const getMyDonations = useCallback(async (filters: any = {}) => {
-    await refetchMyDonations();
+    try {
+      await refetchMyDonations();
+    } catch (error) {
+      console.error('Error refetching my donations:', error);
+    }
     return myDonations;
   }, [myDonations, refetchMyDonations]);
 

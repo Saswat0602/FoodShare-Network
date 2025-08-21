@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import Icon from 'react-native-vector-icons/FontAwesome';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { AchievementsBadgesProps } from '../../types';
 
 const { width } = Dimensions.get('window');
@@ -20,6 +21,8 @@ const AchievementsBadges: React.FC<AchievementsBadgesProps> = ({
   onBadgePress
 }) => {
   const { theme } = useTheme();
+  
+  console.log('🎖️ AchievementsBadges - Badges received:', badges);
 
   const getAchievementIcon = (type: string) => {
     switch (type) {
@@ -134,29 +137,39 @@ const AchievementsBadges: React.FC<AchievementsBadgesProps> = ({
         
         {badges.length > 0 ? (
           <View style={styles.badgesGrid}>
-            {badges.map((badge) => (
+            {badges.map((badge, index) => (
               <TouchableOpacity
-                key={badge.id}
+                key={badge.id || index}
                 style={[styles.badgeCard, { backgroundColor: theme.colors.surface }]}
                 onPress={() => onBadgePress?.(badge)}
                 activeOpacity={0.7}
               >
                 <View style={[styles.badgeIcon, { backgroundColor: badge.color + '20' }]}>
-                  <Icon 
-                    name={getBadgeIcon(badge.type)} 
-                    size={28} 
-                    color={badge.color} 
-                  />
+                  {badge.iconType === 'community' ? (
+                    <MaterialCommunityIcons 
+                      name={badge.icon} 
+                      size={28} 
+                      color={badge.color} 
+                    />
+                  ) : (
+                    <Icon 
+                      name={badge.icon || getBadgeIcon(badge.type || 'default')} 
+                      size={28} 
+                      color={badge.color} 
+                    />
+                  )}
                 </View>
                 <Text style={[styles.badgeTitle, { color: theme.colors.textPrimary }]}>
-                  {badge.title}
+                  {badge.title || badge.label}
                 </Text>
                 <Text style={[styles.badgeDescription, { color: theme.colors.textSecondary }]}>
-                  {badge.description}
+                  {badge.description || 'Achievement unlocked!'}
                 </Text>
-                <Text style={[styles.badgeDate, { color: theme.colors.textSecondary }]}>
-                  {formatDate(badge.earnedAt)}
-                </Text>
+                {badge.earnedAt && (
+                  <Text style={[styles.badgeDate, { color: theme.colors.textSecondary }]}>
+                    {formatDate(badge.earnedAt)}
+                  </Text>
+                )}
               </TouchableOpacity>
             ))}
           </View>
@@ -247,10 +260,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     paddingHorizontal: 20,
-    gap: 12,
+    justifyContent: 'space-between',
   },
   badgeCard: {
-    width: (width - 64) / 2,
+    width: '48%',
     padding: 16,
     borderRadius: 16,
     alignItems: 'center',
@@ -259,6 +272,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
+    marginBottom: 12,
   },
   badgeIcon: {
     width: 56,

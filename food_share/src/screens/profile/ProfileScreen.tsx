@@ -24,6 +24,7 @@ import AchievementsBadges from '../../components/gamification/AchievementsBadges
 import AnalyticsDashboard from '../../components/analytics/AnalyticsDashboard';
 import styles from './ProfileScreenStyles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import Feather from 'react-native-vector-icons/Feather';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -114,22 +115,22 @@ const ProfileScreen: React.FC = () => {
 
   // Use real-time badges data
   const displayBadges = [
-    { icon: 'trophy', label: 'Top Contributor', color: '#FFD700' },
-    { icon: 'shield-checkmark', label: 'Verified Member', color: '#4CAF50' },
-    { icon: 'heart', label: 'Community Hero', color: '#E91E63' },
-    { icon: 'star', label: 'Excellence Award', color: '#FF9800' },
+    { id: '1', icon: 'trophy', label: 'Top Contributor', title: 'Top Contributor', description: 'Outstanding donation performance', color: '#FFD700', iconType: 'community' },
+    { id: '2', icon: 'shield-check', label: 'Verified Member', title: 'Verified Member', description: 'Account verified and trusted', color: '#4CAF50', iconType: 'community' },
+    { id: '3', icon: 'heart', label: 'Community Hero', title: 'Community Hero', description: 'Helping the community grow', color: '#E91E63', iconType: 'community' },
+    { id: '4', icon: 'star', label: 'Excellence Award', title: 'Excellence Award', description: 'Achieving excellence in service', color: '#FF9800', iconType: 'community' },
   ];
 
   // Use recent activity from API or show placeholder
   // @ts-ignore
   const displayRecentActivity = recentActivity.length > 0 ? recentActivity.map((item) => ({
-    icon: item.type === 'donation' ? 'gift-outline' : 'check-circle-outline',
+    icon: item.type === 'donation' ? 'gift' : 'check-circle',
     label: item.title,
     date: new Date(item.date).toLocaleDateString(),
     status: 'completed'
   })) : [
     {
-      icon: 'gift-outline',
+      icon: 'gift',
       label: 'No recent activity',
       date: 'Start donating or claiming!',
       status: 'pending'
@@ -138,12 +139,11 @@ const ProfileScreen: React.FC = () => {
 
   // Quick action items
   const quickActions = [
-    { icon: 'create-outline', label: 'Edit Profile', action: () => setEditModalVisible(true), color: theme.colors.primary },
-    { icon: 'gift-outline', label: 'My Donations', action: () => console.log('Navigate to Donations tab'), color: '#10b981' },
-    { icon: 'handshake-outline', label: 'My Claims', action: () => console.log('Navigate to Claims tab'), color: '#f59e0b' },
-    { icon: 'analytics-outline', label: 'Analytics', action: () => setShowAnalytics(!showAnalytics), color: '#6366f1' },
-    { icon: 'trophy-outline', label: 'Achievements', action: () => console.log('Show achievements'), color: '#FFD700' },
-    { icon: 'settings-outline', label: 'Settings', action: () => console.log('Open settings'), color: '#8b5cf6' },
+    { icon: 'pencil', label: 'Edit Profile', action: () => setEditModalVisible(true), color: theme.colors.primary, iconType: 'community' },
+    { icon: 'gift', label: 'My Donations', action: () => console.log('Navigate to Donations tab'), color: '#10b981', iconType: 'community' },
+    { icon: 'handshake', label: 'My Claims', action: () => console.log('Navigate to Claims tab'), color: '#f59e0b', iconType: 'community' },
+    { icon: 'chart-line', label: 'Analytics', action: () => setShowAnalytics(!showAnalytics), color: '#6366f1', iconType: 'community' },
+    { icon: 'trophy', label: 'Achievements', action: () => console.log('Show achievements'), color: '#FFD700', iconType: 'community' },
   ];
 
   const getStatusColor = (status: string) => {
@@ -188,9 +188,12 @@ const ProfileScreen: React.FC = () => {
           <Text style={styles.headerTitle}>Profile</Text>
           <TouchableOpacity
             style={styles.moreButton}
-            onPress={() => refetchStats()}
+            onPress={() => {
+              // Navigate to settings page
+              navigation.navigate('Settings' as never);
+            }}
           >
-            <Ionicons name="refresh" size={24} color="#fff" />
+            <Ionicons name="settings-outline" size={24} color="#fff" />
           </TouchableOpacity>
         </View>
       </LinearGradient>
@@ -216,7 +219,7 @@ const ProfileScreen: React.FC = () => {
           <Text style={styles.userName}>{`${user.profile?.firstName || ''} ${user.profile?.lastName || ''}`.trim() || 'User Name'}</Text>
           <Text style={styles.userRole}>{user.profile?.organizationName || 'Organization'}</Text>
           <View style={styles.verificationBadge}>
-            <Ionicons name="shield-checkmark" size={16} color="#4CAF50" />
+            <MaterialCommunityIcons name="shield-check" size={16} color="#4CAF50" />
             <Text style={styles.verificationText}>Verified Member</Text>
           </View>
           
@@ -239,7 +242,7 @@ const ProfileScreen: React.FC = () => {
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
           >
-            <Ionicons name="gift" size={24} color="#fff" />
+            <MaterialCommunityIcons name="gift" size={24} color="#fff" />
           </LinearGradient>
           <Text style={styles.statValue}>{statsLoading ? '...' : totalDonations}</Text>
           <Text style={styles.statLabel}>Donations</Text>
@@ -251,7 +254,7 @@ const ProfileScreen: React.FC = () => {
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
           >
-            <Ionicons name="checkmark-circle" size={24} color="#fff" />
+            <MaterialCommunityIcons name="check-circle" size={24} color="#fff" />
           </LinearGradient>
           <Text style={styles.statValue}>{statsLoading ? '...' : totalClaims}</Text>
           <Text style={styles.statLabel}>Claims</Text>
@@ -263,7 +266,7 @@ const ProfileScreen: React.FC = () => {
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
           >
-            <Ionicons name="activity" size={24} color="#fff" />
+            <MaterialCommunityIcons name="chart-line" size={24} color="#fff" />
           </LinearGradient>
           <Text style={styles.statValue}>{statsLoading ? '...' : recentActivity.length}</Text>
           <Text style={styles.statLabel}>Activities</Text>
@@ -282,7 +285,11 @@ const ProfileScreen: React.FC = () => {
               activeOpacity={0.7}
             >
               <View style={[styles.actionIcon, { backgroundColor: action.color + '20' }]}>
-                <Ionicons name={action.icon} size={20} color={action.color} />
+                {action.iconType === 'community' ? (
+                  <MaterialCommunityIcons name={action.icon} size={20} color={action.color} />
+                ) : (
+                  <Ionicons name={action.icon} size={20} color={action.color} />
+                )}
               </View>
               <Text style={styles.actionLabel}>{action.label}</Text>
             </TouchableOpacity>
@@ -294,7 +301,7 @@ const ProfileScreen: React.FC = () => {
       {showAnalytics && (
         <View style={styles.card}>
           <View style={styles.sectionHeader}>
-            <Ionicons name="analytics-outline" size={20} color={theme.colors.primary} />
+            <MaterialCommunityIcons name="chart-line" size={20} color={theme.colors.primary} />
             <Text style={styles.sectionTitle}>Analytics Dashboard</Text>
             <TouchableOpacity onPress={() => setShowAnalytics(false)}>
               <Ionicons name="close" size={20} color={theme.colors.textSecondary} />
@@ -312,15 +319,15 @@ const ProfileScreen: React.FC = () => {
         </View>
         <View style={styles.infoList}>
           <View style={styles.infoItem}>
-            <Ionicons name="call-outline" size={18} color="#6b7280" />
+            <MaterialCommunityIcons name="phone" size={18} color="#6b7280" />
             <Text style={styles.infoText}>{user.phone || '+1 (555) 123-4567'}</Text>
           </View>
           <View style={styles.infoItem}>
-            <Ionicons name="mail-outline" size={18} color="#6b7280" />
+            <MaterialCommunityIcons name="email" size={18} color="#6b7280" />
             <Text style={styles.infoText}>{user.email || 'user@example.com'}</Text>
           </View>
           <View style={styles.infoItem}>
-            <Ionicons name="location-outline" size={18} color="#6b7280" />
+            <MaterialCommunityIcons name="map-marker" size={18} color="#6b7280" />
             <Text style={styles.infoText}>
               Location not provided
             </Text>
@@ -353,7 +360,7 @@ const ProfileScreen: React.FC = () => {
       {/* Recent Activity */}
       <View style={styles.card}>
         <View style={styles.sectionHeader}>
-          <Ionicons name="pulse-outline" size={20} color={theme.colors.primary} />
+          <MaterialCommunityIcons name="clock-outline" size={20} color={theme.colors.primary} />
           <Text style={styles.sectionTitle}>Recent Activity</Text>
         </View>
         <View style={styles.activityList}>
@@ -361,7 +368,7 @@ const ProfileScreen: React.FC = () => {
             {displayRecentActivity.map((item, index) => (
             <View key={index} style={styles.activityItem}>
               <View style={[styles.activityIcon, { backgroundColor: getStatusColor(item.status) + '20' }]}>
-                <Ionicons name={item.icon} size={18} color={getStatusColor(item.status)} />
+                <MaterialCommunityIcons name={item.icon} size={18} color={getStatusColor(item.status)} />
               </View>
               <View style={styles.activityContent}>
                 <Text style={styles.activityLabel}>{item.label}</Text>
@@ -376,10 +383,10 @@ const ProfileScreen: React.FC = () => {
       {/* About Section */}
       {user.bio && (
         <View style={styles.card}>
-          <View style={styles.sectionHeader}>
-            <Ionicons name="document-text-outline" size={20} color={theme.colors.primary} />
-            <Text style={styles.sectionTitle}>About Me</Text>
-          </View>
+                  <View style={styles.sectionHeader}>
+          <MaterialCommunityIcons name="text-box" size={20} color={theme.colors.primary} />
+          <Text style={styles.sectionTitle}>About Me</Text>
+        </View>
           <Text style={styles.aboutText}>{user.bio}</Text>
         </View>
       )}
@@ -390,7 +397,7 @@ const ProfileScreen: React.FC = () => {
         onPress={handleLogout}
         activeOpacity={0.8}
       >
-        <Ionicons name="log-out-outline" size={20} color="#ef4444" />
+        <MaterialCommunityIcons name="logout" size={20} color="#ef4444" />
         <Text style={styles.logoutText}>Sign Out</Text>
       </TouchableOpacity>
 

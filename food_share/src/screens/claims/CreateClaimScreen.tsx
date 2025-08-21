@@ -6,6 +6,7 @@ import {
   ScrollView,
   Alert,
   StatusBar,
+  TouchableOpacity,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -149,12 +150,23 @@ const CreateClaimScreen: React.FC = () => {
       
       {/* Header */}
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
-        <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-          Create Claim
-        </Text>
-        <Text style={[styles.headerSubtitle, { color: theme.colors.textSecondary }]}>
-          Submit a claim for this donation
-        </Text>
+        <TouchableOpacity 
+          style={styles.backButton}
+          onPress={() => {
+            // Navigate back to Dashboard instead of Claims tab
+            navigation.navigate('Home' as never, { screen: 'Dashboard' } as never);
+          }}
+        >
+          <Icon name="arrow-left" size={24} color={theme.colors.primary} />
+        </TouchableOpacity>
+        <View style={styles.headerContent}>
+          <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
+            Create Claim
+          </Text>
+          <Text style={[styles.headerSubtitle, { color: theme.colors.textSecondary }]}>
+            Submit a claim for this donation
+          </Text>
+        </View>
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
@@ -288,6 +300,19 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 20,
     paddingBottom: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  backButton: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 20,
+    marginRight: 12,
+  },
+  headerContent: {
+    flex: 1,
   },
   headerTitle: {
     fontSize: 28,
