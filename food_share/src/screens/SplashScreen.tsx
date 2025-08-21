@@ -3,8 +3,8 @@ import {
   View,
   Text,
   StyleSheet,
-  Animated,
   Dimensions,
+  Animated,
 } from 'react-native';
 import { useTheme } from '../contexts/ThemeContext';
 import { useSelector } from 'react-redux';
@@ -21,19 +21,18 @@ const SplashScreen: React.FC = () => {
   const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
 
   useEffect(() => {
+    console.log('🎨 SplashScreen mounted');
     // Simulate app initialization
     const initializeApp = async () => {
       try {
+        console.log('⏳ Starting app initialization...');
         // Simulate loading time
         await new Promise(resolve => setTimeout(resolve, 2000));
         
-        // Check if user is authenticated
-        // For now, we'll always show login screen initially
-        // You can add logic here to check for stored tokens, etc.
-        
+        console.log('✅ App initialization completed');
         setIsLoading(false);
       } catch (error) {
-        console.error('App initialization error:', error);
+        console.error('❌ App initialization error:', error);
         setIsLoading(false);
       }
     };
@@ -56,9 +55,11 @@ const SplashScreen: React.FC = () => {
     initializeApp();
   }, []);
 
+  console.log('🎨 SplashScreen rendering, isLoading:', isLoading);
+
   if (isLoading) {
-  return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    return (
+      <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
         <Animated.View
           style={[
             styles.logoContainer,
@@ -73,8 +74,8 @@ const SplashScreen: React.FC = () => {
           </View>
           
           <Text style={[styles.appName, { color: theme.colors.textPrimary }]}>
-        FoodShare Network
-      </Text>
+            FoodShare Network
+          </Text>
           
           <Text style={[styles.tagline, { color: theme.colors.textSecondary }]}>
             Sharing food, sharing hope
@@ -84,10 +85,10 @@ const SplashScreen: React.FC = () => {
         <View style={styles.loadingContainer}>
           <Text style={[styles.loadingText, { color: theme.colors.textSecondary }]}>
             Loading...
-      </Text>
+          </Text>
         </View>
-    </View>
-  );
+      </View>
+    );
   }
 
   return null;

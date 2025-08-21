@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   TextInput,
@@ -43,6 +43,17 @@ const AuthInput: React.FC<AuthInputProps> = ({
   const [isFocused, setIsFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const animatedValue = new Animated.Value(value ? 1 : 0);
+
+  // Update animation when value changes
+  useEffect(() => {
+    if (value) {
+      Animated.timing(animatedValue, {
+        toValue: 1,
+        duration: 200,
+        useNativeDriver: false,
+      }).start();
+    }
+  }, [value]);
 
   const handleFocus = () => {
     setIsFocused(true);

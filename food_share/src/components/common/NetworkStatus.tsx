@@ -9,7 +9,7 @@ interface NetworkStatusProps {
 
 const NetworkStatus: React.FC<NetworkStatusProps> = ({ showOfflineBanner = true }) => {
   const [isConnected, setIsConnected] = useState(true);
-  const [bannerOpacity] = useState(new Animated.Value(0));
+  const bannerOpacity = new Animated.Value(0);
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener(state => {
@@ -34,7 +34,7 @@ const NetworkStatus: React.FC<NetworkStatusProps> = ({ showOfflineBanner = true 
     });
 
     return () => unsubscribe();
-  }, [bannerOpacity, showOfflineBanner]);
+  }, [showOfflineBanner]);
 
   if (!showOfflineBanner || isConnected) {
     return null;

@@ -24,6 +24,8 @@ import { ErrorBoundary } from './src/components/common/ErrorBoundary';
 import NetworkStatus from './src/components/common/NetworkStatus';
 
 const App: React.FC = () => {
+  console.log('🚀 App component rendering');
+  
   return (
     <ErrorBoundary>
       <Provider store={store}>

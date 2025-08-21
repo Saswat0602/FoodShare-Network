@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { View, TouchableOpacity, Text, StyleSheet, Dimensions, Keyboard } from 'react-native';
+import { View, TouchableOpacity, Text, StyleSheet, Dimensions, Keyboard, Animated } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 
 const { width } = Dimensions.get('window');
-const TAB_BAR_HEIGHT = 60;
-const TAB_COUNT = 5; // Home, Donations, Claims, Schedule, Profile
+const TAB_BAR_HEIGHT = 70;
+const TAB_COUNT = 5;
 
 const icons = [
   { name: 'home-variant', label: 'Home' },
@@ -21,26 +20,38 @@ const icons = [
 const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigation }) => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
-  const indicatorPosition = useSharedValue(state.index * (width / TAB_COUNT));
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  
+  // Animation values for each tab
+  const tabAnimations = state.routes.map(() => new Animated.Value(0));
 
   // Hide tab bar when keyboard is open
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
   useEffect(() => {
-    const showSubscription = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
-    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
+    const showSubscription = Keyboard.addListener('keyboardDidShow', () => {
+      setKeyboardVisible(true);
+    });
+    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardVisible(false);
+    });
     return () => {
       showSubscription.remove();
       hideSubscription.remove();
     };
   }, []);
 
+  // Update animations when tab changes
   useEffect(() => {
-    indicatorPosition.value = withSpring(state.index * (width / TAB_COUNT), { damping: 15 });
+    // Animate tab icons
+    tabAnimations.forEach((anim, index) => {
+      const isActive = index === state.index;
+      Animated.spring(anim, {
+        toValue: isActive ? 1 : 0,
+        damping: 15,
+        stiffness: 150,
+        useNativeDriver: true,
+      }).start();
+    });
   }, [state.index]);
-
-  const animatedIndicatorStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: indicatorPosition.value }],
-  }));
 
   // Only conditionally render the UI, not the hooks
   if (keyboardVisible) return <View style={{ height: 0 }} />;
@@ -52,27 +63,15 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
         {
           backgroundColor: theme.colors.surface,
           borderTopColor: theme.colors.border,
-          shadowColor: theme.colors.shadow,
           paddingBottom: insets.bottom,
         },
       ]}
     >
-      <Animated.View
-        style={[
-          styles.indicator,
-          animatedIndicatorStyle,
-          {
-            backgroundColor: theme.colors.primary,
-            width: width / TAB_COUNT - 32,
-            left: 16,
-            opacity: 0.12,
-          },
-        ]}
-      />
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
         const isFocused = state.index === index;
         const icon = icons[index];
+        const animation = tabAnimations[index];
 
         const onPress = () => {
           const event = navigation.emit({
@@ -85,6 +84,16 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
           }
         };
 
+        const iconScale = animation.interpolate({
+          inputRange: [0, 1],
+          outputRange: [1, 1.1],
+        });
+
+        const iconOpacity = animation.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0.7, 1],
+        });
+
         return (
           <TouchableOpacity
             key={route.key}
@@ -95,25 +104,33 @@ const CustomTabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, navigat
             style={styles.tab}
             activeOpacity={0.8}
           >
-            <MaterialCommunityIcons
-              name={icon.name}
-              size={22}
-              color={isFocused ? theme.colors.primary : theme.colors.textSecondary}
-            />
-            {isFocused && (
-              <Text
-                style={[
-                  styles.tabLabel,
-                  {
-                    color: theme.colors.primary,
-                    fontWeight: '700',
-                    fontSize: 14,
-                  },
-                ]}
-              >
-                {icon.label}
-              </Text>
-            )}
+            <Animated.View
+              style={[
+                styles.iconContainer,
+                {
+                  transform: [{ scale: iconScale }],
+                  opacity: iconOpacity,
+                },
+              ]}
+            >
+              <MaterialCommunityIcons
+                name={icon.name}
+                size={24}
+                color={isFocused ? theme.colors.primary : theme.colors.textSecondary}
+              />
+            </Animated.View>
+            
+            <Text
+              style={[
+                styles.tabLabel,
+                {
+                  color: isFocused ? theme.colors.primary : theme.colors.textSecondary,
+                  fontWeight: isFocused ? '600' : '400',
+                },
+              ]}
+            >
+              {icon.label}
+            </Text>
           </TouchableOpacity>
         );
       })}
@@ -125,27 +142,16 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     position: 'relative',
-    left: 0,
-    right: 0,
-    bottom: 0,
     height: TAB_BAR_HEIGHT,
     borderTopWidth: 1,
     alignItems: 'stretch',
     justifyContent: 'center',
     shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 10,
     zIndex: 10,
     width: '100%',
-  },
-  indicator: {
-    position: 'absolute',
-    top: 10,
-    height: TAB_BAR_HEIGHT - 20,
-    borderRadius: 20,
-    zIndex: 1,
-    alignSelf: 'center',
   },
   tab: {
     flex: 1,
@@ -153,11 +159,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 2,
     height: '100%',
-    flexDirection: 'row',
-    gap: 7,
+    paddingVertical: 6,
+  },
+  iconContainer: {
+    marginBottom: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 40,
+    height: 40,
   },
   tabLabel: {
-    marginLeft: 4,
+    fontSize: 11,
+    textAlign: 'center',
+    marginTop: 0,
   },
 });
 

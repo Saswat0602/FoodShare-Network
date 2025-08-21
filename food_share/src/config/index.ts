@@ -33,8 +33,7 @@ if (DEBUG_MODE) {
 
 // API URL from environment variable
 export const getApiUrl = () => {
-  // Temporary hardcoded URL for testing
-  return 'http://10.41.78.79:5500/api/v1';
+  return Config.API_BASE_URL || 'http://172.16.6.5:5500/api/v1';
 };
 
 if (DEBUG_MODE) {
@@ -64,6 +63,8 @@ export const GOOGLE_CONFIG = {
   WEB_CLIENT_ID: Config.GOOGLE_WEB_CLIENT_ID || Config.GOOGLE_CLIENT_ID || '',
   IOS_CLIENT_ID: Config.GOOGLE_IOS_CLIENT_ID || '',
   ANDROID_CLIENT_ID: Config.GOOGLE_ANDROID_CLIENT_ID || '',
+  CLIENT_SECRET: Config.GOOGLE_CLIENT_SECRET || '',
+  CALLBACK_URL: Config.GOOGLE_CALLBACK_URL || '',
   SCOPES: ['openid', 'profile', 'email'],
   OFFLINE_ACCESS: true,
 };
