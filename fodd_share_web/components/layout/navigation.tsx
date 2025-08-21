@@ -37,6 +37,9 @@ export function Navigation() {
   const pathname = usePathname()
   const { isAuthenticated, user } = useSelector((state: RootState) => state.auth)
 
+  // Find the index of the current active navigation item
+  const activeIndex = navigation.findIndex(item => item.href === pathname)
+
   return (
     <nav className="border-b border-border bg-surface">
       <div className="container mx-auto px-4 py-4">
@@ -53,16 +56,27 @@ export function Navigation() {
 
           {/* Navigation Links - Only show if authenticated */}
           {isAuthenticated && (
-            <div className="hidden md:flex items-center space-x-1">
-              {navigation.map((item) => (
+            <div className="hidden md:flex items-center space-x-1 relative">
+              {/* Sliding background indicator */}
+              {activeIndex >= 0 && (
+                <div 
+                  className="absolute top-0 left-0 h-full bg-primary/10 rounded-lg transition-all duration-300 ease-out"
+                  style={{
+                    width: 'calc(100% / 8)',
+                    transform: `translateX(${activeIndex * 100}%)`,
+                  }}
+                />
+              )}
+              
+              {navigation.map((item, index) => (
                 <Link
                   key={item.name}
                   href={item.href}
                   className={cn(
-                    "flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 hover:text-primary",
+                    "relative flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300 ease-out z-10",
                     pathname === item.href
-                      ? "text-primary bg-primary/10"
-                      : "text-text-secondary hover:bg-surface"
+                      ? "text-primary"
+                      : "text-text-secondary hover:text-primary hover:bg-surface/50"
                   )}
                 >
                   <item.icon className="h-4 w-4" />
