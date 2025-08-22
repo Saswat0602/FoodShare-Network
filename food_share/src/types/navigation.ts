@@ -21,8 +21,6 @@ export type MainTabParamList = {
   Claims: undefined;
   Schedule: undefined;
   Profile: undefined;
-  Pickups: undefined;
-  Matching: undefined;
 };
 
 export type HomeStackParamList = {

@@ -115,7 +115,7 @@ const MainNavigator: React.FC = () => {
       />
       {/* Removed Pickups tab to prevent infinite errors */}
       <Tab.Screen
-        name="Matching"
+        name="Schedule"
         component={MatchingNavigatorWithErrorBoundary}
         options={{
           tabBarLabel: 'Matching',

@@ -12,7 +12,30 @@ const MatchingNavigator: React.FC = () => {
         headerShown: false,
       }}
     >
-      <Stack.Screen name="SmartMatching" component={SmartMatchingScreen} />
+      <Stack.Screen 
+        name="SmartMatching" 
+        component={SmartMatchingScreen}
+        options={{
+          title: 'Smart Matching',
+        }}
+      />
+      {/* Add additional matching-related screens here */}
+      {/* Example:
+      <Stack.Screen 
+        name="MatchDetails" 
+        component={MatchDetailsScreen}
+        options={{
+          title: 'Match Details',
+        }}
+      />
+      <Stack.Screen 
+        name="MatchingSettings" 
+        component={MatchingSettingsScreen}
+        options={{
+          title: 'Matching Settings',
+        }}
+      />
+      */}
     </Stack.Navigator>
   );
 };

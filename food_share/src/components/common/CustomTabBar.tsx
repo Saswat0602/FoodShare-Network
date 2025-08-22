@@ -12,8 +12,8 @@ const TAB_COUNT = 5;
 const icons = [
   { name: 'home-variant', label: 'Home' },
   { name: 'gift', label: 'Donations' },
-  { name: 'handshake', label: 'Claims' },
-  { name: 'calendar', label: 'Schedule' },
+  { name: 'package-variant', label: 'Claims' },
+  { name: 'target', label: 'Matching' },
   { name: 'account', label: 'Profile' },
 ];
 
