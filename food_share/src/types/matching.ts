@@ -59,4 +59,70 @@ export interface AlertSettings {
   newMatches: boolean;
   urgency: boolean;
   pickupReminders: boolean;
+}
+
+export interface MatchingResult {
+  id: string;
+  match: Match;
+  score: number;
+  timestamp: string;
+}
+
+export interface MatchingFilters {
+  categories: string[];
+  maxDistance: number;
+  urgency: string[];
+  dietary: string[];
+}
+
+export interface PersonalizedRecommendation {
+  id: string;
+  type: 'donation' | 'donor' | 'category';
+  title: string;
+  description: string;
+  score: number;
+}
+
+export interface MatchingInsights {
+  averageScore: number;
+  totalMatches: number;
+  responseTime: string;
+  rating: number;
+}
+
+export interface AvailabilityAlert {
+  id: string;
+  type: 'urgent' | 'expiring' | 'new';
+  title: string;
+  description: string;
+  timestamp: string;
+}
+
+export interface MatchingStats {
+  totalMatches: number;
+  successfulClaims: number;
+  averageResponseTime: string;
+  userRating: number;
+}
+
+export interface MatchingHistory {
+  id: string;
+  match: Match;
+  status: 'claimed' | 'expired' | 'cancelled';
+  timestamp: string;
+}
+
+export interface MatchingSettings {
+  notifications: boolean;
+  autoMatch: boolean;
+  maxDistance: number;
+  preferredCategories: string[];
+}
+
+export interface MatchingReport {
+  period: string;
+  totalMatches: number;
+  successRate: number;
+  averageScore: number;
+  topCategories: string[];
 } 
