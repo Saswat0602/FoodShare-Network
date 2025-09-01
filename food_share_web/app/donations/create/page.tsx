@@ -225,7 +225,7 @@ export default function CreateDonationPage() {
 
   return (
     <ProtectedRoute>
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
+      <div className="container mx-auto px-4 py-6 max-w-4xl">
         <div className="space-y-6">
           {/* Header */}
           <div className="text-center space-y-2">
@@ -236,182 +236,146 @@ export default function CreateDonationPage() {
           </div>
 
           {/* Address Selection */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+          <Card className="shadow-sm border border-border">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-lg">
                 <MapPin className="h-5 w-5" />
                 Pickup Location
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="pt-0">
               {isLoadingAddresses ? (
-                <div className="text-center py-4">
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto"></div>
-                  <p className="text-muted-foreground mt-2">Loading addresses...</p>
+                <div className="text-center py-3">
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary mx-auto"></div>
+                  <p className="text-muted-foreground mt-2 text-sm">Loading addresses...</p>
                 </div>
               ) : userAddresses.length > 0 ? (
-                <div className="space-y-3">
-                  <p className="text-sm text-muted-foreground">
-                    Select a pickup location for your donation:
-                  </p>
+                <div className="space-y-2">
                   {userAddresses.map((address) => (
-                    <div
+                    <button
                       key={address.id}
+                      onClick={() => handleAddressSelect(address.id)}
                       className={cn(
-                        'p-3 border rounded-lg cursor-pointer transition-colors',
+                        'w-full text-left p-3 rounded-lg border transition-all duration-200',
                         formData.addressId === address.id
                           ? 'border-primary bg-primary/5'
-                          : 'border-border hover:border-primary/50'
+                          : 'border-border hover:border-primary/30 hover:bg-muted/30'
                       )}
-                      onClick={() => handleAddressSelect(address.id)}
                     >
-                      <div className="flex items-start justify-between">
+                      <div className="flex items-center justify-between">
                         <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="font-medium">{address.label || address.type}</span>
-                            {address.isDefault && (
-                              <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
-                                Default
-                              </span>
-                            )}
+                          <div className="font-medium text-sm">{address.street}</div>
+                          <div className="text-xs text-muted-foreground">
+                            {address.city}, {address.state} {address.postalCode}
                           </div>
-                          <p className="text-sm text-muted-foreground">
-                            {address.street}, {address.city}, {address.state} {address.postalCode}
-                          </p>
-                          {address.landmark && (
-                            <p className="text-xs text-muted-foreground">
-                              Near: {address.landmark}
-                            </p>
-                          )}
                         </div>
                         {formData.addressId === address.id && (
-                          <CheckCircle className="h-5 w-5 text-primary" />
+                          <CheckCircle className="h-4 w-4 text-primary" />
                         )}
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-6">
-                  <MapPin className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-                  <p className="text-muted-foreground mb-3">
-                    No addresses found. The system will use your default location.
-                  </p>
-                  <Button variant="outline" size="sm">
-                    <Plus className="h-4 w-4 mr-2" />
+                <div className="text-center py-3">
+                  <p className="text-muted-foreground text-sm">No addresses found. Please add an address in your profile.</p>
+                  <Button variant="outline" size="sm" className="mt-2" onClick={() => router.push('/profile')}>
                     Add Address
                   </Button>
-                </div>
-              )}
-              
-              {userAddresses.length > 0 && !formData.addressId && (
-                <div className="text-amber-600 bg-amber-50 border border-amber-200 rounded-lg p-3">
-                  <p className="text-sm">
-                    ⚠️ Please select a pickup location for your donation.
-                  </p>
                 </div>
               )}
             </CardContent>
           </Card>
 
-          {/* Form */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+          {/* Main Form */}
+          <Card className="shadow-sm border border-border">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-lg">
                 <Package className="h-5 w-5" />
-                Donation Details
+                Food Details
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="pt-0 space-y-4">
               {/* Basic Information */}
-              <div className="space-y-4">
-                <FormField label="Title" required error={errors.title}>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField label="Title" error={errors.title}>
                   <Input
-                    placeholder="Enter donation title"
+                    placeholder="e.g., Fresh vegetables from garden"
                     value={formData.title}
                     onChange={(e) => updateFormData('title', e.target.value)}
                     className={cn(errors.title && 'border-red-500')}
                   />
                 </FormField>
 
-                <FormField label="Description" required error={errors.description}>
-                  <Textarea
-                    placeholder="Describe the food item"
-                    value={formData.description}
-                    onChange={(e) => updateFormData('description', e.target.value)}
-                    rows={3}
-                    className={cn(errors.description && 'border-red-500')}
+                <FormField label="Category" error={errors.category}>
+                  <CategorySelector
+                    categories={categories}
+                    selectedCategory={formData.category}
+                    onSelectCategory={(category) => updateFormData('category', category)}
                   />
                 </FormField>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField label="Quantity" required error={errors.quantity}>
-                    <Input
-                      type="number"
-                      placeholder="0"
-                      value={formData.quantity}
-                      onChange={(e) => updateFormData('quantity', e.target.value)}
-                      className={cn(errors.quantity && 'border-red-500')}
-                    />
-                  </FormField>
-
-                  <FormField label="Unit" required error={errors.unit}>
-                    <Select value={formData.unit} onValueChange={(value) => updateFormData('unit', value)}>
-                      <SelectTrigger className={cn(errors.unit && 'border-red-500')}>
-                        <SelectValue placeholder="Select unit" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {units.map((unit) => (
-                          <SelectItem key={unit.value} value={unit.value}>
-                            <div className="flex items-center gap-2">
-                              <span>{unit.label}</span>
-                              <span className="text-muted-foreground text-xs">({unit.description})</span>
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </FormField>
-                </div>
               </div>
 
-              {/* Category Selection */}
-              <FormField label="Category" required error={errors.category}>
-                <CategorySelector
-                  categories={categories}
-                  selectedCategory={formData.category}
-                  onSelectCategory={(category) => updateFormData('category', category)}
-                  error={errors.category}
+              <FormField label="Description" error={errors.description}>
+                <Textarea
+                  placeholder="Describe the food items, condition, and any special notes..."
+                  value={formData.description}
+                  onChange={(e) => updateFormData('description', e.target.value)}
+                  rows={3}
+                  className={cn(errors.description && 'border-red-500')}
                 />
               </FormField>
 
+              {/* Quantity and Unit */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField label="Quantity" error={errors.quantity}>
+                  <Input
+                    type="number"
+                    placeholder="0"
+                    value={formData.quantity}
+                    onChange={(e) => updateFormData('quantity', e.target.value)}
+                    className={cn(errors.quantity && 'border-red-500')}
+                  />
+                </FormField>
+
+                <FormField label="Unit">
+                  <Select value={formData.unit} onValueChange={(value) => updateFormData('unit', value)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {units.map((unit) => (
+                        <SelectItem key={unit.value} value={unit.value}>
+                          <div className="flex items-center gap-2">
+                            <span>{unit.label}</span>
+                            <span className="text-muted-foreground text-xs">({unit.description})</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormField>
+              </div>
+
               {/* Expiry Date */}
-              <FormField label="Expiry Date (Optional)">
-                <div className="relative">
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          'w-full justify-start text-left font-normal',
-                          !formData.expiryDate && 'text-muted-foreground'
-                        )}
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {formData.expiryDate ? format(formData.expiryDate, 'PPP') : 'Select date'}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={formData.expiryDate}
-                        onSelect={(date: Date) => updateFormData('expiryDate', date)}
-                        initialFocus
-                        className="rounded-md border-0"
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
+              <FormField label="Expiry Date">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="outline" className="w-full justify-start text-left font-normal">
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {formData.expiryDate ? format(formData.expiryDate, 'PPP') : 'Select date'}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={formData.expiryDate}
+                      onSelect={(date: Date) => updateFormData('expiryDate', date)}
+                      initialFocus
+                      className="rounded-md border-0"
+                    />
+                  </PopoverContent>
+                </Popover>
               </FormField>
 
               {/* Pickup Instructions */}
@@ -434,7 +398,7 @@ export default function CreateDonationPage() {
               </FormField>
 
               {/* Pricing */}
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium">Pricing</span>
                   <div className="flex items-center space-x-2">
@@ -482,7 +446,7 @@ export default function CreateDonationPage() {
               </div>
 
               {/* Availability */}
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <span className="text-sm font-medium">Availability</span>
                 <div className="grid grid-cols-2 gap-4">
                   <FormField label="Available From">
@@ -534,7 +498,7 @@ export default function CreateDonationPage() {
           </Card>
 
           {/* Submit Button */}
-          <div className="flex gap-4">
+          <div className="flex gap-4 pt-2">
             <Button
               variant="outline"
               onClick={() => router.back()}

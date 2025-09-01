@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../../redux/store';
 import { useDonationsWeb } from '../../../../hooks/useDonationsWeb';
@@ -87,43 +87,141 @@ const urgencyLevels = [
 export default function EditDonationPage() {
   const router = useRouter();
   const params = useParams();
+  const searchParams = useSearchParams();
   const donationId = params.id as string;
   const { user } = useSelector((state: RootState) => state.auth);
   const { updateDonation, loading } = useDonationsWeb();
   const { getUserAddresses } = useAuthWeb();
   const { success, error: showError } = useToast();
 
-  const [formData, setFormData] = useState<FormData>({
-    title: '',
-    description: '',
-    quantity: '',
-    unit: 'kg',
-    category: '',
-    expiryDate: undefined,
-    allergens: [],
-    dietaryInfo: [],
-    pickupInstructions: '',
-    isFree: true,
-    price: '',
-    currency: 'INR',
-    availableFrom: new Date(),
-    availableUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-    urgency: 'MEDIUM',
-    addressId: undefined,
+  // Try to get donation data from URL params first (more efficient)
+  const donationDataFromParams = searchParams.get('donationData');
+  let initialDonation: Donation | null = null;
+  
+  if (donationDataFromParams) {
+    try {
+      const parsed = JSON.parse(decodeURIComponent(donationDataFromParams));
+      
+      // Validate that we have the essential fields
+      if (parsed && parsed.id && parsed.title && parsed.donorId && parsed.category && parsed.quantity) {
+        initialDonation = parsed;
+      }
+    } catch (error) {
+      // Silently handle parsing errors
+    }
+  }
+
+  const [formData, setFormData] = useState<FormData>(() => {
+    // If we have initial donation data, pre-populate the form immediately
+    if (initialDonation) {
+      return {
+        title: initialDonation.title || '',
+        description: initialDonation.description || '',
+        quantity: initialDonation.quantity?.toString() || '',
+        unit: initialDonation.unit || 'kg',
+        category: initialDonation.category || '',
+        expiryDate: initialDonation.expiryDate ? new Date(initialDonation.expiryDate) : undefined,
+        allergens: initialDonation.allergens || [],
+        dietaryInfo: initialDonation.dietaryInfo || [],
+        pickupInstructions: initialDonation.pickupInstructions || '',
+        isFree: initialDonation.isFree ?? true,
+        price: initialDonation.price?.toString() || '',
+        currency: initialDonation.currency || 'INR',
+        availableFrom: initialDonation.availableFrom ? new Date(initialDonation.availableFrom) : new Date(),
+        availableUntil: initialDonation.availableUntil ? new Date(initialDonation.availableUntil) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        urgency: initialDonation.urgency || 'MEDIUM',
+        addressId: initialDonation.addressId,
+      };
+    }
+    
+    // Default empty form
+    return {
+      title: '',
+      description: '',
+      quantity: '',
+      unit: 'kg',
+      category: '',
+      expiryDate: undefined,
+      allergens: [],
+      dietaryInfo: [],
+      pickupInstructions: '',
+      isFree: true,
+      price: '',
+      currency: 'INR',
+      availableFrom: new Date(),
+      availableUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      urgency: 'MEDIUM',
+      addressId: undefined,
+    };
   });
 
   const [userAddresses, setUserAddresses] = useState<AddressData[]>([]);
   const [isLoadingAddresses, setIsLoadingAddresses] = useState(false);
-  const [isLoadingDonation, setIsLoadingDonation] = useState(true);
-  const [donation, setDonation] = useState<Donation | null>(null);
+  const [isLoadingDonation, setIsLoadingDonation] = useState(!initialDonation); // No loading if we have data
+  const [donation, setDonation] = useState<Donation | null>(initialDonation);
 
   // Load donation data
   useEffect(() => {
     const loadDonation = async () => {
       try {
         setIsLoadingDonation(true);
+        
+        // Check if user is authenticated
+        if (!user?.id) {
+          throw new Error('You must be logged in to edit donations');
+        }
+
+        // If we have initial donation data from URL params, use it (no API call needed!)
+        if (initialDonation) {
+          // Check if user owns this donation
+          if (initialDonation.donorId !== user?.id && initialDonation.donor?.id !== user?.id) {
+            throw new Error('You do not have permission to edit this donation');
+          }
+          
+          setDonation(initialDonation);
+          
+          // Pre-populate form with existing data
+          const newFormData = {
+            title: initialDonation.title || '',
+            description: initialDonation.description || '',
+            quantity: initialDonation.quantity?.toString() || '',
+            unit: initialDonation.unit || 'kg',
+            category: initialDonation.category || '',
+            expiryDate: initialDonation.expiryDate ? new Date(initialDonation.expiryDate) : undefined,
+            allergens: initialDonation.allergens || [],
+            dietaryInfo: initialDonation.dietaryInfo || [],
+            pickupInstructions: initialDonation.pickupInstructions || '',
+            isFree: initialDonation.isFree ?? true,
+            price: initialDonation.price?.toString() || '',
+            currency: initialDonation.currency || 'INR',
+            availableFrom: initialDonation.availableFrom ? new Date(initialDonation.availableFrom) : new Date(),
+            availableUntil: initialDonation.availableUntil ? new Date(initialDonation.availableUntil) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+            urgency: initialDonation.urgency || 'MEDIUM',
+            addressId: initialDonation.addressId,
+          };
+          
+          setFormData(newFormData);
+          
+          setIsLoadingDonation(false);
+          success('Donation loaded successfully!');
+          return; // Exit early - no API call needed!
+        }
+        
+        // Fallback: API call only if no data from URL params
         const response = await donationsService.getDonationById(donationId);
+        
+        // Check if response has donation data
+        if (!response || !response.donation) {
+          throw new Error('Donation not found');
+        }
+        
         const donationData = response.donation;
+        
+        // Check if user owns this donation
+        if (donationData.donorId !== user?.id && donationData.donor?.id !== user?.id) {
+          throw new Error('You do not have permission to edit this donation');
+        }
+        
         setDonation(donationData);
 
         // Pre-populate form with existing data
@@ -147,16 +245,65 @@ export default function EditDonationPage() {
         });
       } catch (err) {
         console.error('Error loading donation:', err);
-        showError('Failed to load donation data');
+        if (err instanceof Error) {
+          if (err.message === 'Donation not found') {
+            showError('Donation not found. It may have been deleted or moved.');
+          } else if (err.message === 'You do not have permission to edit this donation') {
+            showError('You do not have permission to edit this donation. Redirecting to details page...');
+            // Redirect to details page after a short delay
+            setTimeout(() => {
+              router.push(`/donations/${donationId}`);
+            }, 2000);
+          } else if (err.message === 'You must be logged in to edit donations') {
+            showError('You must be logged in to edit donations. Redirecting to login...');
+            // Redirect to login page
+            setTimeout(() => {
+              router.push('/auth/login');
+            }, 2000);
+          } else {
+            showError('Failed to load donation data. Please try again.');
+          }
+        } else {
+          showError('Failed to load donation data. Please try again.');
+        }
       } finally {
         setIsLoadingDonation(false);
       }
     };
 
-    if (donationId) {
+    if (donationId && !initialDonation) {
+      // Only load if we don't have initial data
       loadDonation();
+    } else if (initialDonation) {
+      // We already have the data, no need to load
+      setIsLoadingDonation(false);
     }
-  }, [donationId, showError]);
+  }, [donationId, showError, initialDonation]);
+
+  // Update form data whenever donation changes
+  useEffect(() => {
+    if (donation && !isLoadingDonation) {
+      setFormData(prev => ({
+        ...prev,
+        title: donation.title || prev.title,
+        description: donation.description || prev.description,
+        quantity: donation.quantity?.toString() || prev.quantity,
+        unit: donation.unit || prev.unit,
+        category: donation.category || prev.category,
+        expiryDate: donation.expiryDate ? new Date(donation.expiryDate) : prev.expiryDate,
+        allergens: donation.allergens || prev.allergens,
+        dietaryInfo: donation.dietaryInfo || prev.dietaryInfo,
+        pickupInstructions: donation.pickupInstructions || prev.pickupInstructions,
+        isFree: donation.isFree ?? prev.isFree,
+        price: donation.price?.toString() || prev.price,
+        currency: donation.currency || prev.currency,
+        availableFrom: donation.availableFrom ? new Date(donation.availableFrom) : prev.availableFrom,
+        availableUntil: donation.availableUntil ? new Date(donation.availableUntil) : prev.availableUntil,
+        urgency: donation.urgency || prev.urgency,
+        addressId: donation.addressId || prev.addressId,
+      }));
+    }
+  }, [donation, isLoadingDonation]);
 
   // Load user addresses
   useEffect(() => {
@@ -266,15 +413,44 @@ export default function EditDonationPage() {
         <div className="text-center">
           <Package className="h-12 w-12 mx-auto text-muted-foreground" />
           <h2 className="text-xl font-semibold mt-4">Donation Not Found</h2>
-          <p className="text-muted-foreground mt-2">The donation you're looking for doesn't exist.</p>
-          <Button onClick={() => router.push('/donations')} className="mt-4">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Donations
-          </Button>
+          <p className="text-muted-foreground mt-2">The donation you're looking for doesn't exist or you don't have permission to edit it.</p>
+          <div className="flex gap-2 justify-center mt-4">
+            <Button onClick={() => router.push('/donations')} variant="outline">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Donations
+            </Button>
+            <Button onClick={() => router.push(`/donations/${donationId}`)}>
+              View Donation Details
+            </Button>
+          </div>
         </div>
       </div>
     );
   }
+
+  // Check if user is the owner
+  if (donation.donorId !== user?.id && donation.donor?.id !== user?.id) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="text-center">
+          <Package className="h-4 w-4 mx-auto text-muted-foreground" />
+          <h2 className="text-xl font-semibold mt-4">Access Denied</h2>
+          <p className="text-muted-foreground mt-2">You don't have permission to edit this donation.</p>
+          <div className="flex gap-2 justify-center mt-4">
+            <Button onClick={() => router.push('/donations')} variant="outline">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Donations
+            </Button>
+            <Button onClick={() => router.push(`/donations/${donationId}`)}>
+              View Donation Details
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+
 
   return (
     <ProtectedRoute>
@@ -288,13 +464,16 @@ export default function EditDonationPage() {
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Donations
           </Button>
-          <h1 className="text-3xl font-bold">Edit Donation</h1>
+          <h1 className="text-xl font-bold">Edit Donation</h1>
           <p className="text-muted-foreground mt-2">
             Update your donation details and make changes as needed.
           </p>
+
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
+
+          
           {/* Basic Information */}
           <Card>
             <CardHeader>
@@ -306,33 +485,41 @@ export default function EditDonationPage() {
             <CardContent className="space-y-4">
               <FormField
                 label="Title"
-                value={formData.title}
-                onChange={(value) => setFormData(prev => ({ ...prev, title: value }))}
-                placeholder="e.g., Fresh Vegetables, Homemade Bread"
                 required
-              />
+              >
+                <Input
+                  value={formData.title}
+                  onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                  placeholder="e.g., Fresh Vegetables, Homemade Bread"
+                />
+              </FormField>
               
               <FormField
                 label="Description"
-                value={formData.description}
-                onChange={(value) => setFormData(prev => ({ ...prev, description: value }))}
-                placeholder="Describe the food items, condition, and any special notes"
-                multiline
-                rows={3}
                 required
-              />
+              >
+                <Textarea
+                  value={formData.description}
+                  onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                  placeholder="Describe the food items, condition, and any special notes"
+                  rows={3}
+                />
+              </FormField>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   label="Quantity"
-                  value={formData.quantity}
-                  onChange={(value) => setFormData(prev => ({ ...prev, quantity: value }))}
-                  placeholder="1"
-                  type="number"
-                  min="0.1"
-                  step="0.1"
                   required
-                />
+                >
+                  <Input
+                    value={formData.quantity}
+                    onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
+                    placeholder="1"
+                    type="number"
+                    min="0.1"
+                    step="0.1"
+                  />
+                </FormField>
                 
                 <div>
                   <label className="block text-sm font-medium mb-2">Unit</label>
@@ -357,8 +544,8 @@ export default function EditDonationPage() {
               <div>
                 <label className="block text-sm font-medium mb-2">Category</label>
                 <CategorySelector
-                  value={formData.category}
-                  onChange={(value) => setFormData(prev => ({ ...prev, category: value }))}
+                  selectedCategory={formData.category}
+                  onSelectCategory={(value) => setFormData(prev => ({ ...prev, category: value }))}
                   categories={categories}
                 />
               </div>

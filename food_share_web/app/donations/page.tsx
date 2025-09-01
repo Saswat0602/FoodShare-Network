@@ -402,14 +402,30 @@ export default function DonationsPage() {
                   }}
                   onCardClick={(id) => {
                     // Navigate to edit page for owner, details for others
-                    if (donationView === 'my' && user?.id && donation.donorId === user.id) {
-                      router.push(`/donations/${id}/edit`);
+                    if (donationView === 'my' && user?.id && (donation.donorId === user.id || donation.donor?.id === user.id)) {
+                      // For my donations, go to edit page with donation data (NO API CALL NEEDED!)
+                      
+                      // Pass donation data in URL params to avoid API call
+                      try {
+                        const donationDataParam = encodeURIComponent(JSON.stringify(donation));
+                        
+                        // Check if URL would be too long (browsers have limits)
+                        const fullUrl = `/donations/${id}/edit?donationData=${donationDataParam}`;
+                        if (fullUrl.length > 2000) { // Safe limit for most browsers
+                          router.push(`/donations/${id}/edit`);
+                        } else {
+                          router.push(fullUrl);
+                        }
+                      } catch (error) {
+                        router.push(`/donations/${id}/edit`);
+                      }
                     } else {
+                      // For all donations or non-owner, go to details page
                       router.push(`/donations/${id}`);
                     }
                   }}
                   showActions={donationView === 'all'}
-                  isOwner={Boolean(donationView === 'my' && user?.id && donation.donorId === user.id)}
+                  isOwner={Boolean(donationView === 'my' && user?.id && (donation.donorId === user.id || donation.donor?.id === user.id))}
                   viewMode={viewMode}
                   className={viewMode === 'list' ? 'max-w-none' : ''}
                 />
