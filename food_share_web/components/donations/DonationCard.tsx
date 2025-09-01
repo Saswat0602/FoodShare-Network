@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Calendar, MapPin, Clock, Users, Star } from 'lucide-react';
+import { Calendar, MapPin, Clock, Users, Star, AlertCircle } from 'lucide-react';
 import Card from '../common/Card';
 import StatusBadge from '../common/StatusBadge';
 import ActionButton from '../common/ActionButton';
@@ -11,51 +11,105 @@ import { Donation } from '../../types/donations';
 interface DonationCardProps {
   donation: Donation;
   onClaim?: (donationId: string) => void;
-  onViewDetails?: (donationId: string) => void;
+  onCardClick?: (donationId: string) => void;
   showActions?: boolean;
+  isOwner?: boolean;
+  viewMode?: 'grid' | 'list';
   className?: string;
 }
 
 const DonationCard = ({
   donation,
   onClaim,
-  onViewDetails,
+  onCardClick,
   showActions = true,
+  isOwner = false,
+  viewMode = 'grid',
   className,
 }: DonationCardProps) => {
-  const isExpiringSoon = () => {
-    if (!donation.expiryDate) return false;
+  
+  const getExpiryStatus = () => {
+    if (!donation.expiryDate) return null;
+    
     const expiryDate = new Date(donation.expiryDate);
     const now = new Date();
     const timeDiff = expiryDate.getTime() - now.getTime();
     const daysDiff = timeDiff / (1000 * 3600 * 24);
-    return daysDiff <= 1;
+    
+    if (daysDiff < 0) {
+      return { status: 'expired', message: 'Expired', color: 'bg-red-100 text-red-700 border-red-200' };
+    } else if (daysDiff <= 1) {
+      return { status: 'expiring', message: 'Expires soon!', color: 'bg-orange-100 text-orange-700 border-orange-200' };
+    } else if (daysDiff <= 3) {
+      return { status: 'warning', message: 'Expires in 3 days', color: 'bg-yellow-100 text-yellow-700 border-yellow-200' };
+    }
+    return null;
   };
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
+      year: new Date(dateString).getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined,
+    });
+  };
+
+  const formatTime = (dateString: string) => {
+    return new Date(dateString).toLocaleTimeString('en-US', {
       hour: '2-digit',
       minute: '2-digit',
     });
   };
 
-  // Safely get donor name
+  // Get donor name properly
   const getDonorName = (): string => {
-    if (donation.donor?.profile?.displayName) {
-      return donation.donor.profile.displayName;
+    const donor = donation.donor;
+    if (!donor) return 'Unknown Donor';
+    
+    if (donor.profile?.displayName) {
+      return donor.profile.displayName;
     }
-    if (donation.donor?.profile?.firstName && donation.donor?.profile?.lastName) {
-      return `${donation.donor.profile.firstName} ${donation.donor.profile.lastName}`;
+    
+    if (donor.profile?.firstName || donor.profile?.lastName) {
+      const firstName = donor.profile.firstName || '';
+      const lastName = donor.profile.lastName || '';
+      return `${firstName} ${lastName}`.trim() || 'Anonymous Donor';
     }
+    
+    if (donor.profile?.organizationName) {
+      return donor.profile.organizationName;
+    }
+    
     return 'Anonymous Donor';
   };
 
-  // Safely get donor rating
-  const getDonorRating = (): number | undefined => {
-    // For now, return undefined as the backend doesn't seem to provide rating in this context
-    return undefined;
+  // Get location properly
+  const getLocation = (): string => {
+    const address = donation.address;
+    if (!address) return 'Location not available';
+    
+    const parts = [];
+    if (address.street) parts.push(address.street);
+    if (address.city) parts.push(address.city);
+    if (address.state) parts.push(address.state);
+    
+    return parts.length > 0 ? parts.join(', ') : 'Location not specified';
+  };
+
+  const expiryStatus = getExpiryStatus();
+  const isExpired = expiryStatus?.status === 'expired';
+
+  const handleCardClick = () => {
+    if (onCardClick) {
+      onCardClick(donation.id);
+    }
+  };
+
+  const handleClaimClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onClaim) {
+      onClaim(donation.id);
+    }
   };
 
   return (
@@ -67,141 +121,246 @@ const DonationCard = ({
     >
       <Card
         hover
-        clickable={!!onViewDetails}
-        onClick={() => onViewDetails?.(donation.id)}
+        clickable={true}
+        onClick={handleCardClick}
         className={cn(
-          'h-full transition-colors duration-200',
-          isExpiringSoon() && 'border-orange-200 bg-orange-50/50'
+          'transition-all duration-200 cursor-pointer',
+          viewMode === 'grid' ? 'h-fit min-h-[160px]' : 'h-fit', // Flexible height
+          isExpired && 'opacity-75',
+          expiryStatus && 'ring-1',
+          expiryStatus?.status === 'expired' && 'ring-red-200',
+          expiryStatus?.status === 'expiring' && 'ring-orange-200',
+          expiryStatus?.status === 'warning' && 'ring-yellow-200',
+          viewMode === 'list' && 'max-w-none'
         )}
       >
-        <div className="space-y-4">
-          {/* Header */}
-          <div className="flex items-start justify-between">
-            <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-lg text-foreground truncate">
-                {donation.title}
-              </h3>
-              <p className="text-sm text-muted-foreground line-clamp-2 mt-1">
-                {donation.description}
-              </p>
-            </div>
-            <div className="ml-3 flex-shrink-0">
-              <StatusBadge 
-                status={donation.status.toLowerCase()} 
-                pulse={donation.status === 'ACTIVE'}
-              />
-            </div>
-          </div>
+        <div className={cn(
+          'p-3',
+          viewMode === 'list' && 'p-2'
+        )}>
+          
+          {viewMode === 'grid' ? (
+            /* Grid Layout */
+            <div className="h-full flex flex-col">
+              {/* Top Section */}
+              <div className="space-y-2 flex-1">
+                {/* Header Row */}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="font-semibold text-foreground truncate leading-tight text-base">
+                        {donation.title}
+                      </h3>
+                      
+                      {/* Small Expiry Warning */}
+                      {expiryStatus && (
+                        <motion.div
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          className={cn(
+                            'flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border flex-shrink-0',
+                            expiryStatus.color
+                          )}
+                        >
+                          {expiryStatus.status === 'expired' ? (
+                            <AlertCircle className="h-3 w-3" />
+                          ) : (
+                            <Clock className="h-3 w-3" />
+                          )}
+                          <span className="whitespace-nowrap">{expiryStatus.message}</span>
+                        </motion.div>
+                      )}
+                    </div>
+                    
+                    <p className="text-muted-foreground line-clamp-1 leading-relaxed mt-1 text-xs">
+                      {donation.description}
+                    </p>
+                  </div>
+                  
+                  <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                    <StatusBadge 
+                      status={donation.status.toLowerCase()} 
+                      pulse={donation.status === 'ACTIVE' && !isExpired}
+                    />
+                    <div className="text-right text-xs">
+                      <div className="font-semibold text-foreground">
+                        {donation.quantity} {donation.unit}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {donation.category.replace(/_/g, ' ').toLowerCase()}
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
-          {/* Category and Quantity */}
-          <div className="flex items-center justify-between text-sm">
-            <span className="px-2 py-1 bg-primary/10 text-primary rounded-md font-medium">
-              {donation.category.replace(/_/g, ' ')}
-            </span>
-            <span className="text-muted-foreground">
-              {donation.quantity} {donation.unit}
-            </span>
-          </div>
+                {/* Details */}
+                <div className="grid gap-1 grid-cols-1">
+                  {/* Location */}
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <MapPin className="h-3 w-3 flex-shrink-0" />
+                    <span className="truncate">{getLocation()}</span>
+                  </div>
 
-          {/* Expiry Warning */}
-          {isExpiringSoon() && (
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="flex items-center gap-2 p-2 bg-orange-100 border border-orange-200 rounded-md"
-            >
-              <Clock className="h-4 w-4 text-orange-600" />
-              <span className="text-sm text-orange-700 font-medium">
-                Expires soon!
-              </span>
-            </motion.div>
-          )}
+                  {/* Expiry Date */}
+                  {donation.expiryDate && (
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Calendar className="h-3 w-3 flex-shrink-0" />
+                      <span className="truncate">Expires: {formatDate(donation.expiryDate)}</span>
+                    </div>
+                  )}
 
-          {/* Details Grid */}
-          <div className="grid grid-cols-1 gap-3 text-sm">
-            {/* Expiry Date */}
-            {donation.expiryDate && (
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Calendar className="h-4 w-4 flex-shrink-0" />
-                <span>Expires: {formatDate(donation.expiryDate)}</span>
+                  {/* Price */}
+                  {!donation.isFree && donation.price && (
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <span className="h-3 w-3 flex-shrink-0">💰</span>
+                      <span>{donation.currency} {donation.price}</span>
+                    </div>
+                  )}
+                </div>
               </div>
-            )}
 
-            {/* Location */}
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <MapPin className="h-4 w-4 flex-shrink-0" />
-              <span className="truncate">
-                {donation.address?.street}, {donation.address?.city}
-              </span>
-            </div>
-
-            {/* Pickup Instructions */}
-            {donation.pickupInstructions && (
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Clock className="h-4 w-4 flex-shrink-0" />
-                <span>Instructions: {donation.pickupInstructions}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Donor Info */}
-          <div className="flex items-center justify-between p-3 bg-muted/50 rounded-md">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center">
-                <span className="text-xs font-semibold text-primary">
-                  {getDonorName().charAt(0).toUpperCase()}
-                </span>
-              </div>
-              <div>
-                <p className="text-sm font-medium">{getDonorName()}</p>
-                {getDonorRating() && (
-                  <div className="flex items-center gap-1">
-                    <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                    <span className="text-xs text-muted-foreground">
-                      {getDonorRating()?.toFixed(1)}
+              {/* Footer */}
+              <div className="flex items-center justify-between pt-2 border-t border-border mt-auto">
+                {/* Donor Info */}
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <div className="bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 w-6 h-6">
+                    <span className="font-semibold text-primary text-xs">
+                      {getDonorName().charAt(0).toUpperCase()}
                     </span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-foreground truncate text-xs">
+                      {getDonorName()}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Posted {formatDate(donation.createdAt)}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Claim Count & Action */}
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  {donation.claimCount !== undefined && donation.claimCount > 0 && (
+                    <div className="flex items-center gap-1 text-muted-foreground">
+                      <Users className="h-3 w-3" />
+                      <span className="text-xs font-medium">{donation.claimCount}</span>
+                    </div>
+                  )}
+                  
+                  {/* Action Button */}
+                  {showActions && !isOwner && donation.status === 'ACTIVE' && !isExpired && (
+                    <ActionButton
+                      onClick={handleClaimClick}
+                      size="sm"
+                      className="flex items-center gap-1 text-xs px-2 py-1 h-6"
+                    >
+                      Claim
+                    </ActionButton>
+                  )}
+                  
+                  {isOwner && (
+                    <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
+                      Click to edit
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* List Layout */
+            <div className="flex items-center gap-4">
+              {/* Main Content */}
+              <div className="flex-1 min-w-0 flex items-center gap-4">
+                {/* Title and Status */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-semibold text-foreground truncate text-sm">
+                      {donation.title}
+                    </h3>
+                    
+                    {/* Small Expiry Warning */}
+                    {expiryStatus && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className={cn(
+                          'flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border flex-shrink-0',
+                          expiryStatus.color
+                        )}
+                      >
+                        {expiryStatus.status === 'expired' ? (
+                          <AlertCircle className="h-3 w-3" />
+                        ) : (
+                          <Clock className="h-3 w-3" />
+                        )}
+                        <span className="whitespace-nowrap">{expiryStatus.message}</span>
+                      </motion.div>
+                    )}
+                  </div>
+                  
+                  <p className="text-muted-foreground line-clamp-1 text-xs mt-1">
+                    {donation.description}
+                  </p>
+                  
+                  {/* Quick Info */}
+                  <div className="flex items-center gap-4 text-xs text-muted-foreground mt-1">
+                    <span className="flex items-center gap-1">
+                      <MapPin className="h-3 w-3" />
+                      {getLocation()}
+                    </span>
+                    {donation.expiryDate && (
+                      <span className="flex items-center gap-1">
+                        <Calendar className="h-3 w-3" />
+                        Expires: {formatDate(donation.expiryDate)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Quantity and Category */}
+                <div className="text-right flex-shrink-0">
+                  <div className="font-semibold text-foreground text-sm">
+                    {donation.quantity} {donation.unit}
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {donation.category.replace(/_/g, ' ').toLowerCase()}
+                  </div>
+                </div>
+
+                {/* Status Badge */}
+                <StatusBadge 
+                  status={donation.status.toLowerCase()} 
+                  pulse={donation.status === 'ACTIVE' && !isExpired}
+                />
+              </div>
+
+              {/* Actions */}
+              <div className="flex items-center gap-2 flex-shrink-0">
+                {donation.claimCount !== undefined && donation.claimCount > 0 && (
+                  <div className="flex items-center gap-1 text-muted-foreground">
+                    <Users className="h-3 w-3" />
+                    <span className="text-xs font-medium">{donation.claimCount}</span>
+                  </div>
+                )}
+                
+                {/* Action Button */}
+                {showActions && !isOwner && donation.status === 'ACTIVE' && !isExpired && (
+                  <ActionButton
+                    onClick={handleClaimClick}
+                    size="sm"
+                    className="flex items-center gap-1 text-xs px-2 py-1 h-5"
+                  >
+                    Claim
+                  </ActionButton>
+                )}
+                
+                {isOwner && (
+                  <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
+                    Click to edit
                   </div>
                 )}
               </div>
             </div>
-            
-            {donation.claimCount !== undefined && (
-              <div className="flex items-center gap-1 text-muted-foreground">
-                <Users className="h-4 w-4" />
-                <span className="text-sm">{donation.claimCount}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Actions */}
-          {showActions && donation.status === 'ACTIVE' && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="flex gap-2 pt-2"
-            >
-              <ActionButton
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onClaim?.(donation.id);
-                }}
-                className="flex-1"
-                size="sm"
-              >
-                Claim Food
-              </ActionButton>
-              <ActionButton
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onViewDetails?.(donation.id);
-                }}
-                variant="outline"
-                size="sm"
-              >
-                Details
-              </ActionButton>
-            </motion.div>
           )}
         </div>
       </Card>

@@ -400,8 +400,17 @@ export default function DonationsPage() {
                     success(`Successfully claimed donation! Check your claims for updates.`);
                     info(`Donation "${donation.title}" has been claimed.`);
                   }}
-                  onViewDetails={(id) => console.log('View details:', id)}
-                  showActions={donationView === 'all'} // Only show actions for available donations
+                  onCardClick={(id) => {
+                    // Navigate to edit page for owner, details for others
+                    if (donationView === 'my' && user?.id && donation.donorId === user.id) {
+                      router.push(`/donations/${id}/edit`);
+                    } else {
+                      router.push(`/donations/${id}`);
+                    }
+                  }}
+                  showActions={donationView === 'all'}
+                  isOwner={Boolean(donationView === 'my' && user?.id && donation.donorId === user.id)}
+                  viewMode={viewMode}
                   className={viewMode === 'list' ? 'max-w-none' : ''}
                 />
               </motion.div>
