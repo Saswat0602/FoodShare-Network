@@ -73,11 +73,22 @@ const DonationCard = ({
     if (donor.profile?.firstName || donor.profile?.lastName) {
       const firstName = donor.profile.firstName || '';
       const lastName = donor.profile.lastName || '';
-      return `${firstName} ${lastName}`.trim() || 'Anonymous Donor';
+      const fullName = `${firstName} ${lastName}`.trim();
+      if (fullName) return fullName;
     }
     
     if (donor.profile?.organizationName) {
       return donor.profile.organizationName;
+    }
+    
+    // Check for email as fallback
+    if (donor.email) {
+      return donor.email.split('@')[0]; // Use part before @
+    }
+    
+    // Check for username
+    if (donor.username) {
+      return donor.username;
     }
     
     return 'Anonymous Donor';
@@ -89,11 +100,23 @@ const DonationCard = ({
     if (!address) return 'Location not available';
     
     const parts = [];
-    if (address.street) parts.push(address.street);
+    // Check multiple possible field names
+    if (address.street || address.addressLine1) parts.push(address.street || address.addressLine1);
     if (address.city) parts.push(address.city);
-    if (address.state) parts.push(address.state);
+    if (address.state || address.province) parts.push(address.state || address.province);
+    if (address.country) parts.push(address.country);
     
-    return parts.length > 0 ? parts.join(', ') : 'Location not specified';
+    if (parts.length > 0) {
+      return parts.join(', ');
+    }
+    
+    // If still no location, check if we have any address data
+    if (address.addressLine2 || address.postalCode) {
+      const additionalParts = [address.addressLine2, address.postalCode].filter(Boolean);
+      return additionalParts.join(', ');
+    }
+    
+    return 'Location not specified';
   };
 
   const expiryStatus = getExpiryStatus();
@@ -135,8 +158,8 @@ const DonationCard = ({
         )}
       >
         <div className={cn(
-          'p-3',
-          viewMode === 'list' && 'p-2'
+          'p-4',
+          viewMode === 'list' && 'p-3'
         )}>
           
           {viewMode === 'grid' ? (
@@ -148,33 +171,33 @@ const DonationCard = ({
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-semibold text-foreground truncate leading-tight text-base">
-                        {donation.title}
-                      </h3>
-                      
-                      {/* Small Expiry Warning */}
-                      {expiryStatus && (
-                        <motion.div
-                          initial={{ opacity: 0, scale: 0.95 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          className={cn(
-                            'flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border flex-shrink-0',
-                            expiryStatus.color
-                          )}
-                        >
-                          {expiryStatus.status === 'expired' ? (
-                            <AlertCircle className="h-3 w-3" />
-                          ) : (
-                            <Clock className="h-3 w-3" />
-                          )}
-                          <span className="whitespace-nowrap">{expiryStatus.message}</span>
-                        </motion.div>
-                      )}
-                    </div>
+                                          <h3 className="font-bold text-foreground truncate leading-tight text-lg">
+                      {donation.title}
+                    </h3>
                     
-                    <p className="text-muted-foreground line-clamp-1 leading-relaxed mt-1 text-xs">
-                      {donation.description}
-                    </p>
+                    {/* Small Expiry Warning */}
+                    {expiryStatus && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className={cn(
+                          'flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border flex-shrink-0',
+                          expiryStatus.color
+                        )}
+                      >
+                        {expiryStatus.status === 'expired' ? (
+                          <AlertCircle className="h-3 w-3" />
+                        ) : (
+                          <Clock className="h-3 w-3" />
+                        )}
+                        <span className="whitespace-nowrap">{expiryStatus.message}</span>
+                      </motion.div>
+                    )}
+                  </div>
+                  
+                  <p className="text-muted-foreground line-clamp-2 leading-relaxed mt-2 text-sm">
+                    {donation.description}
+                  </p>
                   </div>
                   
                   <div className="flex flex-col items-end gap-1 flex-shrink-0">
@@ -194,25 +217,25 @@ const DonationCard = ({
                 </div>
 
                 {/* Details */}
-                <div className="grid gap-1 grid-cols-1">
+                <div className="grid gap-2 grid-cols-1">
                   {/* Location */}
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <MapPin className="h-3 w-3 flex-shrink-0" />
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <MapPin className="h-4 w-4 flex-shrink-0" />
                     <span className="truncate">{getLocation()}</span>
                   </div>
 
                   {/* Expiry Date */}
                   {donation.expiryDate && (
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Calendar className="h-3 w-3 flex-shrink-0" />
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Calendar className="h-4 w-4 flex-shrink-0" />
                       <span className="truncate">Expires: {formatDate(donation.expiryDate)}</span>
                     </div>
                   )}
 
                   {/* Price */}
                   {!donation.isFree && donation.price && (
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <span className="h-3 w-3 flex-shrink-0">💰</span>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <span className="h-4 w-4 flex-shrink-0">💰</span>
                       <span>{donation.currency} {donation.price}</span>
                     </div>
                   )}
@@ -220,16 +243,16 @@ const DonationCard = ({
               </div>
 
               {/* Footer */}
-              <div className="flex items-center justify-between pt-2 border-t border-border mt-auto">
+              <div className="flex items-center justify-between pt-3 border-t border-border mt-auto">
                 {/* Donor Info */}
-                <div className="flex items-center gap-2 min-w-0 flex-1">
-                  <div className="bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 w-6 h-6">
-                    <span className="font-semibold text-primary text-xs">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 w-7 h-7">
+                    <span className="font-bold text-primary text-sm">
                       {getDonorName().charAt(0).toUpperCase()}
                     </span>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-foreground truncate text-xs">
+                    <p className="font-semibold text-foreground truncate text-sm">
                       {getDonorName()}
                     </p>
                     <p className="text-xs text-muted-foreground">
@@ -274,7 +297,7 @@ const DonationCard = ({
                 {/* Title and Status */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-foreground truncate text-sm">
+                    <h3 className="font-bold text-foreground truncate text-base">
                       {donation.title}
                     </h3>
                     
@@ -298,19 +321,19 @@ const DonationCard = ({
                     )}
                   </div>
                   
-                  <p className="text-muted-foreground line-clamp-1 text-xs mt-1">
+                  <p className="text-muted-foreground line-clamp-1 text-sm mt-2">
                     {donation.description}
                   </p>
                   
                   {/* Quick Info */}
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground mt-1">
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground mt-2">
                     <span className="flex items-center gap-1">
-                      <MapPin className="h-3 w-3" />
+                      <MapPin className="h-4 w-4" />
                       {getLocation()}
                     </span>
                     {donation.expiryDate && (
                       <span className="flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
+                        <Calendar className="h-4 w-4" />
                         Expires: {formatDate(donation.expiryDate)}
                       </span>
                     )}
