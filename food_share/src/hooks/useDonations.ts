@@ -10,6 +10,7 @@ import {
   useSearchDonationsQuery,
 } from '../redux/services/api';
 import { RootState } from '../redux/store';
+import { DonationFilters, CreateDonationData, UpdateDonationData } from '../types/donations';
 
 export const useDonations = () => {
   const user = useSelector((state: RootState) => state.auth.user);
@@ -26,7 +27,7 @@ export const useDonations = () => {
   const error = donationsError || myDonationsError;
 
   // Wrapper functions for backward compatibility
-  const getDonations = useCallback(async (filters: any = {}) => {
+  const getDonations = useCallback(async (filters: DonationFilters = {}) => {
     try {
       await refetchDonations();
     } catch (error) {
@@ -35,7 +36,7 @@ export const useDonations = () => {
     return donations;
   }, [donations, refetchDonations]);
 
-  const getNearbyDonations = useCallback(async (latitude: number, longitude: number, radius: number = 10, filters: any = {}) => {
+  const getNearbyDonations = useCallback(async (latitude: number, longitude: number, radius: number = 10, filters: DonationFilters = {}) => {
     // Not implemented in RTK Query yet; return current donations
     return donations;
   }, [donations]);
@@ -45,7 +46,7 @@ export const useDonations = () => {
     return null;
   }, []);
 
-  const createDonation = useCallback(async (donationData: any) => {
+  const createDonation = useCallback(async (donationData: CreateDonationData) => {
     if (!user?.id) {
       throw new Error('User not authenticated');
     }
@@ -53,13 +54,13 @@ export const useDonations = () => {
     try {
       const donation = await createDonationMutation(donationData).unwrap();
       return donation;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to create donation';
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to create donation';
       throw new Error(errorMessage);
     }
   }, [user?.id, createDonationMutation]);
 
-  const updateDonation = useCallback(async (id: string, donationData: any) => {
+  const updateDonation = useCallback(async (id: string, donationData: UpdateDonationData) => {
     if (!user?.id) {
       throw new Error('User not authenticated');
     }
@@ -67,8 +68,8 @@ export const useDonations = () => {
     try {
       const donation = await updateDonationMutation({ id, data: donationData }).unwrap();
       return donation;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to update donation';
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to update donation';
       throw new Error(errorMessage);
     }
   }, [user?.id, updateDonationMutation]);
@@ -81,13 +82,13 @@ export const useDonations = () => {
     try {
       await deleteDonationMutation(id).unwrap();
       return { message: 'Donation deleted successfully' };
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to delete donation';
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to delete donation';
       throw new Error(errorMessage);
     }
   }, [user?.id, deleteDonationMutation]);
 
-  const getMyDonations = useCallback(async (filters: any = {}) => {
+  const getMyDonations = useCallback(async (filters: DonationFilters = {}) => {
     try {
       await refetchMyDonations();
     } catch (error) {
@@ -96,7 +97,7 @@ export const useDonations = () => {
     return myDonations;
   }, [myDonations, refetchMyDonations]);
 
-  const searchDonations = useCallback(async (query: string, filters: any = {}) => {
+  const searchDonations = useCallback(async (query: string, filters: DonationFilters = {}) => {
     // This would need a separate query hook for search
     return donations;
   }, [donations]);
@@ -110,7 +111,7 @@ export const useDonations = () => {
     return null;
   }, []);
 
-  const getSmartMatches = useCallback(async (preferences: any) => {
+  const getSmartMatches = useCallback(async (preferences: Record<string, unknown>) => {
     return [];
   }, []);
 
@@ -139,7 +140,7 @@ export const useDonations = () => {
     
     // State
     loading: isLoading,
-    error: error ? (error as any)?.data?.message || 'An error occurred' : null,
+    error: error ? (error as unknown)?.data?.message || 'An error occurred' : null,
     clearError: () => {}, // RTK Query handles error clearing automatically
   };
 }; 

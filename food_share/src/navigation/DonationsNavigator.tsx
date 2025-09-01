@@ -22,6 +22,10 @@ const DonationsNavigator: React.FC = () => {
         name="CreateDonation" 
         component={CreateDonationScreen}
       />
+      <Stack.Screen 
+        name="EditDonation" 
+        component={CreateDonationScreen}
+      />
     </Stack.Navigator>
   );
 };

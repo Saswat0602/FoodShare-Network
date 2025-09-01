@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, Alert, ActivityIndicator, TouchableOpacity, Modal } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useDonations } from '../../hooks/useDonations';
@@ -8,11 +8,22 @@ import ActionButton from '../../components/common/ActionButton';
 import styles from './CreateDonationScreenStyles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { DonationsStackNavigationProp, DonationsStackRouteProp } from '../../types/navigation';
+import { Donation, CreateDonationData, UpdateDonationData } from '../../types/donations';
+import { useRoute } from '@react-navigation/native';
 
+interface CreateDonationScreenProps {
+  navigation: DonationsStackNavigationProp;
+}
 
-const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
+const CreateDonationScreen: React.FC<CreateDonationScreenProps> = ({ navigation }) => {
   const { theme } = useTheme();
-  const { createDonation, loading } = useDonations();
+  const route = useRoute<DonationsStackRouteProp<'CreateDonation' | 'EditDonation'>>();
+  const { createDonation, updateDonation, loading } = useDonations();
+  
+  const isEditing = route.name === 'EditDonation';
+  const donationId = route.params?.donationId;
+  
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -62,8 +73,17 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
 
   const [showCurrencyModal, setShowCurrencyModal] = useState(false);
 
+  // Load donation data for editing
+  useEffect(() => {
+    if (isEditing && donationId) {
+      // TODO: Load donation data from API or Redux store
+      // For now, we'll show a placeholder
+      console.log('Loading donation for editing:', donationId);
+    }
+  }, [isEditing, donationId]);
+
   const handleSubmit = async () => {
-    console.log('🚀 Starting donation creation...');
+    console.log('🚀 Starting donation', isEditing ? 'update' : 'creation', '...');
     console.log('📝 Form data:', formData);
     
     // Validate form data
@@ -84,7 +104,10 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
 
     try {
       console.log('🔧 Preparing donation data...');
-              const donationData = {
+      
+      if (isEditing && donationId) {
+        // Update existing donation
+        const updateData: UpdateDonationData = {
           title: formData.title,
           description: formData.description,
           quantity: Number(formData.quantity),
@@ -97,30 +120,57 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
           isFree: formData.isFree,
           price: formData.price ? Number(formData.price) : undefined,
           currency: formData.currency,
-          // addressId is optional - backend will create default address if not provided
           availableFrom: formData.availableFrom,
           availableUntil: formData.availableUntil,
           urgency: formData.urgency,
         };
 
-      console.log('📤 Sending donation data to API:', donationData);
-      const result = await createDonation(donationData);
-      console.log('✅ Donation created successfully:', result);
-      
-      Alert.alert('Success', 'Donation created successfully!', [
-        { text: 'OK', onPress: () => navigation.goBack() }
-      ]);
-    } catch (error: any) {
-      console.error('❌ Error creating donation:', error);
-      console.error('❌ Error details:', error.response?.data || error.message);
-      Alert.alert('Error', error.message || 'Failed to create donation. Please try again.');
+        console.log('📤 Updating donation data:', updateData);
+        const result = await updateDonation(donationId, updateData);
+        console.log('✅ Donation updated successfully:', result);
+        
+        Alert.alert('Success', 'Donation updated successfully!', [
+          { text: 'OK', onPress: () => navigation.goBack() }
+        ]);
+      } else {
+        // Create new donation
+        const donationData: CreateDonationData = {
+          title: formData.title,
+          description: formData.description,
+          quantity: Number(formData.quantity),
+          unit: formData.unit,
+          category: formData.category,
+          expiryDate: formData.expiryDate ? new Date(formData.expiryDate).toISOString() : undefined,
+          allergens: formData.allergens,
+          dietaryInfo: formData.dietaryInfo,
+          pickupInstructions: formData.pickupInstructions,
+          isFree: formData.isFree,
+          price: formData.price ? Number(formData.price) : undefined,
+          currency: formData.currency,
+          availableFrom: formData.availableFrom,
+          availableUntil: formData.availableUntil,
+          urgency: formData.urgency,
+        };
+
+        console.log('📤 Sending donation data to API:', donationData);
+        const result = await createDonation(donationData);
+        console.log('✅ Donation created successfully:', result);
+        
+        Alert.alert('Success', 'Donation created successfully!', [
+          { text: 'OK', onPress: () => navigation.goBack() }
+        ]);
+      }
+    } catch (error: unknown) {
+      console.error('❌ Error', isEditing ? 'updating' : 'creating', 'donation:', error);
+      const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
+      Alert.alert('Error', `Failed to ${isEditing ? 'update' : 'create'} donation: ${errorMessage}`);
     }
   };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background, flex: 1 }]}>  
       <Header 
-        title="Create Donation"
+        title={isEditing ? "Edit Donation" : "Create Donation"}
         showBackButton
         onBackPress={() => {
           // Navigate back to Dashboard instead of Donations tab
@@ -302,7 +352,7 @@ const CreateDonationScreen: React.FC<any> = ({ navigation }) => {
         </View>
 
         <ActionButton
-          title={loading ? "Creating..." : "Create Donation"}
+                      title={loading ? (isEditing ? "Updating..." : "Creating...") : (isEditing ? "Update Donation" : "Create Donation")}
           onPress={handleSubmit}
           icon={loading ? undefined : "plus"}
           variant="primary"

@@ -1,31 +1,89 @@
-import React, { useState } from 'react';
-import { View, Text, RefreshControl, ActivityIndicator } from 'react-native';
+import React, { useState, useCallback } from 'react';
+import { View, Text, RefreshControl, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useDonations } from '../../hooks/useDonations';
 import DonationItem from '../../components/donations/DonationItem';
 import Card from '../../components/common/Card';
 import Header from '../../components/common/Header';
 import { FlashList } from '@shopify/flash-list';
-import { DonationFilters } from '../../types/donations';
+import { DonationFilters, Donation } from '../../types/donations';
+import { DonationsStackNavigationProp } from '../../types/navigation';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
-const DonationsListScreen: React.FC<any> = ({ navigation }) => {
+interface DonationsListScreenProps {
+  navigation: DonationsStackNavigationProp;
+}
+
+const DonationsListScreen: React.FC<DonationsListScreenProps> = ({ navigation }) => {
   const { theme } = useTheme();
+  const user = useSelector((state: RootState) => state.auth.user);
   const { 
     donations, 
+    myDonations,
     loading, 
     error, 
-    getDonations
+    getDonations,
+    getMyDonations
   } = useDonations();
   const [refreshing, setRefreshing] = useState(false);
 
-  const handleRefresh = async () => {
+  const handleRefresh = useCallback(async () => {
     setRefreshing(true);
-    await getDonations();
+    await Promise.all([getDonations(), getMyDonations()]);
     setRefreshing(false);
-  };
+  }, [getDonations, getMyDonations]);
 
   const handleLoadMore = () => {
     // RTK Query handles pagination automatically
+  };
+
+  const canEditDonation = (donation: Donation): boolean => {
+    if (!user?.id) return false;
+    if (donation.donor && typeof donation.donor === 'object' && donation.donor.id) {
+      return donation.donor.id === user.id && donation.status !== 'claimed';
+    }
+    return false;
+  };
+
+  const handleEditDonation = (donation: Donation) => {
+    navigation.navigate('EditDonation', { donationId: donation.id });
+  };
+
+  const renderDonationItem = ({ item }: { item: Donation }) => {
+    const isMyDonation = canEditDonation(item);
+    
+    return (
+      <View style={{ position: 'relative' }}>
+        <DonationItem
+          donation={item}
+          variant="card"
+          onPress={() => navigation.navigate('DonationDetails', { donationId: item.id })}
+          showActions={true}
+        />
+        {isMyDonation && (
+          <TouchableOpacity
+            style={{
+              position: 'absolute',
+              top: 12,
+              right: 12,
+              backgroundColor: theme.colors.primary + '20',
+              borderRadius: 20,
+              padding: 8,
+              zIndex: 1,
+            }}
+            onPress={() => handleEditDonation(item)}
+          >
+            <MaterialCommunityIcons 
+              name="pencil" 
+              size={20} 
+              color={theme.colors.primary} 
+            />
+          </TouchableOpacity>
+        )}
+      </View>
+    );
   };
 
   const renderEmptyComponent = () => (
@@ -38,14 +96,13 @@ const DonationsListScreen: React.FC<any> = ({ navigation }) => {
             <Text style={{ color: theme.colors.error, marginBottom: 10 }}>
               {error}
             </Text>
-            <Text 
-              style={{ color: theme.colors.primary, textDecorationLine: 'underline' }}
-              onPress={() => {
-                getDonations();
-              }}
-            >
-              Try Again
-            </Text>
+            <TouchableOpacity onPress={handleRefresh}>
+              <Text 
+                style={{ color: theme.colors.primary, textDecorationLine: 'underline' }}
+              >
+                Try Again
+              </Text>
+            </TouchableOpacity>
           </View>
         ) : (
           <Text style={{ color: theme.colors.textSecondary, fontStyle: 'italic', textAlign: 'center' }}>
@@ -61,19 +118,12 @@ const DonationsListScreen: React.FC<any> = ({ navigation }) => {
       <Header 
         title="Donations"
         rightIcon="plus"
-        onRightPress={() => navigation.navigate('CreateDonation')}
+        onRightPress={() => navigation.navigate('CreateDonation', {})}
       />
       <FlashList
         data={donations}
-        keyExtractor={item => item.id}
-        renderItem={({ item }) => (
-          <DonationItem
-            donation={item}
-            variant="card"
-            onPress={() => navigation.navigate('DonationDetails', { donationId: item.id })}
-            showActions={true}
-          />
-        )}
+        keyExtractor={(item: Donation) => item.id}
+        renderItem={renderDonationItem}
         ListEmptyComponent={renderEmptyComponent}
         ListFooterComponent={
           loading ? (

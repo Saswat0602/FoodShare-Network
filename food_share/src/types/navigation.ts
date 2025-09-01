@@ -35,7 +35,7 @@ export type HomeStackParamList = {
 
 export type DonationsStackParamList = {
   DonationsList: undefined;
-  CreateDonation: undefined;
+  CreateDonation: { donationId?: string };
   DonationDetails: { donationId: string };
   EditDonation: { donationId: string };
 };
@@ -67,7 +67,7 @@ export type ProfileStackParamList = {
 
 export type SearchStackParamList = {
   Search: undefined;
-  SearchResults: { query: string; filters?: any };
+  SearchResults: { query: string; filters?: Record<string, unknown> };
   AdvancedSearch: undefined;
 };
 

@@ -19,7 +19,7 @@ interface DonationItemProps {
     expiryDate?: string;
     photos?: string[];
     category?: string;
-    donor?: string | { fullName?: string; organizationName?: string };
+    donor?: string | { id?: string; fullName?: string; organizationName?: string };
     location?: string;
   };
   variant?: 'compact' | 'detailed' | 'card';
