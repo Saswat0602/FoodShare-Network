@@ -1,31 +1,102 @@
-import { User, Address } from './user';
+import { User, AddressData } from './user';
 
-// Donation Types
+// Donation Types - Updated to match backend response exactly
 export interface Donation {
   id: string;
   donorId: string;
-  donor: User;
+  donor: {
+    id: string;
+    email: string;
+    profile: {
+      firstName: string;
+      lastName: string;
+      displayName: string;
+      avatar: string;
+      organizationName?: string;
+    };
+  };
   title: string;
   description: string;
-  category: FoodCategory;
+  category: BackendFoodCategory;
+  subcategory?: string;
   quantity: number;
   unit: string;
-  expiryDate: string;
+  estimatedServings?: number;
+  expiryDate?: string;
+  bestBefore?: string;
+  harvestDate?: string;
+  freshness?: string;
   allergens: string[];
-  photos: string[];
-  image?: string;
-  images?: string[];
-  pickupAddress: Address;
-  location?: Address;
-  availableTimeSlots: TimeSlot[];
-  specialInstructions?: string;
-  status: DonationStatus;
+  dietaryInfo: string[];
+  ingredients?: string;
+  nutritionalInfo?: Record<string, unknown>;
+  addressId: string;
+  address: AddressData; // Backend returns 'address', not 'pickupAddress'
+  pickupInstructions?: string;
+  availableFrom: string;
+  availableUntil: string;
+  latitude?: number;
+  longitude?: number;
+  status: BackendDonationStatus;
+  urgency: BackendDonationUrgency;
+  isPublic: boolean;
+  requiresTransport: boolean;
+  requiresRefrigeration: boolean;
+  specialRequirements?: string;
+  isFree: boolean;
+  price?: number;
+  currency?: string;
+  paymentMethod?: string;
+  negotiable: boolean;
+  targetRecipients: string[];
+  priorityRecipients: string[];
+  viewCount: number;
+  claimCount: number;
+  shareCount: number;
+  matchScore?: number;
   createdAt: string;
   updatedAt: string;
-  claimedBy?: string;
-  claimedAt?: string;
+  publishedAt?: string;
+  expiredAt?: string;
+  images: Array<{
+    id: string;
+    imageUrl: string;
+    order: number;
+  }>;
+  claims: Array<{
+    id: string;
+    status: string;
+    requestedQuantity: number;
+    confirmedQuantity?: number;
+    claimant: {
+      id: string;
+      email: string;
+      profile: {
+        firstName: string;
+        lastName: string;
+        displayName: string;
+        avatar: string;
+        organizationName?: string;
+      };
+    };
+  }>;
 }
 
+// Backend Food Categories - matching the Prisma enum exactly
+export type BackendFoodCategory = 
+  | 'GRAINS_CEREALS'
+  | 'FRUITS_VEGETABLES'
+  | 'DAIRY_PRODUCTS'
+  | 'MEAT_SEAFOOD'
+  | 'BAKERY_ITEMS'
+  | 'PREPARED_MEALS'
+  | 'PACKAGED_FOODS'
+  | 'BEVERAGES'
+  | 'FROZEN_FOODS'
+  | 'CONDIMENTS_SPICES'
+  | 'OTHER';
+
+// Frontend Food Categories - for UI display
 export type FoodCategory = 
   | 'fruits'
   | 'vegetables'
@@ -39,6 +110,16 @@ export type FoodCategory =
   | 'meals'
   | 'other';
 
+// Backend Donation Status - matching the Prisma enum exactly
+export type BackendDonationStatus = 
+  | 'ACTIVE'
+  | 'CLAIMED'
+  | 'SCHEDULED'
+  | 'COMPLETED'
+  | 'EXPIRED'
+  | 'CANCELLED';
+
+// Frontend Donation Status - for UI display
 export type DonationStatus = 
   | 'available'
   | 'claimed'
@@ -46,6 +127,13 @@ export type DonationStatus =
   | 'delivered'
   | 'expired'
   | 'cancelled';
+
+// Backend Donation Urgency - matching the Prisma enum exactly
+export type BackendDonationUrgency = 
+  | 'LOW'
+  | 'MEDIUM'
+  | 'HIGH'
+  | 'URGENT';
 
 export interface TimeSlot {
   id: string;

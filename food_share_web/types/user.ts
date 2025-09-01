@@ -119,6 +119,7 @@ export interface SocialLinks {
 }
 
 export interface AddressData {
+  id: string;
   type?: string;
   label?: string;
   street: string;

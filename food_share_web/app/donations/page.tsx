@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { 
   Package, 
@@ -11,7 +11,9 @@ import {
   MapPin, 
   Clock, 
   Grid3X3,
-  List
+  List,
+  Globe,
+  User
 } from 'lucide-react';
 import { RootState, AppDispatch } from '../../redux/store';
 import { fetchDonations } from '../../redux/slices/donationsSlice';
@@ -23,48 +25,100 @@ import LoadingState from '../../components/common/LoadingState';
 import { cn } from '../../lib/utils';
 import { useToast } from '@/hooks/useToast';
 import { useRouter } from 'next/navigation';
+import donationsService from '../../services/donationsService';
+import { Donation } from '../../types/donations';
 
 export default function DonationsPage() {
   const dispatch = useDispatch<AppDispatch>();
   const { donations, isLoading, error } = useSelector((state: RootState) => state.donations);
+  const { user } = useSelector((state: RootState) => state.auth);
   const { success, info } = useToast();
   const router = useRouter();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [sortBy, setSortBy] = useState<'newest' | 'distance' | 'expiry'>('newest');
+  const [donationView, setDonationView] = useState<'all' | 'my'>('all');
+  const [localDonations, setLocalDonations] = useState<Donation[]>([]);
+  const [localIsLoading, setLocalIsLoading] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
 
   const categories = [
     { value: 'all', label: 'All Categories' },
-    { value: 'fruits', label: 'Fruits' },
-    { value: 'vegetables', label: 'Vegetables' },
-    { value: 'dairy', label: 'Dairy' },
-    { value: 'bread', label: 'Bread & Bakery' },
-    { value: 'canned', label: 'Canned Goods' },
-    { value: 'frozen', label: 'Frozen' },
-    { value: 'pantry', label: 'Pantry Items' },
-    { value: 'beverages', label: 'Beverages' },
-    { value: 'meals', label: 'Ready Meals' },
-    { value: 'other', label: 'Other' },
+    { value: 'GRAINS_CEREALS', label: 'Grains & Cereals' },
+    { value: 'FRUITS_VEGETABLES', label: 'Fruits & Vegetables' },
+    { value: 'DAIRY_PRODUCTS', label: 'Dairy Products' },
+    { value: 'BAKERY_ITEMS', label: 'Bakery Items' },
+    { value: 'PREPARED_MEALS', label: 'Prepared Meals' },
+    { value: 'PACKAGED_FOODS', label: 'Packaged Foods' },
+    { value: 'BEVERAGES', label: 'Beverages' },
+    { value: 'FROZEN_FOODS', label: 'Frozen Foods' },
+    { value: 'CONDIMENTS_SPICES', label: 'Condiments & Spices' },
+    { value: 'OTHER', label: 'Other' },
   ];
 
-  useEffect(() => {
-    dispatch(fetchDonations({}));
-  }, [dispatch]);
+  const fetchDonationsData = useCallback(async () => {
+    try {
+      setLocalIsLoading(true);
+      setLocalError(null);
+      
+      let response;
+      if (donationView === 'my' && user) {
+        response = await donationsService.getUserDonations();
+      } else {
+        response = await donationsService.getDonations();
+      }
+      
+      setLocalDonations(response.donations || []);
+    } catch (error: unknown) {
+      console.error('Error fetching donations:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Failed to fetch donations';
+      setLocalError(errorMessage);
+    } finally {
+      setLocalIsLoading(false);
+    }
+  }, [donationView, user]);
 
-  const filteredDonations = donations?.filter(donation => {
+  const handleDonationViewChange = (view: 'all' | 'my') => {
+    setDonationView(view);
+    setSearchQuery('');
+    setSelectedCategory('all');
+  };
+
+  useEffect(() => {
+    if (donationView === 'my' && user) {
+      fetchDonationsData();
+    } else {
+      dispatch(fetchDonations({}));
+    }
+  }, [donationView, user, dispatch, fetchDonationsData]);
+
+  // Use local state for donations when in "my donations" view
+  const currentDonations = donationView === 'my' ? localDonations : (donations || []);
+  const currentIsLoading = donationView === 'my' ? localIsLoading : isLoading;
+  const currentError = donationView === 'my' ? localError : error;
+
+  // Add null checks to prevent "Cannot read properties of undefined" error
+  const filteredDonations = currentDonations.filter(donation => {
+    // Skip invalid donations that might cause the error
+    if (!donation || !donation.title || !donation.description) {
+      return false;
+    }
+    
     const matchesSearch = donation.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          donation.description.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || donation.category === selectedCategory;
     return matchesSearch && matchesCategory;
-  }) || [];
+  });
 
   const sortedDonations = [...filteredDonations].sort((a, b) => {
     switch (sortBy) {
       case 'newest':
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       case 'expiry':
+        // Add null checks for expiryDate
+        if (!a.expiryDate || !b.expiryDate) return 0;
         return new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime();
       case 'distance':
         // Mock distance sorting - in real app, would calculate based on user location
@@ -89,6 +143,30 @@ export default function DonationsPage() {
     visible: { opacity: 1, y: 0 }
   };
 
+  const handleRetry = () => {
+    if (donationView === 'my') {
+      fetchDonationsData();
+    } else {
+      dispatch(fetchDonations({}));
+    }
+  };
+
+  // Safely get city from address
+  const getDonationCity = (donation: Donation): string => {
+    return donation.address?.city || 'Unknown Location';
+  };
+
+  // Safely count expiring soon donations
+  const getExpiringSoonCount = (donations: Donation[]): number => {
+    return donations.filter(d => {
+      if (!d.expiryDate) return false;
+      const expiry = new Date(d.expiryDate);
+      const now = new Date();
+      const diffDays = (expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
+      return diffDays <= 1;
+    }).length;
+  };
+
   return (
     <motion.div
       variants={containerVariants}
@@ -104,9 +182,14 @@ export default function DonationsPage() {
               <Package className="h-6 w-6 text-green-600" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold">Available Donations</h1>
+              <h1 className="text-3xl font-bold">
+                {donationView === 'all' ? 'Available Donations' : 'My Donations'}
+              </h1>
               <p className="text-muted-foreground">
-                Find fresh food available in your community
+                {donationView === 'all' 
+                  ? 'Find fresh food available in your community'
+                  : 'Manage your food donations and track their status'
+                }
               </p>
             </div>
           </div>
@@ -120,25 +203,52 @@ export default function DonationsPage() {
           </ActionButton>
         </div>
 
+        {/* Donation View Toggle */}
+        <div className="flex items-center justify-center">
+          <div className="bg-gray-100 rounded-lg p-1 flex items-center">
+            <button
+              onClick={() => handleDonationViewChange('all')}
+              className={cn(
+                'flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors',
+                donationView === 'all'
+                  ? 'bg-white text-green-600 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-800'
+              )}
+            >
+              <Globe className="h-4 w-4" />
+              All Available
+            </button>
+            <button
+              onClick={() => handleDonationViewChange('my')}
+              className={cn(
+                'flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors',
+                donationView === 'my'
+                  ? 'bg-white text-green-600 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-800'
+              )}
+            >
+              <User className="h-4 w-4" />
+              My Donations
+            </button>
+          </div>
+        </div>
+
         {/* Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="flex items-center gap-3 p-4 bg-blue-50 rounded-lg">
             <Package className="h-8 w-8 text-blue-600" />
             <div>
               <div className="text-2xl font-bold text-blue-600">{filteredDonations.length}</div>
-              <div className="text-sm text-blue-600">Available Items</div>
+              <div className="text-sm text-blue-600">
+                {donationView === 'all' ? 'Available Items' : 'My Items'}
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-3 p-4 bg-green-50 rounded-lg">
             <Clock className="h-8 w-8 text-green-600" />
             <div>
               <div className="text-2xl font-bold text-green-600">
-                {filteredDonations.filter(d => {
-                  const expiry = new Date(d.expiryDate);
-                  const now = new Date();
-                  const diffDays = (expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
-                  return diffDays <= 1;
-                }).length}
+                {getExpiringSoonCount(filteredDonations)}
               </div>
               <div className="text-sm text-green-600">Expiring Soon</div>
             </div>
@@ -147,7 +257,7 @@ export default function DonationsPage() {
             <MapPin className="h-8 w-8 text-purple-600" />
             <div>
               <div className="text-2xl font-bold text-purple-600">
-                {new Set(filteredDonations.map(d => d.pickupAddress.city)).size}
+                {new Set(filteredDonations.map(d => getDonationCity(d))).size}
               </div>
               <div className="text-sm text-purple-600">Locations</div>
             </div>
@@ -161,7 +271,7 @@ export default function DonationsPage() {
           <div className="space-y-4">
             {/* Search Bar */}
             <FormInput
-              placeholder="Search for food items..."
+              placeholder={donationView === 'all' ? "Search for food items..." : "Search your donations..."}
               value={searchQuery}
               onChange={setSearchQuery}
               icon={<Search className="h-4 w-4" />}
@@ -226,20 +336,20 @@ export default function DonationsPage() {
 
       {/* Donations Grid/List */}
       <motion.div variants={itemVariants}>
-        {isLoading ? (
+        {currentIsLoading ? (
           <div className="text-center py-12">
             <LoadingState text="Loading donations..." />
           </div>
-        ) : error ? (
+        ) : currentError ? (
           <Card className="text-center py-12">
             <div className="space-y-4">
               <Package className="h-12 w-12 mx-auto text-red-500" />
               <div>
                 <h3 className="font-semibold text-red-600">Failed to Load Donations</h3>
-                <p className="text-sm text-muted-foreground">{error}</p>
+                <p className="text-sm text-muted-foreground">{currentError}</p>
               </div>
               <ActionButton
-                onClick={() => dispatch(fetchDonations({}))}
+                onClick={handleRetry}
                 variant="outline"
               >
                 Try Again
@@ -255,12 +365,17 @@ export default function DonationsPage() {
                 <p className="text-sm text-muted-foreground">
                   {searchQuery || selectedCategory !== 'all' 
                     ? 'Try adjusting your search or filters'
-                    : 'Be the first to share food in your community!'
+                    : donationView === 'all'
+                      ? 'Be the first to share food in your community!'
+                      : 'You haven\'t created any donations yet.'
                   }
                 </p>
               </div>
               {!searchQuery && selectedCategory === 'all' && (
-                <ActionButton className="bg-green-600 hover:bg-green-700">
+                <ActionButton 
+                  className="bg-green-600 hover:bg-green-700"
+                  onClick={() => router.push('/donations/create')}
+                >
                   <Plus className="h-4 w-4 mr-2" />
                   Donate Food
                 </ActionButton>
@@ -286,6 +401,7 @@ export default function DonationsPage() {
                     info(`Donation "${donation.title}" has been claimed.`);
                   }}
                   onViewDetails={(id) => console.log('View details:', id)}
+                  showActions={donationView === 'all'} // Only show actions for available donations
                   className={viewMode === 'list' ? 'max-w-none' : ''}
                 />
               </motion.div>

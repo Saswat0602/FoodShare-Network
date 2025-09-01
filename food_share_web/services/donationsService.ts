@@ -28,6 +28,21 @@ class DonationsService {
   }
 
   /**
+   * Get user's donations
+   */
+  async getUserDonations(filters: DonationFilters = {}): Promise<DonationsResponse> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.MY_DONATIONS, {
+        params: filters,
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching user donations:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Get nearby donations
    */
   async getNearbyDonations(

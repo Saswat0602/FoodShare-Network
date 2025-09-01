@@ -6,36 +6,10 @@ import Card from '../common/Card';
 import StatusBadge from '../common/StatusBadge';
 import ActionButton from '../common/ActionButton';
 import { cn } from '../../lib/utils';
+import { Donation } from '../../types/donations';
 
 interface DonationCardProps {
-  donation: {
-    id: string;
-    title: string;
-    description: string;
-    category: string;
-    quantity: number;
-    unit: string;
-    expiryDate: string;
-    pickupAddress: {
-      street: string;
-      city: string;
-      state: string;
-      zipCode: string;
-      country: string;
-      latitude: number;
-      longitude: number;
-    };
-    status: string;
-    donor: {
-      fullName?: string;
-      rating?: number;
-    };
-    createdAt: string;
-    photos?: string[];
-    allergens?: string[];
-    specialInstructions?: string;
-    claimsCount?: number;
-  };
+  donation: Donation;
   onClaim?: (donationId: string) => void;
   onViewDetails?: (donationId: string) => void;
   showActions?: boolean;
@@ -50,6 +24,7 @@ const DonationCard = ({
   className,
 }: DonationCardProps) => {
   const isExpiringSoon = () => {
+    if (!donation.expiryDate) return false;
     const expiryDate = new Date(donation.expiryDate);
     const now = new Date();
     const timeDiff = expiryDate.getTime() - now.getTime();
@@ -64,6 +39,23 @@ const DonationCard = ({
       hour: '2-digit',
       minute: '2-digit',
     });
+  };
+
+  // Safely get donor name
+  const getDonorName = (): string => {
+    if (donation.donor?.profile?.displayName) {
+      return donation.donor.profile.displayName;
+    }
+    if (donation.donor?.profile?.firstName && donation.donor?.profile?.lastName) {
+      return `${donation.donor.profile.firstName} ${donation.donor.profile.lastName}`;
+    }
+    return 'Anonymous Donor';
+  };
+
+  // Safely get donor rating
+  const getDonorRating = (): number | undefined => {
+    // For now, return undefined as the backend doesn't seem to provide rating in this context
+    return undefined;
   };
 
   return (
@@ -95,48 +87,26 @@ const DonationCard = ({
             </div>
             <div className="ml-3 flex-shrink-0">
               <StatusBadge 
-                status={donation.status} 
-                pulse={donation.status === 'active'}
+                status={donation.status.toLowerCase()} 
+                pulse={donation.status === 'ACTIVE'}
               />
             </div>
           </div>
 
-          {/* Food Details */}
-          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-            <div className="flex items-center gap-1">
-              <span className="font-medium">{donation.quantity}</span>
-              <span>{donation.unit}</span>
-            </div>
-            <div className="h-1 w-1 bg-muted-foreground rounded-full" />
-            <span className="capitalize">{donation.category}</span>
+          {/* Category and Quantity */}
+          <div className="flex items-center justify-between text-sm">
+            <span className="px-2 py-1 bg-primary/10 text-primary rounded-md font-medium">
+              {donation.category.replace(/_/g, ' ')}
+            </span>
+            <span className="text-muted-foreground">
+              {donation.quantity} {donation.unit}
+            </span>
           </div>
-
-          {/* Allergens */}
-          {donation.allergens && donation.allergens.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {donation.allergens.slice(0, 3).map((allergen, index) => (
-                <motion.span
-                  key={allergen}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: index * 0.1 }}
-                  className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-yellow-100 text-yellow-700 border border-yellow-200"
-                >
-                  ⚠️ {allergen}
-                </motion.span>
-              ))}
-              {donation.allergens.length > 3 && (
-                <span className="text-xs text-muted-foreground">
-                  +{donation.allergens.length - 3} more allergens
-                </span>
-              )}
-            </div>
-          )}
 
           {/* Expiry Warning */}
           {isExpiringSoon() && (
             <motion.div
-              initial={{ opacity: 0, x: -10 }}
+              initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               className="flex items-center gap-2 p-2 bg-orange-100 border border-orange-200 rounded-md"
             >
@@ -150,22 +120,26 @@ const DonationCard = ({
           {/* Details Grid */}
           <div className="grid grid-cols-1 gap-3 text-sm">
             {/* Expiry Date */}
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <Calendar className="h-4 w-4 flex-shrink-0" />
-              <span>Expires: {formatDate(donation.expiryDate)}</span>
-            </div>
+            {donation.expiryDate && (
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Calendar className="h-4 w-4 flex-shrink-0" />
+                <span>Expires: {formatDate(donation.expiryDate)}</span>
+              </div>
+            )}
 
             {/* Location */}
             <div className="flex items-center gap-2 text-muted-foreground">
               <MapPin className="h-4 w-4 flex-shrink-0" />
-              <span className="truncate">{donation.pickupAddress.street}, {donation.pickupAddress.city}</span>
+              <span className="truncate">
+                {donation.address?.street}, {donation.address?.city}
+              </span>
             </div>
 
-            {/* Special Instructions */}
-            {donation.specialInstructions && (
+            {/* Pickup Instructions */}
+            {donation.pickupInstructions && (
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Clock className="h-4 w-4 flex-shrink-0" />
-                <span>Instructions: {donation.specialInstructions}</span>
+                <span>Instructions: {donation.pickupInstructions}</span>
               </div>
             )}
           </div>
@@ -175,32 +149,32 @@ const DonationCard = ({
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center">
                 <span className="text-xs font-semibold text-primary">
-                  {(donation.donor.fullName || 'D').charAt(0).toUpperCase()}
+                  {getDonorName().charAt(0).toUpperCase()}
                 </span>
               </div>
               <div>
-                <p className="text-sm font-medium">{donation.donor.fullName || 'Anonymous Donor'}</p>
-                {donation.donor.rating && (
+                <p className="text-sm font-medium">{getDonorName()}</p>
+                {getDonorRating() && (
                   <div className="flex items-center gap-1">
                     <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
                     <span className="text-xs text-muted-foreground">
-                      {donation.donor.rating.toFixed(1)}
+                      {getDonorRating()?.toFixed(1)}
                     </span>
                   </div>
                 )}
               </div>
             </div>
             
-            {donation.claimsCount !== undefined && (
+            {donation.claimCount !== undefined && (
               <div className="flex items-center gap-1 text-muted-foreground">
                 <Users className="h-4 w-4" />
-                <span className="text-sm">{donation.claimsCount}</span>
+                <span className="text-sm">{donation.claimCount}</span>
               </div>
             )}
           </div>
 
           {/* Actions */}
-          {showActions && donation.status === 'available' && (
+          {showActions && donation.status === 'ACTIVE' && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}

@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../redux/store';
 import { useDonationsWeb } from '../../../hooks/useDonationsWeb';
+import { useAuthWeb } from '../../../hooks/useAuthWeb';
 import { ProtectedRoute } from '../../../components/auth/ProtectedRoute';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,12 +15,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Package, CheckCircle, Clock, AlertTriangle } from 'lucide-react';
+import { CalendarIcon, Package, CheckCircle, Clock, AlertTriangle, MapPin, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import FormField from '@/components/common/FormField';
 import CategorySelector from '@/components/common/CategorySelector';
 import UrgencySelector from '@/components/common/UrgencySelector';
+import { AddressData } from '@/types/user';
 
 interface FormData {
   title: string;
@@ -37,6 +39,7 @@ interface FormData {
   availableFrom: Date;
   availableUntil: Date;
   urgency: 'LOW' | 'MEDIUM' | 'HIGH';
+  addressId?: string;
 }
 
 interface Category {
@@ -95,28 +98,58 @@ export default function CreateDonationPage() {
   const router = useRouter();
   const { user } = useSelector((state: RootState) => state.auth);
   const { createDonation, loading } = useDonationsWeb();
+  const { getUserAddresses } = useAuthWeb();
 
   const [formData, setFormData] = useState<FormData>({
     title: '',
     description: '',
     quantity: '',
-    unit: '',
+    unit: 'kg',
     category: '',
+    expiryDate: undefined,
     allergens: [],
     dietaryInfo: [],
     pickupInstructions: '',
     isFree: true,
     price: '',
-    currency: 'INR',
+    currency: 'USD',
     availableFrom: new Date(),
-    availableUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    availableUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days from now
     urgency: 'MEDIUM',
+    addressId: undefined,
   });
 
-  const [errors, setErrors] = useState<Partial<FormData>>({});
+  const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
+  const [userAddresses, setUserAddresses] = useState<AddressData[]>([]);
+  const [isLoadingAddresses, setIsLoadingAddresses] = useState(false);
+
+  // Load user addresses on component mount
+  useEffect(() => {
+    const loadAddresses = async () => {
+      try {
+        setIsLoadingAddresses(true);
+        const addresses = await getUserAddresses();
+        setUserAddresses(addresses);
+        
+        // Set default address if available
+        const defaultAddress = addresses.find(addr => addr.isDefault);
+        if (defaultAddress) {
+          setFormData(prev => ({ ...prev, addressId: defaultAddress.id }));
+        }
+      } catch (error) {
+        console.error('Error loading addresses:', error);
+      } finally {
+        setIsLoadingAddresses(false);
+      }
+    };
+
+    if (user) {
+      loadAddresses();
+    }
+  }, [user, getUserAddresses]);
 
   const validateForm = (): boolean => {
-    const newErrors: Partial<FormData> = {};
+    const newErrors: Partial<Record<keyof FormData, string>> = {};
 
     if (!formData.title.trim()) {
       newErrors.title = 'Title is required';
@@ -168,7 +201,8 @@ export default function CreateDonationPage() {
         availableFrom: formData.availableFrom.toISOString(),
         availableUntil: formData.availableUntil.toISOString(),
         urgency: formData.urgency,
-        addressId: 'default', // TODO: Implement proper address selection
+        // Only send addressId if user has selected one, otherwise let backend create default
+        ...(formData.addressId && { addressId: formData.addressId }),
       };
 
       await createDonation(donationData);
@@ -185,6 +219,10 @@ export default function CreateDonationPage() {
     }
   };
 
+  const handleAddressSelect = (addressId: string) => {
+    updateFormData('addressId', addressId);
+  };
+
   return (
     <ProtectedRoute>
       <div className="container mx-auto px-4 py-8 max-w-4xl">
@@ -196,6 +234,85 @@ export default function CreateDonationPage() {
               Share food with your community and help reduce waste
             </p>
           </div>
+
+          {/* Address Selection */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MapPin className="h-5 w-5" />
+                Pickup Location
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {isLoadingAddresses ? (
+                <div className="text-center py-4">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto"></div>
+                  <p className="text-muted-foreground mt-2">Loading addresses...</p>
+                </div>
+              ) : userAddresses.length > 0 ? (
+                <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">
+                    Select a pickup location for your donation:
+                  </p>
+                  {userAddresses.map((address) => (
+                    <div
+                      key={address.id}
+                      className={cn(
+                        'p-3 border rounded-lg cursor-pointer transition-colors',
+                        formData.addressId === address.id
+                          ? 'border-primary bg-primary/5'
+                          : 'border-border hover:border-primary/50'
+                      )}
+                      onClick={() => handleAddressSelect(address.id)}
+                    >
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="font-medium">{address.label || address.type}</span>
+                            {address.isDefault && (
+                              <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
+                                Default
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-sm text-muted-foreground">
+                            {address.street}, {address.city}, {address.state} {address.postalCode}
+                          </p>
+                          {address.landmark && (
+                            <p className="text-xs text-muted-foreground">
+                              Near: {address.landmark}
+                            </p>
+                          )}
+                        </div>
+                        {formData.addressId === address.id && (
+                          <CheckCircle className="h-5 w-5 text-primary" />
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-6">
+                  <MapPin className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+                  <p className="text-muted-foreground mb-3">
+                    No addresses found. The system will use your default location.
+                  </p>
+                  <Button variant="outline" size="sm">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Address
+                  </Button>
+                </div>
+              )}
+              
+              {userAddresses.length > 0 && !formData.addressId && (
+                <div className="text-amber-600 bg-amber-50 border border-amber-200 rounded-lg p-3">
+                  <p className="text-sm">
+                    ⚠️ Please select a pickup location for your donation.
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           {/* Form */}
           <Card>
@@ -300,14 +417,14 @@ export default function CreateDonationPage() {
               {/* Pickup Instructions */}
               <FormField label="Pickup Instructions">
                 <Textarea
-                  placeholder="Instructions for pickup (location, time, etc.)"
+                  placeholder="Any special instructions for pickup?"
                   value={formData.pickupInstructions}
                   onChange={(e) => updateFormData('pickupInstructions', e.target.value)}
                   rows={2}
                 />
               </FormField>
 
-              {/* Urgency Level */}
+              {/* Urgency */}
               <FormField label="Urgency Level">
                 <UrgencySelector
                   urgencyLevels={urgencyLevels}
@@ -316,22 +433,23 @@ export default function CreateDonationPage() {
                 />
               </FormField>
 
-              {/* Pricing Section */}
+              {/* Pricing */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium">Pricing</span>
                   <div className="flex items-center space-x-2">
+                    <span className="text-sm text-muted-foreground">Free</span>
                     <Switch
                       checked={formData.isFree}
                       onCheckedChange={(checked) => updateFormData('isFree', checked)}
                     />
-                    <span className="text-sm">{formData.isFree ? 'Free' : 'Paid'}</span>
+                    <span className="text-sm text-muted-foreground">Paid</span>
                   </div>
                 </div>
 
                 {!formData.isFree && (
                   <div className="grid grid-cols-2 gap-4">
-                    <FormField label="Price" required error={errors.price}>
+                    <FormField label="Price" error={errors.price}>
                       <Input
                         type="number"
                         placeholder="0.00"
@@ -426,7 +544,7 @@ export default function CreateDonationPage() {
             </Button>
             <Button
               onClick={handleSubmit}
-              disabled={loading}
+              disabled={loading || (userAddresses.length > 0 && !formData.addressId)}
               className="flex-1"
             >
               {loading ? (
