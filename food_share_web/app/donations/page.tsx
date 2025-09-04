@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { 
   Package, 
   Plus, 
@@ -16,8 +16,7 @@ import {
   User,
   Loader2
 } from 'lucide-react';
-import { RootState, AppDispatch } from '../../redux/store';
-import { fetchDonations } from '../../redux/slices/donationsSlice';
+import { RootState } from '../../redux/store';
 import DonationCard from '../../components/donations/DonationCard';
 import DonationFilterModal from '../../components/donations/DonationFilterModal';
 import Card from '../../components/common/Card';
@@ -64,19 +63,6 @@ export default function DonationsPage() {
     limit: 12,
   });
 
-  const categories = [
-    { value: 'all', label: 'All Categories' },
-    { value: 'GRAINS_CEREALS', label: 'Grains & Cereals' },
-    { value: 'FRUITS_VEGETABLES', label: 'Fruits & Vegetables' },
-    { value: 'DAIRY_PRODUCTS', label: 'Dairy Products' },
-    { value: 'BAKERY_ITEMS', label: 'Bakery Items' },
-    { value: 'PREPARED_MEALS', label: 'Prepared Meals' },
-    { value: 'PACKAGED_FOODS', label: 'Packaged Foods' },
-    { value: 'BEVERAGES', label: 'Beverages' },
-    { value: 'FROZEN_FOODS', label: 'Frozen Foods' },
-    { value: 'CONDIMENTS_SPICES', label: 'Condiments & Spices' },
-    { value: 'OTHER', label: 'Other' },
-  ];
 
   // Handle search
   const handleSearch = useCallback((query: string) => {

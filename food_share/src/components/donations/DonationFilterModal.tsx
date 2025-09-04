@@ -378,7 +378,7 @@ const DonationFilterModal: React.FC<DonationFilterModalProps> = ({
     <Modal
       visible={visible}
       animationType="slide"
-      presentationStyle="pageSheet"
+      presentationStyle="formSheet"
       onRequestClose={onClose}
     >
       <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -426,6 +426,10 @@ const DonationFilterModal: React.FC<DonationFilterModalProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    marginHorizontal: 20,
+    marginVertical: 60,
+    borderRadius: 16,
+    maxHeight: SCREEN_WIDTH * 1.2,
   },
   header: {
     flexDirection: 'row',

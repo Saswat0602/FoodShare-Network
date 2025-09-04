@@ -61,22 +61,22 @@ export default function SearchPage() {
       filters.search = searchQuery;
     }
     if (categoryFilter !== 'all') {
-      filters.categories = [categoryFilter as FoodCategory]; // Convert to array
+      filters.category = [categoryFilter as FoodCategory]; // Convert to array
     }
     if (distanceFilter !== 'all') {
-      filters.distance = parseInt(distanceFilter);
+      filters.radius = parseInt(distanceFilter);
     }
     if (sortBy !== 'relevance') {
       // Map sortBy values to DonationFilters sortBy values
       switch (sortBy) {
         case 'distance':
-          filters.sortBy = 'nearest';
+          filters.sortBy = 'distance';
           break;
         case 'date':
-          filters.sortBy = 'latest';
+          filters.sortBy = 'publishedAt';
           break;
         case 'rating':
-          filters.sortBy = 'expiring_soon'; // fallback mapping
+          filters.sortBy = 'urgency'; // fallback mapping
           break;
       }
     }

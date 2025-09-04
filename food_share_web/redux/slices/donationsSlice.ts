@@ -13,10 +13,15 @@ interface DonationsState {
   isLoading: boolean;
   error: string | null;
   pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
+    // Cursor-based pagination
+    cursor?: string;
+    hasNextPage?: boolean;
+    limit?: number;
+    
+    // Legacy pagination
+    page?: number;
+    total?: number;
+    totalPages?: number;
   };
 }
 
@@ -293,7 +298,7 @@ const applyFilters = (donations: Donation[], filters: DonationFilters): Donation
   }
   
   // Category filter
-  if (filters.categories && filters.categories.length > 0) {
+  if (filters.category && (Array.isArray(filters.category) ? filters.category.length > 0 : true)) {
     filtered = filtered.filter(donation => {
       // Convert BackendFoodCategory to FoodCategory for filtering
       const categoryMap: Record<string, string> = {
@@ -310,18 +315,19 @@ const applyFilters = (donations: Donation[], filters: DonationFilters): Donation
         'OTHER': 'other'
       };
       const frontendCategory = categoryMap[donation.category] || 'other';
-      return filters.categories!.includes(frontendCategory as any);
+      const categoriesToCheck = Array.isArray(filters.category) ? filters.category : [filters.category];
+      return categoriesToCheck.includes(frontendCategory as any);
     });
   }
   
   // Distance filter (simplified - in real app would calculate actual distance)
-  if (filters.distance) {
+  if (filters.radius) {
     // For demo purposes, we'll just filter by a simple criteria
-    filtered = filtered.slice(0, Math.floor(filtered.length * (filters.distance / 10)));
+    filtered = filtered.slice(0, Math.floor(filtered.length * (filters.radius / 10)));
   }
   
-  // Expiry time filter
-  if (filters.expiryTime) {
+  // Expiry status filter
+  if (filters.expiryStatus) {
     const now = new Date();
     const tomorrow = new Date(now);
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -331,13 +337,13 @@ const applyFilters = (donations: Donation[], filters: DonationFilters): Donation
     filtered = filtered.filter(donation => {
       if (!donation.expiryDate) return false;
       const expiryDate = new Date(donation.expiryDate);
-      switch (filters.expiryTime) {
-        case 'today':
-          return expiryDate.toDateString() === now.toDateString();
-        case 'tomorrow':
-          return expiryDate.toDateString() === tomorrow.toDateString();
-        case 'week':
-          return expiryDate <= weekFromNow;
+      switch (filters.expiryStatus) {
+        case 'expired':
+          return expiryDate < now;
+        case 'not_expired':
+          return expiryDate >= now;
+        case 'expiring_soon':
+          return expiryDate >= now && expiryDate <= weekFromNow;
         default:
           return true;
       }
@@ -352,18 +358,26 @@ const applyFilters = (donations: Donation[], filters: DonationFilters): Donation
   // Sort filter
   if (filters.sortBy) {
     switch (filters.sortBy) {
-      case 'nearest':
+      case 'distance':
         // In real app, would sort by actual distance
         break;
-      case 'latest':
+      case 'publishedAt':
         filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
         break;
-      case 'expiring_soon':
+      case 'createdAt':
+        filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        break;
+      case 'expiryDate':
         filtered.sort((a, b) => {
           const aDate = a.expiryDate ? new Date(a.expiryDate).getTime() : Infinity;
           const bDate = b.expiryDate ? new Date(b.expiryDate).getTime() : Infinity;
           return aDate - bDate;
         });
+        break;
+      case 'urgency':
+        // Sort by urgency level (HIGH > MEDIUM > LOW)
+        const urgencyOrder: Record<string, number> = { 'HIGH': 3, 'MEDIUM': 2, 'LOW': 1, 'CRITICAL': 4 };
+        filtered.sort((a, b) => (urgencyOrder[b.urgency] || 0) - (urgencyOrder[a.urgency] || 0));
         break;
     }
   }

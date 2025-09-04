@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Search, Filter, Check, ChevronDown, ChevronUp } from 'lucide-react';
+import { X, Search, Check, ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { DonationFilters } from '../../types/donations';
 
@@ -86,7 +86,7 @@ const DonationFilterModal: React.FC<DonationFilterModalProps> = ({
     }
   }, [isOpen, initialFilters]);
 
-  const handleFilterChange = (key: keyof DonationFilters, value: any) => {
+  const handleFilterChange = (key: keyof DonationFilters, value: string | boolean | number | undefined) => {
     setFilters(prev => ({
       ...prev,
       [key]: value,
@@ -243,7 +243,7 @@ const DonationFilterModal: React.FC<DonationFilterModalProps> = ({
                 name="expiryStatus"
                 value={option.value}
                 checked={filters.expiryStatus === option.value}
-                onChange={(e) => handleFilterChange('expiryStatus', e.target.value as any)}
+                onChange={(e) => handleFilterChange('expiryStatus', e.target.value as 'expired' | 'not_expired' | 'expiring_soon')}
                 className="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300"
               />
               {option.icon && <span className="text-lg">{option.icon}</span>}
@@ -285,7 +285,7 @@ const DonationFilterModal: React.FC<DonationFilterModalProps> = ({
                 name="sortBy"
                 value={option.value}
                 checked={filters.sortBy === option.value}
-                onChange={(e) => handleFilterChange('sortBy', e.target.value as any)}
+                onChange={(e) => handleFilterChange('sortBy', e.target.value as 'createdAt' | 'publishedAt' | 'expiryDate' | 'urgency' | 'distance')}
                 className="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300"
               />
               {option.icon && <span className="text-lg">{option.icon}</span>}
@@ -319,13 +319,13 @@ const DonationFilterModal: React.FC<DonationFilterModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-        <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onClick={onClose} />
+        <div className="fixed inset-0 bg-white bg-opacity-10 backdrop-blur-md transition-opacity" onClick={onClose} />
         
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-2xl"
+          className="relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-4xl sm:max-h-[90vh]"
         >
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-gray-200">
@@ -347,7 +347,7 @@ const DonationFilterModal: React.FC<DonationFilterModalProps> = ({
           </div>
 
           {/* Content */}
-          <div className="max-h-96 overflow-y-auto">
+          <div className="max-h-[60vh] overflow-y-auto">
             {renderFilterSection('Basic Filters', 'basic', renderBasicFilters())}
             {renderFilterSection('Advanced Filters', 'advanced', renderAdvancedFilters())}
             {renderFilterSection('Sorting Options', 'sorting', renderSortingOptions())}
