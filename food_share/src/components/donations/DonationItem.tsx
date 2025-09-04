@@ -7,6 +7,7 @@ import StatusBadge from '../common/StatusBadge';
 import ListItem from '../common/ListItem';
 import IconContainer from '../common/IconContainer';
 import ActionButton from '../common/ActionButton';
+import { createDonationItemStyles } from './DonationItemStyles';
 
 interface DonationItemProps {
   donation: {
@@ -19,7 +20,18 @@ interface DonationItemProps {
     expiryDate?: string;
     photos?: string[];
     category?: string;
-    donor?: string | { id?: string; fullName?: string; organizationName?: string };
+    donor?: string | { 
+      id?: string; 
+      fullName?: string; 
+      organizationName?: string;
+      profile?: {
+        firstName?: string;
+        lastName?: string;
+        displayName?: string;
+        organizationName?: string;
+        avatar?: string;
+      };
+    };
     location?: string;
   };
   variant?: 'compact' | 'detailed' | 'card';
@@ -34,39 +46,58 @@ const DonationItem: React.FC<DonationItemProps> = ({
   showActions = false,
 }) => {
   const { theme } = useTheme();
+  const styles = createDonationItemStyles(theme);
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'available': return '#10b981'; // Emerald green for available
-      case 'reserved': return '#f59e0b'; // Amber for reserved
-      case 'claimed': return '#3b82f6'; // Blue for claimed
-      case 'expired': return '#6b7280'; // Gray for expired
-      case 'cancelled': return '#ef4444'; // Red for cancelled (darker for visibility)
-      case 'pending': return '#8b5cf6'; // Purple for pending
-      case 'urgent': return '#dc2626'; // Dark red for urgent
-      default: return '#6b7280'; // Gray for unknown
-    }
+  // Helper functions
+  const getStatusColor = (status: string): string => {
+    const statusColors = {
+      available: '#4CAF50',
+      reserved: '#FF9800', 
+      claimed: '#2196F3',
+      expired: '#F44336',
+      cancelled: '#9E9E9E',
+      pending: '#9C27B0',
+      urgent: '#F44336',
+    };
+    return statusColors[status as keyof typeof statusColors] || '#9E9E9E';
   };
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'available': return 'check-circle';
-      case 'reserved': return 'clock-outline';
-      case 'claimed': return 'package-variant-closed';
-      case 'expired': return 'alert-circle-outline';
-      case 'cancelled': return 'close-circle-outline';
-      case 'pending': return 'progress-clock';
-      case 'urgent': return 'fire';
-      default: return 'help-circle-outline';
-    }
-  };
+  const isInactiveStatus = donation.status === 'expired' || donation.status === 'cancelled';
+  const statusColor = getStatusColor(donation.status);
+  const tagColor = isInactiveStatus ? '#6b7280' : theme.colors.primary;
 
-  const getCategoryColor = (category?: string) => {
-    if (!category) return '#6b7280';
+  const getExpiryStatus = (date: string) => {
+    if (!date) return { color: '#9E9E9E', text: 'No expiry', icon: 'clock-outline' };
     
-    // Use consistent color for all categories, but gray for inactive status
-    const isInactiveStatus = donation.status === 'expired' || donation.status === 'cancelled';
-    return isInactiveStatus ? '#6b7280' : theme.colors.primary; // Gray for inactive, primary for active
+    const expiryDate = new Date(date);
+    const now = new Date();
+    const diffDays = Math.ceil((expiryDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+    
+    if (diffDays < 0) return { color: '#F44336', text: 'Expired', icon: 'alert-circle' };
+    if (diffDays === 0) return { color: '#FF5722', text: 'Expires today', icon: 'clock-outline' };
+    if (diffDays === 1) return { color: '#FF9800', text: 'Expires tomorrow', icon: 'clock-outline' };
+    if (diffDays <= 3) return { color: '#FFC107', text: `Expires in ${diffDays} days`, icon: 'clock-outline' };
+    return { color: '#4CAF50', text: `Expires in ${diffDays} days`, icon: 'clock-outline' };
+  };
+
+  const getDonorName = (donor: any): string => {
+    if (!donor) return 'Unknown';
+    if (typeof donor === 'string') return donor;
+    
+    if (donor.profile) {
+      const { firstName, lastName, displayName, organizationName } = donor.profile;
+      if (displayName) return displayName;
+      if (organizationName) return organizationName;
+      if (firstName && lastName) return `${firstName} ${lastName}`;
+      if (firstName) return firstName;
+    }
+    
+    if (donor.fullName) return donor.fullName;
+    if (donor.organizationName) return donor.organizationName;
+    if (donor.firstName && donor.lastName) return `${donor.firstName} ${donor.lastName}`;
+    if (donor.firstName) return donor.firstName;
+    
+    return 'Unknown';
   };
 
   const formatExpiryDate = (date: string) => {
@@ -78,108 +109,100 @@ const DonationItem: React.FC<DonationItemProps> = ({
     });
   };
 
-  const statusColor = getStatusColor(donation.status);
-  
-  // Use consistent color for all tags, but gray theme for expired/cancelled
-  const isInactiveStatus = donation.status === 'expired' || donation.status === 'cancelled';
-  const tagColor = isInactiveStatus ? '#6b7280' : theme.colors.primary; // Gray for inactive, primary for active
-
   if (variant === 'compact') {
-    const categoryColor = getCategoryColor(donation.category);
-    
     return (
       <ListItem
         title={donation.title}
         subtitle={`${donation.quantity} ${donation.unit}`}
         leftIcon="food"
         onPress={onPress}
-        style={{ 
-          backgroundColor: theme.colors.card,
-          marginVertical: 4,
-          borderRadius: 12,
-          padding: 12,
-        }}
+        style={styles.compactContainer}
       />
     );
   }
 
   if (variant === 'card') {
-    const categoryColor = getCategoryColor(donation.category);
-    const isInactiveStatus = donation.status === 'expired' || donation.status === 'cancelled';
+    const expiryStatus = getExpiryStatus(donation.expiryDate || '');
+    const donorName = getDonorName(donation.donor);
     
     return (
       <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
-        <Card elevation={2} style={{ 
-          marginVertical: 2, 
-          overflow: 'hidden',
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.1,
-          shadowRadius: 4,
-        }}>
+        <Card elevation={3} style={styles.cardContainer}>
           {donation.photos && donation.photos.length > 0 && (
             <Image 
               source={{ uri: donation.photos[0] }} 
-              style={{ width: '100%', height: 120, marginBottom: 8 }}
+              style={styles.cardImage as any}
               resizeMode="cover"
             />
           )}
-          <View style={{ padding: 12 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>
-              <View style={{ flex: 1, marginRight: 8 }}>
-                <Text style={{ fontSize: 18, fontWeight: '700', color: theme.colors.textPrimary, marginBottom: 4 }}>
+          
+          <View style={styles.cardContent}>
+            {/* Header with Title and Status */}
+            <View style={styles.headerRow}>
+              <View style={styles.titleContainer}>
+                <Text style={styles.cardTitle}>
                   {donation.title}
                 </Text>
                 {donation.category && (
-                  <View style={{ 
-                    flexDirection: 'row', 
-                    alignItems: 'center', 
-                    paddingHorizontal: 8, 
-                    paddingVertical: 2, 
-                    borderRadius: 12, 
-                    backgroundColor: categoryColor + '15',
-                    alignSelf: 'flex-start'
-                  }}>
-                    <MaterialCommunityIcons name="tag" size={12} color={categoryColor} />
-                    <Text style={{ fontSize: 10, fontWeight: '600', color: categoryColor, marginLeft: 2, textTransform: 'uppercase' }}>
-                      {donation.category}
+                  <View style={styles.categoryTag}>
+                    <MaterialCommunityIcons name="tag" size={10} color={theme.colors.primary} />
+                    <Text style={styles.categoryText}>
+                      {donation.category.replace('_', ' ')}
                     </Text>
                   </View>
                 )}
               </View>
               <StatusBadge status={donation.status} size="small" />
             </View>
-            <Text style={{ fontSize: 14, lineHeight: 20, color: theme.colors.textSecondary, marginBottom: 8 }}>
-              {donation.description}
-            </Text>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <View style={{ 
-                flexDirection: 'row', 
-                alignItems: 'center', 
-                paddingHorizontal: 8, 
-                paddingVertical: 4, 
-                borderRadius: 12, 
-                backgroundColor: (isInactiveStatus ? '#6b7280' : theme.colors.primary) + '08',
-                flex: 1
-              }}>
-                <MaterialCommunityIcons name="scale" size={14} color={isInactiveStatus ? '#6b7280' : theme.colors.primary} />
-                <Text style={{ fontSize: 12, fontWeight: '500', color: isInactiveStatus ? '#6b7280' : theme.colors.primary, marginLeft: 4 }}>
+
+            {/* Key Info Row */}
+            <View style={styles.keyInfoRow}>
+              <View style={styles.quantityContainer}>
+                <MaterialCommunityIcons name="scale" size={14} color={theme.colors.primary} />
+                <Text style={styles.quantityText}>
                   {donation.quantity} {donation.unit}
                 </Text>
               </View>
+              
               {donation.expiryDate && (
-                <View style={{ 
-                  flexDirection: 'row', 
-                  alignItems: 'center', 
-                  paddingHorizontal: 8, 
-                  paddingVertical: 4, 
-                  borderRadius: 12, 
-                  backgroundColor: (isInactiveStatus ? '#6b7280' : theme.colors.primary) + '08',
-                  flex: 1
-                }}>
-                  <MaterialCommunityIcons name="calendar-clock" size={14} color={isInactiveStatus ? '#6b7280' : theme.colors.primary} />
-                  <Text style={{ fontSize: 12, fontWeight: '500', color: isInactiveStatus ? '#6b7280' : theme.colors.primary, marginLeft: 4 }}>
-                    {formatExpiryDate(donation.expiryDate)}
+                <View style={[styles.expiryContainer, { 
+                  backgroundColor: expiryStatus.color + '15',
+                  borderColor: expiryStatus.color + '30'
+                }]}>
+                  <MaterialCommunityIcons 
+                    name={expiryStatus.icon} 
+                    size={14} 
+                    color={expiryStatus.color} 
+                  />
+                  <Text style={[styles.expiryText, { color: expiryStatus.color }]}>
+                    {expiryStatus.text}
+                  </Text>
+                </View>
+              )}
+            </View>
+
+            {/* Donor Info and Action */}
+            <View style={styles.donorRow}>
+              <View style={styles.donorInfo}>
+                <View style={styles.donorAvatar}>
+                  <Text style={styles.donorAvatarText}>
+                    {donorName.charAt(0).toUpperCase()}
+                  </Text>
+                </View>
+                <View style={styles.donorDetails}>
+                  <Text style={styles.donorName}>
+                    {donorName}
+                  </Text>
+                  <Text style={styles.donorDate}>
+                    {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                  </Text>
+                </View>
+              </View>
+              
+              {donation.status === 'available' && (
+                <View style={styles.claimButton}>
+                  <Text style={styles.claimButtonText}>
+                    Claim
                   </Text>
                 </View>
               )}
@@ -191,26 +214,24 @@ const DonationItem: React.FC<DonationItemProps> = ({
   }
 
   return (
-    <Card elevation={1} style={{ 
-      marginVertical: 2, 
-      borderWidth: 1, 
-      borderColor: theme.colors.textHint + '20',
-      backgroundColor: theme.colors.surface 
-    }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
-        <View style={{ width: 4, height: 40, borderRadius: 2, backgroundColor: isInactiveStatus ? '#6b7280' : theme.colors.primary, marginRight: 12 }} />
+    <Card elevation={1} style={styles.detailedContainer}>
+      <View style={styles.detailedHeader}>
+        <View style={[
+          styles.statusIndicator,
+          isInactiveStatus ? styles.statusIndicatorInactive : styles.statusIndicatorActive
+        ]} />
         <IconContainer 
           name="food" 
-          size={26} 
+          size={24} 
           color={isInactiveStatus ? '#6b7280' : theme.colors.primary} 
           backgroundColor={(isInactiveStatus ? '#6b7280' : theme.colors.primary) + '15'}
-          containerStyle={{ marginRight: 12 }}
+          containerStyle={styles.iconContainer}
         />
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 20, fontWeight: '700', color: theme.colors.textPrimary, marginBottom: 4 }}>
+        <View style={styles.contentContainer}>
+          <Text style={styles.detailedTitle}>
             {donation.title}
           </Text>
-          <Text style={{ fontSize: 14, lineHeight: 20, color: theme.colors.textSecondary }}>
+          <Text style={styles.detailedDescription}>
             {donation.description}
           </Text>
         </View>
@@ -218,29 +239,22 @@ const DonationItem: React.FC<DonationItemProps> = ({
       </View>
 
       {donation.photos && donation.photos.length > 0 && (
-        <View style={{ marginBottom: 16 }}>
-          <Text style={{ fontSize: 16, fontWeight: '600', color: theme.colors.textPrimary, marginBottom: 8 }}>
+        <View style={styles.photosSection}>
+          <Text style={styles.photosTitle}>
             Photos
           </Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={styles.photosContainer}>
             {donation.photos.slice(0, 3).map((photo, index) => (
               <Image 
                 key={index}
                 source={{ uri: photo }} 
-                style={{ width: 80, height: 80, borderRadius: 8 }}
+                style={styles.photo as any}
                 resizeMode="cover"
               />
             ))}
             {donation.photos.length > 3 && (
-              <View style={{ 
-                width: 80, 
-                height: 80, 
-                borderRadius: 8, 
-                backgroundColor: tagColor + '15',
-                justifyContent: 'center', 
-                alignItems: 'center' 
-              }}>
-                <Text style={{ fontSize: 16, fontWeight: '600', color: tagColor }}>
+              <View style={styles.morePhotosContainer}>
+                <Text style={styles.morePhotosText}>
                   +{donation.photos.length - 3}
                 </Text>
               </View>
@@ -249,101 +263,60 @@ const DonationItem: React.FC<DonationItemProps> = ({
         </View>
       )}
 
-      <View style={{ gap: 8, marginBottom: 16 }}>
+      <View style={styles.infoSection}>
         <ListItem 
           title={`${donation.quantity} ${donation.unit}`}
           leftIcon="scale"
-          iconColor={tagColor}
-          textColor={tagColor}
-          style={{ 
-            backgroundColor: tagColor + '15', 
-            padding: 12, 
-            borderRadius: 8,
-            borderWidth: 1,
-            borderColor: tagColor + '20',
-            marginBottom: 4
-          }}
+          iconColor={theme.colors.primary}
+          textColor={theme.colors.primary}
+          style={styles.infoItem}
         />
         {donation.expiryDate && (
           <ListItem 
             title={`Expires: ${formatExpiryDate(donation.expiryDate)}`}
             leftIcon="calendar"
-            iconColor={tagColor}
-            textColor={tagColor}
-            style={{ 
-              backgroundColor: tagColor + '15', 
-              padding: 12, 
-              borderRadius: 8,
-              borderWidth: 1,
-              borderColor: tagColor + '20',
-              marginBottom: 4
-            }}
+            iconColor={theme.colors.primary}
+            textColor={theme.colors.primary}
+            style={styles.infoItem}
           />
         )}
         {donation.category && (
           <ListItem 
             title={`Category: ${donation.category}`}
             leftIcon="tag"
-            iconColor={tagColor}
-            textColor={tagColor}
-            style={{ 
-              backgroundColor: tagColor + '15', 
-              padding: 12, 
-              borderRadius: 8,
-              borderWidth: 1,
-              borderColor: tagColor + '20',
-              marginBottom: 4
-            }}
+            iconColor={theme.colors.primary}
+            textColor={theme.colors.primary}
+            style={styles.infoItem}
           />
         )}
         {donation.donor && (
           <ListItem 
-            title={`Donor: ${typeof donation.donor === 'string' ? donation.donor : donation.donor.fullName || donation.donor.organizationName || 'Unknown'}`}
+            title={`Donor: ${getDonorName(donation.donor)}`}
             leftIcon="account"
-            iconColor={tagColor}
-            textColor={tagColor}
-            style={{ 
-              backgroundColor: tagColor + '15', 
-              padding: 12, 
-              borderRadius: 8,
-              borderWidth: 1,
-              borderColor: tagColor + '20',
-              marginBottom: 4
-            }}
+            iconColor={theme.colors.primary}
+            textColor={theme.colors.primary}
+            style={styles.infoItem}
           />
         )}
         {donation.location && (
           <ListItem 
             title={`Location: ${donation.location}`}
             leftIcon="map-marker"
-            iconColor={tagColor}
-            textColor={tagColor}
-            style={{ 
-              backgroundColor: tagColor + '15', 
-              padding: 12, 
-              borderRadius: 8,
-              borderWidth: 1,
-              borderColor: tagColor + '20',
-              marginBottom: 4
-            }}
+            iconColor={theme.colors.primary}
+            textColor={theme.colors.primary}
+            style={styles.infoItem}
           />
         )}
       </View>
 
       {showActions && !isInactiveStatus && (
-        <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={styles.actionsContainer}>
           <ActionButton 
             title="Share"
             icon="share"
             onPress={() => {}}
             variant="outline"
-            containerStyle={{ 
-              flex: 1,
-              elevation: 0,
-              shadowOpacity: 0,
-              backgroundColor: 'transparent',
-              borderColor: tagColor,
-            }}
+            containerStyle={styles.actionButton}
           />
         </View>
       )}

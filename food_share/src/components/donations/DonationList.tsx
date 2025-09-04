@@ -47,7 +47,7 @@ const DonationList: React.FC<DonationListProps> = memo(({
         donation={item}
         variant="card"
         onPress={() => onDonationPress(item)}
-        showActions={true}
+        showActions={false}
       />
     </View>
   ), [onDonationPress]);
@@ -130,7 +130,7 @@ const DonationList: React.FC<DonationListProps> = memo(({
         ) : undefined
       }
       contentContainerStyle={DonationsScreenStyles.listContent}
-      estimatedItemSize={200}
+      estimatedItemSize={280}
       showsVerticalScrollIndicator={false}
     />
   );

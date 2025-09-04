@@ -45,7 +45,16 @@ export interface Donation {
   pickupTime?: string;
   location?: string;
   availableTimeSlots?: string[];
-  donor: User;
+  donor: User | {
+    id: string;
+    profile?: {
+      firstName?: string;
+      lastName?: string;
+      displayName?: string;
+      organizationName?: string;
+      avatar?: string;
+    };
+  };
   claims?: Array<{
     id: string;
     status: string;
