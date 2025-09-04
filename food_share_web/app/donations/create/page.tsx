@@ -242,7 +242,7 @@ export default function CreateDonationPage() {
 
   return (
     <ProtectedRoute>
-      <div className="container mx-auto px-4 py-6 max-w-4xl">
+      <div className="container mx-auto px-2 py-6 max-w-4xl">
         <div className="space-y-6">
           {/* Header */}
           <div className="text-center space-y-2">
@@ -260,7 +260,7 @@ export default function CreateDonationPage() {
                 Pickup Location
               </CardTitle>
             </CardHeader>
-            <CardContent className="pt-0">
+            <CardContent className="pt-0 px-4">
               {isLoadingAddresses ? (
                 <div className="text-center py-3">
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary mx-auto"></div>
@@ -312,9 +312,9 @@ export default function CreateDonationPage() {
                 Food Details
               </CardTitle>
             </CardHeader>
-            <CardContent className="pt-0 space-y-4">
+            <CardContent className="pt-0 space-y-4 px-4">
               {/* Basic Information */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-4">
                 <FormField label="Title" error={errors.title}>
                   <Input
                     placeholder="e.g., Fresh vegetables from garden"

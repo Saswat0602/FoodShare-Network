@@ -1,15 +1,16 @@
 import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react';
-import { View, Text, RefreshControl, ActivityIndicator, Dimensions, Animated, TouchableOpacity, StatusBar } from 'react-native';
+import { View, Text, RefreshControl, ActivityIndicator, Dimensions, Animated, TouchableOpacity, StatusBar, TextInput } from 'react-native';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
-import { useDonations } from '../../hooks/useDonations';
+import { useDonationsInfinite } from '../../hooks/useDonationsInfinite';
 import DonationItem from '../../components/donations/DonationItem';
 import Card from '../../components/common/Card';
 import Header from '../../components/common/Header';
+import DonationFilterModal from '../../components/donations/DonationFilterModal';
 import { FlashList } from '@shopify/flash-list';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
-import { Donation } from '../../types/donations';
+import { Donation, DonationFilters } from '../../types/donations';
 import DonationsScreenStyles from './DonationsScreenStyles';
 import { useNavigation } from '@react-navigation/native';
 
@@ -146,10 +147,25 @@ const MyDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
 // Available Donations Tab Component
 const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
   const { theme } = useTheme();
-  const { donations, loading, error, getDonations } = useDonations();
-  const [refreshing, setRefreshing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showFilterModal, setShowFilterModal] = useState(false);
   const [fadeAnim] = useState(new Animated.Value(0));
-  const [initialLoad, setInitialLoad] = useState(true);
+  
+  const {
+    donations,
+    hasNextPage,
+    isLoading,
+    isLoadingMore,
+    error,
+    fetchNextPage,
+    refresh,
+    applyFilters,
+    currentFilters,
+    totalCount,
+  } = useDonationsInfinite({
+    initialFilters: { limit: 10, sortBy: 'publishedAt', sortOrder: 'desc' },
+    limit: 10,
+  });
 
   useEffect(() => {
     Animated.timing(fadeAnim, {
@@ -159,29 +175,32 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
     }).start();
   }, []);
 
-  // Load data on component mount
-  useEffect(() => {
-    const loadData = async () => {
-      try {
-        console.log('AvailableDonationsTab: Loading initial data');
-        await getDonations();
-      } catch (err) {
-        console.error('AvailableDonationsTab: Error loading initial data:', err);
-      } finally {
-        setInitialLoad(false);
-      }
-    };
-
-    if (initialLoad) {
-      loadData();
-    }
-  }, [initialLoad, getDonations]);
-
   const handleRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await getDonations();
-    setRefreshing(false);
-  }, [getDonations]);
+    await refresh();
+  }, [refresh]);
+
+  const handleSearch = useCallback((query: string) => {
+    setSearchQuery(query);
+    const filters: DonationFilters = {
+      ...currentFilters,
+      search: query || undefined,
+    };
+    applyFilters(filters);
+  }, [currentFilters, applyFilters]);
+
+  const handleApplyFilters = useCallback((filters: DonationFilters) => {
+    const newFilters: DonationFilters = {
+      ...filters,
+      search: searchQuery || undefined,
+    };
+    applyFilters(newFilters);
+  }, [searchQuery, applyFilters]);
+
+  const handleLoadMore = useCallback(() => {
+    if (hasNextPage && !isLoadingMore) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isLoadingMore, fetchNextPage]);
 
   const renderEmptyComponent = () => (
     <Animated.View style={{ opacity: fadeAnim }}>
@@ -192,7 +211,7 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
           color={theme.colors.textHint} 
           style={DonationsScreenStyles.emptyIcon}
         />
-        {loading || initialLoad ? (
+        {isLoading ? (
           <View style={DonationsScreenStyles.loadingContainer}>
             <ActivityIndicator size="large" color={theme.colors.primary} />
             <Text style={[DonationsScreenStyles.loadingText, { color: theme.colors.textSecondary }]}>
@@ -217,7 +236,10 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
               No available donations
             </Text>
             <Text style={[DonationsScreenStyles.emptySubtitle, { color: theme.colors.textHint }]}>
-              Check back later for new food donations in your area
+              {searchQuery || Object.keys(currentFilters).length > 2 
+                ? 'Try adjusting your search or filters'
+                : 'Check back later for new food donations in your area'
+              }
             </Text>
           </View>
         )}
@@ -236,25 +258,60 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
     </Animated.View>
   );
 
+  const renderFooter = () => {
+    if (!isLoadingMore) return null;
+    return (
+      <View style={DonationsScreenStyles.loadingFooter}>
+        <ActivityIndicator size="small" color={theme.colors.primary} />
+        <Text style={[DonationsScreenStyles.loadingFooterText, { color: theme.colors.textSecondary }]}>
+          Loading more...
+        </Text>
+      </View>
+    );
+  };
+
   return (
     <View style={[DonationsScreenStyles.tabContentContainer, { backgroundColor: theme.colors.background }]}>
+      {/* Search and Filter Bar */}
+      <View style={[DonationsScreenStyles.searchContainer, { backgroundColor: theme.colors.surface }]}>
+        <View style={[DonationsScreenStyles.searchInputContainer, { borderColor: theme.colors.border }]}>
+          <MaterialCommunityIcons name="magnify" size={20} color={theme.colors.textSecondary} />
+          <TextInput
+            style={[DonationsScreenStyles.searchInput, { color: theme.colors.textPrimary }]}
+            placeholder="Search donations..."
+            placeholderTextColor={theme.colors.textHint}
+            value={searchQuery}
+            onChangeText={handleSearch}
+          />
+        </View>
+        <TouchableOpacity
+          style={[DonationsScreenStyles.filterButton, { backgroundColor: theme.colors.primary }]}
+          onPress={() => setShowFilterModal(true)}
+        >
+          <MaterialCommunityIcons name="filter" size={20} color={theme.colors.onPrimary} />
+        </TouchableOpacity>
+      </View>
+
+      {/* Results Count */}
+      {donations.length > 0 && (
+        <View style={DonationsScreenStyles.resultsHeader}>
+          <Text style={[DonationsScreenStyles.resultsText, { color: theme.colors.textSecondary }]}>
+            {totalCount > 0 ? `${donations.length} of ${totalCount}` : donations.length} donation{donations.length !== 1 ? 's' : ''}
+          </Text>
+        </View>
+      )}
+
       <FlashList
         data={donations}
         keyExtractor={item => item.id}
         renderItem={renderDonationItem}
         ListEmptyComponent={renderEmptyComponent}
-        ListHeaderComponent={
-          donations.length > 0 ? (
-            <View style={DonationsScreenStyles.listHeader}>
-              <Text style={[DonationsScreenStyles.listHeaderText, { color: theme.colors.textSecondary }]}>
-                {donations.length} available donation{donations.length !== 1 ? 's' : ''}
-              </Text>
-            </View>
-          ) : null
-        }
+        ListFooterComponent={renderFooter}
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.5}
         refreshControl={
           <RefreshControl
-            refreshing={refreshing}
+            refreshing={isLoading && donations.length === 0}
             onRefresh={handleRefresh}
             colors={[theme.colors.primary]}
             tintColor={theme.colors.primary}
@@ -263,6 +320,14 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
         contentContainerStyle={DonationsScreenStyles.listContent}
         estimatedItemSize={200}
         showsVerticalScrollIndicator={false}
+      />
+
+      {/* Filter Modal */}
+      <DonationFilterModal
+        visible={showFilterModal}
+        onClose={() => setShowFilterModal(false)}
+        onApplyFilters={handleApplyFilters}
+        initialFilters={currentFilters}
       />
     </View>
   );

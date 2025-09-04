@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { 
   Package, 
@@ -13,11 +13,13 @@ import {
   Grid3X3,
   List,
   Globe,
-  User
+  User,
+  Loader2
 } from 'lucide-react';
 import { RootState, AppDispatch } from '../../redux/store';
 import { fetchDonations } from '../../redux/slices/donationsSlice';
 import DonationCard from '../../components/donations/DonationCard';
+import DonationFilterModal from '../../components/donations/DonationFilterModal';
 import Card from '../../components/common/Card';
 import ActionButton from '../../components/common/ActionButton';
 import FormInput from '../../components/common/FormInput';
@@ -25,24 +27,42 @@ import LoadingState from '../../components/common/LoadingState';
 import { cn } from '../../lib/utils';
 import { useToast } from '@/hooks/useToast';
 import { useRouter } from 'next/navigation';
-import donationsService from '../../services/donationsService';
-import { Donation } from '../../types/donations';
+import { useDonationsInfinite } from '../../hooks/useDonationsInfinite';
+import { Donation, DonationFilters } from '../../types/donations';
 
 export default function DonationsPage() {
-  const dispatch = useDispatch<AppDispatch>();
-  const { donations, isLoading, error } = useSelector((state: RootState) => state.donations);
   const { user } = useSelector((state: RootState) => state.auth);
   const { success, info } = useToast();
   const router = useRouter();
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [sortBy, setSortBy] = useState<'newest' | 'distance' | 'expiry'>('newest');
   const [donationView, setDonationView] = useState<'all' | 'my'>('all');
-  const [localDonations, setLocalDonations] = useState<Donation[]>([]);
-  const [localIsLoading, setLocalIsLoading] = useState(false);
-  const [localError, setLocalError] = useState<string | null>(null);
+  const [showFilterModal, setShowFilterModal] = useState(false);
+
+  // Use infinite scroll hook for all donations
+  const {
+    donations,
+    hasNextPage,
+    isLoading,
+    isLoadingMore,
+    error,
+    fetchNextPage,
+    refresh,
+    applyFilters,
+    currentFilters,
+    totalCount,
+  } = useDonationsInfinite({
+    initialFilters: { 
+      limit: 12, 
+      sortBy: 'publishedAt' as const, 
+      sortOrder: 'desc' as const,
+      status: 'ACTIVE'
+    },
+    limit: 12,
+  });
 
   const categories = [
     { value: 'all', label: 'All Categories' },
@@ -58,75 +78,68 @@ export default function DonationsPage() {
     { value: 'OTHER', label: 'Other' },
   ];
 
-  const fetchDonationsData = useCallback(async () => {
-    try {
-      setLocalIsLoading(true);
-      setLocalError(null);
-      
-      let response;
-      if (donationView === 'my' && user) {
-        response = await donationsService.getUserDonations();
-      } else {
-        response = await donationsService.getDonations();
-      }
-      
-      setLocalDonations(response.donations || []);
-    } catch (error: unknown) {
-      console.error('Error fetching donations:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Failed to fetch donations';
-      setLocalError(errorMessage);
-    } finally {
-      setLocalIsLoading(false);
-    }
-  }, [donationView, user]);
+  // Handle search
+  const handleSearch = useCallback((query: string) => {
+    setSearchQuery(query);
+    const filters: DonationFilters = {
+      ...currentFilters,
+      search: query || undefined,
+    };
+    applyFilters(filters);
+  }, [currentFilters, applyFilters]);
 
+  // Handle filter application
+  const handleApplyFilters = useCallback((filters: DonationFilters) => {
+    const newFilters: DonationFilters = {
+      ...filters,
+      search: searchQuery || undefined,
+    };
+    applyFilters(newFilters);
+  }, [searchQuery, applyFilters]);
+
+  // Handle donation view change
   const handleDonationViewChange = (view: 'all' | 'my') => {
     setDonationView(view);
     setSearchQuery('');
-    setSelectedCategory('all');
+    // Reset filters when switching views
+    applyFilters({ 
+      limit: 12, 
+      sortBy: 'publishedAt' as const, 
+      sortOrder: 'desc' as const,
+      status: 'ACTIVE'
+    });
   };
 
+  // Intersection Observer for infinite scroll
   useEffect(() => {
-    if (donationView === 'my' && user) {
-      fetchDonationsData();
-    } else {
-      dispatch(fetchDonations({}));
+    if (observerRef.current) {
+      observerRef.current.disconnect();
     }
-  }, [donationView, user, dispatch, fetchDonationsData]);
 
-  // Use local state for donations when in "my donations" view
-  const currentDonations = donationView === 'my' ? localDonations : (donations || []);
-  const currentIsLoading = donationView === 'my' ? localIsLoading : isLoading;
-  const currentError = donationView === 'my' ? localError : error;
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isLoadingMore) {
+          fetchNextPage();
+        }
+      },
+      { threshold: 0.1 }
+    );
 
-  // Add null checks to prevent "Cannot read properties of undefined" error
-  const filteredDonations = currentDonations.filter(donation => {
-    // Skip invalid donations that might cause the error
-    if (!donation || !donation.title || !donation.description) {
-      return false;
+    if (loadMoreRef.current) {
+      observerRef.current.observe(loadMoreRef.current);
     }
-    
-    const matchesSearch = donation.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         donation.description.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === 'all' || donation.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
 
-  const sortedDonations = [...filteredDonations].sort((a, b) => {
-    switch (sortBy) {
-      case 'newest':
-        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-      case 'expiry':
-        // Add null checks for expiryDate
-        if (!a.expiryDate || !b.expiryDate) return 0;
-        return new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime();
-      case 'distance':
-        // Mock distance sorting - in real app, would calculate based on user location
-        return Math.random() - 0.5;
-      default:
-        return 0;
-    }
-  });
+    return () => {
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+      }
+    };
+  }, [hasNextPage, isLoadingMore, fetchNextPage]);
+
+  // Filter out invalid donations
+  const validDonations = donations.filter(donation => 
+    donation && donation.title && donation.description
+  );
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -144,11 +157,7 @@ export default function DonationsPage() {
   };
 
   const handleRetry = () => {
-    if (donationView === 'my') {
-      fetchDonationsData();
-    } else {
-      dispatch(fetchDonations({}));
-    }
+    refresh();
   };
 
   // Safely get city from address
@@ -238,7 +247,7 @@ export default function DonationsPage() {
           <div className="flex items-center gap-3 p-4 bg-blue-50 rounded-lg">
             <Package className="h-8 w-8 text-blue-600" />
             <div>
-              <div className="text-2xl font-bold text-blue-600">{filteredDonations.length}</div>
+              <div className="text-2xl font-bold text-blue-600">{validDonations.length}</div>
               <div className="text-sm text-blue-600">
                 {donationView === 'all' ? 'Available Items' : 'My Items'}
               </div>
@@ -248,7 +257,7 @@ export default function DonationsPage() {
             <Clock className="h-8 w-8 text-green-600" />
             <div>
               <div className="text-2xl font-bold text-green-600">
-                {getExpiringSoonCount(filteredDonations)}
+                {getExpiringSoonCount(validDonations)}
               </div>
               <div className="text-sm text-green-600">Expiring Soon</div>
             </div>
@@ -257,7 +266,7 @@ export default function DonationsPage() {
             <MapPin className="h-8 w-8 text-purple-600" />
             <div>
               <div className="text-2xl font-bold text-purple-600">
-                {new Set(filteredDonations.map(d => getDonationCity(d))).size}
+                {new Set(validDonations.map(d => getDonationCity(d))).size}
               </div>
               <div className="text-sm text-purple-600">Locations</div>
             </div>
@@ -270,48 +279,33 @@ export default function DonationsPage() {
         <Card>
           <div className="space-y-4">
             {/* Search Bar */}
-            <FormInput
-              placeholder={donationView === 'all' ? "Search for food items..." : "Search your donations..."}
-              value={searchQuery}
-              onChange={setSearchQuery}
-              icon={<Search className="h-4 w-4" />}
-              className="max-w-md"
-            />
+            <div className="flex items-center gap-4">
+              <FormInput
+                placeholder={donationView === 'all' ? "Search for food items..." : "Search your donations..."}
+                value={searchQuery}
+                onChange={handleSearch}
+                icon={<Search className="h-4 w-4" />}
+                className="flex-1"
+              />
+              
+              {/* Filter Button */}
+              <ActionButton
+                variant="outline"
+                onClick={() => setShowFilterModal(true)}
+                className="flex items-center gap-2"
+              >
+                <Filter className="h-4 w-4" />
+                Filters
+              </ActionButton>
+            </div>
 
-            {/* Filter Controls */}
-            <div className="flex flex-wrap items-center gap-4">
-              {/* Category Filter */}
-              <div className="flex items-center gap-2">
-                <Filter className="h-4 w-4 text-muted-foreground" />
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="border border-input bg-background px-3 py-2 rounded-md text-sm"
-                >
-                  {categories.map(category => (
-                    <option key={category.value} value={category.value}>
-                      {category.label}
-                    </option>
-                  ))}
-                </select>
+            {/* View Mode Toggle */}
+            <div className="flex items-center justify-between">
+              <div className="text-sm text-muted-foreground">
+                {totalCount > 0 ? `${validDonations.length} of ${totalCount}` : validDonations.length} donations
               </div>
-
-              {/* Sort By */}
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">Sort by:</span>
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as 'newest' | 'distance' | 'expiry')}
-                  className="border border-input bg-background px-3 py-2 rounded-md text-sm"
-                >
-                  <option value="newest">Newest First</option>
-                  <option value="expiry">Expiring Soon</option>
-                  <option value="distance">Nearest</option>
-                </select>
-              </div>
-
-              {/* View Mode Toggle */}
-              <div className="flex items-center border rounded-lg ml-auto">
+              
+              <div className="flex items-center border rounded-lg">
                 <ActionButton
                   variant={viewMode === 'grid' ? 'default' : 'ghost'}
                   size="sm"
@@ -336,17 +330,17 @@ export default function DonationsPage() {
 
       {/* Donations Grid/List */}
       <motion.div variants={itemVariants}>
-        {currentIsLoading ? (
+        {isLoading && validDonations.length === 0 ? (
           <div className="text-center py-12">
             <LoadingState text="Loading donations..." />
           </div>
-        ) : currentError ? (
+        ) : error ? (
           <Card className="text-center py-12">
             <div className="space-y-4">
               <Package className="h-12 w-12 mx-auto text-red-500" />
               <div>
                 <h3 className="font-semibold text-red-600">Failed to Load Donations</h3>
-                <p className="text-sm text-muted-foreground">{currentError}</p>
+                <p className="text-sm text-muted-foreground">{error}</p>
               </div>
               <ActionButton
                 onClick={handleRetry}
@@ -356,14 +350,14 @@ export default function DonationsPage() {
               </ActionButton>
             </div>
           </Card>
-        ) : sortedDonations.length === 0 ? (
+        ) : validDonations.length === 0 ? (
           <Card className="text-center py-12">
             <div className="space-y-4">
               <Package className="h-12 w-12 mx-auto text-muted-foreground" />
               <div>
                 <h3 className="font-semibold">No Donations Found</h3>
                 <p className="text-sm text-muted-foreground">
-                  {searchQuery || selectedCategory !== 'all' 
+                  {searchQuery || Object.keys(currentFilters).length > 3
                     ? 'Try adjusting your search or filters'
                     : donationView === 'all'
                       ? 'Be the first to share food in your community!'
@@ -371,7 +365,7 @@ export default function DonationsPage() {
                   }
                 </p>
               </div>
-              {!searchQuery && selectedCategory === 'all' && (
+              {!searchQuery && Object.keys(currentFilters).length <= 3 && (
                 <ActionButton 
                   className="bg-green-600 hover:bg-green-700"
                   onClick={() => router.push('/donations/create')}
@@ -388,7 +382,7 @@ export default function DonationsPage() {
               ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
               : 'space-y-4'
           )}>
-            {sortedDonations.map((donation, index) => (
+            {validDonations.map((donation, index) => (
               <motion.div
                 key={donation.id}
                 variants={itemVariants}
@@ -435,14 +429,32 @@ export default function DonationsPage() {
         )}
       </motion.div>
 
-      {/* Load More */}
-      {sortedDonations.length > 0 && (
-        <motion.div variants={itemVariants} className="text-center">
-          <ActionButton variant="outline">
-            Load More Donations
-          </ActionButton>
-        </motion.div>
+      {/* Load More Trigger */}
+      {hasNextPage && validDonations.length > 0 && (
+        <div ref={loadMoreRef} className="text-center py-8">
+          {isLoadingMore ? (
+            <div className="flex items-center justify-center gap-2 text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Loading more donations...
+            </div>
+          ) : (
+            <ActionButton 
+              variant="outline"
+              onClick={fetchNextPage}
+            >
+              Load More Donations
+            </ActionButton>
+          )}
+        </div>
       )}
+
+      {/* Filter Modal */}
+      <DonationFilterModal
+        isOpen={showFilterModal}
+        onClose={() => setShowFilterModal(false)}
+        onApplyFilters={handleApplyFilters}
+        initialFilters={currentFilters}
+      />
     </motion.div>
   );
 }

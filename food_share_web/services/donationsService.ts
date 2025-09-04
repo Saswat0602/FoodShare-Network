@@ -13,13 +13,73 @@ import {
 
 class DonationsService {
   /**
-   * Get all donations with filters
+   * Get all donations with filters and cursor-based pagination
    */
   async getDonations(filters: DonationFilters = {}): Promise<DonationsResponse> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.LIST, {
-        params: filters,
-      });
+      console.log('Fetching donations with filters:', filters);
+      
+      // Build query parameters manually for better control
+      const params = new URLSearchParams();
+      
+      // Cursor-based pagination
+      if (filters.cursor) params.append('cursor', filters.cursor);
+      if (filters.limit) params.append('limit', filters.limit.toString());
+      
+      // Legacy pagination
+      if (filters.page) params.append('page', filters.page.toString());
+      
+      // Basic filters
+      if (filters.status) params.append('status', filters.status);
+      if (filters.search) params.append('search', filters.search);
+      if (filters.isFree !== undefined) params.append('isFree', filters.isFree.toString());
+      if (filters.maxPrice) params.append('maxPrice', filters.maxPrice.toString());
+      if (filters.minPrice) params.append('minPrice', filters.minPrice.toString());
+      
+      // Category filter (support both single and array)
+      if (filters.category) {
+        if (Array.isArray(filters.category)) {
+          filters.category.forEach(cat => params.append('category', cat));
+        } else {
+          params.append('category', filters.category);
+        }
+      }
+      
+      // Urgency filter (support both single and array)
+      if (filters.urgency) {
+        if (Array.isArray(filters.urgency)) {
+          filters.urgency.forEach(urg => params.append('urgency', urg));
+        } else {
+          params.append('urgency', filters.urgency);
+        }
+      }
+      
+      // Location filters
+      if (filters.latitude) params.append('latitude', filters.latitude.toString());
+      if (filters.longitude) params.append('longitude', filters.longitude.toString());
+      if (filters.radius) params.append('radius', filters.radius.toString());
+      
+      // Advanced filters
+      if (filters.expiryStatus) params.append('expiryStatus', filters.expiryStatus);
+      if (filters.expiryHours) params.append('expiryHours', filters.expiryHours.toString());
+      
+      // Array filters
+      if (filters.targetRecipients?.length) {
+        filters.targetRecipients.forEach(recipient => params.append('targetRecipients', recipient));
+      }
+      if (filters.dietaryInfo?.length) {
+        filters.dietaryInfo.forEach(diet => params.append('dietaryInfo', diet));
+      }
+      if (filters.excludeAllergens?.length) {
+        filters.excludeAllergens.forEach(allergen => params.append('excludeAllergens', allergen));
+      }
+      
+      // Sorting
+      if (filters.sortBy) params.append('sortBy', filters.sortBy);
+      if (filters.sortOrder) params.append('sortOrder', filters.sortOrder);
+      
+      const response = await axiosInstance.get(`${API_ENDPOINTS.DONATIONS.LIST}?${params.toString()}`);
+      console.log('Donations fetched successfully:', response.data.donations?.length || 0);
       return response.data;
     } catch (error) {
       console.error('Error fetching donations:', error);

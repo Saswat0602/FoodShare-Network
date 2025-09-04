@@ -144,15 +144,40 @@ export interface TimeSlot {
 
 // Filter Types
 export interface DonationFilters {
-  search?: string;
-  categories?: FoodCategory[];
-  distance?: number;
-  expiryTime?: 'today' | 'tomorrow' | 'week';
-  donorRating?: number;
-  sortBy?: 'nearest' | 'latest' | 'expiring_soon';
-  status?: string;
-  page?: number;
+  // Cursor-based pagination
+  cursor?: string;
   limit?: number;
+  
+  // Legacy pagination
+  page?: number;
+  
+  // Basic filters
+  status?: string;
+  category?: string | string[];
+  subcategory?: string;
+  urgency?: string | string[];
+  isFree?: boolean;
+  maxPrice?: number;
+  minPrice?: number;
+  minQuantity?: number;
+  maxDistance?: number;
+  search?: string;
+  
+  // Location filters
+  latitude?: number;
+  longitude?: number;
+  radius?: number;
+  
+  // Advanced filters
+  expiryStatus?: 'expired' | 'not_expired' | 'expiring_soon';
+  expiryHours?: number;
+  targetRecipients?: string[];
+  dietaryInfo?: string[];
+  excludeAllergens?: string[];
+  
+  // Sorting
+  sortBy?: 'createdAt' | 'publishedAt' | 'expiryDate' | 'urgency' | 'distance';
+  sortOrder?: 'asc' | 'desc';
 }
 
 // Donation Creation and Update Types
@@ -230,11 +255,17 @@ export interface DonationTrends {
 export interface DonationsResponse {
   donations: Donation[];
   pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
+    // Cursor-based pagination
+    cursor?: string;
+    hasNextPage?: boolean;
+    limit?: number;
+    
+    // Legacy pagination
+    page?: number;
+    total?: number;
+    totalPages?: number;
   };
+  filters?: DonationFilters;
 }
 
 export interface DonationResponse {

@@ -18,26 +18,94 @@ class DonationsService {
   async getDonations(filters: DonationFilters = {}): Promise<{
     donations: Donation[];
     pagination: {
-      page: number;
-      limit: number;
-      total: number;
-      totalPages: number;
+      // Cursor-based pagination
+      cursor?: string;
+      hasNextPage?: boolean;
+      limit?: number;
+      
+      // Legacy pagination
+      page?: number;
+      total?: number;
+      totalPages?: number;
     };
+    filters?: DonationFilters;
   }> {
     try {
       console.log('Fetching donations with filters:', filters);
-      const params = ParamBuilder.buildSimpleParams(filters);
+      
+      // Build query parameters manually for better control
+      const params = new URLSearchParams();
+      
+      // Cursor-based pagination
+      if (filters.cursor) params.append('cursor', filters.cursor);
+      if (filters.limit) params.append('limit', filters.limit.toString());
+      
+      // Legacy pagination
+      if (filters.page) params.append('page', filters.page.toString());
+      
+      // Basic filters
+      if (filters.status) params.append('status', filters.status);
+      if (filters.search) params.append('search', filters.search);
+      if (filters.isFree !== undefined) params.append('isFree', filters.isFree.toString());
+      if (filters.maxPrice) params.append('maxPrice', filters.maxPrice.toString());
+      if (filters.minPrice) params.append('minPrice', filters.minPrice.toString());
+      
+      // Category filter (support both single and array)
+      if (filters.category) {
+        if (Array.isArray(filters.category)) {
+          filters.category.forEach(cat => params.append('category', cat));
+        } else {
+          params.append('category', filters.category);
+        }
+      }
+      
+      // Urgency filter (support both single and array)
+      if (filters.urgency) {
+        if (Array.isArray(filters.urgency)) {
+          filters.urgency.forEach(urg => params.append('urgency', urg));
+        } else {
+          params.append('urgency', filters.urgency);
+        }
+      }
+      
+      // Location filters
+      if (filters.latitude) params.append('latitude', filters.latitude.toString());
+      if (filters.longitude) params.append('longitude', filters.longitude.toString());
+      if (filters.radius) params.append('radius', filters.radius.toString());
+      
+      // Advanced filters
+      if (filters.expiryStatus) params.append('expiryStatus', filters.expiryStatus);
+      if (filters.expiryHours) params.append('expiryHours', filters.expiryHours.toString());
+      
+      // Array filters
+      if (filters.targetRecipients?.length) {
+        filters.targetRecipients.forEach(recipient => params.append('targetRecipients', recipient));
+      }
+      if (filters.dietaryInfo?.length) {
+        filters.dietaryInfo.forEach(diet => params.append('dietaryInfo', diet));
+      }
+      if (filters.excludeAllergens?.length) {
+        filters.excludeAllergens.forEach(allergen => params.append('excludeAllergens', allergen));
+      }
+      
+      // Sorting
+      if (filters.sortBy) params.append('sortBy', filters.sortBy);
+      if (filters.sortOrder) params.append('sortOrder', filters.sortOrder);
+      
       const response = await axiosInstance.get<{
         donations: Donation[];
         pagination: {
-          page: number;
-          limit: number;
-          total: number;
-          totalPages: number;
+          cursor?: string;
+          hasNextPage?: boolean;
+          limit?: number;
+          page?: number;
+          total?: number;
+          totalPages?: number;
         };
+        filters?: DonationFilters;
       }>(`${API_ENDPOINTS.DONATIONS.LIST}?${params.toString()}`);
       
-      console.log('Donations fetched successfully:', response.data.donations.length);
+      console.log('Donations fetched successfully:', response.data.donations?.length || 0);
       return response.data;
     } catch (error: any) {
       console.error('Error getting donations:', error);
@@ -99,39 +167,89 @@ class DonationsService {
     }
   }
 
-  // Get nearby donations
+  // Get nearby donations with enhanced filtering
   async getNearbyDonations(
     latitude: number,
     longitude: number,
     radius: number = 10,
-    filters?: DonationFilters
+    filters: DonationFilters = {}
   ): Promise<{
     donations: Donation[];
     pagination: {
-      page: number;
-      limit: number;
-      total: number;
-      totalPages: number;
+      cursor?: string;
+      hasNextPage?: boolean;
+      limit?: number;
+      page?: number;
+      total?: number;
+      totalPages?: number;
     };
+    filters?: DonationFilters;
   }> {
     try {
+      console.log('Fetching nearby donations with filters:', filters);
+      
       const params = new URLSearchParams({
         latitude: latitude.toString(),
         longitude: longitude.toString(),
         radius: radius.toString(),
-        ...ParamBuilder.buildSimpleParams(filters || {}),
       });
+
+      // Add all other filters
+      if (filters.cursor) params.append('cursor', filters.cursor);
+      if (filters.limit) params.append('limit', filters.limit.toString());
+      if (filters.page) params.append('page', filters.page.toString());
+      if (filters.status) params.append('status', filters.status);
+      if (filters.search) params.append('search', filters.search);
+      if (filters.isFree !== undefined) params.append('isFree', filters.isFree.toString());
+      if (filters.maxPrice) params.append('maxPrice', filters.maxPrice.toString());
+      if (filters.minPrice) params.append('minPrice', filters.minPrice.toString());
+      
+      if (filters.category) {
+        if (Array.isArray(filters.category)) {
+          filters.category.forEach(cat => params.append('category', cat));
+        } else {
+          params.append('category', filters.category);
+        }
+      }
+      
+      if (filters.urgency) {
+        if (Array.isArray(filters.urgency)) {
+          filters.urgency.forEach(urg => params.append('urgency', urg));
+        } else {
+          params.append('urgency', filters.urgency);
+        }
+      }
+      
+      if (filters.expiryStatus) params.append('expiryStatus', filters.expiryStatus);
+      if (filters.expiryHours) params.append('expiryHours', filters.expiryHours.toString());
+      
+      if (filters.targetRecipients?.length) {
+        filters.targetRecipients.forEach(recipient => params.append('targetRecipients', recipient));
+      }
+      if (filters.dietaryInfo?.length) {
+        filters.dietaryInfo.forEach(diet => params.append('dietaryInfo', diet));
+      }
+      if (filters.excludeAllergens?.length) {
+        filters.excludeAllergens.forEach(allergen => params.append('excludeAllergens', allergen));
+      }
+      
+      if (filters.sortBy) params.append('sortBy', filters.sortBy);
+      if (filters.sortOrder) params.append('sortOrder', filters.sortOrder);
 
       const response = await axiosInstance.get<{
         donations: Donation[];
         pagination: {
-          page: number;
-          limit: number;
-          total: number;
-          totalPages: number;
+          cursor?: string;
+          hasNextPage?: boolean;
+          limit?: number;
+          page?: number;
+          total?: number;
+          totalPages?: number;
         };
+        filters?: DonationFilters;
       }>(`${API_ENDPOINTS.DONATIONS.NEARBY}?${params.toString()}`);
       
+      console.log('Nearby donations fetched successfully:', response.data.donations?.length || 0);
       return response.data;
     } catch (error: any) {
       console.error('Error getting nearby donations:', error);

@@ -20,6 +20,7 @@ export interface Address {
 
 export interface Donation {
   id: string;
+  donorId: string;
   title: string;
   description: string;
   quantity: number;
@@ -27,20 +28,37 @@ export interface Donation {
   category: string;
   subcategory?: string;
   status: string;
+  urgency?: string;
   expiryDate?: string;
   allergens: string[];
   dietaryInfo: string[];
-  pickupInstructions: string;
+  pickupInstructions?: string;
   isFree: boolean;
   price?: number;
   currency: string;
   photos?: string[];
+  images?: Array<{ id: string; url: string; order: number }>;
   pickupAddress?: Address;
+  address?: Address;
+  addressId?: string;
   pickupDate?: string;
   pickupTime?: string;
   location?: string;
   availableTimeSlots?: string[];
   donor: User;
+  claims?: Array<{
+    id: string;
+    status: string;
+    claimant: User;
+    requestedQuantity: number;
+    confirmedQuantity?: number;
+    createdAt: string;
+  }>;
+  distance?: number;
+  viewCount?: number;
+  claimCount?: number;
+  shareCount?: number;
+  publishedAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -74,26 +92,56 @@ export interface DonationStats {
 }
 
 export interface DonationFilters {
+  // Cursor-based pagination
+  cursor?: string;
+  limit?: number;
+  
+  // Legacy pagination
+  page?: number;
+  
+  // Basic filters
   status?: string;
-  category?: string;
+  category?: string | string[];
   subcategory?: string;
+  urgency?: string | string[];
   isFree?: boolean;
   maxPrice?: number;
+  minPrice?: number;
   minQuantity?: number;
   maxDistance?: number;
   search?: string;
-  page?: number;
-  limit?: number;
+  
+  // Location filters
+  latitude?: number;
+  longitude?: number;
+  radius?: number;
+  
+  // Advanced filters
+  expiryStatus?: 'expired' | 'not_expired' | 'expiring_soon';
+  expiryHours?: number;
+  targetRecipients?: string[];
+  dietaryInfo?: string[];
+  excludeAllergens?: string[];
+  
+  // Sorting
+  sortBy?: 'createdAt' | 'publishedAt' | 'expiryDate' | 'urgency' | 'distance';
+  sortOrder?: 'asc' | 'desc';
 }
 
 export interface DonationResponse {
   donations: Donation[];
   pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
+    // Cursor-based pagination
+    cursor?: string;
+    hasNextPage?: boolean;
+    limit?: number;
+    
+    // Legacy pagination
+    page?: number;
+    total?: number;
+    totalPages?: number;
   };
+  filters?: DonationFilters;
 }
 
 export interface UpdateDonationData {
