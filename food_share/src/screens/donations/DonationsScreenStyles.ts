@@ -162,7 +162,6 @@ export const DonationsScreenStyles = StyleSheet.create({
   listContent: {
     paddingBottom: 16,
     paddingHorizontal: 16,
-    flexGrow: 1,
   },
   
   // Loading styles

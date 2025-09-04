@@ -1,14 +1,5 @@
 import { useCallback, useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import {
-  useGetDonationsQuery,
-  useGetDonationByIdQuery,
-  useCreateDonationMutation,
-  useUpdateDonationMutation,
-  useDeleteDonationMutation,
-  useGetMyDonationsQuery,
-  useSearchDonationsQuery,
-} from '../redux/services/api';
 import { RootState } from '../redux/store';
 import { DonationFilters, CreateDonationData, UpdateDonationData, Donation } from '../types/donations';
 import donationsService from '../services/donationsService';
@@ -22,12 +13,7 @@ export const useDonations = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // RTK Query hooks for mutations only
-  const [createDonationMutation, { isLoading: isCreatingDonation }] = useCreateDonationMutation();
-  const [updateDonationMutation, { isLoading: isUpdatingDonation }] = useUpdateDonationMutation();
-  const [deleteDonationMutation, { isLoading: isDeletingDonation }] = useDeleteDonationMutation();
-
-  const isLoading = loading || isCreatingDonation || isUpdatingDonation || isDeletingDonation;
+  const isLoading = loading;
 
   // Fetch donations using service
   const getDonations = useCallback(async (filters: DonationFilters = {}) => {
@@ -91,13 +77,22 @@ export const useDonations = () => {
     }
 
     try {
-      const donation = await createDonationMutation(donationData).unwrap();
+      console.log('useDonations: Creating donation:', donationData);
+      setLoading(true);
+      setError(null);
+      
+      const donation = await donationsService.createDonation(donationData);
+      console.log('useDonations: Donation created successfully:', donation.id);
       return donation;
-    } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to create donation';
+    } catch (err: any) {
+      console.error('useDonations: Error creating donation:', err);
+      const errorMessage = err?.response?.data?.message || err?.message || 'Failed to create donation';
+      setError(errorMessage);
       throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
     }
-  }, [user?.id, createDonationMutation]);
+  }, [user?.id]);
 
   const updateDonation = useCallback(async (id: string, donationData: UpdateDonationData) => {
     if (!user?.id) {
@@ -105,13 +100,22 @@ export const useDonations = () => {
     }
 
     try {
-      const donation = await updateDonationMutation({ id, data: donationData }).unwrap();
+      console.log('useDonations: Updating donation:', id, donationData);
+      setLoading(true);
+      setError(null);
+      
+      const donation = await donationsService.updateDonation(id, donationData);
+      console.log('useDonations: Donation updated successfully:', donation.id);
       return donation;
-    } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to update donation';
+    } catch (err: any) {
+      console.error('useDonations: Error updating donation:', err);
+      const errorMessage = err?.response?.data?.message || err?.message || 'Failed to update donation';
+      setError(errorMessage);
       throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
     }
-  }, [user?.id, updateDonationMutation]);
+  }, [user?.id]);
 
   const deleteDonation = useCallback(async (id: string) => {
     if (!user?.id) {
@@ -119,13 +123,22 @@ export const useDonations = () => {
     }
 
     try {
-      await deleteDonationMutation(id).unwrap();
-      return { message: 'Donation deleted successfully' };
-    } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to delete donation';
+      console.log('useDonations: Deleting donation:', id);
+      setLoading(true);
+      setError(null);
+      
+      const result = await donationsService.deleteDonation(id);
+      console.log('useDonations: Donation deleted successfully');
+      return result;
+    } catch (err: any) {
+      console.error('useDonations: Error deleting donation:', err);
+      const errorMessage = err?.response?.data?.message || err?.message || 'Failed to delete donation';
+      setError(errorMessage);
       throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
     }
-  }, [user?.id, deleteDonationMutation]);
+  }, [user?.id]);
 
   const getMyDonations = useCallback(async (filters: DonationFilters = {}) => {
     try {

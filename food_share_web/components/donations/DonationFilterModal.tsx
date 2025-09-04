@@ -319,7 +319,7 @@ const DonationFilterModal: React.FC<DonationFilterModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-        <div className="fixed inset-0 bg-white bg-opacity-10 backdrop-blur-md transition-opacity" onClick={onClose} />
+        <div className="fixed inset-0 bg-black bg-opacity-20 backdrop-blur-sm transition-opacity" onClick={onClose} />
         
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}

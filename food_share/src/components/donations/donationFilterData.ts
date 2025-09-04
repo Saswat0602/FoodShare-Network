@@ -1,0 +1,48 @@
+export const FILTER_OPTIONS = {
+    CATEGORIES: [
+      { value: 'FRUITS_VEGETABLES', label: 'Fruits & Vegetables', icon: 'food-apple' },
+      { value: 'DAIRY_PRODUCTS', label: 'Dairy Products', icon: 'cow' },
+      { value: 'BAKERY_ITEMS', label: 'Bakery Items', icon: 'bread-slice' },
+      { value: 'MEAT_SEAFOOD', label: 'Meat & Seafood', icon: 'fish' },
+      { value: 'PREPARED_MEALS', label: 'Prepared Meals', icon: 'food' },
+      { value: 'PACKAGED_FOODS', label: 'Packaged Foods', icon: 'package-variant' },
+      { value: 'BEVERAGES', label: 'Beverages', icon: 'cup' },
+      { value: 'FROZEN_FOODS', label: 'Frozen Foods', icon: 'snowflake' },
+      { value: 'GRAINS_CEREALS', label: 'Grains & Cereals', icon: 'wheat' },
+      { value: 'CONDIMENTS_SPICES', label: 'Condiments & Spices', icon: 'shaker-outline' },
+      { value: 'OTHER', label: 'Other', icon: 'dots-horizontal' },
+    ],
+    URGENCY_LEVELS: [
+      { value: 'LOW', label: 'Low', icon: 'clock-outline' },
+      { value: 'MEDIUM', label: 'Medium', icon: 'clock-alert-outline' },
+      { value: 'HIGH', label: 'High', icon: 'clock-fast' },
+      { value: 'CRITICAL', label: 'Critical', icon: 'alert-circle' },
+    ],
+    EXPIRY_STATUS_OPTIONS: [
+      { value: 'not_expired', label: 'Not Expired', icon: 'check-circle' },
+      { value: 'expiring_soon', label: 'Expiring Soon', icon: 'clock-alert' },
+      { value: 'expired', label: 'Expired', icon: 'close-circle' },
+    ],
+    TARGET_RECIPIENTS: [
+      { value: 'individuals', label: 'Individuals', icon: 'account' },
+      { value: 'charities', label: 'Charities', icon: 'heart' },
+      { value: 'ngos', label: 'NGOs', icon: 'handshake' },
+      { value: 'social_workers', label: 'Social Workers', icon: 'account-group' },
+    ],
+    DIETARY_OPTIONS: [
+      { value: 'vegan', label: 'Vegan', icon: 'leaf' },
+      { value: 'vegetarian', label: 'Vegetarian', icon: 'carrot' },
+      { value: 'organic', label: 'Organic', icon: 'sprout' },
+      { value: 'gluten-free', label: 'Gluten-Free', icon: 'wheat-off' },
+      { value: 'dairy-free', label: 'Dairy-Free', icon: 'cow-off' },
+      { value: 'pesticide-free', label: 'Pesticide-Free', icon: 'spray' },
+      { value: 'homemade', label: 'Homemade', icon: 'home' },
+    ],
+    SORT_OPTIONS: [
+      { value: 'publishedAt', label: 'Recently Published', icon: 'clock-outline' },
+      { value: 'createdAt', label: 'Recently Created', icon: 'plus-circle' },
+      { value: 'expiryDate', label: 'Expiry Date', icon: 'calendar-clock' },
+      { value: 'urgency', label: 'Urgency Level', icon: 'alert-circle' },
+      { value: 'distance', label: 'Distance', icon: 'map-marker-distance' },
+    ],
+  } as const;

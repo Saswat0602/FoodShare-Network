@@ -1,20 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
-  Modal,
   ScrollView,
   TouchableOpacity,
   TextInput,
   Switch,
   Dimensions,
   StyleSheet,
+  SafeAreaView,
+  StatusBar,
 } from 'react-native';
+import Modal from 'react-native-modal';
 import { useTheme } from '../../contexts/ThemeContext';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { DonationFilters } from '../../types/donations';
+import { FILTER_OPTIONS } from './donationFilterData';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 interface FilterOption {
   value: string;
@@ -29,57 +32,268 @@ interface DonationFilterModalProps {
   initialFilters?: DonationFilters;
 }
 
-const CATEGORIES: FilterOption[] = [
-  { value: 'FRUITS_VEGETABLES', label: 'Fruits & Vegetables', icon: 'food-apple' },
-  { value: 'DAIRY_PRODUCTS', label: 'Dairy Products', icon: 'cow' },
-  { value: 'BAKERY_ITEMS', label: 'Bakery Items', icon: 'bread-slice' },
-  { value: 'MEAT_SEAFOOD', label: 'Meat & Seafood', icon: 'fish' },
-  { value: 'PREPARED_MEALS', label: 'Prepared Meals', icon: 'food' },
-  { value: 'PACKAGED_FOODS', label: 'Packaged Foods', icon: 'package-variant' },
-  { value: 'BEVERAGES', label: 'Beverages', icon: 'cup' },
-  { value: 'FROZEN_FOODS', label: 'Frozen Foods', icon: 'snowflake' },
-  { value: 'GRAINS_CEREALS', label: 'Grains & Cereals', icon: 'wheat' },
-  { value: 'CONDIMENTS_SPICES', label: 'Condiments & Spices', icon: 'shaker-outline' },
-  { value: 'OTHER', label: 'Other', icon: 'dots-horizontal' },
-];
 
-const URGENCY_LEVELS: FilterOption[] = [
-  { value: 'LOW', label: 'Low', icon: 'clock-outline' },
-  { value: 'MEDIUM', label: 'Medium', icon: 'clock-alert-outline' },
-  { value: 'HIGH', label: 'High', icon: 'clock-fast' },
-  { value: 'CRITICAL', label: 'Critical', icon: 'alert-circle' },
-];
 
-const EXPIRY_STATUS_OPTIONS: FilterOption[] = [
-  { value: 'not_expired', label: 'Not Expired', icon: 'check-circle' },
-  { value: 'expiring_soon', label: 'Expiring Soon', icon: 'clock-alert' },
-  { value: 'expired', label: 'Expired', icon: 'close-circle' },
-];
+const FilterChip = React.memo<{
+  option: FilterOption;
+  isSelected: boolean;
+  onPress: () => void;
+  theme: any;
+}>(({ option, isSelected, onPress, theme }) => (
+  <TouchableOpacity
+    style={[
+      styles.optionChip,
+      { 
+        borderColor: theme.colors.border,
+        backgroundColor: theme.colors.background,
+      },
+      isSelected && { 
+        backgroundColor: theme.colors.primary + '15',
+        borderColor: theme.colors.primary,
+      },
+    ]}
+    onPress={onPress}
+    activeOpacity={0.7}
+  >
+    {option.icon && (
+      <View style={[
+        styles.chipIconContainer,
+        isSelected && { backgroundColor: theme.colors.primary + '20' }
+      ]}>
+        <MaterialCommunityIcons
+          name={option.icon}
+          size={16}
+          color={isSelected ? theme.colors.primary : theme.colors.textSecondary}
+        />
+      </View>
+    )}
+    <Text
+      style={[
+        styles.optionText,
+        { color: isSelected ? theme.colors.primary : theme.colors.textPrimary },
+        isSelected && { fontWeight: '600' }
+      ]}
+      numberOfLines={1}
+    >
+      {option.label}
+    </Text>
+    {isSelected && (
+      <View style={[styles.checkContainer, { backgroundColor: theme.colors.primary }]}>
+        <MaterialCommunityIcons name="check" size={10} color={theme.colors.onPrimary} />
+      </View>
+    )}
+  </TouchableOpacity>
+));
 
-const TARGET_RECIPIENTS: FilterOption[] = [
-  { value: 'individuals', label: 'Individuals', icon: 'account' },
-  { value: 'charities', label: 'Charities', icon: 'heart' },
-  { value: 'ngos', label: 'NGOs', icon: 'handshake' },
-  { value: 'social_workers', label: 'Social Workers', icon: 'account-group' },
-];
+const RadioOption = React.memo<{
+  option: FilterOption;
+  isSelected: boolean;
+  onPress: () => void;
+  theme: any;
+}>(({ option, isSelected, onPress, theme }) => (
+  <TouchableOpacity
+    style={[
+      styles.radioCard,
+      { 
+        borderColor: theme.colors.border,
+        backgroundColor: theme.colors.background,
+      },
+      isSelected && { 
+        borderColor: theme.colors.primary,
+        backgroundColor: theme.colors.primary + '08',
+      },
+    ]}
+    onPress={onPress}
+    activeOpacity={0.7}
+  >
+    <View style={[
+      styles.radioCircle,
+      { borderColor: isSelected ? theme.colors.primary : theme.colors.border },
+    ]}>
+      {isSelected && (
+        <View style={[styles.radioInner, { backgroundColor: theme.colors.primary }]} />
+      )}
+    </View>
+    {option.icon && (
+      <MaterialCommunityIcons
+        name={option.icon}
+        size={18}
+        color={isSelected ? theme.colors.primary : theme.colors.textSecondary}
+        style={styles.radioIcon}
+      />
+    )}
+    <Text
+      style={[
+        styles.radioText,
+        { color: isSelected ? theme.colors.primary : theme.colors.textPrimary },
+        isSelected && { fontWeight: '600' }
+      ]}
+    >
+      {option.label}
+    </Text>
+  </TouchableOpacity>
+));
 
-const DIETARY_OPTIONS: FilterOption[] = [
-  { value: 'vegan', label: 'Vegan', icon: 'leaf' },
-  { value: 'vegetarian', label: 'Vegetarian', icon: 'carrot' },
-  { value: 'organic', label: 'Organic', icon: 'sprout' },
-  { value: 'gluten-free', label: 'Gluten-Free', icon: 'wheat-off' },
-  { value: 'dairy-free', label: 'Dairy-Free', icon: 'cow-off' },
-  { value: 'pesticide-free', label: 'Pesticide-Free', icon: 'spray' },
-  { value: 'homemade', label: 'Homemade', icon: 'home' },
-];
+const FilterSection = React.memo<{
+  title: string;
+  subtitle?: string;
+  sectionKey: string;
+  isActive: boolean;
+  onPress: () => void;
+  theme: any;
+}>(({ title, subtitle, sectionKey, isActive, onPress, theme }) => (
+  <TouchableOpacity
+    style={[
+      styles.sectionHeader,
+      { backgroundColor: theme.colors.background },
+      isActive && { 
+        backgroundColor: theme.colors.primary + '08',
+        borderLeftWidth: 4,
+        borderLeftColor: theme.colors.primary,
+      },
+    ]}
+    onPress={onPress}
+    activeOpacity={0.8}
+  >
+    <View style={styles.sectionTitleContainer}>
+      <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
+        {title}
+      </Text>
+      {subtitle && (
+        <Text style={[styles.sectionSubtitle, { color: theme.colors.textSecondary }]}>
+          {subtitle}
+        </Text>
+      )}
+    </View>
+    <View style={[
+      styles.chevronContainer,
+      isActive && { backgroundColor: theme.colors.primary + '15' }
+    ]}>
+      <MaterialCommunityIcons
+        name={isActive ? 'chevron-up' : 'chevron-down'}
+        size={20}
+        color={isActive ? theme.colors.primary : theme.colors.textSecondary}
+      />
+    </View>
+  </TouchableOpacity>
+));
 
-const SORT_OPTIONS: FilterOption[] = [
-  { value: 'publishedAt', label: 'Recently Published', icon: 'clock-outline' },
-  { value: 'createdAt', label: 'Recently Created', icon: 'plus-circle' },
-  { value: 'expiryDate', label: 'Expiry Date', icon: 'calendar-clock' },
-  { value: 'urgency', label: 'Urgency Level', icon: 'alert-circle' },
-  { value: 'distance', label: 'Distance', icon: 'map-marker-distance' },
-];
+const ToggleFilter = React.memo<{
+  icon: string;
+  title: string;
+  description: string;
+  value: boolean;
+  onToggle: (value: boolean) => void;
+  theme: any;
+}>(({ icon, title, description, value, onToggle, theme }) => (
+  <View style={[styles.filterCard, styles.toggleCard]}>
+    <View style={styles.toggleContent}>
+      <View style={[styles.toggleIconContainer, { backgroundColor: theme.colors.primary + '10' }]}>
+        <MaterialCommunityIcons name={icon} size={22} color={theme.colors.primary} />
+      </View>
+      <View style={styles.toggleTextContainer}>
+        <Text style={[styles.toggleTitle, { color: theme.colors.textPrimary }]}>
+          {title}
+        </Text>
+        <Text style={[styles.toggleDescription, { color: theme.colors.textSecondary }]}>
+          {description}
+        </Text>
+      </View>
+    </View>
+    <Switch
+      value={value}
+      onValueChange={onToggle}
+      trackColor={{ false: theme.colors.border, true: theme.colors.primary + '40' }}
+      thumbColor={value ? theme.colors.primary : theme.colors.textHint}
+      ios_backgroundColor={theme.colors.border}
+    />
+  </View>
+));
+
+const SearchInput = React.memo<{
+  value: string;
+  onChangeText: (text: string) => void;
+  onClear: () => void;
+  theme: any;
+}>(({ value, onChangeText, onClear, theme }) => (
+  <View style={styles.filterCard}>
+    <Text style={[styles.filterLabel, { color: theme.colors.textSecondary }]}>
+      Search Donations
+    </Text>
+    <View style={[
+      styles.searchInputContainer, 
+      { 
+        borderColor: value ? theme.colors.primary : theme.colors.border,
+        backgroundColor: theme.colors.background,
+      }
+    ]}>
+      <MaterialCommunityIcons name="magnify" size={18} color={theme.colors.textSecondary} />
+      <TextInput
+        style={[styles.textInput, { color: theme.colors.textPrimary }]}
+        placeholder="Type to search donations..."
+        placeholderTextColor={theme.colors.textHint}
+        value={value}
+        onChangeText={onChangeText}
+        returnKeyType="search"
+      />
+      {value.length > 0 && (
+        <TouchableOpacity onPress={onClear} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+          <MaterialCommunityIcons name="close-circle" size={18} color={theme.colors.textSecondary} />
+        </TouchableOpacity>
+      )}
+    </View>
+  </View>
+));
+
+const MultiSelectGrid = React.memo<{
+  options: readonly FilterOption[];
+  selectedValues: string[];
+  onToggle: (value: string) => void;
+  title: string;
+  theme: any;
+}>(({ options, selectedValues, onToggle, title, theme }) => (
+  <View style={styles.filterCard}>
+    <Text style={[styles.filterLabel, { color: theme.colors.textSecondary }]}>
+      {title}
+    </Text>
+    <View style={styles.optionsGrid}>
+      {options.map(option => (
+        <FilterChip
+          key={option.value}
+          option={option}
+          isSelected={selectedValues.includes(option.value)}
+          onPress={() => onToggle(option.value)}
+          theme={theme}
+        />
+      ))}
+    </View>
+  </View>
+));
+
+const RadioGroup = React.memo<{
+  options: readonly FilterOption[];
+  selectedValue?: string;
+  onSelect: (value: string) => void;
+  title: string;
+  theme: any;
+}>(({ options, selectedValue, onSelect, title, theme }) => (
+  <View style={styles.filterCard}>
+    <Text style={[styles.filterLabel, { color: theme.colors.textSecondary }]}>
+      {title}
+    </Text>
+    <View style={styles.radioGrid}>
+      {options.map(option => (
+        <RadioOption
+          key={option.value}
+          option={option}
+          isSelected={selectedValue === option.value}
+          onPress={() => onSelect(option.value)}
+          theme={theme}
+        />
+      ))}
+    </View>
+  </View>
+));
 
 const DonationFilterModal: React.FC<DonationFilterModalProps> = ({
   visible,
@@ -91,20 +305,42 @@ const DonationFilterModal: React.FC<DonationFilterModalProps> = ({
   const [filters, setFilters] = useState<DonationFilters>(initialFilters);
   const [activeSection, setActiveSection] = useState<string>('basic');
 
+  // Memoized filter count calculation
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (filters.search) count++;
+    if (filters.category?.length) count++;
+    if (filters.urgency?.length) count++;
+    if (filters.isFree !== undefined) count++;
+    if (filters.expiryStatus) count++;
+    if (filters.targetRecipients?.length) count++;
+    if (filters.dietaryInfo?.length) count++;
+    if (filters.sortBy) count++;
+    return count;
+  }, [filters]);
+
+  // Memoized arrays to prevent re-renders
+  const categoryArray = useMemo(() => Array.isArray(filters.category) ? filters.category : [], [filters.category]);
+  const urgencyArray = useMemo(() => Array.isArray(filters.urgency) ? filters.urgency : [], [filters.urgency]);
+  const targetRecipientsArray = useMemo(() => filters.targetRecipients || [], [filters.targetRecipients]);
+  const dietaryInfoArray = useMemo(() => filters.dietaryInfo || [], [filters.dietaryInfo]);
+
   useEffect(() => {
     if (visible) {
       setFilters(initialFilters);
+      setActiveSection('basic');
     }
   }, [visible, initialFilters]);
 
-  const handleFilterChange = (key: keyof DonationFilters, value: any) => {
+  // Optimized handlers with useCallback
+  const handleFilterChange = useCallback((key: keyof DonationFilters, value: any) => {
     setFilters(prev => ({
       ...prev,
       [key]: value,
     }));
-  };
+  }, []);
 
-  const handleArrayFilterChange = (key: keyof DonationFilters, value: string) => {
+  const handleArrayFilterToggle = useCallback((key: keyof DonationFilters, value: string) => {
     setFilters(prev => {
       const currentArray = (prev[key] as string[]) || [];
       const newArray = currentArray.includes(value)
@@ -116,468 +352,465 @@ const DonationFilterModal: React.FC<DonationFilterModalProps> = ({
         [key]: newArray.length > 0 ? newArray : undefined,
       };
     });
-  };
+  }, []);
 
-  const handleApplyFilters = () => {
+  const handleApplyFilters = useCallback(() => {
     onApplyFilters(filters);
     onClose();
-  };
+  }, [filters, onApplyFilters, onClose]);
 
-  const handleResetFilters = () => {
+  const handleResetFilters = useCallback(() => {
     setFilters({});
-  };
+  }, []);
 
-  const renderFilterSection = (title: string, sectionKey: string) => (
-    <TouchableOpacity
-      style={[
-        styles.sectionHeader,
-        { borderBottomColor: theme.colors.border },
-        activeSection === sectionKey && { backgroundColor: theme.colors.primary + '10' },
-      ]}
-      onPress={() => setActiveSection(activeSection === sectionKey ? '' : sectionKey)}
-    >
-      <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
-        {title}
-      </Text>
-      <MaterialCommunityIcons
-        name={activeSection === sectionKey ? 'chevron-up' : 'chevron-down'}
-        size={20}
-        color={theme.colors.textSecondary}
+  const toggleSection = useCallback((section: string) => {
+    setActiveSection(prev => prev === section ? '' : section);
+  }, []);
+
+  const handleSearchChange = useCallback((text: string) => {
+    handleFilterChange('search', text || undefined);
+  }, [handleFilterChange]);
+
+  const handleSearchClear = useCallback(() => {
+    handleFilterChange('search', undefined);
+  }, [handleFilterChange]);
+
+  // Memoized content renderers
+  const basicFilters = useMemo(() => (
+    <View style={styles.sectionContent}>
+      <SearchInput
+        value={filters.search || ''}
+        onChangeText={handleSearchChange}
+        onClear={handleSearchClear}
+        theme={theme}
       />
-    </TouchableOpacity>
-  );
+      
+      <MultiSelectGrid
+        options={FILTER_OPTIONS.CATEGORIES}
+        selectedValues={categoryArray}
+        onToggle={(value) => handleArrayFilterToggle('category', value)}
+        title="Food Categories"
+        theme={theme}
+      />
 
-  const renderMultiSelectOptions = (options: FilterOption[], selectedValues: string[] = []) => (
-    <View style={styles.optionsContainer}>
-      {options.map(option => {
-        const isSelected = selectedValues.includes(option.value);
-        return (
-          <TouchableOpacity
-            key={option.value}
-            style={[
-              styles.optionItem,
-              { borderColor: theme.colors.border },
-              isSelected && { backgroundColor: theme.colors.primary + '20', borderColor: theme.colors.primary },
-            ]}
-            onPress={() => handleArrayFilterChange('category', option.value)}
-          >
-            {option.icon && (
-              <MaterialCommunityIcons
-                name={option.icon}
-                size={16}
-                color={isSelected ? theme.colors.primary : theme.colors.textSecondary}
-                style={styles.optionIcon}
-              />
-            )}
-            <Text
-              style={[
-                styles.optionText,
-                { color: isSelected ? theme.colors.primary : theme.colors.textPrimary },
-              ]}
-            >
-              {option.label}
-            </Text>
-            {isSelected && (
-              <MaterialCommunityIcons
-                name="check"
-                size={16}
-                color={theme.colors.primary}
-              />
-            )}
-          </TouchableOpacity>
-        );
-      })}
+      <MultiSelectGrid
+        options={FILTER_OPTIONS.URGENCY_LEVELS}
+        selectedValues={urgencyArray}
+        onToggle={(value) => handleArrayFilterToggle('urgency', value)}
+        title="Urgency Level"
+        theme={theme}
+      />
+
+      <ToggleFilter
+        icon="gift"
+        title="Free Donations Only"
+        description="Show only donations offered for free"
+        value={filters.isFree || false}
+        onToggle={(value) => handleFilterChange('isFree', value || undefined)}
+        theme={theme}
+      />
     </View>
-  );
+  ), [filters.search, categoryArray, urgencyArray, filters.isFree, handleSearchChange, handleSearchClear, handleArrayFilterToggle, handleFilterChange, theme]);
 
-  const renderBasicFilters = () => (
+  const advancedFilters = useMemo(() => (
     <View style={styles.sectionContent}>
-      {/* Search */}
-      <View style={styles.inputContainer}>
-        <Text style={[styles.inputLabel, { color: theme.colors.textSecondary }]}>
-          Search
-        </Text>
-        <View style={[styles.searchInput, { borderColor: theme.colors.border }]}>
-          <MaterialCommunityIcons name="magnify" size={20} color={theme.colors.textSecondary} />
-          <TextInput
-            style={[styles.textInput, { color: theme.colors.textPrimary }]}
-            placeholder="Search donations..."
-            placeholderTextColor={theme.colors.textHint}
-            value={filters.search || ''}
-            onChangeText={(text) => handleFilterChange('search', text || undefined)}
-          />
-        </View>
-      </View>
+      <RadioGroup
+        options={FILTER_OPTIONS.EXPIRY_STATUS_OPTIONS}
+        selectedValue={filters.expiryStatus}
+        onSelect={(value) => handleFilterChange('expiryStatus', value)}
+        title="Expiry Status"
+        theme={theme}
+      />
 
-      {/* Categories */}
-      <View style={styles.filterGroup}>
-        <Text style={[styles.filterLabel, { color: theme.colors.textSecondary }]}>
-          Categories
-        </Text>
-        {renderMultiSelectOptions(CATEGORIES, Array.isArray(filters.category) ? filters.category : [])}
-      </View>
+      <MultiSelectGrid
+        options={FILTER_OPTIONS.TARGET_RECIPIENTS}
+        selectedValues={targetRecipientsArray}
+        onToggle={(value) => handleArrayFilterToggle('targetRecipients', value)}
+        title="Target Recipients"
+        theme={theme}
+      />
 
-      {/* Urgency */}
-      <View style={styles.filterGroup}>
-        <Text style={[styles.filterLabel, { color: theme.colors.textSecondary }]}>
-          Urgency Level
-        </Text>
-        {renderMultiSelectOptions(URGENCY_LEVELS, Array.isArray(filters.urgency) ? filters.urgency : [])}
-      </View>
-
-      {/* Free/Paid */}
-      <View style={styles.switchContainer}>
-        <View style={styles.switchLabel}>
-          <MaterialCommunityIcons name="currency-usd" size={20} color={theme.colors.textSecondary} />
-          <Text style={[styles.switchText, { color: theme.colors.textPrimary }]}>
-            Free donations only
-          </Text>
-        </View>
-        <Switch
-          value={filters.isFree || false}
-          onValueChange={(value) => handleFilterChange('isFree', value || undefined)}
-          trackColor={{ false: theme.colors.border, true: theme.colors.primary + '40' }}
-          thumbColor={filters.isFree ? theme.colors.primary : theme.colors.textHint}
-        />
-      </View>
+      <MultiSelectGrid
+        options={FILTER_OPTIONS.DIETARY_OPTIONS}
+        selectedValues={dietaryInfoArray}
+        onToggle={(value) => handleArrayFilterToggle('dietaryInfo', value)}
+        title="Dietary Information"
+        theme={theme}
+      />
     </View>
-  );
+  ), [filters.expiryStatus, targetRecipientsArray, dietaryInfoArray, handleFilterChange, handleArrayFilterToggle, theme]);
 
-  const renderAdvancedFilters = () => (
+  const sortingOptions = useMemo(() => (
     <View style={styles.sectionContent}>
-      {/* Expiry Status */}
-      <View style={styles.filterGroup}>
-        <Text style={[styles.filterLabel, { color: theme.colors.textSecondary }]}>
-          Expiry Status
-        </Text>
-        <View style={styles.radioContainer}>
-          {EXPIRY_STATUS_OPTIONS.map(option => (
-            <TouchableOpacity
-              key={option.value}
-              style={[
-                styles.radioOption,
-                { borderColor: theme.colors.border },
-                filters.expiryStatus === option.value && { borderColor: theme.colors.primary },
-              ]}
-              onPress={() => handleFilterChange('expiryStatus', option.value as any)}
-            >
-              <View style={[
-                styles.radioCircle,
-                { borderColor: theme.colors.border },
-                filters.expiryStatus === option.value && { borderColor: theme.colors.primary },
-              ]}>
-                {filters.expiryStatus === option.value && (
-                  <View style={[styles.radioInner, { backgroundColor: theme.colors.primary }]} />
-                )}
-              </View>
-              {option.icon && (
-                <MaterialCommunityIcons
-                  name={option.icon}
-                  size={16}
-                  color={filters.expiryStatus === option.value ? theme.colors.primary : theme.colors.textSecondary}
-                  style={styles.radioIcon}
-                />
-              )}
-              <Text
-                style={[
-                  styles.radioText,
-                  { color: filters.expiryStatus === option.value ? theme.colors.primary : theme.colors.textPrimary },
-                ]}
-              >
-                {option.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
+      <RadioGroup
+        options={FILTER_OPTIONS.SORT_OPTIONS}
+        selectedValue={filters.sortBy}
+        onSelect={(value) => handleFilterChange('sortBy', value)}
+        title="Sort By"
+        theme={theme}
+      />
 
-      {/* Target Recipients */}
-      <View style={styles.filterGroup}>
-        <Text style={[styles.filterLabel, { color: theme.colors.textSecondary }]}>
-          Target Recipients
-        </Text>
-        {renderMultiSelectOptions(TARGET_RECIPIENTS, filters.targetRecipients || [])}
-      </View>
-
-      {/* Dietary Info */}
-      <View style={styles.filterGroup}>
-        <Text style={[styles.filterLabel, { color: theme.colors.textSecondary }]}>
-          Dietary Information
-        </Text>
-        {renderMultiSelectOptions(DIETARY_OPTIONS, filters.dietaryInfo || [])}
-      </View>
+      <ToggleFilter
+        icon={filters.sortOrder === 'asc' ? 'sort-ascending' : 'sort-descending'}
+        title="Ascending Order"
+        description="Sort from lowest to highest"
+        value={filters.sortOrder === 'asc'}
+        onToggle={(value) => handleFilterChange('sortOrder', value ? 'asc' : 'desc')}
+        theme={theme}
+      />
     </View>
-  );
+  ), [filters.sortBy, filters.sortOrder, handleFilterChange, theme]);
 
-  const renderSortingOptions = () => (
-    <View style={styles.sectionContent}>
-      <View style={styles.filterGroup}>
-        <Text style={[styles.filterLabel, { color: theme.colors.textSecondary }]}>
-          Sort By
-        </Text>
-        <View style={styles.radioContainer}>
-          {SORT_OPTIONS.map(option => (
-            <TouchableOpacity
-              key={option.value}
-              style={[
-                styles.radioOption,
-                { borderColor: theme.colors.border },
-                filters.sortBy === option.value && { borderColor: theme.colors.primary },
-              ]}
-              onPress={() => handleFilterChange('sortBy', option.value as any)}
-            >
-              <View style={[
-                styles.radioCircle,
-                { borderColor: theme.colors.border },
-                filters.sortBy === option.value && { borderColor: theme.colors.primary },
-              ]}>
-                {filters.sortBy === option.value && (
-                  <View style={[styles.radioInner, { backgroundColor: theme.colors.primary }]} />
-                )}
-              </View>
-              {option.icon && (
-                <MaterialCommunityIcons
-                  name={option.icon}
-                  size={16}
-                  color={filters.sortBy === option.value ? theme.colors.primary : theme.colors.textSecondary}
-                  style={styles.radioIcon}
-                />
-              )}
-              <Text
-                style={[
-                  styles.radioText,
-                  { color: filters.sortBy === option.value ? theme.colors.primary : theme.colors.textPrimary },
-                ]}
-              >
-                {option.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
-
-      {/* Sort Order */}
-      <View style={styles.switchContainer}>
-        <View style={styles.switchLabel}>
-          <MaterialCommunityIcons name="sort-ascending" size={20} color={theme.colors.textSecondary} />
-          <Text style={[styles.switchText, { color: theme.colors.textPrimary }]}>
-            Ascending order
-          </Text>
-        </View>
-        <Switch
-          value={filters.sortOrder === 'asc'}
-          onValueChange={(value) => handleFilterChange('sortOrder', value ? 'asc' : 'desc')}
-          trackColor={{ false: theme.colors.border, true: theme.colors.primary + '40' }}
-          thumbColor={filters.sortOrder === 'asc' ? theme.colors.primary : theme.colors.textHint}
-        />
-      </View>
-    </View>
-  );
+  if (!visible) return null;
 
   return (
     <Modal
-      visible={visible}
-      animationType="slide"
-      presentationStyle="formSheet"
-      onRequestClose={onClose}
+      isVisible={visible}
+      onBackdropPress={onClose}
+      onSwipeComplete={onClose}
+      swipeDirection="down"
+      style={styles.modal}
+      backdropOpacity={0.4}
+      animationIn="slideInUp"
+      animationOut="slideOutDown"
+      animationInTiming={50}
+      animationOutTiming={50}
+      backdropTransitionInTiming={50}
+      backdropTransitionOutTiming={50}
+      useNativeDriver={false}
     >
-      <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <View style={[styles.modalContent, { backgroundColor: theme.colors.surface }]}>
+        <StatusBar barStyle="light-content" />
+        
+        {/* Handle Bar */}
+        <View style={styles.handleBar}>
+          <View style={[styles.handle, { backgroundColor: theme.colors.textHint }]} />
+        </View>
+
         {/* Header */}
         <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
-          <TouchableOpacity onPress={onClose} style={styles.headerButton}>
-            <MaterialCommunityIcons name="close" size={24} color={theme.colors.textPrimary} />
+          <TouchableOpacity onPress={onClose} style={styles.headerButton} activeOpacity={0.7}>
+            <MaterialCommunityIcons name="close" size={22} color={theme.colors.textSecondary} />
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-            Filter Donations
-          </Text>
-          <TouchableOpacity onPress={handleResetFilters} style={styles.headerButton}>
+          <View style={styles.headerTitleContainer}>
+            <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
+              Filter Donations
+            </Text>
+            {activeFilterCount > 0 && (
+              <View style={[styles.filterBadge, { backgroundColor: theme.colors.primary }]}>
+                <Text style={[styles.filterBadgeText, { color: theme.colors.onPrimary }]}>
+                  {activeFilterCount}
+                </Text>
+              </View>
+            )}
+          </View>
+          <TouchableOpacity onPress={handleResetFilters} style={styles.headerButton} activeOpacity={0.7}>
             <Text style={[styles.resetText, { color: theme.colors.primary }]}>Reset</Text>
           </TouchableOpacity>
         </View>
 
         {/* Content */}
-        <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-          {renderFilterSection('Basic Filters', 'basic')}
-          {activeSection === 'basic' && renderBasicFilters()}
+        <ScrollView 
+          style={styles.scrollContent} 
+          showsVerticalScrollIndicator={false}
+          removeClippedSubviews
+        >
+          <FilterSection
+            title="Basic Filters"
+            subtitle="Essential search options"
+            sectionKey="basic"
+            isActive={activeSection === 'basic'}
+            onPress={() => toggleSection('basic')}
+            theme={theme}
+          />
+          {activeSection === 'basic' && basicFilters}
 
-          {renderFilterSection('Advanced Filters', 'advanced')}
-          {activeSection === 'advanced' && renderAdvancedFilters()}
+          <FilterSection
+            title="Advanced Filters"
+            subtitle="Detailed filtering options"
+            sectionKey="advanced"
+            isActive={activeSection === 'advanced'}
+            onPress={() => toggleSection('advanced')}
+            theme={theme}
+          />
+          {activeSection === 'advanced' && advancedFilters}
 
-          {renderFilterSection('Sorting Options', 'sorting')}
-          {activeSection === 'sorting' && renderSortingOptions()}
+          <FilterSection
+            title="Sorting Options"
+            subtitle="Organize your results"
+            sectionKey="sorting"
+            isActive={activeSection === 'sorting'}
+            onPress={() => toggleSection('sorting')}
+            theme={theme}
+          />
+          {activeSection === 'sorting' && sortingOptions}
+
+          <View style={styles.bottomSpacing} />
         </ScrollView>
 
         {/* Footer */}
-        <View style={[styles.footer, { borderTopColor: theme.colors.border }]}>
+        <SafeAreaView style={[styles.footer, { borderTopColor: theme.colors.border }]}>
           <TouchableOpacity
             style={[styles.applyButton, { backgroundColor: theme.colors.primary }]}
             onPress={handleApplyFilters}
+            activeOpacity={0.9}
           >
+            <MaterialCommunityIcons name="check" size={18} color={theme.colors.onPrimary} />
             <Text style={[styles.applyButtonText, { color: theme.colors.onPrimary }]}>
-              Apply Filters
+              Apply Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
             </Text>
           </TouchableOpacity>
-        </View>
+        </SafeAreaView>
       </View>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    marginHorizontal: 20,
-    marginVertical: 60,
-    borderRadius: 16,
-    maxHeight: SCREEN_WIDTH * 1.2,
+  modal: {
+    justifyContent: 'flex-end',
+    margin: 0,
+  },
+  modalContent: {
+    maxHeight: SCREEN_HEIGHT * 0.9,
+    minHeight: SCREEN_HEIGHT * 0.6,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  applyButtonText: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  handleBar: {
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  handle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    opacity: 0.3,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
     borderBottomWidth: 1,
   },
   headerButton: {
-    padding: 8,
+    padding: 6,
+    borderRadius: 6,
+  },
+  headerTitleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '700',
+  },
+  filterBadge: {
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+  },
+  filterBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
   },
   resetText: {
-    fontSize: 16,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '600',
   },
-  content: {
+  scrollContent: {
     flex: 1,
-    paddingHorizontal: 16,
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 16,
-    borderBottomWidth: 1,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    marginHorizontal: 4,
+    marginVertical: 2,
+    borderRadius: 10,
+  },
+  sectionTitleContainer: {
+    flex: 1,
   },
   sectionTitle: {
     fontSize: 16,
     fontWeight: '600',
   },
+  sectionSubtitle: {
+    fontSize: 13,
+    marginTop: 1,
+    opacity: 0.8,
+  },
+  chevronContainer: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   sectionContent: {
-    paddingVertical: 16,
+    paddingHorizontal: 20,
+    paddingBottom: 16,
   },
-  inputContainer: {
+  filterCard: {
     marginBottom: 20,
+    padding: 14,
+    borderRadius: 12,
   },
-  inputLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-    marginBottom: 8,
+  filterLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+    marginBottom: 12,
   },
-  searchInput: {
+  searchInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
+    borderWidth: 1.5,
+    borderRadius: 10,
+    paddingHorizontal: 14,
     paddingVertical: 12,
+    gap: 10,
   },
   textInput: {
     flex: 1,
-    marginLeft: 8,
-    fontSize: 16,
+    fontSize: 15,
+    paddingVertical: 0,
   },
-  filterGroup: {
-    marginBottom: 20,
-  },
-  filterLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-    marginBottom: 12,
-  },
-  optionsContainer: {
+  optionsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
   },
-  optionItem: {
+  optionChip: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderRadius: 20,
-    marginBottom: 8,
+    minHeight: 36,
+    gap: 6,
   },
-  optionIcon: {
-    marginRight: 6,
+  chipIconContainer: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   optionText: {
-    fontSize: 14,
-    marginRight: 6,
+    fontSize: 13,
+    fontWeight: '500',
+    flexShrink: 1,
   },
-  switchContainer: {
+  checkContainer: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  toggleCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 12,
   },
-  switchLabel: {
+  toggleContent: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
+    gap: 12,
   },
-  switchText: {
-    fontSize: 16,
-    marginLeft: 8,
+  toggleIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  radioContainer: {
+  toggleTextContainer: {
+    flex: 1,
+  },
+  toggleTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  toggleDescription: {
+    fontSize: 13,
+    marginTop: 1,
+    opacity: 0.7,
+  },
+  radioGrid: {
     gap: 8,
   },
-  radioOption: {
+  radioCard: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    borderRadius: 8,
+    paddingHorizontal: 14,
+    borderWidth: 1.5,
+    borderRadius: 10,
+    gap: 10,
   },
   radioCircle: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
   },
   radioInner: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   radioIcon: {
-    marginRight: 8,
+    marginRight: 2,
   },
   radioText: {
-    fontSize: 16,
+    fontSize: 14,
     flex: 1,
+    fontWeight: '500',
+  },
+  bottomSpacing: {
+    height: 16,
   },
   footer: {
-    paddingHorizontal: 16,
-    paddingVertical: 16,
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 8,
     borderTopWidth: 1,
   },
   applyButton: {
-    paddingVertical: 16,
-    borderRadius: 8,
+    flexDirection: 'row',
     alignItems: 'center',
-  },
-  applyButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    borderRadius: 12,
+    gap: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 8,
   },
 });
 

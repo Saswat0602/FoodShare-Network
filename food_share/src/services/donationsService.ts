@@ -414,6 +414,59 @@ class DonationsService {
       throw error;
     }
   }
+
+  /**
+   * Create a new donation
+   */
+  async createDonation(donationData: CreateDonationData): Promise<Donation> {
+    try {
+      console.log('Creating donation:', donationData);
+      const response = await axiosInstance.post<Donation>(
+        API_ENDPOINTS.DONATIONS.CREATE,
+        donationData
+      );
+      console.log('Donation created successfully:', response.data.id);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error creating donation:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Update an existing donation
+   */
+  async updateDonation(id: string, donationData: UpdateDonationData): Promise<Donation> {
+    try {
+      console.log('Updating donation:', id, donationData);
+      const response = await axiosInstance.put<Donation>(
+        API_ENDPOINTS.DONATIONS.UPDATE(id),
+        donationData
+      );
+      console.log('Donation updated successfully:', response.data.id);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error updating donation:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Delete a donation
+   */
+  async deleteDonation(id: string): Promise<{ message: string }> {
+    try {
+      console.log('Deleting donation:', id);
+      const response = await axiosInstance.delete<{ message: string }>(
+        API_ENDPOINTS.DONATIONS.DELETE(id)
+      );
+      console.log('Donation deleted successfully');
+      return response.data;
+    } catch (error: any) {
+      console.error('Error deleting donation:', error);
+      throw error;
+    }
+  }
 }
 
 const donationsService = new DonationsService();

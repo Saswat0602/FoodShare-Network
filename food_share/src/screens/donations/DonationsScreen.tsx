@@ -4,6 +4,7 @@ import { createMaterialTopTabNavigator } from '@react-navigation/material-top-ta
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useDonationsInfinite } from '../../hooks/useDonationsInfinite';
+import { useDonations } from '../../hooks/useDonations';
 import DonationItem from '../../components/donations/DonationItem';
 import Card from '../../components/common/Card';
 import Header from '../../components/common/Header';
