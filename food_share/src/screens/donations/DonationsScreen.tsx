@@ -26,7 +26,6 @@ const MyDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
   const { theme } = useTheme();
   const { myDonations, loading, error, getMyDonations } = useDonations();
   const [refreshing, setRefreshing] = useState(false);
-  const [fadeAnim] = useState(new Animated.Value(0));
   const [initialLoad, setInitialLoad] = useState(true);
 
 
@@ -55,7 +54,6 @@ const MyDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
   }, [getMyDonations]);
 
   const renderEmptyComponent = () => (
-    <Animated.View style={{ opacity: fadeAnim }}>
       <Card elevation={2} style={DonationsScreenStyles.emptyContainer}>
         <MaterialCommunityIcons 
           name="gift-outline" 
@@ -93,18 +91,17 @@ const MyDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
           </View>
         )}
       </Card>
-    </Animated.View>
   );
 
   const renderDonationItem = ({ item }: { item: Donation }) => (
-    <Animated.View style={[DonationsScreenStyles.donationItem, { opacity: fadeAnim }]}>
+    <View style={DonationsScreenStyles.donationItem}>
       <DonationItem
         donation={item}
         variant="card"
         onPress={() => navigation.navigate('DonationDetails', { donationId: item.id })}
         showActions={true}
       />
-    </Animated.View>
+    </View>
   );
 
   return (
@@ -144,7 +141,6 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
   const { theme } = useTheme();
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilterModal, setShowFilterModal] = useState(false);
-  const [fadeAnim] = useState(new Animated.Value(0));
   
   const {
     donations,
@@ -216,7 +212,6 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
   }, [hasNextPage, isLoadingMore, fetchNextPage]);
 
   const renderEmptyComponent = () => (
-    <Animated.View style={{ opacity: fadeAnim }}>
       <Card elevation={2} style={DonationsScreenStyles.emptyContainer}>
         <MaterialCommunityIcons 
           name="food-variant" 
@@ -257,18 +252,17 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
           </View>
         )}
       </Card>
-    </Animated.View>
   );
 
   const renderDonationItem = ({ item }: { item: Donation }) => (
-    <Animated.View style={[DonationsScreenStyles.donationItem, { opacity: fadeAnim }]}>
+    <View style={DonationsScreenStyles.donationItem}>
       <DonationItem
         donation={item}
         variant="card"
         onPress={() => navigation.navigate('DonationDetails', { donationId: item.id })}
         showActions={true}
       />
-    </Animated.View>
+    </View>
   );
 
   const renderFooter = () => {
