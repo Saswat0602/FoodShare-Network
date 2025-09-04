@@ -110,7 +110,7 @@ const DonationItem: React.FC<DonationItemProps> = ({
     return (
       <TouchableOpacity onPress={onPress} activeOpacity={0.8}>
         <Card elevation={2} style={{ 
-          marginVertical: 8, 
+          marginVertical: 2, 
           overflow: 'hidden',
           shadowColor: '#000',
           shadowOffset: { width: 0, height: 2 },
@@ -120,12 +120,12 @@ const DonationItem: React.FC<DonationItemProps> = ({
           {donation.photos && donation.photos.length > 0 && (
             <Image 
               source={{ uri: donation.photos[0] }} 
-              style={{ width: '100%', height: 160, marginBottom: 12 }}
+              style={{ width: '100%', height: 120, marginBottom: 8 }}
               resizeMode="cover"
             />
           )}
-          <View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
+          <View style={{ padding: 12 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>
               <View style={{ flex: 1, marginRight: 8 }}>
                 <Text style={{ fontSize: 18, fontWeight: '700', color: theme.colors.textPrimary, marginBottom: 4 }}>
                   {donation.title}
@@ -149,7 +149,7 @@ const DonationItem: React.FC<DonationItemProps> = ({
               </View>
               <StatusBadge status={donation.status} size="small" />
             </View>
-            <Text style={{ fontSize: 14, lineHeight: 20, color: theme.colors.textSecondary, marginBottom: 12 }}>
+            <Text style={{ fontSize: 14, lineHeight: 20, color: theme.colors.textSecondary, marginBottom: 8 }}>
               {donation.description}
             </Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -192,7 +192,7 @@ const DonationItem: React.FC<DonationItemProps> = ({
 
   return (
     <Card elevation={1} style={{ 
-      marginVertical: 8, 
+      marginVertical: 2, 
       borderWidth: 1, 
       borderColor: theme.colors.textHint + '20',
       backgroundColor: theme.colors.surface 

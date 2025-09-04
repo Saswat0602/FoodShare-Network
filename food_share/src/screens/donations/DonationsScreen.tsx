@@ -5,11 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useDonationsInfinite } from '../../hooks/useDonationsInfinite';
 import { useDonations } from '../../hooks/useDonations';
-import DonationItem from '../../components/donations/DonationItem';
-import Card from '../../components/common/Card';
+import DonationList from '../../components/donations/DonationList';
 import Header from '../../components/common/Header';
 import DonationFilterModal from '../../components/donations/DonationFilterModal';
-import { FlashList } from '@shopify/flash-list';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { Donation, DonationFilters } from '../../types/donations';
 import DonationsScreenStyles from './DonationsScreenStyles';
@@ -27,7 +25,6 @@ const MyDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
   const { myDonations, loading, error, getMyDonations } = useDonations();
   const [refreshing, setRefreshing] = useState(false);
   const [initialLoad, setInitialLoad] = useState(true);
-
 
   // Load data on component mount
   useEffect(() => {
@@ -53,84 +50,27 @@ const MyDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
     setRefreshing(false);
   }, [getMyDonations]);
 
-  const renderEmptyComponent = () => (
-      <Card elevation={2} style={DonationsScreenStyles.emptyContainer}>
-        <MaterialCommunityIcons 
-          name="gift-outline" 
-          size={64} 
-          color={theme.colors.textHint} 
-          style={DonationsScreenStyles.emptyIcon}
-        />
-        {loading || initialLoad ? (
-          <View style={DonationsScreenStyles.loadingContainer}>
-            <ActivityIndicator size="large" color={theme.colors.primary} />
-            <Text style={[DonationsScreenStyles.loadingText, { color: theme.colors.textSecondary }]}>
-              Loading your donations...
-            </Text>
-          </View>
-        ) : error ? (
-          <View style={DonationsScreenStyles.errorContainer}>
-            <Text style={[DonationsScreenStyles.errorText, { color: theme.colors.error }]}>
-              {error}
-            </Text>
-            <Text 
-              style={[DonationsScreenStyles.retryButton, { color: theme.colors.primary }]}
-              onPress={handleRefresh}
-            >
-              Try Again
-            </Text>
-          </View>
-        ) : (
-          <View style={{ alignItems: 'center' }}>
-            <Text style={[DonationsScreenStyles.emptyTitle, { color: theme.colors.textSecondary }]}>
-              No donations yet
-            </Text>
-            <Text style={[DonationsScreenStyles.emptySubtitle, { color: theme.colors.textHint }]}>
-              Start sharing food with your community by creating your first donation
-            </Text>
-          </View>
-        )}
-      </Card>
-  );
+  const handleDonationPress = useCallback((donation: Donation) => {
+    navigation.navigate('DonationDetails', { donation });
+  }, [navigation]);
 
-  const renderDonationItem = ({ item }: { item: Donation }) => (
-    <View style={DonationsScreenStyles.donationItem}>
-      <DonationItem
-        donation={item}
-        variant="card"
-        onPress={() => navigation.navigate('DonationDetails', { donationId: item.id })}
-        showActions={true}
-      />
-    </View>
-  );
+  const emptyStateConfig = {
+    icon: "gift-outline",
+    title: "No donations yet",
+    subtitle: "Start sharing food with your community by creating your first donation"
+  };
 
   return (
     <View style={[DonationsScreenStyles.tabContentContainer, { backgroundColor: theme.colors.background }]}>
-      <FlashList
-        data={myDonations}
-        keyExtractor={item => item.id}
-        renderItem={renderDonationItem}
-        ListEmptyComponent={renderEmptyComponent}
-        ListHeaderComponent={
-          myDonations.length > 0 ? (
-            <View style={DonationsScreenStyles.listHeader}>
-              <Text style={[DonationsScreenStyles.listHeaderText, { color: theme.colors.textSecondary }]}>
-                {myDonations.length} donation{myDonations.length !== 1 ? 's' : ''}
-              </Text>
-            </View>
-          ) : null
-        }
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
-            colors={[theme.colors.primary]}
-            tintColor={theme.colors.primary}
-          />
-        }
-        contentContainerStyle={DonationsScreenStyles.listContent}
-        estimatedItemSize={200}
-        showsVerticalScrollIndicator={false}
+      <DonationList
+        donations={myDonations}
+        loading={loading || initialLoad}
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
+        onDonationPress={handleDonationPress}
+        emptyStateConfig={emptyStateConfig}
+        showHeader={true}
+        headerText={`${myDonations.length} donation${myDonations.length !== 1 ? 's' : ''}`}
       />
     </View>
   );
@@ -211,70 +151,16 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
     }
   }, [hasNextPage, isLoadingMore, fetchNextPage]);
 
-  const renderEmptyComponent = () => (
-      <Card elevation={2} style={DonationsScreenStyles.emptyContainer}>
-        <MaterialCommunityIcons 
-          name="food-variant" 
-          size={64} 
-          color={theme.colors.textHint} 
-          style={DonationsScreenStyles.emptyIcon}
-        />
-        {isLoading ? (
-          <View style={DonationsScreenStyles.loadingContainer}>
-            <ActivityIndicator size="large" color={theme.colors.primary} />
-            <Text style={[DonationsScreenStyles.loadingText, { color: theme.colors.textSecondary }]}>
-              Loading available donations...
-            </Text>
-          </View>
-        ) : error ? (
-          <View style={DonationsScreenStyles.errorContainer}>
-            <Text style={[DonationsScreenStyles.errorText, { color: theme.colors.error }]}>
-              {error}
-            </Text>
-            <Text 
-              style={[DonationsScreenStyles.retryButton, { color: theme.colors.primary }]}
-              onPress={handleRefresh}
-            >
-              Try Again
-            </Text>
-          </View>
-        ) : (
-          <View style={{ alignItems: 'center' }}>
-            <Text style={[DonationsScreenStyles.emptyTitle, { color: theme.colors.textSecondary }]}>
-              No available donations
-            </Text>
-            <Text style={[DonationsScreenStyles.emptySubtitle, { color: theme.colors.textHint }]}>
-              {searchQuery || Object.keys(currentFilters).length > 2 
-                ? 'Try adjusting your search or filters'
-                : 'Check back later for new food donations in your area'
-              }
-            </Text>
-          </View>
-        )}
-      </Card>
-  );
+  const handleDonationPress = useCallback((donation: Donation) => {
+    navigation.navigate('DonationDetails', { donation });
+  }, [navigation]);
 
-  const renderDonationItem = ({ item }: { item: Donation }) => (
-    <View style={DonationsScreenStyles.donationItem}>
-      <DonationItem
-        donation={item}
-        variant="card"
-        onPress={() => navigation.navigate('DonationDetails', { donationId: item.id })}
-        showActions={true}
-      />
-    </View>
-  );
-
-  const renderFooter = () => {
-    if (!isLoadingMore) return null;
-    return (
-      <View style={DonationsScreenStyles.loadingFooter}>
-        <ActivityIndicator size="small" color={theme.colors.primary} />
-        <Text style={[DonationsScreenStyles.loadingFooterText, { color: theme.colors.textSecondary }]}>
-          Loading more...
-        </Text>
-      </View>
-    );
+  const emptyStateConfig = {
+    icon: "food-variant",
+    title: "No available donations",
+    subtitle: searchQuery || Object.keys(currentFilters).length > 2 
+      ? 'Try adjusting your search or filters'
+      : 'Check back later for new food donations in your area'
   };
 
   return (
@@ -461,34 +347,18 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
         </View>
       )}
 
-      {/* Results Count */}
-      {donations.length > 0 && (
-        <View style={DonationsScreenStyles.resultsHeader}>
-          <Text style={[DonationsScreenStyles.resultsText, { color: theme.colors.textSecondary }]}>
-            {totalCount > 0 ? `${donations.length} of ${totalCount}` : donations.length} donation{donations.length !== 1 ? 's' : ''}
-          </Text>
-        </View>
-      )}
-
-      <FlashList
-        data={donations}
-        keyExtractor={item => item.id}
-        renderItem={renderDonationItem}
-        ListEmptyComponent={renderEmptyComponent}
-        ListFooterComponent={renderFooter}
-        onEndReached={handleLoadMore}
-        onEndReachedThreshold={0.5}
-        refreshControl={
-          <RefreshControl
-            refreshing={isLoading && donations.length === 0}
-            onRefresh={handleRefresh}
-            colors={[theme.colors.primary]}
-            tintColor={theme.colors.primary}
-          />
-        }
-        contentContainerStyle={DonationsScreenStyles.listContent}
-        estimatedItemSize={200}
-        showsVerticalScrollIndicator={false}
+      <DonationList
+        donations={donations}
+        loading={isLoading && donations.length === 0}
+        refreshing={isLoading && donations.length === 0}
+        onRefresh={handleRefresh}
+        onLoadMore={handleLoadMore}
+        onDonationPress={handleDonationPress}
+        emptyStateConfig={emptyStateConfig}
+        showHeader={donations.length > 0}
+        headerText={totalCount > 0 ? `${donations.length} of ${totalCount}` : donations.length.toString()}
+        hasNextPage={hasNextPage}
+        isLoadingMore={isLoadingMore}
       />
 
       {/* Filter Modal */}

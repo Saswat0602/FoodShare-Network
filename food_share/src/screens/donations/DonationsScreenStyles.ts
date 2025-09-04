@@ -104,7 +104,7 @@ export const DonationsScreenStyles = StyleSheet.create({
   },
   
   listContent: {
-    paddingBottom: 16,
+    paddingBottom: 8,
     paddingHorizontal: 16,
   },
   
@@ -142,7 +142,7 @@ export const DonationsScreenStyles = StyleSheet.create({
   
   // Donation item styles
   donationItem: {
-    marginVertical: 8,
+    marginVertical: 4,
   },
   
   // Responsive styles
