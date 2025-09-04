@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react';
-import { View, Text, RefreshControl, ActivityIndicator, Dimensions, Animated, TouchableOpacity, StatusBar, TextInput } from 'react-native';
+import { View, Text, RefreshControl, ActivityIndicator, Dimensions, Animated, TouchableOpacity, StatusBar, TextInput, ScrollView } from 'react-native';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -14,6 +14,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import { Donation, DonationFilters } from '../../types/donations';
 import DonationsScreenStyles from './DonationsScreenStyles';
 import { useNavigation } from '@react-navigation/native';
+import { FILTER_OPTIONS } from '../../components/donations/donationFilterData';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -168,6 +169,7 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
     limit: 10,
   });
 
+
   useEffect(() => {
     Animated.timing(fadeAnim, {
       toValue: 1,
@@ -290,8 +292,169 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
           onPress={() => setShowFilterModal(true)}
         >
           <MaterialCommunityIcons name="filter" size={20} color={theme.colors.onPrimary} />
+          {(() => {
+            const filterCount = Object.values(currentFilters).reduce((count, filter) => {
+              if (Array.isArray(filter)) {
+                return count + filter.length;
+              } else if (filter !== undefined && filter !== null && filter !== '') {
+                return count + 1;
+              }
+              return count;
+            }, 0);
+            
+            return filterCount > 0 ? (
+              <View style={[DonationsScreenStyles.filterBadge, { backgroundColor: theme.colors.onPrimary }]}>
+                <Text style={[DonationsScreenStyles.filterBadgeText, { color: theme.colors.primary }]}>
+                  {filterCount}
+                </Text>
+              </View>
+            ) : null;
+          })()}
         </TouchableOpacity>
       </View>
+
+      {/* Active Filter Tags */}
+      {(() => {
+        const filterCount = Object.values(currentFilters).reduce((count, filter) => {
+          if (Array.isArray(filter)) {
+            return count + filter.length;
+          } else if (filter !== undefined && filter !== null && filter !== '') {
+            return count + 1;
+          }
+          return count;
+        }, 0);
+        
+        return filterCount > 0 ? (
+        <View style={[DonationsScreenStyles.filterTagsContainer, { backgroundColor: theme.colors.surface }]}>
+          <ScrollView 
+            horizontal 
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={DonationsScreenStyles.filterTagsScroll}
+          >
+            {currentFilters.search && (
+              <View style={[DonationsScreenStyles.filterTag, { backgroundColor: theme.colors.primary + '15', borderColor: theme.colors.primary }]}>
+                <MaterialCommunityIcons name="magnify" size={14} color={theme.colors.primary} />
+                <Text style={[DonationsScreenStyles.filterTagText, { color: theme.colors.primary }]}>
+                  {currentFilters.search}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    const newFilters = { ...currentFilters };
+                    delete newFilters.search;
+                    applyFilters(newFilters);
+                  }}
+                  style={DonationsScreenStyles.filterTagClose}
+                >
+                  <MaterialCommunityIcons name="close" size={14} color={theme.colors.primary} />
+                </TouchableOpacity>
+              </View>
+            )}
+            
+            {currentFilters.category?.map((cat) => {
+              const categoryOption = FILTER_OPTIONS.CATEGORIES.find(opt => opt.value === cat);
+              return (
+                <View key={cat} style={[DonationsScreenStyles.filterTag, { backgroundColor: theme.colors.primary + '15', borderColor: theme.colors.primary }]}>
+                  <MaterialCommunityIcons name={categoryOption?.icon || 'food'} size={14} color={theme.colors.primary} />
+                  <Text style={[DonationsScreenStyles.filterTagText, { color: theme.colors.primary }]}>
+                    {categoryOption?.label || cat}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      const newFilters = { ...currentFilters };
+                      if (newFilters.category) {
+                        newFilters.category = newFilters.category.filter(c => c !== cat);
+                        if (newFilters.category.length === 0) {
+                          delete newFilters.category;
+                        }
+                      }
+                      applyFilters(newFilters);
+                    }}
+                    style={DonationsScreenStyles.filterTagClose}
+                  >
+                    <MaterialCommunityIcons name="close" size={14} color={theme.colors.primary} />
+                  </TouchableOpacity>
+                </View>
+              );
+            })}
+
+            {currentFilters.urgency?.map((urg) => {
+              const urgencyOption = FILTER_OPTIONS.URGENCY_LEVELS.find(opt => opt.value === urg);
+              return (
+                <View key={urg} style={[DonationsScreenStyles.filterTag, { backgroundColor: theme.colors.primary + '15', borderColor: theme.colors.primary }]}>
+                  <MaterialCommunityIcons name={urgencyOption?.icon || 'clock'} size={14} color={theme.colors.primary} />
+                  <Text style={[DonationsScreenStyles.filterTagText, { color: theme.colors.primary }]}>
+                    {urgencyOption?.label || urg}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      const newFilters = { ...currentFilters };
+                      if (newFilters.urgency) {
+                        newFilters.urgency = newFilters.urgency.filter(u => u !== urg);
+                        if (newFilters.urgency.length === 0) {
+                          delete newFilters.urgency;
+                        }
+                      }
+                      applyFilters(newFilters);
+                    }}
+                    style={DonationsScreenStyles.filterTagClose}
+                  >
+                    <MaterialCommunityIcons name="close" size={14} color={theme.colors.primary} />
+                  </TouchableOpacity>
+                </View>
+              );
+            })}
+
+            {currentFilters.isFree !== undefined && (
+              <View style={[DonationsScreenStyles.filterTag, { backgroundColor: theme.colors.primary + '15', borderColor: theme.colors.primary }]}>
+                <MaterialCommunityIcons name="gift" size={14} color={theme.colors.primary} />
+                <Text style={[DonationsScreenStyles.filterTagText, { color: theme.colors.primary }]}>
+                  {currentFilters.isFree ? 'Free Only' : 'Paid Only'}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    const newFilters = { ...currentFilters };
+                    delete newFilters.isFree;
+                    applyFilters(newFilters);
+                  }}
+                  style={DonationsScreenStyles.filterTagClose}
+                >
+                  <MaterialCommunityIcons name="close" size={14} color={theme.colors.primary} />
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {currentFilters.expiryStatus && (
+              <View style={[DonationsScreenStyles.filterTag, { backgroundColor: theme.colors.primary + '15', borderColor: theme.colors.primary }]}>
+                <MaterialCommunityIcons name="calendar-clock" size={14} color={theme.colors.primary} />
+                <Text style={[DonationsScreenStyles.filterTagText, { color: theme.colors.primary }]}>
+                  {currentFilters.expiryStatus.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    const newFilters = { ...currentFilters };
+                    delete newFilters.expiryStatus;
+                    applyFilters(newFilters);
+                  }}
+                  style={DonationsScreenStyles.filterTagClose}
+                >
+                  <MaterialCommunityIcons name="close" size={14} color={theme.colors.primary} />
+                </TouchableOpacity>
+              </View>
+            )}
+
+            <TouchableOpacity
+              onPress={() => applyFilters({})}
+              style={[DonationsScreenStyles.clearAllButton, { borderColor: theme.colors.textSecondary }]}
+            >
+              <MaterialCommunityIcons name="close-circle-multiple" size={14} color={theme.colors.textSecondary} />
+              <Text style={[DonationsScreenStyles.clearAllText, { color: theme.colors.textSecondary }]}>
+                Clear All
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+        ) : null;
+      })()}
 
       {/* Results Count */}
       {donations.length > 0 && (

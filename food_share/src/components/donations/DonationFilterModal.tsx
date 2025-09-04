@@ -11,6 +11,14 @@ import {
   SafeAreaView,
   StatusBar,
 } from 'react-native';
+import Animated, { 
+  useSharedValue, 
+  useAnimatedStyle, 
+  withSpring, 
+  withTiming,
+  interpolate,
+  Extrapolate
+} from 'react-native-reanimated';
 import Modal from 'react-native-modal';
 import { useTheme } from '../../contexts/ThemeContext';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -39,22 +47,41 @@ const FilterChip = React.memo<{
   isSelected: boolean;
   onPress: () => void;
   theme: any;
-}>(({ option, isSelected, onPress, theme }) => (
-  <TouchableOpacity
-    style={[
-      styles.optionChip,
-      { 
-        borderColor: theme.colors.border,
-        backgroundColor: theme.colors.background,
-      },
-      isSelected && { 
-        backgroundColor: theme.colors.primary + '15',
-        borderColor: theme.colors.primary,
-      },
-    ]}
-    onPress={onPress}
-    activeOpacity={0.7}
-  >
+}>(({ option, isSelected, onPress, theme }) => {
+  const scale = useSharedValue(1);
+  const opacity = useSharedValue(1);
+
+  const animatedStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ scale: scale.value }],
+      opacity: opacity.value,
+    };
+  });
+
+  const handlePress = () => {
+    scale.value = withSpring(0.95, { damping: 15, stiffness: 300 }, () => {
+      scale.value = withSpring(1, { damping: 15, stiffness: 300 });
+    });
+    onPress();
+  };
+
+  return (
+    <Animated.View style={animatedStyle}>
+      <TouchableOpacity
+        style={[
+          styles.optionChip,
+          { 
+            borderColor: theme.colors.border,
+            backgroundColor: theme.colors.background,
+          },
+          isSelected && { 
+            backgroundColor: theme.colors.primary + '15',
+            borderColor: theme.colors.primary,
+          },
+        ]}
+        onPress={handlePress}
+        activeOpacity={0.7}
+      >
     {option.icon && (
       <View style={[
         styles.chipIconContainer,
@@ -82,8 +109,10 @@ const FilterChip = React.memo<{
         <MaterialCommunityIcons name="check" size={10} color={theme.colors.onPrimary} />
       </View>
     )}
-  </TouchableOpacity>
-));
+      </TouchableOpacity>
+    </Animated.View>
+  );
+});
 
 const RadioOption = React.memo<{
   option: FilterOption;
@@ -309,12 +338,12 @@ const DonationFilterModal: React.FC<DonationFilterModalProps> = ({
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (filters.search) count++;
-    if (filters.category?.length) count++;
-    if (filters.urgency?.length) count++;
+    if (filters.category?.length) count += filters.category.length;
+    if (filters.urgency?.length) count += filters.urgency.length;
     if (filters.isFree !== undefined) count++;
     if (filters.expiryStatus) count++;
-    if (filters.targetRecipients?.length) count++;
-    if (filters.dietaryInfo?.length) count++;
+    if (filters.targetRecipients?.length) count += filters.targetRecipients.length;
+    if (filters.dietaryInfo?.length) count += filters.dietaryInfo.length;
     if (filters.sortBy) count++;
     return count;
   }, [filters]);
@@ -572,8 +601,8 @@ const styles = StyleSheet.create({
     margin: 0,
   },
   modalContent: {
-    maxHeight: SCREEN_HEIGHT * 0.9,
-    minHeight: SCREEN_HEIGHT * 0.6,
+    maxHeight: SCREEN_HEIGHT * 0.95,
+    minHeight: SCREEN_HEIGHT * 0.7,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     shadowColor: '#000',

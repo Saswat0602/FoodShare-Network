@@ -234,78 +234,6 @@ export const DonationsScreenStyles = StyleSheet.create({
     borderBottomColor: 'rgba(0, 0, 0, 0.1)',
   },
   
-  // Spacing utilities
-  spacing: {
-    small: 8,
-    medium: 16,
-    large: 24,
-    xlarge: 32,
-  },
-  
-  // Typography
-  typography: {
-    h1: {
-      fontSize: 24,
-      fontWeight: '700',
-    },
-    h2: {
-      fontSize: 20,
-      fontWeight: '600',
-    },
-    h3: {
-      fontSize: 18,
-      fontWeight: '600',
-    },
-    body: {
-      fontSize: 16,
-      fontWeight: '400',
-    },
-    caption: {
-      fontSize: 14,
-      fontWeight: '400',
-    },
-    small: {
-      fontSize: 12,
-      fontWeight: '400',
-    },
-  },
-  
-  // Color utilities
-  colors: {
-    primary: '#007AFF',
-    secondary: '#5856D6',
-    success: '#34C759',
-    warning: '#FF9500',
-    error: '#FF3B30',
-    info: '#5AC8FA',
-    light: '#F2F2F7',
-    dark: '#1C1C1E',
-    gray: '#8E8E93',
-    white: '#FFFFFF',
-    black: '#000000',
-  },
-  
-  // Border radius
-  borderRadius: {
-    small: 4,
-    medium: 8,
-    large: 12,
-    xlarge: 16,
-    round: 50,
-  },
-  
-  // Z-index
-  zIndex: {
-    base: 1,
-    dropdown: 1000,
-    sticky: 1020,
-    fixed: 1030,
-    modalBackdrop: 1040,
-    modal: 1050,
-    popover: 1060,
-    tooltip: 1070,
-  },
-  
   // Search and Filter Styles
   searchContainer: {
     flexDirection: 'row',
@@ -335,6 +263,73 @@ export const DonationsScreenStyles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
+    position: 'relative',
+  },
+
+  filterBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+
+  filterBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+  },
+
+  // Filter Tags styles
+  filterTagsContainer: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(0,0,0,0.05)',
+  },
+
+  filterTagsScroll: {
+    paddingRight: 20,
+  },
+
+  filterTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    marginRight: 8,
+    gap: 6,
+  },
+
+  filterTagText: {
+    fontSize: 12,
+    fontWeight: '500',
+    flexShrink: 1,
+  },
+
+  filterTagClose: {
+    padding: 2,
+    borderRadius: 8,
+  },
+
+  clearAllButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    gap: 4,
+  },
+
+  clearAllText: {
+    fontSize: 12,
+    fontWeight: '500',
   },
   
   // Results Header
