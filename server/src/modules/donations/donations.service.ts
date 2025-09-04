@@ -206,6 +206,10 @@ export class DonationsService {
     return this.searchService.findNearbyDonations(latitude, longitude, radius, filters);
   }
 
+  async getAllDonations(filters: DonationFiltersDto = {}) {
+    return this.searchService.getAllDonations(filters);
+  }
+
   async getDonationById(id: string, userId?: string) {
     return this.analyticsService.getDonationById(id, userId);
   }

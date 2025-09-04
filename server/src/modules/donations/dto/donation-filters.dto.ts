@@ -1,15 +1,18 @@
 import { IsOptional, IsEnum, IsNumber, IsString, IsIn } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import { FoodCategory, DonationUrgency, DonationStatus } from '@prisma/client';
 
 export class DonationFiltersDto {
   @ApiProperty({ required: false, default: 1 })
   @IsOptional()
+  @Transform(({ value }) => parseInt(value))
   @IsNumber()
   page?: number;
 
   @ApiProperty({ required: false, default: 20 })
   @IsOptional()
+  @Transform(({ value }) => parseInt(value))
   @IsNumber()
   limit?: number;
 
@@ -25,16 +28,19 @@ export class DonationFiltersDto {
 
   @ApiProperty({ required: false })
   @IsOptional()
+  @Transform(({ value }) => parseFloat(value))
   @IsNumber()
   latitude?: number;
 
   @ApiProperty({ required: false })
   @IsOptional()
+  @Transform(({ value }) => parseFloat(value))
   @IsNumber()
   longitude?: number;
 
   @ApiProperty({ required: false, default: 10 })
   @IsOptional()
+  @Transform(({ value }) => parseFloat(value))
   @IsNumber()
   radius?: number;
 
@@ -66,11 +72,13 @@ export class DonationFiltersDto {
 
   @ApiProperty({ required: false, description: 'Maximum price filter' })
   @IsOptional()
+  @Transform(({ value }) => parseFloat(value))
   @IsNumber()
   maxPrice?: number;
 
   @ApiProperty({ required: false, description: 'Minimum price filter' })
   @IsOptional()
+  @Transform(({ value }) => parseFloat(value))
   @IsNumber()
   minPrice?: number;
 

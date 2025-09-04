@@ -126,6 +126,85 @@ export class SearchService {
   }
 
   /**
+   * Get all donations without distance filtering
+   */
+  async getAllDonations(filters: DonationFiltersDto = {}) {
+    const {
+      category,
+      urgency,
+      maxPrice,
+      status = 'ACTIVE',
+      page = 1,
+      limit = 20,
+    } = filters;
+
+    const skip = (page - 1) * limit;
+
+    // Build base where conditions
+    const where: any = {
+      status,
+      publishedAt: { not: null },
+    };
+
+    if (category) {
+      where.category = category;
+    }
+
+    if (urgency) {
+      where.urgency = urgency;
+    }
+
+    if (maxPrice !== undefined) {
+      where.price = { lte: maxPrice };
+    }
+
+    // Get donations with donor addresses
+    const donations = await this.prisma.donation.findMany({
+      where,
+      include: {
+        donor: {
+          include: {
+            profile: true,
+            addresses: true,
+          },
+        },
+        images: {
+          orderBy: { order: 'asc' },
+        },
+        claims: {
+          include: {
+            claimant: {
+              include: {
+                profile: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: [
+        { urgency: 'desc' },
+        { publishedAt: 'desc' },
+      ],
+      skip,
+      take: limit,
+    });
+
+    // Get total count for pagination
+    const total = await this.prisma.donation.count({ where });
+
+    return {
+      donations,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+      filters,
+    };
+  }
+
+  /**
    * Search donations with text query
    */
   async searchDonations(

@@ -41,7 +41,8 @@ export async function seedDonations(prisma: PrismaClient, users: any[]) {
         isFree: true,
         targetRecipients: ['charities', 'individuals'],
         viewCount: 15,
-        claimCount: 1
+        claimCount: 1,
+        publishedAt: new Date()
       }
     }),
 
@@ -67,7 +68,8 @@ export async function seedDonations(prisma: PrismaClient, users: any[]) {
         isFree: true,
         targetRecipients: ['charities', 'individuals'],
         viewCount: 8,
-        claimCount: 0
+        claimCount: 0,
+        publishedAt: new Date()
       }
     }),
 
@@ -93,7 +95,8 @@ export async function seedDonations(prisma: PrismaClient, users: any[]) {
         isFree: true,
         targetRecipients: ['charities'],
         viewCount: 12,
-        claimCount: 1
+        claimCount: 1,
+        publishedAt: new Date()
       }
     }),
 
@@ -120,7 +123,8 @@ export async function seedDonations(prisma: PrismaClient, users: any[]) {
         isFree: true,
         targetRecipients: ['charities', 'individuals'],
         viewCount: 6,
-        claimCount: 0
+        claimCount: 0,
+        publishedAt: new Date()
       }
     }),
 
@@ -146,7 +150,8 @@ export async function seedDonations(prisma: PrismaClient, users: any[]) {
         isFree: true,
         targetRecipients: ['charities'],
         viewCount: 4,
-        claimCount: 0
+        claimCount: 0,
+        publishedAt: new Date()
       }
     })
   ]);

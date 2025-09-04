@@ -5,10 +5,13 @@ services:
     build: .
     ports:
       - "5500:5500"
+    depends_on:
+      - postgres
+      - redis
     environment:
       - NODE_ENV=development
       - PORT=5500
-      - DATABASE_URL=postgresql://postgres:postgres@host.docker.internal:5432/foodshare_db
+      - DATABASE_URL=postgresql://foodshare:password@postgres:5432/foodshare_db
       - JWT_SECRET=dev-jwt-secret-key
       - JWT_EXPIRES_IN=15m
       - REFRESH_TOKEN_EXPIRES_IN=7d
@@ -23,10 +26,8 @@ services:
       - /app/node_modules
     restart: unless-stopped
     container_name: foodshare-backend
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     healthcheck:
-      test: ["CMD", "pg_isready", "-h", "host.docker.internal", "-p", "5432"]
+      test: ["CMD", "pg_isready", "-h", "postgres", "-p", "5432"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -64,5 +65,6 @@ services:
     restart: unless-stopped
     container_name: foodshare-adminer
 
-# volumes:
-#   postgres_data: 
+volumes:
+  postgres_data:
+  redis_data: 

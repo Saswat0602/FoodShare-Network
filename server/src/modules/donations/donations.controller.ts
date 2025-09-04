@@ -26,9 +26,18 @@ export class DonationsController {
   @ApiOperation({ summary: 'Get all donations with filters' })
   @ApiResponse({ status: 200, description: 'Donations retrieved successfully' })
   async findAll(@Query() filters: DonationFiltersDto) {
-    // This method should be implemented in the service
-    // For now, redirect to nearby donations with default coordinates
-    return this.donationsService.findNearbyDonations(0, 0, 100, filters);
+    // If coordinates are provided, use nearby search, otherwise get all donations
+    if (filters.latitude && filters.longitude) {
+      return this.donationsService.findNearbyDonations(
+        filters.latitude, 
+        filters.longitude, 
+        filters.radius || 100, 
+        filters
+      );
+    } else {
+      // Get all donations without distance filtering
+      return this.donationsService.getAllDonations(filters);
+    }
   }
 
   @Get('nearby')

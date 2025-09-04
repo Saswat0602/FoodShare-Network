@@ -24,4 +24,4 @@ RUN npx prisma generate
 EXPOSE 5500
 
 # Use wait-for to delay start until Postgres is ready
-CMD ["./scripts/wait-for.sh", "host.docker.internal", "ts-node-dev", "--respawn", "--transpile-only", "src/main.ts"]
+CMD ["./scripts/wait-for.sh", "postgres", "ts-node-dev", "--respawn", "--transpile-only", "src/main.ts"]
