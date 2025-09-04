@@ -19,7 +19,7 @@ interface CreateDonationScreenProps {
 const CreateDonationScreen: React.FC<CreateDonationScreenProps> = ({ navigation }) => {
   const { theme } = useTheme();
   const route = useRoute<DonationsStackRouteProp<'CreateDonation' | 'EditDonation'>>();
-  const { createDonation, updateDonation, loading } = useDonations();
+  const { createDonation, updateDonation, getDonationById, loading } = useDonations();
   
   const isEditing = route.name === 'EditDonation';
   const donationId = route.params?.donationId;
@@ -75,12 +75,40 @@ const CreateDonationScreen: React.FC<CreateDonationScreenProps> = ({ navigation 
 
   // Load donation data for editing
   useEffect(() => {
-    if (isEditing && donationId) {
-      // TODO: Load donation data from API or Redux store
-      // For now, we'll show a placeholder
-      console.log('Loading donation for editing:', donationId);
-    }
-  }, [isEditing, donationId]);
+    const loadDonationForEditing = async () => {
+      if (isEditing && donationId) {
+        try {
+          console.log('Loading donation for editing:', donationId);
+          const donation = await getDonationById(donationId);
+          if (donation) {
+            setFormData({
+              title: donation.title || '',
+              description: donation.description || '',
+              quantity: donation.quantity?.toString() || '',
+              unit: donation.unit || '',
+              category: donation.category || '',
+              expiryDate: donation.expiryDate || '',
+              allergens: donation.allergens || [],
+              dietaryInfo: donation.dietaryInfo || [],
+              pickupInstructions: donation.pickupInstructions || '',
+              isFree: donation.isFree ?? true,
+              price: donation.price?.toString() || '',
+              currency: donation.currency || 'INR',
+              addressId: donation.pickupAddress?.id || '',
+              availableFrom: donation.availableFrom || new Date().toISOString(),
+              availableUntil: donation.availableUntil || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+              urgency: donation.urgency || 'MEDIUM',
+            });
+          }
+        } catch (error) {
+          console.error('Error loading donation for editing:', error);
+          Alert.alert('Error', 'Failed to load donation data for editing');
+        }
+      }
+    };
+
+    loadDonationForEditing();
+  }, [isEditing, donationId, getDonationById]);
 
   const handleSubmit = async () => {
     console.log('🚀 Starting donation', isEditing ? 'update' : 'creation', '...');

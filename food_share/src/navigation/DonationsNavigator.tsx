@@ -3,7 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { DonationsStackParamList } from '../types';
 import DonationsScreen from '../screens/donations/DonationsScreen';
 import DonationDetailsScreen from '../screens/donations/DonationDetailsScreen';
-import CreateDonationScreen from '../screens/donations/CreateDonationScreen';
+import DonationFormScreen from '../screens/donations/DonationFormScreen';
 
 const Stack = createNativeStackNavigator<DonationsStackParamList>();
 
@@ -20,11 +20,11 @@ const DonationsNavigator: React.FC = () => {
       />
       <Stack.Screen 
         name="CreateDonation" 
-        component={CreateDonationScreen}
+        component={DonationFormScreen}
       />
       <Stack.Screen 
         name="EditDonation" 
-        component={CreateDonationScreen}
+        component={DonationFormScreen}
       />
     </Stack.Navigator>
   );

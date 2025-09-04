@@ -57,7 +57,7 @@ const MyDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
   const emptyStateConfig = {
     icon: "gift-outline",
     title: "No donations yet",
-    subtitle: "Start sharing food with your community by creating your first donation"
+    subtitle: "Start sharing food with your community. Tap + to create your first donation."
   };
 
   return (

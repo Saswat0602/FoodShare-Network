@@ -1,16 +1,23 @@
-import React from 'react';
+import React, { useCallback, memo } from 'react';
 import { View, Text, ScrollView, Alert } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useAuth } from '../../hooks/useAuth';
+import { useDonations } from '../../hooks/useDonations';
 import DonationItem from '../../components/donations/DonationItem';
 import Header from '../../components/common/Header';
 import ActionButton from '../../components/common/ActionButton';
 import { Donation } from '../../types/donations';
 
-const DonationDetailsScreen: React.FC<any> = ({ route, navigation }) => {
+const DonationDetailsScreen: React.FC<any> = memo(({ route, navigation }) => {
   const { theme } = useTheme();
+  const { user } = useAuth();
+  const { deleteDonation } = useDonations();
   const donation = route.params?.donation;
 
-  const handleClaimDonation = () => {
+  // Check if the donation belongs to the current user
+  const isMyDonation = user && donation && donation.donorId === user.id;
+
+  const handleClaimDonation = useCallback(() => {
     Alert.alert(
       'Claim Donation',
       'Are you sure you want to claim this donation?',
@@ -25,7 +32,39 @@ const DonationDetailsScreen: React.FC<any> = ({ route, navigation }) => {
         }
       ]
     );
-  };
+  }, [navigation, donation?.id]);
+
+  const handleEditDonation = useCallback(() => {
+    if (donation?.id) {
+      navigation.navigate('EditDonation', { donationId: donation.id });
+    }
+  }, [navigation, donation?.id]);
+
+  const handleDeleteDonation = useCallback(() => {
+    Alert.alert(
+      'Delete Donation',
+      'Are you sure you want to delete this donation? This action cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { 
+          text: 'Delete', 
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              if (donation?.id) {
+                await deleteDonation(donation.id);
+                Alert.alert('Success', 'Donation deleted successfully', [
+                  { text: 'OK', onPress: () => navigation.goBack() }
+                ]);
+              }
+            } catch (error: any) {
+              Alert.alert('Error', error.message || 'Failed to delete donation');
+            }
+          }
+        }
+      ]
+    );
+  }, [navigation, donation?.id, deleteDonation]);
 
   // Handle case where donation data is not provided
   if (!donation) {
@@ -79,8 +118,30 @@ const DonationDetailsScreen: React.FC<any> = ({ route, navigation }) => {
           showActions={true}
         />
         
-        {donation.status === 'available' && (
-          <View style={{ marginTop: 20 }}>
+        {/* Action Buttons */}
+        <View style={{ marginTop: 20, gap: 12 }}>
+          {isMyDonation ? (
+            // User's own donation - show edit and delete options
+            <>
+              <ActionButton
+                title="Edit Donation"
+                onPress={handleEditDonation}
+                icon="pencil"
+                variant="primary"
+                size="large"
+              />
+              <ActionButton
+                title="Delete Donation"
+                onPress={handleDeleteDonation}
+                icon="delete"
+                variant="outline"
+                size="large"
+                containerStyle={{ borderColor: theme.colors.error }}
+                textStyle={{ color: theme.colors.error }}
+              />
+            </>
+          ) : donation.status === 'available' ? (
+            // Other user's available donation - show claim option
             <ActionButton
               title="Claim This Donation"
               onPress={handleClaimDonation}
@@ -88,11 +149,13 @@ const DonationDetailsScreen: React.FC<any> = ({ route, navigation }) => {
               variant="primary"
               size="large"
             />
-          </View>
-        )}
+          ) : null}
+        </View>
       </ScrollView>
     </View>
   );
-};
+});
+
+DonationDetailsScreen.displayName = 'DonationDetailsScreen';
 
 export default DonationDetailsScreen; 
