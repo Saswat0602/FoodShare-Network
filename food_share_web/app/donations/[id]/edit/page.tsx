@@ -31,7 +31,7 @@ interface FormData {
   description: string;
   quantity: string;
   unit: string;
-  category: string;
+  category: 'GRAINS_CEREALS' | 'FRUITS_VEGETABLES' | 'DAIRY_PRODUCTS' | 'MEAT_SEAFOOD' | 'BAKERY_ITEMS' | 'PREPARED_MEALS' | 'PACKAGED_FOODS' | 'BEVERAGES' | 'FROZEN_FOODS' | 'CONDIMENTS_SPICES' | 'OTHER';
   expiryDate?: Date;
   allergens: string[];
   dietaryInfo: string[];
@@ -41,7 +41,7 @@ interface FormData {
   currency: string;
   availableFrom: Date;
   availableUntil: Date;
-  urgency: 'LOW' | 'MEDIUM' | 'HIGH';
+  urgency: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
   addressId?: string;
 }
 
@@ -82,6 +82,7 @@ const urgencyLevels = [
   { value: 'LOW', label: 'Low', icon: Clock, color: 'text-green-600' },
   { value: 'MEDIUM', label: 'Medium', icon: AlertTriangle, color: 'text-yellow-600' },
   { value: 'HIGH', label: 'High', icon: AlertTriangle, color: 'text-red-600' },
+  { value: 'URGENT', label: 'Urgent', icon: AlertTriangle, color: 'text-red-800' },
 ];
 
 export default function EditDonationPage() {
@@ -413,7 +414,7 @@ export default function EditDonationPage() {
         <div className="text-center">
           <Package className="h-12 w-12 mx-auto text-muted-foreground" />
           <h2 className="text-xl font-semibold mt-4">Donation Not Found</h2>
-          <p className="text-muted-foreground mt-2">The donation you're looking for doesn't exist or you don't have permission to edit it.</p>
+          <p className="text-muted-foreground mt-2">The donation you&apos;re looking for doesn&apos;t exist or you don&apos;t have permission to edit it.</p>
           <div className="flex gap-2 justify-center mt-4">
             <Button onClick={() => router.push('/donations')} variant="outline">
               <ArrowLeft className="h-4 w-4 mr-2" />
@@ -435,7 +436,7 @@ export default function EditDonationPage() {
         <div className="text-center">
           <Package className="h-4 w-4 mx-auto text-muted-foreground" />
           <h2 className="text-xl font-semibold mt-4">Access Denied</h2>
-          <p className="text-muted-foreground mt-2">You don't have permission to edit this donation.</p>
+          <p className="text-muted-foreground mt-2">You don&apos;t have permission to edit this donation.</p>
           <div className="flex gap-2 justify-center mt-4">
             <Button onClick={() => router.push('/donations')} variant="outline">
               <ArrowLeft className="h-4 w-4 mr-2" />

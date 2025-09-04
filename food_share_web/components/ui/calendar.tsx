@@ -11,14 +11,13 @@ interface CalendarProps {
   onSelect?: (date: Date) => void;
   mode?: "single" | "range";
   initialFocus?: boolean;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 function Calendar({ 
   className, 
   selected, 
   onSelect, 
-  mode = "single",
   ...props 
 }: CalendarProps) {
   const [currentMonth, setCurrentMonth] = useState(new Date());

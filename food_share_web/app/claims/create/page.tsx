@@ -256,7 +256,7 @@ export default function CreateClaimPage() {
                                   <span>•</span>
                                   <span>{donation.category}</span>
                                   <span>•</span>
-                                  <span>Expires: {new Date(donation.expiryDate).toLocaleDateString()}</span>
+                                  <span>Expires: {donation.expiryDate ? new Date(donation.expiryDate).toLocaleDateString() : 'No expiry'}</span>
                                 </div>
                                 {donation.donor && (
                                   <div className="flex items-center gap-2 mt-2">
@@ -264,11 +264,11 @@ export default function CreateClaimPage() {
                                     <span className="text-sm font-medium text-gray-900">
                                       {'name' in donation.donor ? String(donation.donor.name) : 'Unknown Donor'}
                                     </span>
-                                    {donation.donor.rating && (
+                                    {'rating' in donation.donor && (donation.donor as { rating?: number }).rating && (
                                       <div className="flex items-center gap-1">
                                         <Star className="w-3 h-3 text-yellow-400 fill-current" />
                                         <span className="text-xs text-gray-600">
-                                          {donation.donor.rating}
+                                          {(donation.donor as { rating?: number }).rating}
                                         </span>
                                       </div>
                                     )}
@@ -346,7 +346,10 @@ export default function CreateClaimPage() {
                       <div className="flex items-center gap-2 text-sm text-gray-600">
                         <MapPin className="w-4 h-4" />
                         <span>
-                          {selectedDonation.pickupAddress?.street}, {selectedDonation.pickupAddress?.city}, {selectedDonation.pickupAddress?.state} {selectedDonation.pickupAddress?.zipCode}
+                          {'pickupAddress' in selectedDonation && selectedDonation.pickupAddress ? 
+                            `${(selectedDonation.pickupAddress as { street: string; city: string; state: string; zipCode: string }).street}, ${(selectedDonation.pickupAddress as { street: string; city: string; state: string; zipCode: string }).city}, ${(selectedDonation.pickupAddress as { street: string; city: string; state: string; zipCode: string }).state} ${(selectedDonation.pickupAddress as { street: string; city: string; state: string; zipCode: string }).zipCode}` :
+                            'Address not available'
+                          }
                         </span>
                       </div>
                     </div>
@@ -356,21 +359,21 @@ export default function CreateClaimPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Available Time Slots
                     </label>
-                    {selectedDonation.availableTimeSlots && selectedDonation.availableTimeSlots.length > 0 ? (
+                    {'availableTimeSlots' in selectedDonation && selectedDonation.availableTimeSlots && (selectedDonation.availableTimeSlots as unknown[]).length > 0 ? (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                        {selectedDonation.availableTimeSlots.map((slot) => {
+                        {(selectedDonation.availableTimeSlots as unknown[]).map((slot, index) => {
                           const formattedSlot = formatTimeSlot(slot as unknown as Record<string, unknown>);
                           return (
                             <div
-                              key={slot.id}
+                              key={index}
                               className={`p-3 border rounded-lg cursor-pointer transition-colors ${
-                                formData.pickupDate === ('date' in slot ? slot.date : '') && formData.pickupTime === ('startTime' in slot ? slot.startTime : '')
+                                formData.pickupDate === (slot && typeof slot === 'object' && 'date' in slot ? (slot as { date: string }).date : '') && formData.pickupTime === (slot && typeof slot === 'object' && 'startTime' in slot ? (slot as { startTime: string }).startTime : '')
                                   ? 'border-blue-500 bg-blue-50'
                                   : 'border-gray-200 hover:border-gray-300'
                               }`}
                               onClick={() => {
-                                updateFormData('pickupDate', 'date' in slot ? slot.date : '');
-                                updateFormData('pickupTime', 'startTime' in slot ? slot.startTime : '');
+                                updateFormData('pickupDate', slot && typeof slot === 'object' && 'date' in slot ? (slot as { date: string }).date : '');
+                                updateFormData('pickupTime', slot && typeof slot === 'object' && 'startTime' in slot ? (slot as { startTime: string }).startTime : '');
                               }}
                             >
                               <div className="flex items-center gap-2">
@@ -511,7 +514,7 @@ export default function CreateClaimPage() {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600">Expires:</span>
-                      <span className="font-medium">{new Date(selectedDonation.expiryDate).toLocaleDateString()}</span>
+                      <span className="font-medium">{selectedDonation.expiryDate ? new Date(selectedDonation.expiryDate).toLocaleDateString() : 'No expiry'}</span>
                     </div>
                     {formData.pickupDate && (
                       <div className="flex justify-between">

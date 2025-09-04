@@ -190,7 +190,7 @@ export default function CreateDonationPage() {
         description: formData.description.trim(),
         quantity: Number(formData.quantity),
         unit: formData.unit,
-        category: formData.category as any, // Type assertion for now
+        category: formData.category as string,
         expiryDate: formData.expiryDate?.toISOString(),
         allergens: formData.allergens,
         dietaryInfo: formData.dietaryInfo,
@@ -212,7 +212,7 @@ export default function CreateDonationPage() {
     }
   };
 
-  const updateFormData = (field: keyof FormData, value: any) => {
+  const updateFormData = (field: keyof FormData, value: string | number | boolean | Date | string[] | undefined) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: undefined }));

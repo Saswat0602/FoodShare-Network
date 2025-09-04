@@ -55,7 +55,7 @@ const DashboardPage = () => {
   const stats = {
     totalDonations: donations?.length || 0,
     totalClaims: claims?.length || 0,
-    activeDonations: donations?.filter(d => d.status === 'available').length || 0,
+    activeDonations: donations?.filter(d => d.status === 'ACTIVE').length || 0,
     foodSaved: donations?.reduce((acc, d) => acc + (d.quantity || 0), 0) || 0,
   };
 
@@ -198,7 +198,7 @@ const DashboardPage = () => {
                   <DonationCard
                     donation={donation}
                     onClaim={(id) => console.log('Claim donation:', id)}
-                    onViewDetails={(id) => console.log('View details:', id)}
+                    onCardClick={(id) => console.log('View details:', id)}
                   />
                 </div>
               ))}

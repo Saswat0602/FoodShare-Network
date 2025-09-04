@@ -234,9 +234,9 @@ export default function ClaimsPage() {
                 <div className="flex flex-col lg:flex-row gap-4">
                   {/* Image */}
                   <div className="w-24 h-24 flex-shrink-0">
-                    {claim.donation?.image ? (
+                    {claim.donation?.images && claim.donation.images.length > 0 ? (
                       <DonationImage 
-                        src={claim.donation.image} 
+                        src={claim.donation.images[0].imageUrl} 
                         alt={claim.donationTitle || 'Donation'}
                         className="w-full h-full"
                       />

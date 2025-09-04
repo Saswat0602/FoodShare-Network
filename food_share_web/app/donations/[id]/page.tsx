@@ -119,7 +119,7 @@ export default function DonationDetailsPage() {
         <div className="text-center">
           <Package className="h-12 w-12 mx-auto text-muted-foreground" />
           <h2 className="text-xl font-semibold mt-4">Donation Not Found</h2>
-          <p className="text-muted-foreground mt-2">The donation you're looking for doesn't exist.</p>
+          <p className="text-muted-foreground mt-2">The donation you&apos;re looking for doesn&apos;t exist.</p>
           <Button onClick={() => router.push('/donations')} className="mt-4">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Donations

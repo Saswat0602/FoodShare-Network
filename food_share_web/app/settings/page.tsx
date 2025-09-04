@@ -5,36 +5,19 @@ import { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useTheme } from 'next-themes';
 import { 
-  Settings, 
   User, 
   Bell, 
   Shield, 
-  Globe, 
-  Eye, 
-  Moon, 
-  Sun, 
-  ChevronDown,
   ChevronRight,
-  Trash2,
-  Download,
-  Upload,
   HelpCircle,
-  LogOut,
-  Monitor,
   Palette,
-  Lock,
-  Smartphone,
-  Languages,
   Accessibility,
-  Volume2,
-  Zap,
-  Database,
-  AlertTriangle
+
 } from 'lucide-react';
 import { RootState } from '../../redux/store';
 import Card from '../../components/common/Card';
 import ActionButton from '../../components/common/ActionButton';
-import FormInput from '../../components/common/FormInput';
+// import FormInput from '../../components/common/FormInput';
 import Modal from '../../components/common/Modal';
 import { cn } from '../../lib/utils';
 import { useToast } from '@/hooks/useToast';
@@ -108,7 +91,7 @@ export default function SettingsPage() {
     }
   }, []);
 
-  const updateSetting = (key: string, value: any) => {
+  const updateSetting = (key: string, value: boolean | string | number) => {
     setSettings(prev => {
       const newSettings = { ...prev, [key]: value };
       localStorage.setItem('userSettings', JSON.stringify(newSettings));
@@ -432,7 +415,7 @@ export default function SettingsPage() {
             </div>
             <div className="ml-4">
               <select
-                value={item.value}
+                value={String(item.value || '')}
                 onChange={(e) => updateSetting(item.id, e.target.value)}
                 className="px-3 py-1 text-sm border border-border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
               >
