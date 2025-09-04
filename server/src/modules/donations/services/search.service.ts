@@ -17,32 +17,19 @@ export class SearchService {
     filters: DonationFiltersDto = {}
   ) {
     const {
-      category,
-      urgency,
-      maxPrice,
-      status = 'ACTIVE',
-      page = 1,
-      limit = 20,
+      cursor,
+      limit = 10,
+      page,
+      sortBy = 'distance',
+      sortOrder = 'asc',
     } = filters;
 
-    const skip = (page - 1) * limit;
+    // Build comprehensive where conditions
+    const where = this.buildWhereConditions(filters);
 
-    // Build base where conditions
-    const where: any = {
-      status,
-      publishedAt: { not: null },
-    };
-
-    if (category) {
-      where.category = category;
-    }
-
-    if (urgency) {
-      where.urgency = urgency;
-    }
-
-    if (maxPrice !== undefined) {
-      where.price = { lte: maxPrice };
+    // Add cursor condition for pagination
+    if (cursor) {
+      where.id = { lt: cursor };
     }
 
     // Get donations with donor addresses
@@ -69,11 +56,10 @@ export class SearchService {
         },
       },
       orderBy: [
-        { urgency: 'desc' },
         { publishedAt: 'desc' },
+        { id: 'desc' },
       ],
-      skip,
-      take: limit,
+      take: limit + 1, // Take one extra to check if there are more results
     });
 
     // Filter by distance and calculate relevance scores
@@ -102,19 +88,48 @@ export class SearchService {
           ...donation,
           distance,
         };
-      })
-      .sort((a, b) => a.distance - b.distance);
+      });
 
-    // Get total count for pagination
-    const total = await this.prisma.donation.count({ where });
+    // Sort by distance or other criteria
+    if (sortBy === 'distance') {
+      nearbyDonations.sort((a, b) => 
+        sortOrder === 'asc' ? a.distance - b.distance : b.distance - a.distance
+      );
+    } else {
+      // Apply other sorting logic
+      this.applySorting(nearbyDonations, sortBy, sortOrder);
+    }
+
+    // Check if there are more results
+    const hasNextPage = nearbyDonations.length > limit;
+    if (hasNextPage) {
+      nearbyDonations.pop(); // Remove the extra item
+    }
+
+    // Get next cursor
+    const nextCursor = hasNextPage ? nearbyDonations[nearbyDonations.length - 1]?.id : null;
+
+    // Get total count for legacy pagination
+    let total = 0;
+    let totalPages = 0;
+    if (page && !cursor) {
+      total = await this.prisma.donation.count({ where });
+      totalPages = Math.ceil(total / limit);
+    }
 
     return {
       donations: nearbyDonations,
       pagination: {
-        page,
-        limit,
-        total,
-        totalPages: Math.ceil(total / limit),
+        ...(cursor ? {
+          cursor: nextCursor,
+          hasNextPage,
+          limit,
+        } : {
+          page,
+          limit,
+          total,
+          totalPages,
+        }),
       },
       filters: {
         latitude,
@@ -126,40 +141,55 @@ export class SearchService {
   }
 
   /**
-   * Get all donations without distance filtering
+   * Get all donations with cursor-based pagination and comprehensive filtering
    */
   async getAllDonations(filters: DonationFiltersDto = {}) {
     const {
+      cursor,
+      limit = 10,
+      page,
       category,
       urgency,
-      maxPrice,
       status = 'ACTIVE',
-      page = 1,
-      limit = 20,
+      maxPrice,
+      minPrice,
+      isFree,
+      expiryStatus,
+      expiryHours = 24,
+      targetRecipients,
+      dietaryInfo,
+      excludeAllergens,
+      search,
+      sortBy = 'publishedAt',
+      sortOrder = 'desc',
     } = filters;
 
-    const skip = (page - 1) * limit;
-
-    // Build base where conditions
-    const where: any = {
+    // Build comprehensive where conditions
+    const where = this.buildWhereConditions({
+      category,
+      urgency,
       status,
-      publishedAt: { not: null },
-    };
+      maxPrice,
+      minPrice,
+      isFree,
+      expiryStatus,
+      expiryHours,
+      targetRecipients,
+      dietaryInfo,
+      excludeAllergens,
+      search,
+    });
 
-    if (category) {
-      where.category = category;
+    // Add cursor condition for pagination
+    if (cursor) {
+      where.id = { lt: cursor };
     }
 
-    if (urgency) {
-      where.urgency = urgency;
-    }
+    // Build order by clause
+    const orderBy = this.buildOrderByClause(sortBy, sortOrder);
 
-    if (maxPrice !== undefined) {
-      where.price = { lte: maxPrice };
-    }
-
-    // Get donations with donor addresses
-    const donations = await this.prisma.donation.findMany({
+    // Use cursor-based pagination if cursor is provided, otherwise use offset
+    const queryOptions: any = {
       where,
       include: {
         donor: {
@@ -181,27 +211,228 @@ export class SearchService {
           },
         },
       },
-      orderBy: [
-        { urgency: 'desc' },
-        { publishedAt: 'desc' },
-      ],
-      skip,
-      take: limit,
-    });
+      orderBy,
+      take: limit + 1, // Take one extra to check if there are more results
+    };
 
-    // Get total count for pagination
-    const total = await this.prisma.donation.count({ where });
+    // Add skip for legacy pagination
+    if (page && !cursor) {
+      queryOptions.skip = (page - 1) * limit;
+      queryOptions.take = limit; // Don't take extra for offset pagination
+    }
+
+    const donations = await this.prisma.donation.findMany(queryOptions);
+
+    // Check if there are more results
+    const hasNextPage = donations.length > limit;
+    if (hasNextPage) {
+      donations.pop(); // Remove the extra item
+    }
+
+    // Get next cursor
+    const nextCursor = hasNextPage ? donations[donations.length - 1]?.id : null;
+
+    // Get total count for legacy pagination
+    let total = 0;
+    let totalPages = 0;
+    if (page && !cursor) {
+      total = await this.prisma.donation.count({ where });
+      totalPages = Math.ceil(total / limit);
+    }
 
     return {
       donations,
       pagination: {
-        page,
-        limit,
-        total,
-        totalPages: Math.ceil(total / limit),
+        ...(cursor ? {
+          cursor: nextCursor,
+          hasNextPage,
+          limit,
+        } : {
+          page,
+          limit,
+          total,
+          totalPages,
+        }),
       },
       filters,
     };
+  }
+
+  /**
+   * Build comprehensive where conditions for filtering
+   */
+  private buildWhereConditions(filters: {
+    category?: any;
+    urgency?: any;
+    status?: any;
+    maxPrice?: number;
+    minPrice?: number;
+    isFree?: boolean;
+    expiryStatus?: string;
+    expiryHours?: number;
+    targetRecipients?: string[];
+    dietaryInfo?: string[];
+    excludeAllergens?: string[];
+    search?: string;
+  }) {
+    const where: any = {
+      publishedAt: { not: null },
+    };
+
+    // Status filter
+    if (filters.status) {
+      where.status = filters.status;
+    }
+
+    // Category filter
+    if (filters.category) {
+      if (Array.isArray(filters.category)) {
+        where.category = { in: filters.category };
+      } else {
+        where.category = filters.category;
+      }
+    }
+
+    // Urgency filter
+    if (filters.urgency) {
+      if (Array.isArray(filters.urgency)) {
+        where.urgency = { in: filters.urgency };
+      } else {
+        where.urgency = filters.urgency;
+      }
+    }
+
+    // Price filters
+    if (filters.maxPrice !== undefined || filters.minPrice !== undefined) {
+      where.price = {};
+      if (filters.maxPrice !== undefined) {
+        where.price.lte = filters.maxPrice;
+      }
+      if (filters.minPrice !== undefined) {
+        where.price.gte = filters.minPrice;
+      }
+    }
+
+    // Free/paid filter
+    if (filters.isFree !== undefined) {
+      where.isFree = filters.isFree;
+    }
+
+    // Expiry status filter
+    if (filters.expiryStatus) {
+      const now = new Date();
+      switch (filters.expiryStatus) {
+        case 'expired':
+          where.expiryDate = { lt: now };
+          break;
+        case 'not_expired':
+          where.expiryDate = { gte: now };
+          break;
+        case 'expiring_soon':
+          const expiryThreshold = new Date(now.getTime() + filters.expiryHours * 60 * 60 * 1000);
+          where.expiryDate = { gte: now, lte: expiryThreshold };
+          break;
+      }
+    }
+
+    // Target recipients filter
+    if (filters.targetRecipients && filters.targetRecipients.length > 0) {
+      where.targetRecipients = { hasSome: filters.targetRecipients };
+    }
+
+    // Dietary info filter
+    if (filters.dietaryInfo && filters.dietaryInfo.length > 0) {
+      where.dietaryInfo = { hasSome: filters.dietaryInfo };
+    }
+
+    // Exclude allergens filter
+    if (filters.excludeAllergens && filters.excludeAllergens.length > 0) {
+      where.allergens = { not: { hasSome: filters.excludeAllergens } };
+    }
+
+    // Search filter
+    if (filters.search) {
+      where.OR = [
+        { title: { contains: filters.search, mode: 'insensitive' } },
+        { description: { contains: filters.search, mode: 'insensitive' } },
+      ];
+    }
+
+    return where;
+  }
+
+  /**
+   * Build order by clause for sorting
+   */
+  private buildOrderByClause(sortBy: string, sortOrder: 'asc' | 'desc') {
+    const orderBy: any[] = [];
+
+    switch (sortBy) {
+      case 'createdAt':
+        orderBy.push({ createdAt: sortOrder });
+        break;
+      case 'publishedAt':
+        orderBy.push({ publishedAt: sortOrder });
+        break;
+      case 'expiryDate':
+        orderBy.push({ expiryDate: sortOrder });
+        break;
+      case 'urgency':
+        // Map urgency to numbers for proper sorting
+        const urgencyOrder = { HIGH: 3, MEDIUM: 2, LOW: 1 };
+        orderBy.push({ urgency: sortOrder });
+        break;
+      case 'distance':
+        // Distance sorting is handled in the application layer
+        orderBy.push({ publishedAt: 'desc' });
+        break;
+      default:
+        orderBy.push({ publishedAt: 'desc' });
+    }
+
+    // Add secondary sort by ID for consistent pagination
+    orderBy.push({ id: 'desc' });
+
+    return orderBy;
+  }
+
+  /**
+   * Apply sorting to donations array
+   */
+  private applySorting(donations: any[], sortBy: string, sortOrder: 'asc' | 'desc') {
+    donations.sort((a, b) => {
+      let aValue: any;
+      let bValue: any;
+
+      switch (sortBy) {
+        case 'createdAt':
+          aValue = new Date(a.createdAt).getTime();
+          bValue = new Date(b.createdAt).getTime();
+          break;
+        case 'publishedAt':
+          aValue = new Date(a.publishedAt).getTime();
+          bValue = new Date(b.publishedAt).getTime();
+          break;
+        case 'expiryDate':
+          aValue = new Date(a.expiryDate).getTime();
+          bValue = new Date(b.expiryDate).getTime();
+          break;
+        case 'urgency':
+          const urgencyOrder = { HIGH: 3, MEDIUM: 2, LOW: 1 };
+          aValue = urgencyOrder[a.urgency] || 0;
+          bValue = urgencyOrder[b.urgency] || 0;
+          break;
+        default:
+          aValue = new Date(a.publishedAt).getTime();
+          bValue = new Date(b.publishedAt).getTime();
+      }
+
+      if (sortOrder === 'asc') {
+        return aValue - bValue;
+      } else {
+        return bValue - aValue;
+      }
+    });
   }
 
   /**

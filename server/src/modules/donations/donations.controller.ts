@@ -23,7 +23,23 @@ export class DonationsController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all donations with filters' })
+  @ApiOperation({ 
+    summary: 'Get donations with comprehensive filtering and cursor-based pagination',
+    description: `
+      Get donations with advanced filtering options:
+      - Cursor-based pagination for fast data fetching
+      - Location-based filtering with radius
+      - Category, urgency, and status filtering
+      - Price range filtering (free/paid)
+      - Expiry status filtering (expired/not_expired/expiring_soon)
+      - Target recipients filtering
+      - Dietary and allergen filtering
+      - Text search in title and description
+      - Multiple sorting options
+      
+      Example: /api/v1/donations?limit=10&category=FRUITS_VEGETABLES&isFree=true&expiryStatus=not_expired&sortBy=publishedAt&sortOrder=desc
+    `
+  })
   @ApiResponse({ status: 200, description: 'Donations retrieved successfully' })
   async findAll(@Query() filters: DonationFiltersDto) {
     // If coordinates are provided, use nearby search, otherwise get all donations
@@ -31,7 +47,7 @@ export class DonationsController {
       return this.donationsService.findNearbyDonations(
         filters.latitude, 
         filters.longitude, 
-        filters.radius || 100, 
+        filters.radius || 10, 
         filters
       );
     } else {
@@ -41,7 +57,10 @@ export class DonationsController {
   }
 
   @Get('nearby')
-  @ApiOperation({ summary: 'Find nearby donations' })
+  @ApiOperation({ 
+    summary: 'Find nearby donations with advanced filtering',
+    description: 'Find donations within a specified radius with comprehensive filtering options'
+  })
   @ApiResponse({ status: 200, description: 'Nearby donations retrieved successfully' })
   async findNearby(
     @Query('latitude') latitude: number,
