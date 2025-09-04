@@ -96,7 +96,7 @@ export const AchievementCard = ({
   onClaim, 
   className 
 }: AchievementCardProps) => {
-  const [isHovered, setIsHovered] = useState(false);
+  const [, setHovered] = useState(false);
   const IconComponent = getIconComponent(achievement.icon);
   const progressPercentage = (achievement.progress / achievement.maxProgress) * 100;
 
@@ -113,8 +113,8 @@ export const AchievementCard = ({
         achievement.isUnlocked && "ring-2 ring-green-200",
         className
       )}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">

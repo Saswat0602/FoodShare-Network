@@ -15,13 +15,31 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Package, CheckCircle, Clock, AlertTriangle, MapPin, Plus } from 'lucide-react';
+import { CalendarIcon, Package, CheckCircle, Clock, AlertTriangle, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import FormField from '@/components/common/FormField';
 import CategorySelector from '@/components/common/CategorySelector';
 import UrgencySelector from '@/components/common/UrgencySelector';
 import { AddressData } from '@/types/user';
+
+// Helper function to convert string category to FoodCategory
+const convertStringToFoodCategory = (category: string): 'fruits' | 'vegetables' | 'dairy' | 'bread' | 'canned' | 'frozen' | 'pantry' | 'beverages' | 'snacks' | 'meals' | 'other' => {
+  const categoryMap: Record<string, 'fruits' | 'vegetables' | 'dairy' | 'bread' | 'canned' | 'frozen' | 'pantry' | 'beverages' | 'snacks' | 'meals' | 'other'> = {
+    'GRAINS_CEREALS': 'pantry',
+    'FRUITS_VEGETABLES': 'fruits',
+    'DAIRY_PRODUCTS': 'dairy',
+    'MEAT_SEAFOOD': 'meals',
+    'BAKERY_ITEMS': 'bread',
+    'PREPARED_MEALS': 'meals',
+    'PACKAGED_FOODS': 'canned',
+    'BEVERAGES': 'beverages',
+    'FROZEN_FOODS': 'frozen',
+    'CONDIMENTS_SPICES': 'pantry',
+    'OTHER': 'other'
+  };
+  return categoryMap[category] || 'other';
+};
 
 interface FormData {
   title: string;
@@ -190,7 +208,7 @@ export default function CreateDonationPage() {
         description: formData.description.trim(),
         quantity: Number(formData.quantity),
         unit: formData.unit,
-        category: formData.category as string,
+        category: convertStringToFoodCategory(formData.category),
         expiryDate: formData.expiryDate?.toISOString(),
         allergens: formData.allergens,
         dietaryInfo: formData.dietaryInfo,
@@ -201,8 +219,7 @@ export default function CreateDonationPage() {
         availableFrom: formData.availableFrom.toISOString(),
         availableUntil: formData.availableUntil.toISOString(),
         urgency: formData.urgency,
-        // Only send addressId if user has selected one, otherwise let backend create default
-        ...(formData.addressId && { addressId: formData.addressId }),
+        addressId: formData.addressId || 'default',
       };
 
       await createDonation(donationData);

@@ -22,9 +22,27 @@ import FormField from '@/components/common/FormField';
 import CategorySelector from '@/components/common/CategorySelector';
 import UrgencySelector from '@/components/common/UrgencySelector';
 import { AddressData } from '@/types/user';
-import { Donation } from '@/types/donations';
+import { Donation, FoodCategory } from '@/types/donations';
 import donationsService from '../../../../services/donationsService';
 import { useToast } from '@/hooks/useToast';
+
+// Helper function to convert BackendFoodCategory to FoodCategory
+const convertBackendToFrontendCategory = (backendCategory: string): FoodCategory => {
+  const categoryMap: Record<string, FoodCategory> = {
+    'GRAINS_CEREALS': 'pantry',
+    'FRUITS_VEGETABLES': 'fruits',
+    'DAIRY_PRODUCTS': 'dairy',
+    'MEAT_SEAFOOD': 'meals',
+    'BAKERY_ITEMS': 'bread',
+    'PREPARED_MEALS': 'meals',
+    'PACKAGED_FOODS': 'canned',
+    'BEVERAGES': 'beverages',
+    'FROZEN_FOODS': 'frozen',
+    'CONDIMENTS_SPICES': 'pantry',
+    'OTHER': 'other'
+  };
+  return categoryMap[backendCategory] || 'other';
+};
 
 interface FormData {
   title: string;
@@ -107,7 +125,7 @@ export default function EditDonationPage() {
       if (parsed && parsed.id && parsed.title && parsed.donorId && parsed.category && parsed.quantity) {
         initialDonation = parsed;
       }
-    } catch (error) {
+    } catch {
       // Silently handle parsing errors
     }
   }
@@ -120,7 +138,7 @@ export default function EditDonationPage() {
         description: initialDonation.description || '',
         quantity: initialDonation.quantity?.toString() || '',
         unit: initialDonation.unit || 'kg',
-        category: initialDonation.category || '',
+        category: initialDonation.category || 'OTHER',
         expiryDate: initialDonation.expiryDate ? new Date(initialDonation.expiryDate) : undefined,
         allergens: initialDonation.allergens || [],
         dietaryInfo: initialDonation.dietaryInfo || [],
@@ -141,7 +159,7 @@ export default function EditDonationPage() {
       description: '',
       quantity: '',
       unit: 'kg',
-      category: '',
+      category: 'OTHER',
       expiryDate: undefined,
       allergens: [],
       dietaryInfo: [],
@@ -187,7 +205,7 @@ export default function EditDonationPage() {
             description: initialDonation.description || '',
             quantity: initialDonation.quantity?.toString() || '',
             unit: initialDonation.unit || 'kg',
-            category: initialDonation.category || '',
+            category: initialDonation.category || 'OTHER',
             expiryDate: initialDonation.expiryDate ? new Date(initialDonation.expiryDate) : undefined,
             allergens: initialDonation.allergens || [],
             dietaryInfo: initialDonation.dietaryInfo || [],
@@ -231,7 +249,7 @@ export default function EditDonationPage() {
           description: donationData.description || '',
           quantity: donationData.quantity?.toString() || '',
           unit: donationData.unit || 'kg',
-          category: donationData.category || '',
+          category: donationData.category || 'OTHER',
           expiryDate: donationData.expiryDate ? new Date(donationData.expiryDate) : undefined,
           allergens: donationData.allergens || [],
           dietaryInfo: donationData.dietaryInfo || [],
@@ -279,7 +297,7 @@ export default function EditDonationPage() {
       // We already have the data, no need to load
       setIsLoadingDonation(false);
     }
-  }, [donationId, showError, initialDonation]);
+  }, [donationId, showError, initialDonation, user?.id, router, success]);
 
   // Update form data whenever donation changes
   useEffect(() => {
@@ -329,7 +347,7 @@ export default function EditDonationPage() {
     if (user) {
       loadAddresses();
     }
-  }, [user, getUserAddresses]);
+  }, [user, getUserAddresses, formData.addressId]);
 
   const validateForm = (): boolean => {
     if (!formData.title.trim()) {
@@ -368,13 +386,19 @@ export default function EditDonationPage() {
     
     if (!validateForm()) return;
 
+    // Ensure category is not empty
+    if (!formData.category) {
+      showError('Category is required');
+      return;
+    }
+
     try {
       const donationData = {
         title: formData.title.trim(),
         description: formData.description.trim(),
         quantity: parseFloat(formData.quantity),
         unit: formData.unit,
-        category: formData.category,
+        category: convertBackendToFrontendCategory(formData.category),
         expiryDate: formData.expiryDate?.toISOString(),
         allergens: formData.allergens,
         dietaryInfo: formData.dietaryInfo,
@@ -546,7 +570,7 @@ export default function EditDonationPage() {
                 <label className="block text-sm font-medium mb-2">Category</label>
                 <CategorySelector
                   selectedCategory={formData.category}
-                  onSelectCategory={(value) => setFormData(prev => ({ ...prev, category: value }))}
+                  onSelectCategory={(value) => setFormData(prev => ({ ...prev, category: value as FormData['category'] }))}
                   categories={categories}
                 />
               </div>
@@ -627,7 +651,7 @@ export default function EditDonationPage() {
                         selected={formData.expiryDate}
                         onSelect={(date) => setFormData(prev => ({ ...prev, expiryDate: date }))}
                         initialFocus
-                        disabled={(date) => date < new Date()}
+                        disabled={(date: Date) => date < new Date()}
                       />
                     </PopoverContent>
                   </Popover>
@@ -636,8 +660,8 @@ export default function EditDonationPage() {
                 <div>
                   <label className="block text-sm font-medium mb-2">Urgency Level</label>
                   <UrgencySelector
-                    value={formData.urgency}
-                    onChange={(value) => setFormData(prev => ({ ...prev, urgency: value }))}
+                    selectedUrgency={formData.urgency}
+                    onSelectUrgency={(value) => setFormData(prev => ({ ...prev, urgency: value as FormData['urgency'] }))}
                     urgencyLevels={urgencyLevels}
                   />
                 </div>
@@ -645,12 +669,14 @@ export default function EditDonationPage() {
 
               <FormField
                 label="Pickup Instructions"
-                value={formData.pickupInstructions}
-                onChange={(value) => setFormData(prev => ({ ...prev, pickupInstructions: value }))}
-                placeholder="Any special instructions for pickup (e.g., call before coming, specific time windows)"
-                multiline
-                rows={2}
-              />
+              >
+                <Textarea
+                  value={formData.pickupInstructions}
+                  onChange={(e) => setFormData(prev => ({ ...prev, pickupInstructions: e.target.value }))}
+                  placeholder="Any special instructions for pickup (e.g., call before coming, specific time windows)"
+                  rows={2}
+                />
+              </FormField>
             </CardContent>
           </Card>
 
@@ -678,14 +704,17 @@ export default function EditDonationPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     label="Price"
-                    value={formData.price}
-                    onChange={(value) => setFormData(prev => ({ ...prev, price: value }))}
-                    placeholder="0.00"
-                    type="number"
-                    min="0"
-                    step="0.01"
                     required={!formData.isFree}
-                  />
+                  >
+                    <Input
+                      value={formData.price}
+                      onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
+                      placeholder="0.00"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                    />
+                  </FormField>
                   
                   <div>
                     <label className="block text-sm font-medium mb-2">Currency</label>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { Clock, AlertTriangle } from 'lucide-react';
+import { } from 'lucide-react';
 
 interface UrgencyLevel {
   value: string;

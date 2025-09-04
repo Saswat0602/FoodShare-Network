@@ -6,7 +6,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../../redux/store';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { CalendarIcon, Package, Clock, AlertTriangle, MapPin, ArrowLeft, Users, Star } from 'lucide-react';
+import { Package, MapPin, ArrowLeft, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Donation } from '@/types/donations';

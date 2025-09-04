@@ -416,7 +416,7 @@ export default function DonationsPage() {
                         } else {
                           router.push(fullUrl);
                         }
-                      } catch (error) {
+                      } catch {
                         router.push(`/donations/${id}/edit`);
                       }
                     } else {

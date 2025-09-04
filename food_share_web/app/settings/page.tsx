@@ -41,14 +41,14 @@ interface SettingItem {
 }
 
 export default function SettingsPage() {
-  const { user } = useSelector((state: RootState) => state.auth);
-  const { theme, setTheme } = useTheme();
+  const { } = useSelector((state: RootState) => state.auth);
+  const { } = useTheme();
   
   const [mounted, setMounted] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isPrivacyModalOpen, setIsPrivacyModalOpen] = useState(false);
   const [expandedSections, setExpandedSections] = useState<string[]>(['appearance']);
-  const { success, info } = useToast();
+  const { } = useToast();
   
   const [settings, setSettings] = useState({
     // Appearance

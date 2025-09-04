@@ -288,13 +288,30 @@ const applyFilters = (donations: Donation[], filters: DonationFilters): Donation
     filtered = filtered.filter(donation =>
       donation.title.toLowerCase().includes(searchLower) ||
       donation.description.toLowerCase().includes(searchLower) ||
-      (donation.donor.fullName?.toLowerCase() || '').includes(searchLower)
+      (donation.donor.profile?.displayName?.toLowerCase() || '').includes(searchLower)
     );
   }
   
   // Category filter
   if (filters.categories && filters.categories.length > 0) {
-    filtered = filtered.filter(donation => filters.categories!.includes(donation.category));
+    filtered = filtered.filter(donation => {
+      // Convert BackendFoodCategory to FoodCategory for filtering
+      const categoryMap: Record<string, string> = {
+        'GRAINS_CEREALS': 'pantry',
+        'FRUITS_VEGETABLES': 'fruits',
+        'DAIRY_PRODUCTS': 'dairy',
+        'MEAT_SEAFOOD': 'meals',
+        'BAKERY_ITEMS': 'bread',
+        'PREPARED_MEALS': 'meals',
+        'PACKAGED_FOODS': 'canned',
+        'BEVERAGES': 'beverages',
+        'FROZEN_FOODS': 'frozen',
+        'CONDIMENTS_SPICES': 'pantry',
+        'OTHER': 'other'
+      };
+      const frontendCategory = categoryMap[donation.category] || 'other';
+      return filters.categories!.includes(frontendCategory as any);
+    });
   }
   
   // Distance filter (simplified - in real app would calculate actual distance)
@@ -312,6 +329,7 @@ const applyFilters = (donations: Donation[], filters: DonationFilters): Donation
     weekFromNow.setDate(weekFromNow.getDate() + 7);
     
     filtered = filtered.filter(donation => {
+      if (!donation.expiryDate) return false;
       const expiryDate = new Date(donation.expiryDate);
       switch (filters.expiryTime) {
         case 'today':
@@ -326,10 +344,10 @@ const applyFilters = (donations: Donation[], filters: DonationFilters): Donation
     });
   }
   
-  // Donor rating filter
-  if (filters.donorRating) {
-    filtered = filtered.filter(donation => (donation.donor.rating || 0) >= filters.donorRating!);
-  }
+  // Donor rating filter - disabled since donor object doesn't have rating property
+  // if (filters.donorRating) {
+  //   filtered = filtered.filter(donation => (donation.donor.rating || 0) >= filters.donorRating!);
+  // }
   
   // Sort filter
   if (filters.sortBy) {
@@ -341,7 +359,11 @@ const applyFilters = (donations: Donation[], filters: DonationFilters): Donation
         filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
         break;
       case 'expiring_soon':
-        filtered.sort((a, b) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime());
+        filtered.sort((a, b) => {
+          const aDate = a.expiryDate ? new Date(a.expiryDate).getTime() : Infinity;
+          const bDate = b.expiryDate ? new Date(b.expiryDate).getTime() : Infinity;
+          return aDate - bDate;
+        });
         break;
     }
   }

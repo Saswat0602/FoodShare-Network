@@ -8,7 +8,6 @@ import {
   MapPin, 
   Clock, 
   Package,
-  Star,
   X,
   Loader2,
   Filter
@@ -114,18 +113,6 @@ export default function SearchPage() {
     setSortBy('relevance');
   };
 
-  const renderStars = (rating: number) => {
-    return Array.from({ length: 5 }, (_, i) => (
-      <Star
-        key={i}
-        className={`w-3 h-3 ${
-          i < rating 
-            ? 'text-yellow-400 fill-current' 
-            : 'text-gray-300'
-        }`}
-      />
-    ));
-  };
 
   const formatDistance = (distance: number) => {
     if (distance < 1) {
@@ -346,14 +333,6 @@ export default function SearchPage() {
                           <span className="text-sm font-medium text-gray-900">
                             {donation.donor && 'name' in donation.donor ? String(donation.donor.name) : 'Anonymous'}
                           </span>
-                          {donation.donor?.rating && (
-                            <div className="flex items-center gap-1">
-                              {renderStars(donation.donor.rating)}
-                              <span className="text-xs text-gray-600">
-                                {donation.donor.rating}
-                              </span>
-                            </div>
-                          )}
                         </div>
 
                         {/* Details */}
@@ -364,7 +343,7 @@ export default function SearchPage() {
                           </div>
                           <div className="flex items-center gap-1">
                             <MapPin className="w-3 h-3" />
-                            <span>{donation.pickupAddress?.city || 'Location not specified'}</span>
+                            <span>{donation.address?.city || 'Location not specified'}</span>
                             {('distance' in donation && donation.distance) ? (
                               <span>({formatDistance(Number(donation.distance))})</span>
                             ) : null}
@@ -377,7 +356,7 @@ export default function SearchPage() {
 
                         {/* Expiry */}
                         <div className="mt-2 text-sm text-gray-500">
-                          <span>Expires: {new Date(donation.expiryDate).toLocaleDateString()}</span>
+                          <span>Expires: {donation.expiryDate ? new Date(donation.expiryDate).toLocaleDateString() : 'No expiry date'}</span>
                         </div>
                       </div>
 
@@ -391,7 +370,7 @@ export default function SearchPage() {
                           <Button variant="outline" size="sm">
                             View Details
                           </Button>
-                          {donation.status === 'available' && (
+                          {donation.status === 'ACTIVE' && (
                             <Button size="sm">
                               Claim
                             </Button>

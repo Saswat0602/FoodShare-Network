@@ -9,7 +9,6 @@ import {
   MapPin, 
   Clock, 
   Package,
-  Star,
   CheckCircle,
   XCircle,
   AlertCircle,
@@ -230,9 +229,9 @@ export default function PickupsPage() {
                 <div className="flex flex-col lg:flex-row gap-4">
                   {/* Image */}
                   <div className="w-24 h-24 bg-gray-200 rounded-lg flex-shrink-0 flex items-center justify-center relative overflow-hidden">
-                                        {pickup.claim?.donation?.image ? (
+                                        {pickup.claim?.donation?.images && pickup.claim.donation.images.length > 0 ? (
                       <Image
-                        src={pickup.claim.donation.image}
+                        src={pickup.claim.donation.images[0].imageUrl}
                         alt={pickup.claim.donation.title}
                         fill
                         className="object-cover rounded-lg"
@@ -258,16 +257,8 @@ export default function PickupsPage() {
                         <div className="flex items-center gap-2 mt-2">
                           <span className="text-sm text-gray-500">Donor:</span>
                           <span className="text-sm font-medium text-gray-900">
-                            {pickup.claim?.donation?.donor?.name || 'Unknown'}
+                            {pickup.claim?.donation?.donor?.profile?.displayName || 'Unknown'}
                           </span>
-                          {pickup.claim?.donation?.donor?.rating && (
-                            <div className="flex items-center gap-1">
-                              <Star className="w-3 h-3 text-yellow-400 fill-current" />
-                              <span className="text-xs text-gray-600">
-                                {pickup.claim?.donation?.donor.rating}
-                              </span>
-                            </div>
-                          )}
                         </div>
 
                         {/* Recipient Info */}

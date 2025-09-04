@@ -238,7 +238,15 @@ const generateCalendarEvents = (state: ScheduleState) => {
       description: `Pickup from ${pickup.claim.donation.donor?.profile?.firstName} ${pickup.claim.donation.donor?.profile?.lastName} to ${pickup.claim.claimant?.profile?.firstName} ${pickup.claim.claimant?.profile?.lastName}`,
       startTime: pickup.assignedAt,
       endTime: new Date(new Date(pickup.assignedAt).getTime() + 60 * 60 * 1000).toISOString(), // 1 hour duration
-      location: pickup.claim.donation.pickupAddress,
+      location: {
+        street: pickup.claim.donation.address.street,
+        city: pickup.claim.donation.address.city,
+        state: pickup.claim.donation.address.state,
+        zipCode: pickup.claim.donation.address.postalCode,
+        country: pickup.claim.donation.address.country,
+        latitude: pickup.claim.donation.address.latitude,
+        longitude: pickup.claim.donation.address.longitude
+      },
       status: pickup.status === 'ASSIGNED' ? 'pending' :
               pickup.status === 'EN_ROUTE' || pickup.status === 'PICKED_UP' || pickup.status === 'ARRIVED' ? 'confirmed' :
               pickup.status === 'COMPLETED' ? 'completed' : 'cancelled',

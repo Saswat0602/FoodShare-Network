@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Calendar, MapPin, Clock, Users, Star, AlertCircle } from 'lucide-react';
+import { Calendar, MapPin, Clock, Users, AlertCircle } from 'lucide-react';
 import Card from '../common/Card';
 import StatusBadge from '../common/StatusBadge';
 import ActionButton from '../common/ActionButton';
@@ -54,12 +54,6 @@ const DonationCard = ({
     });
   };
 
-  const formatTime = (dateString: string) => {
-    return new Date(dateString).toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
 
   // Get donor name properly
   const getDonorName = (): string => {
@@ -86,10 +80,6 @@ const DonationCard = ({
       return donor.email.split('@')[0]; // Use part before @
     }
     
-    // Check for username
-    if (donor.username) {
-      return donor.username;
-    }
     
     return 'Anonymous Donor';
   };
@@ -101,9 +91,9 @@ const DonationCard = ({
     
     const parts = [];
     // Check multiple possible field names
-    if (address.street || address.addressLine1) parts.push(address.street || address.addressLine1);
+    if (address.street) parts.push(address.street);
     if (address.city) parts.push(address.city);
-    if (address.state || address.province) parts.push(address.state || address.province);
+    if (address.state) parts.push(address.state);
     if (address.country) parts.push(address.country);
     
     if (parts.length > 0) {
@@ -111,9 +101,8 @@ const DonationCard = ({
     }
     
     // If still no location, check if we have any address data
-    if (address.addressLine2 || address.postalCode) {
-      const additionalParts = [address.addressLine2, address.postalCode].filter(Boolean);
-      return additionalParts.join(', ');
+    if (address.postalCode) {
+      return address.postalCode;
     }
     
     return 'Location not specified';
@@ -273,7 +262,10 @@ const DonationCard = ({
                   {/* Action Button */}
                   {showActions && !isOwner && donation.status === 'ACTIVE' && !isExpired && (
                     <ActionButton
-                      onClick={handleClaimClick}
+                      onClick={() => {
+                        const mockEvent = {} as React.MouseEvent;
+                        handleClaimClick(mockEvent);
+                      }}
                       size="sm"
                       className="flex items-center gap-1 text-xs px-2 py-1 h-6"
                     >
@@ -369,7 +361,10 @@ const DonationCard = ({
                 {/* Action Button */}
                 {showActions && !isOwner && donation.status === 'ACTIVE' && !isExpired && (
                   <ActionButton
-                    onClick={handleClaimClick}
+                    onClick={() => {
+                      const mockEvent = {} as React.MouseEvent;
+                      handleClaimClick(mockEvent);
+                    }}
                     size="sm"
                     className="flex items-center gap-1 text-xs px-2 py-1 h-5"
                   >

@@ -193,7 +193,7 @@ const DashboardPage = () => {
             </div>
           ) : recentDonations.length > 0 ? (
             <div className="space-y-4">
-              {recentDonations.map((donation, index) => (
+              {recentDonations.map((donation) => (
                 <div key={donation.id}>
                   <DonationCard
                     donation={donation}
@@ -236,7 +236,7 @@ const DashboardPage = () => {
               Recent Activity
             </h3>
             <div className="space-y-3">
-              {recentClaims.length > 0 ? recentClaims.map((claim, index) => (
+              {recentClaims.length > 0 ? recentClaims.map((claim) => (
                 <div
                   key={claim.id}
                   className="flex items-center gap-3 p-2 rounded-lg bg-muted/50"

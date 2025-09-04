@@ -17,8 +17,7 @@ interface CalendarProps {
 function Calendar({ 
   className, 
   selected, 
-  onSelect, 
-  ...props 
+  onSelect
 }: CalendarProps) {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   
