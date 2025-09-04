@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -10,15 +10,8 @@ import {
   StyleSheet,
   SafeAreaView,
   StatusBar,
+  Animated,
 } from 'react-native';
-import Animated, { 
-  useSharedValue, 
-  useAnimatedStyle, 
-  withSpring, 
-  withTiming,
-  interpolate,
-  Extrapolate
-} from 'react-native-reanimated';
 import Modal from 'react-native-modal';
 import { useTheme } from '../../contexts/ThemeContext';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -48,25 +41,26 @@ const FilterChip = React.memo<{
   onPress: () => void;
   theme: any;
 }>(({ option, isSelected, onPress, theme }) => {
-  const scale = useSharedValue(1);
-  const opacity = useSharedValue(1);
-
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ scale: scale.value }],
-      opacity: opacity.value,
-    };
-  });
+  const scaleAnim = useRef(new Animated.Value(1)).current;
 
   const handlePress = () => {
-    scale.value = withSpring(0.95, { damping: 15, stiffness: 300 }, () => {
-      scale.value = withSpring(1, { damping: 15, stiffness: 300 });
-    });
+    Animated.sequence([
+      Animated.timing(scaleAnim, {
+        toValue: 0.95,
+        duration: 100,
+        useNativeDriver: true,
+      }),
+      Animated.timing(scaleAnim, {
+        toValue: 1,
+        duration: 100,
+        useNativeDriver: true,
+      }),
+    ]).start();
     onPress();
   };
 
   return (
-    <Animated.View style={animatedStyle}>
+    <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
       <TouchableOpacity
         style={[
           styles.optionChip,
@@ -119,22 +113,42 @@ const RadioOption = React.memo<{
   isSelected: boolean;
   onPress: () => void;
   theme: any;
-}>(({ option, isSelected, onPress, theme }) => (
-  <TouchableOpacity
-    style={[
-      styles.radioCard,
-      { 
-        borderColor: theme.colors.border,
-        backgroundColor: theme.colors.background,
-      },
-      isSelected && { 
-        borderColor: theme.colors.primary,
-        backgroundColor: theme.colors.primary + '08',
-      },
-    ]}
-    onPress={onPress}
-    activeOpacity={0.7}
-  >
+}>(({ option, isSelected, onPress, theme }) => {
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  const handlePress = () => {
+    Animated.sequence([
+      Animated.timing(scaleAnim, {
+        toValue: 0.98,
+        duration: 100,
+        useNativeDriver: true,
+      }),
+      Animated.timing(scaleAnim, {
+        toValue: 1,
+        duration: 100,
+        useNativeDriver: true,
+      }),
+    ]).start();
+    onPress();
+  };
+
+  return (
+    <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+      <TouchableOpacity
+        style={[
+          styles.radioCard,
+          { 
+            borderColor: theme.colors.border,
+            backgroundColor: theme.colors.background,
+          },
+          isSelected && { 
+            borderColor: theme.colors.primary,
+            backgroundColor: theme.colors.primary + '08',
+          },
+        ]}
+        onPress={handlePress}
+        activeOpacity={0.7}
+      >
     <View style={[
       styles.radioCircle,
       { borderColor: isSelected ? theme.colors.primary : theme.colors.border },
@@ -160,8 +174,10 @@ const RadioOption = React.memo<{
     >
       {option.label}
     </Text>
-  </TouchableOpacity>
-));
+      </TouchableOpacity>
+    </Animated.View>
+  );
+});
 
 const FilterSection = React.memo<{
   title: string;
@@ -344,7 +360,12 @@ const DonationFilterModal: React.FC<DonationFilterModalProps> = ({
     if (filters.expiryStatus) count++;
     if (filters.targetRecipients?.length) count += filters.targetRecipients.length;
     if (filters.dietaryInfo?.length) count += filters.dietaryInfo.length;
-    if (filters.sortBy) count++;
+    // Don't count default sortBy values as active filters
+    if (filters.sortBy && filters.sortBy !== 'publishedAt') count++;
+    // Don't count default sortOrder values as active filters
+    if (filters.sortOrder && filters.sortOrder !== 'desc') count++;
+    // Don't count limit as a filter
+    if (filters.limit) count = count; // Keep count as is, don't add limit
     return count;
   }, [filters]);
 

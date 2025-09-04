@@ -29,13 +29,6 @@ const MyDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
   const [fadeAnim] = useState(new Animated.Value(0));
   const [initialLoad, setInitialLoad] = useState(true);
 
-  useEffect(() => {
-    Animated.timing(fadeAnim, {
-      toValue: 1,
-      duration: 500,
-      useNativeDriver: true,
-    }).start();
-  }, []);
 
   // Load data on component mount
   useEffect(() => {
@@ -169,14 +162,31 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
     limit: 10,
   });
 
-
-  useEffect(() => {
-    Animated.timing(fadeAnim, {
-      toValue: 1,
-      duration: 500,
-      useNativeDriver: true,
-    }).start();
-  }, []);
+  // Helper function to check if there are any actual user-applied filters
+  const hasActiveFilters = useCallback(() => {
+    const hasFilters = Object.entries(currentFilters).some(([key, filter]) => {
+      if (Array.isArray(filter)) {
+        return filter.length > 0;
+      } else if (filter !== undefined && filter !== null && filter !== '') {
+        // Don't count default sortBy values as active filters
+        if (key === 'sortBy' && filter === 'publishedAt') {
+          return false;
+        }
+        // Don't count limit as a filter
+        if (key === 'limit') {
+          return false;
+        }
+        // Don't count sortOrder as a filter if it's the default
+        if (key === 'sortOrder' && filter === 'desc') {
+          return false;
+        }
+        return true;
+      }
+      return false;
+    });
+    
+    return hasFilters;
+  }, [currentFilters]);
 
   const handleRefresh = useCallback(async () => {
     await refresh();
@@ -293,10 +303,22 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
         >
           <MaterialCommunityIcons name="filter" size={20} color={theme.colors.onPrimary} />
           {(() => {
-            const filterCount = Object.values(currentFilters).reduce((count, filter) => {
+            const filterCount = Object.entries(currentFilters).reduce((count, [key, filter]) => {
               if (Array.isArray(filter)) {
                 return count + filter.length;
               } else if (filter !== undefined && filter !== null && filter !== '') {
+                // Don't count default sortBy values as active filters
+                if (key === 'sortBy' && filter === 'publishedAt') {
+                  return count;
+                }
+                // Don't count limit as a filter
+                if (key === 'limit') {
+                  return count;
+                }
+                // Don't count sortOrder as a filter if it's the default
+                if (key === 'sortOrder' && filter === 'desc') {
+                  return count;
+                }
                 return count + 1;
               }
               return count;
@@ -314,23 +336,23 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
       </View>
 
       {/* Active Filter Tags */}
-      {(() => {
-        const filterCount = Object.values(currentFilters).reduce((count, filter) => {
-          if (Array.isArray(filter)) {
-            return count + filter.length;
-          } else if (filter !== undefined && filter !== null && filter !== '') {
-            return count + 1;
-          }
-          return count;
-        }, 0);
-        
-        return filterCount > 0 ? (
+      {hasActiveFilters() && (
         <View style={[DonationsScreenStyles.filterTagsContainer, { backgroundColor: theme.colors.surface }]}>
           <ScrollView 
             horizontal 
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={DonationsScreenStyles.filterTagsScroll}
           >
+            <TouchableOpacity
+              onPress={() => applyFilters({})}
+              style={[DonationsScreenStyles.clearAllButton, { borderColor: theme.colors.textSecondary }]}
+            >
+              <MaterialCommunityIcons name="close-circle-multiple" size={14} color={theme.colors.textSecondary} />
+              <Text style={[DonationsScreenStyles.clearAllText, { color: theme.colors.textSecondary }]}>
+                Clear All
+              </Text>
+            </TouchableOpacity>
+            
             {currentFilters.search && (
               <View style={[DonationsScreenStyles.filterTag, { backgroundColor: theme.colors.primary + '15', borderColor: theme.colors.primary }]}>
                 <MaterialCommunityIcons name="magnify" size={14} color={theme.colors.primary} />
@@ -350,7 +372,7 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
               </View>
             )}
             
-            {currentFilters.category?.map((cat) => {
+            {Array.isArray(currentFilters.category) && currentFilters.category.map((cat) => {
               const categoryOption = FILTER_OPTIONS.CATEGORIES.find(opt => opt.value === cat);
               return (
                 <View key={cat} style={[DonationsScreenStyles.filterTag, { backgroundColor: theme.colors.primary + '15', borderColor: theme.colors.primary }]}>
@@ -361,8 +383,8 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
                   <TouchableOpacity
                     onPress={() => {
                       const newFilters = { ...currentFilters };
-                      if (newFilters.category) {
-                        newFilters.category = newFilters.category.filter(c => c !== cat);
+                      if (Array.isArray(newFilters.category)) {
+                        newFilters.category = newFilters.category.filter((c: string) => c !== cat);
                         if (newFilters.category.length === 0) {
                           delete newFilters.category;
                         }
@@ -377,7 +399,7 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
               );
             })}
 
-            {currentFilters.urgency?.map((urg) => {
+            {Array.isArray(currentFilters.urgency) && currentFilters.urgency.map((urg) => {
               const urgencyOption = FILTER_OPTIONS.URGENCY_LEVELS.find(opt => opt.value === urg);
               return (
                 <View key={urg} style={[DonationsScreenStyles.filterTag, { backgroundColor: theme.colors.primary + '15', borderColor: theme.colors.primary }]}>
@@ -388,8 +410,8 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
                   <TouchableOpacity
                     onPress={() => {
                       const newFilters = { ...currentFilters };
-                      if (newFilters.urgency) {
-                        newFilters.urgency = newFilters.urgency.filter(u => u !== urg);
+                      if (Array.isArray(newFilters.urgency)) {
+                        newFilters.urgency = newFilters.urgency.filter((u: string) => u !== urg);
                         if (newFilters.urgency.length === 0) {
                           delete newFilters.urgency;
                         }
@@ -441,20 +463,9 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
                 </TouchableOpacity>
               </View>
             )}
-
-            <TouchableOpacity
-              onPress={() => applyFilters({})}
-              style={[DonationsScreenStyles.clearAllButton, { borderColor: theme.colors.textSecondary }]}
-            >
-              <MaterialCommunityIcons name="close-circle-multiple" size={14} color={theme.colors.textSecondary} />
-              <Text style={[DonationsScreenStyles.clearAllText, { color: theme.colors.textSecondary }]}>
-                Clear All
-              </Text>
-            </TouchableOpacity>
           </ScrollView>
         </View>
-        ) : null;
-      })()}
+      )}
 
       {/* Results Count */}
       {donations.length > 0 && (
@@ -640,33 +651,11 @@ const DonationsScreen: React.FC<any> = ({ navigation }) => {
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       
       {/* Header */}
-      <View style={[DonationsScreenStyles.header, { paddingTop: insets.top + 10 }]}>
-        <View style={DonationsScreenStyles.headerContent}>
-          <View style={DonationsScreenStyles.headerLeft}>
-            <View style={[DonationsScreenStyles.headerIcon, { backgroundColor: theme.colors.primary }]}>
-              <MaterialCommunityIcons name="package-variant" size={24} color={theme.colors.onPrimary} />
-            </View>
-            <View>
-              <Text style={[DonationsScreenStyles.headerTitle, { color: theme.colors.textPrimary }]}>
-                Donations
-              </Text>
-              <Text style={[DonationsScreenStyles.headerSubtitle, { color: theme.colors.textSecondary }]}>
-                Find and manage food donations
-              </Text>
-            </View>
-          </View>
-          <TouchableOpacity
-            style={[DonationsScreenStyles.createButton, { backgroundColor: theme.colors.primary }]}
-            onPress={() => navigation.navigate('CreateDonation')}
-            activeOpacity={0.8}
-          >
-            <MaterialCommunityIcons name="plus" size={20} color={theme.colors.onPrimary} />
-            <Text style={[DonationsScreenStyles.createButtonText, { color: theme.colors.onPrimary }]}>
-              Donate
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+      <Header 
+        title="Donations"
+        rightIcon="plus"
+        onRightPress={() => navigation.navigate('CreateDonation')}
+      />
 
       {/* Custom Tab Navigator */}
       <View style={DonationsScreenStyles.tabContainer}>

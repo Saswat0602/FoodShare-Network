@@ -8,62 +8,6 @@ export const DonationsScreenStyles = StyleSheet.create({
     flex: 1,
   },
   
-  // Header styles
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-  },
-  
-  headerContent: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  
-  headerIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: '700',
-    marginBottom: 2,
-  },
-  
-  headerSubtitle: {
-    fontSize: 14,
-    opacity: 0.7,
-  },
-  
-  createButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 8,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-  },
-  
-  createButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    marginLeft: 6,
-  },
   
   // Tab Container
   tabContainer: {
