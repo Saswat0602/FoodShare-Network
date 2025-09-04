@@ -172,10 +172,7 @@ const CreateDonationScreen: React.FC<CreateDonationScreenProps> = ({ navigation 
       <Header 
         title={isEditing ? "Edit Donation" : "Create Donation"}
         showBackButton
-        onBackPress={() => {
-          // Navigate back to Dashboard instead of Donations tab
-          navigation.navigate('Home' as never, { screen: 'Dashboard' } as never);
-        }}
+        onBackPress={() => navigation.goBack()}
       />
       <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
         <View style={styles.formSection}>

@@ -152,10 +152,7 @@ const CreateClaimScreen: React.FC = () => {
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         <TouchableOpacity 
           style={styles.backButton}
-          onPress={() => {
-            // Navigate back to Dashboard instead of Claims tab
-            navigation.navigate('Home' as never, { screen: 'Dashboard' } as never);
-          }}
+          onPress={() => navigation.goBack()}
         >
           <Icon name="arrow-left" size={24} color={theme.colors.primary} />
         </TouchableOpacity>

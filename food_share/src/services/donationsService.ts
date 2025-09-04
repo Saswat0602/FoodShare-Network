@@ -8,11 +8,14 @@ import {
   DonationFilters,
   DonationStats,
   DonationTrends,
+  DonationMatchingPreferences,
 } from '../types/donations';
 
 class DonationsService {
-  // Get all donations with filters
-  async getDonations(filters?: DonationFilters): Promise<{
+  /**
+   * Get all donations with filters
+   */
+  async getDonations(filters: DonationFilters = {}): Promise<{
     donations: Donation[];
     pagination: {
       page: number;
@@ -22,7 +25,8 @@ class DonationsService {
     };
   }> {
     try {
-      const params = ParamBuilder.buildSimpleParams(filters || {});
+      console.log('Fetching donations with filters:', filters);
+      const params = ParamBuilder.buildSimpleParams(filters);
       const response = await axiosInstance.get<{
         donations: Donation[];
         pagination: {
@@ -33,6 +37,7 @@ class DonationsService {
         };
       }>(`${API_ENDPOINTS.DONATIONS.LIST}?${params.toString()}`);
       
+      console.log('Donations fetched successfully:', response.data.donations.length);
       return response.data;
     } catch (error: any) {
       console.error('Error getting donations:', error);
@@ -134,7 +139,42 @@ class DonationsService {
     }
   }
 
-  // Get user's donations
+  /**
+   * Get user's donations
+   */
+  async getUserDonations(filters: DonationFilters = {}): Promise<{
+    donations: Donation[];
+    pagination: {
+      page: number;
+      limit: number;
+      total: number;
+      totalPages: number;
+    };
+  }> {
+    try {
+      console.log('Fetching user donations with filters:', filters);
+      const params = ParamBuilder.buildSimpleParams(filters);
+      const response = await axiosInstance.get<{
+        donations: Donation[];
+        pagination: {
+          page: number;
+          limit: number;
+          total: number;
+          totalPages: number;
+        };
+      }>(`${API_ENDPOINTS.DONATIONS.MY_DONATIONS}?${params.toString()}`);
+      
+      console.log('User donations fetched successfully:', response.data.donations.length);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting user donations:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get user's donations (alias for getUserDonations)
+   */
   async getMyDonations(filters?: {
     page?: number;
     limit?: number;
@@ -148,23 +188,7 @@ class DonationsService {
       totalPages: number;
     };
   }> {
-    try {
-      const params = ParamBuilder.buildSimpleParams(filters || {});
-      const response = await axiosInstance.get<{
-        donations: Donation[];
-        pagination: {
-          page: number;
-          limit: number;
-          total: number;
-          totalPages: number;
-        };
-      }>(`${API_ENDPOINTS.DONATIONS.MY_DONATIONS}?${params.toString()}`);
-      
-      return response.data;
-    } catch (error: any) {
-      console.error('Error getting my donations:', error);
-      throw error;
-    }
+    return this.getUserDonations(filters);
   }
 
   // Get donation statistics
@@ -213,18 +237,25 @@ class DonationsService {
     }
   }
 
-  // Get smart matches
-  async getSmartMatches(preferences?: any): Promise<{
+  /**
+   * Get smart matches for user
+   */
+  async getSmartMatches(userType: string, preferences: Partial<DonationMatchingPreferences> = {}): Promise<{
     donations: Donation[];
     score: number;
   }[]> {
     try {
+      console.log('Fetching smart matches for user type:', userType);
       const response = await axiosInstance.get<{
         donations: Donation[];
         score: number;
-      }[]>(`${API_ENDPOINTS.DONATIONS.SMART_MATCHES}`, {
-        params: preferences,
+      }[]>(`${API_ENDPOINTS.MATCHING.SUGGESTIONS}`, {
+        params: {
+          userType,
+          ...preferences,
+        },
       });
+      console.log('Smart matches fetched successfully:', response.data.length);
       return response.data;
     } catch (error: any) {
       console.error('Error getting smart matches:', error);
@@ -232,25 +263,16 @@ class DonationsService {
     }
   }
 
-  // Upload donation images
-  async uploadImages(donationId: string, images: File[]): Promise<{
-    images: string[];
-    message: string;
-  }> {
+  /**
+   * Upload donation images
+   */
+  async uploadDonationImages(donationId: string, images: string[]): Promise<{ images: string[] }> {
     try {
-      const formData = new FormData();
-      images.forEach((image, index) => {
-        formData.append('images', image);
+      console.log('Uploading donation images for donation:', donationId);
+      const response = await axiosInstance.post<{ images: string[] }>(`${API_ENDPOINTS.DONATIONS.UPLOAD_IMAGES}`, {
+        images,
       });
-
-      const response = await axiosInstance.post<{
-        images: string[];
-        message: string;
-      }>(`${API_ENDPOINTS.DONATIONS.UPLOAD_IMAGES}/${donationId}`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+      console.log('Donation images uploaded successfully');
       return response.data;
     } catch (error: any) {
       console.error('Error uploading donation images:', error);
@@ -258,12 +280,16 @@ class DonationsService {
     }
   }
 
-  // Get donation trends
-  async getDonationTrends(timeframe: string = '7d'): Promise<DonationTrends> {
+  /**
+   * Get donation trends
+   */
+  async getDonationTrends(timeRange: string = '30d'): Promise<DonationTrends> {
     try {
+      console.log('Fetching donation trends for time range:', timeRange);
       const response = await axiosInstance.get<DonationTrends>(
-        `${API_ENDPOINTS.DONATIONS.TRENDS}?timeframe=${timeframe}`
+        `${API_ENDPOINTS.ANALYTICS.OVERVIEW}?timeRange=${timeRange}`
       );
+      console.log('Donation trends fetched successfully');
       return response.data;
     } catch (error: any) {
       console.error('Error getting donation trends:', error);

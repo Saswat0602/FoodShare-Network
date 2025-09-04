@@ -1,6 +1,7 @@
 import { StyleSheet, Dimensions } from 'react-native';
 
 const { width, height } = Dimensions.get('window');
+const TAB_WIDTH = width / 2; // 2 tabs
 
 export const DonationsScreenStyles = StyleSheet.create({
   container: {
@@ -8,38 +9,111 @@ export const DonationsScreenStyles = StyleSheet.create({
   },
   
   // Header styles
-  headerContainer: {
+  header: {
+    paddingHorizontal: 20,
+    paddingBottom: 16,
+  },
+  
+  headerContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  
+  headerIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  
+  headerTitle: {
+    fontSize: 24,
+    fontWeight: '700',
+    marginBottom: 2,
+  },
+  
+  headerSubtitle: {
+    fontSize: 14,
+    opacity: 0.7,
+  },
+  
+  createButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 10,
+    borderRadius: 8,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
   },
   
-  // Tab Navigator styles
-  tabNavigator: {
-    backgroundColor: 'transparent',
+  createButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginLeft: 6,
   },
   
-  tabBar: {
-    backgroundColor: 'transparent',
+  // Tab Container
+  tabContainer: {
+    flex: 1,
+  },
+  
+  // Custom Tab Bar styles
+  tabBarContainer: {
+    flexDirection: 'row',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E7EB',
     elevation: 0,
     shadowOpacity: 0,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0, 0, 0, 0.1)',
+    height: 56,
+    position: 'relative',
   },
   
-  tabIndicator: {
-    backgroundColor: '#007AFF',
+  indicator: {
+    position: 'absolute',
+    bottom: 0,
     height: 3,
+    width: TAB_WIDTH,
     borderRadius: 2,
+  },
+  
+  tabButton: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 8,
+  },
+  
+  tabContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  
+  tabIcon: {
+    marginRight: 6,
   },
   
   tabLabel: {
     fontSize: 14,
-    fontWeight: '600',
-    textTransform: 'none',
+    textAlign: 'center',
   },
   
   // Tab Content styles
-  tabContent: {
+  tabContentContainer: {
     flex: 1,
   },
   
@@ -96,6 +170,13 @@ export const DonationsScreenStyles = StyleSheet.create({
     padding: 20,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  
+  loadingText: {
+    marginTop: 12,
+    fontSize: 16,
+    fontWeight: '500',
+    textAlign: 'center',
   },
   
   // Error styles

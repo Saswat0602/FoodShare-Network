@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import {
   useGetDonationsQuery,
@@ -10,40 +10,79 @@ import {
   useSearchDonationsQuery,
 } from '../redux/services/api';
 import { RootState } from '../redux/store';
-import { DonationFilters, CreateDonationData, UpdateDonationData } from '../types/donations';
+import { DonationFilters, CreateDonationData, UpdateDonationData, Donation } from '../types/donations';
+import donationsService from '../services/donationsService';
 
 export const useDonations = () => {
   const user = useSelector((state: RootState) => state.auth.user);
+  
+  // Local state for donations data
+  const [donations, setDonations] = useState<Donation[]>([]);
+  const [myDonations, setMyDonations] = useState<Donation[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // RTK Query hooks - Allow auto-fetching to prevent refetch errors
-  const { data: donations = [], isLoading: isDonationsLoading, error: donationsError, refetch: refetchDonations } = useGetDonationsQuery(undefined);
+  // RTK Query hooks for mutations only
   const [createDonationMutation, { isLoading: isCreatingDonation }] = useCreateDonationMutation();
   const [updateDonationMutation, { isLoading: isUpdatingDonation }] = useUpdateDonationMutation();
   const [deleteDonationMutation, { isLoading: isDeletingDonation }] = useDeleteDonationMutation();
-  const { data: myDonations = [], isLoading: isMyDonationsLoading, error: myDonationsError, refetch: refetchMyDonations } = useGetMyDonationsQuery(undefined);
-  const { data: searchResults = [], isLoading: isSearchingDonations } = useSearchDonationsQuery({ q: '', ...{} });
 
-  const isLoading = isDonationsLoading || isCreatingDonation || isUpdatingDonation || isDeletingDonation || isMyDonationsLoading || isSearchingDonations;
-  const error = donationsError || myDonationsError;
+  const isLoading = loading || isCreatingDonation || isUpdatingDonation || isDeletingDonation;
 
-  // Wrapper functions for backward compatibility
+  // Fetch donations using service
   const getDonations = useCallback(async (filters: DonationFilters = {}) => {
     try {
-      await refetchDonations();
-    } catch (error) {
-      console.error('Error refetching donations:', error);
+      console.log('useDonations: Fetching donations with filters:', filters);
+      setLoading(true);
+      setError(null);
+      
+      const response = await donationsService.getDonations(filters);
+      setDonations(response.donations);
+      
+      console.log('useDonations: Donations fetched successfully:', response.donations.length);
+      return response.donations;
+    } catch (err: any) {
+      console.error('useDonations: Error fetching donations:', err);
+      const errorMessage = err?.response?.data?.message || err?.message || 'Failed to fetch donations';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
     }
-    return donations;
-  }, [donations, refetchDonations]);
+  }, []);
 
   const getNearbyDonations = useCallback(async (latitude: number, longitude: number, radius: number = 10, filters: DonationFilters = {}) => {
-    // Not implemented in RTK Query yet; return current donations
-    return donations;
-  }, [donations]);
+    try {
+      console.log('useDonations: Fetching nearby donations');
+      setLoading(true);
+      setError(null);
+      
+      const response = await donationsService.getNearbyDonations(latitude, longitude, radius, filters);
+      setDonations(response.donations);
+      
+      console.log('useDonations: Nearby donations fetched successfully:', response.donations.length);
+      return response.donations;
+    } catch (err: any) {
+      console.error('useDonations: Error fetching nearby donations:', err);
+      const errorMessage = err?.response?.data?.message || err?.message || 'Failed to fetch nearby donations';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   const getDonationById = useCallback(async (id: string) => {
-    // This would need a separate query hook for individual donations
-    return null;
+    try {
+      console.log('useDonations: Fetching donation by ID:', id);
+      const donation = await donationsService.getDonationById(id);
+      console.log('useDonations: Donation fetched successfully:', donation.id);
+      return donation;
+    } catch (err: any) {
+      console.error('useDonations: Error fetching donation by ID:', err);
+      const errorMessage = err?.response?.data?.message || err?.message || 'Failed to fetch donation';
+      throw new Error(errorMessage);
+    }
   }, []);
 
   const createDonation = useCallback(async (donationData: CreateDonationData) => {
@@ -90,33 +129,101 @@ export const useDonations = () => {
 
   const getMyDonations = useCallback(async (filters: DonationFilters = {}) => {
     try {
-      await refetchMyDonations();
-    } catch (error) {
-      console.error('Error refetching my donations:', error);
+      console.log('useDonations: Fetching my donations with filters:', filters);
+      setLoading(true);
+      setError(null);
+      
+      const response = await donationsService.getUserDonations(filters);
+      setMyDonations(response.donations);
+      
+      console.log('useDonations: My donations fetched successfully:', response.donations.length);
+      return response.donations;
+    } catch (err: any) {
+      console.error('useDonations: Error fetching my donations:', err);
+      const errorMessage = err?.response?.data?.message || err?.message || 'Failed to fetch my donations';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
     }
-    return myDonations;
-  }, [myDonations, refetchMyDonations]);
+  }, []);
 
   const searchDonations = useCallback(async (query: string, filters: DonationFilters = {}) => {
-    // This would need a separate query hook for search
-    return donations;
-  }, [donations]);
+    try {
+      console.log('useDonations: Searching donations with query:', query);
+      setLoading(true);
+      setError(null);
+      
+      const response = await donationsService.searchDonations(query, filters);
+      setDonations(response.donations);
+      
+      console.log('useDonations: Search results fetched successfully:', response.donations.length);
+      return response.donations;
+    } catch (err: any) {
+      console.error('useDonations: Error searching donations:', err);
+      const errorMessage = err?.response?.data?.message || err?.message || 'Failed to search donations';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  // Stub functions for methods not yet implemented in RTK Query
+  // Additional service methods
   const getDonationStats = useCallback(async () => {
-    return null;
+    try {
+      console.log('useDonations: Fetching donation stats');
+      const stats = await donationsService.getDonationStats();
+      console.log('useDonations: Donation stats fetched successfully');
+      return stats;
+    } catch (err: any) {
+      console.error('useDonations: Error fetching donation stats:', err);
+      const errorMessage = err?.response?.data?.message || err?.message || 'Failed to fetch donation stats';
+      throw new Error(errorMessage);
+    }
   }, []);
 
   const getDonationTrends = useCallback(async (timeRange: string = '30d') => {
-    return null;
+    try {
+      console.log('useDonations: Fetching donation trends for time range:', timeRange);
+      const trends = await donationsService.getDonationTrends(timeRange);
+      console.log('useDonations: Donation trends fetched successfully');
+      return trends;
+    } catch (err: any) {
+      console.error('useDonations: Error fetching donation trends:', err);
+      const errorMessage = err?.response?.data?.message || err?.message || 'Failed to fetch donation trends';
+      throw new Error(errorMessage);
+    }
   }, []);
 
-  const getSmartMatches = useCallback(async (preferences: Record<string, unknown>) => {
-    return [];
+  const getSmartMatches = useCallback(async (userType: string, preferences: Record<string, unknown> = {}) => {
+    try {
+      console.log('useDonations: Fetching smart matches for user type:', userType);
+      const matches = await donationsService.getSmartMatches(userType, preferences);
+      console.log('useDonations: Smart matches fetched successfully:', matches.length);
+      return matches;
+    } catch (err: any) {
+      console.error('useDonations: Error fetching smart matches:', err);
+      const errorMessage = err?.response?.data?.message || err?.message || 'Failed to fetch smart matches';
+      throw new Error(errorMessage);
+    }
   }, []);
 
   const uploadDonationImages = useCallback(async (donationId: string, images: string[]) => {
-    return { message: 'Image upload not yet implemented in RTK Query' };
+    try {
+      console.log('useDonations: Uploading donation images for donation:', donationId);
+      const result = await donationsService.uploadDonationImages(donationId, images);
+      console.log('useDonations: Donation images uploaded successfully');
+      return result;
+    } catch (err: any) {
+      console.error('useDonations: Error uploading donation images:', err);
+      const errorMessage = err?.response?.data?.message || err?.message || 'Failed to upload donation images';
+      throw new Error(errorMessage);
+    }
+  }, []);
+
+  const clearError = useCallback(() => {
+    setError(null);
   }, []);
 
   return {
@@ -140,7 +247,7 @@ export const useDonations = () => {
     
     // State
     loading: isLoading,
-    error: error ? (error as unknown)?.data?.message || 'An error occurred' : null,
-    clearError: () => {}, // RTK Query handles error clearing automatically
+    error,
+    clearError,
   };
 }; 
