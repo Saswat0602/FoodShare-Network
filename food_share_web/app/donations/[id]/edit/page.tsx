@@ -22,34 +22,17 @@ import FormField from '@/components/common/FormField';
 import CategorySelector from '@/components/common/CategorySelector';
 import UrgencySelector from '@/components/common/UrgencySelector';
 import { AddressData } from '@/types/user';
-import { Donation, FoodCategory } from '@/types/donations';
+import { Donation, BackendFoodCategory } from '@/types/donations';
 import donationsService from '../../../../services/donationsService';
 import { useToast } from '@/hooks/useToast';
 
-// Helper function to convert BackendFoodCategory to FoodCategory
-const convertBackendToFrontendCategory = (backendCategory: string): FoodCategory => {
-  const categoryMap: Record<string, FoodCategory> = {
-    'GRAINS_CEREALS': 'pantry',
-    'FRUITS_VEGETABLES': 'fruits',
-    'DAIRY_PRODUCTS': 'dairy',
-    'MEAT_SEAFOOD': 'meals',
-    'BAKERY_ITEMS': 'bread',
-    'PREPARED_MEALS': 'meals',
-    'PACKAGED_FOODS': 'canned',
-    'BEVERAGES': 'beverages',
-    'FROZEN_FOODS': 'frozen',
-    'CONDIMENTS_SPICES': 'pantry',
-    'OTHER': 'other'
-  };
-  return categoryMap[backendCategory] || 'other';
-};
 
 interface FormData {
   title: string;
   description: string;
   quantity: string;
   unit: string;
-  category: 'GRAINS_CEREALS' | 'FRUITS_VEGETABLES' | 'DAIRY_PRODUCTS' | 'MEAT_SEAFOOD' | 'BAKERY_ITEMS' | 'PREPARED_MEALS' | 'PACKAGED_FOODS' | 'BEVERAGES' | 'FROZEN_FOODS' | 'CONDIMENTS_SPICES' | 'OTHER';
+  category: BackendFoodCategory;
   expiryDate?: Date;
   allergens: string[];
   dietaryInfo: string[];
@@ -398,7 +381,7 @@ export default function EditDonationPage() {
         description: formData.description.trim(),
         quantity: parseFloat(formData.quantity),
         unit: formData.unit,
-        category: convertBackendToFrontendCategory(formData.category),
+        category: formData.category,
         expiryDate: formData.expiryDate?.toISOString(),
         allergens: formData.allergens,
         dietaryInfo: formData.dietaryInfo,

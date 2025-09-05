@@ -22,31 +22,15 @@ import FormField from '@/components/common/FormField';
 import CategorySelector from '@/components/common/CategorySelector';
 import UrgencySelector from '@/components/common/UrgencySelector';
 import { AddressData } from '@/types/user';
+import { BackendFoodCategory } from '@/types/donations';
 
-// Helper function to convert string category to FoodCategory
-const convertStringToFoodCategory = (category: string): 'fruits' | 'vegetables' | 'dairy' | 'bread' | 'canned' | 'frozen' | 'pantry' | 'beverages' | 'snacks' | 'meals' | 'other' => {
-  const categoryMap: Record<string, 'fruits' | 'vegetables' | 'dairy' | 'bread' | 'canned' | 'frozen' | 'pantry' | 'beverages' | 'snacks' | 'meals' | 'other'> = {
-    'GRAINS_CEREALS': 'pantry',
-    'FRUITS_VEGETABLES': 'fruits',
-    'DAIRY_PRODUCTS': 'dairy',
-    'MEAT_SEAFOOD': 'meals',
-    'BAKERY_ITEMS': 'bread',
-    'PREPARED_MEALS': 'meals',
-    'PACKAGED_FOODS': 'canned',
-    'BEVERAGES': 'beverages',
-    'FROZEN_FOODS': 'frozen',
-    'CONDIMENTS_SPICES': 'pantry',
-    'OTHER': 'other'
-  };
-  return categoryMap[category] || 'other';
-};
 
 interface FormData {
   title: string;
   description: string;
   quantity: string;
   unit: string;
-  category: string;
+  category: BackendFoodCategory | '';
   expiryDate?: Date;
   allergens: string[];
   dietaryInfo: string[];
@@ -123,7 +107,7 @@ export default function CreateDonationPage() {
     description: '',
     quantity: '',
     unit: 'kg',
-    category: '',
+    category: '' as BackendFoodCategory | '',
     expiryDate: undefined,
     allergens: [],
     dietaryInfo: [],
@@ -208,7 +192,7 @@ export default function CreateDonationPage() {
         description: formData.description.trim(),
         quantity: Number(formData.quantity),
         unit: formData.unit,
-        category: convertStringToFoodCategory(formData.category),
+        category: formData.category as BackendFoodCategory,
         expiryDate: formData.expiryDate?.toISOString(),
         allergens: formData.allergens,
         dietaryInfo: formData.dietaryInfo,
@@ -328,7 +312,7 @@ export default function CreateDonationPage() {
                   <CategorySelector
                     categories={categories}
                     selectedCategory={formData.category}
-                    onSelectCategory={(category) => updateFormData('category', category)}
+                    onSelectCategory={(category) => updateFormData('category', category as BackendFoodCategory)}
                   />
                 </FormField>
               </div>
