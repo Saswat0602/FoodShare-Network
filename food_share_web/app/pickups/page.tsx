@@ -265,7 +265,7 @@ export default function PickupsPage() {
                         <div className="flex items-center gap-2 mt-1">
                           <span className="text-sm text-gray-500">Recipient:</span>
                           <span className="text-sm font-medium text-gray-900">
-                            {pickup.claim?.claimant?.name || 'Unknown'}
+                            {pickup.claim?.claimant?.profile?.displayName || 'Unknown'}
                           </span>
                         </div>
 

@@ -1,259 +1,247 @@
-import { useState, useCallback, useEffect } from 'react';
-import { useSelector } from 'react-redux';
-import { Claim, ClaimFilters, ClaimStats } from '../types';
+import { useState, useCallback } from 'react';
 import { 
-  useGetClaimsQuery,
-  useGetClaimByIdQuery,
-  useCreateClaimMutation,
-  useUpdateClaimMutation,
-  useConfirmClaimMutation,
-  useCancelClaimMutation,
-  useCompleteClaimMutation,
-  useGetClaimStatsQuery,
-} from '../redux/services/api';
-import { RootState } from '../redux/store';
+  Claim, 
+  CreateClaimData, 
+  UpdateClaimData, 
+  ClaimFilters, 
+  ClaimAcceptanceData,
+  ClaimRejectionData
+} from '../types/claims';
+import claimsService from '../services/claimsService';
 
 export const useClaims = () => {
-  const user = useSelector((state: RootState) => state.auth.user);
-  const [claims, setClaims] = useState<Claim[]>([]);
-  const [currentClaim, setCurrentClaim] = useState<Claim | null>(null);
-  const [stats, setStats] = useState<ClaimStats | null>(null);
-  const [timeline, setTimeline] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pagination, setPagination] = useState({
-    page: 1,
-    limit: 20,
-    total: 0,
-    totalPages: 0,
-  });
 
-  // Get all claims
-  const getClaims = useCallback(async (_filters: ClaimFilters = {}): Promise<Claim[]> => {
-    const { data } = useGetClaimsQuery(_filters, { refetchOnMountOrArgChange: true });
-    const list = data ?? [];
-    setClaims(list);
-    return list;
+  const handleError = useCallback((err: Error) => {
+    console.error('Claims error:', err);
+    setError(err.message);
+    setIsLoading(false);
   }, []);
 
-  // Get claim by ID
-  const getClaimById = useCallback(async (id: string): Promise<Claim> => {
-    const { data } = useGetClaimByIdQuery(id, { refetchOnMountOrArgChange: true });
-    if (data) setCurrentClaim(data);
-    return data as Claim;
+  const clearError = useCallback(() => {
+    setError(null);
   }, []);
 
-  // Create claim
-  const [createClaimMutation] = useCreateClaimMutation();
-  const createClaim = useCallback(async (claimData: any): Promise<Claim> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
+  // Create a new claim
+  const createClaim = useCallback(async (claimData: CreateClaimData): Promise<Claim | null> => {
     try {
-      const claim = await createClaimMutation(claimData).unwrap();
-      // Add to current claims list
-      setClaims(prev => [claim, ...prev]);
-      return claim;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to create claim';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
-
-  // Confirm claim
-  const [confirmClaimMutation] = useConfirmClaimMutation();
-  const confirmClaim = useCallback(async (id: string): Promise<Claim> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      const updatedClaim = await confirmClaimMutation({ id, data: {} as any }).unwrap();
+      setIsLoading(true);
+      setError(null);
       
-      // Update in current claims list
-      setClaims(prev => 
-        prev.map(claim => 
-          claim.id === id ? updatedClaim : claim
-        )
-      );
+      const response = await claimsService.createClaim(claimData);
       
-      // Update current claim if it's the one being updated
-      if (currentClaim?.id === id) {
-        setCurrentClaim(updatedClaim);
+      if (response.success) {
+        return response.claim;
+      } else {
+        throw new Error(response.message || 'Failed to create claim');
       }
-      
-      return updatedClaim;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to confirm claim';
-      setError(errorMessage);
-      throw err;
+    } catch (err) {
+      handleError(err as Error);
+      return null;
     } finally {
-      setLoading(false);
+      setIsLoading(false);
     }
-  }, [user?.id, currentClaim?.id]);
-
-  // Cancel claim
-  const [cancelClaimMutation] = useCancelClaimMutation();
-  const cancelClaim = useCallback(async (id: string, reason?: string): Promise<Claim> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      const updatedClaim = await cancelClaimMutation({ id, reason: reason || '' }).unwrap();
-      
-      // Update in current claims list
-      setClaims(prev => 
-        prev.map(claim => 
-          claim.id === id ? updatedClaim : claim
-        )
-      );
-      
-      // Update current claim if it's the one being updated
-      if (currentClaim?.id === id) {
-        setCurrentClaim(updatedClaim);
-      }
-      
-      return updatedClaim;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to cancel claim';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id, currentClaim?.id]);
-
-  // Complete claim
-  const [completeClaimMutation] = useCompleteClaimMutation();
-  const completeClaim = useCallback(async (id: string): Promise<Claim> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      const updatedClaim = await completeClaimMutation(id).unwrap();
-      
-      // Update in current claims list
-      setClaims(prev => 
-        prev.map(claim => 
-          claim.id === id ? updatedClaim : claim
-        )
-      );
-      
-      // Update current claim if it's the one being updated
-      if (currentClaim?.id === id) {
-        setCurrentClaim(updatedClaim);
-      }
-      
-      return updatedClaim;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to complete claim';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id, currentClaim?.id]);
-
-  // Get claim timeline
-  const getClaimTimeline = useCallback(async (_id: string): Promise<any[]> => {
-    // Not yet in API; return empty for now
-    setTimeline([]);
-    return [];
-  }, []);
-
-  // Get claim statistics
-  const { data: statsData } = useGetClaimStatsQuery();
-  const getClaimStats = useCallback(async (): Promise<ClaimStats> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      if (statsData) setStats(statsData);
-      return statsData as ClaimStats;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get claim stats';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
-
-  // Get claim trends
-  const getClaimTrends = useCallback(async (_timeRange: string = '30d'): Promise<any> => {
-    setLoading(true);
-    setError(null);
-    try {
-      return {};
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get claim trends';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  }, [handleError]);
 
   // Get user's claims
-  const getMyClaims = useCallback(async (_filters: { page?: number; limit?: number; status?: string } = {}): Promise<Claim[]> => {
-    // Not implemented in RTK Query yet; return current list
-    return claims;
-  }, [claims]);
-
-  // Search claims
-  const searchClaims = useCallback(async (_query: string, _filters: ClaimFilters = {}): Promise<Claim[]> => {
-    // Not implemented in RTK Query yet; return current list
-    return claims;
-  }, [claims]);
-
-  // Load initial data
-  useEffect(() => {
-    if (user?.id) {
-      getClaimStats();
+  const getUserClaims = useCallback(async (
+    role: 'claimant' | 'donor' = 'claimant',
+    filters: ClaimFilters = {}
+  ): Promise<Claim[]> => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      const response = await claimsService.getUserClaims(role, filters);
+      
+      if (response.success) {
+        return response.claims;
+      } else {
+        throw new Error('Failed to fetch claims');
+      }
+    } catch (err) {
+      handleError(err as Error);
+      return [];
+    } finally {
+      setIsLoading(false);
     }
-  }, [user?.id, getClaimStats]);
+  }, [handleError]);
+
+  // Get claim by ID
+  const getClaimById = useCallback(async (claimId: string): Promise<Claim | null> => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      const response = await claimsService.getClaimById(claimId);
+      
+      if (response.success) {
+        return response.claim;
+      } else {
+        throw new Error('Failed to fetch claim');
+      }
+    } catch (err) {
+      handleError(err as Error);
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [handleError]);
+
+  // Update claim
+  const updateClaim = useCallback(async (
+    claimId: string, 
+    updateData: UpdateClaimData
+  ): Promise<Claim | null> => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      const response = await claimsService.updateClaim(claimId, updateData);
+      
+      if (response.success) {
+        return response.claim;
+      } else {
+        throw new Error(response.message || 'Failed to update claim');
+      }
+    } catch (err) {
+      handleError(err as Error);
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [handleError]);
+
+  // Confirm claim (for donor)
+  const confirmClaim = useCallback(async (
+    claimId: string, 
+    acceptanceData: ClaimAcceptanceData
+  ): Promise<Claim | null> => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      const response = await claimsService.confirmClaim(claimId, acceptanceData);
+      
+      if (response.success) {
+        return response.claim;
+      } else {
+        throw new Error(response.message || 'Failed to confirm claim');
+      }
+    } catch (err) {
+      handleError(err as Error);
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [handleError]);
+
+  // Reject claim (for donor)
+  const rejectClaim = useCallback(async (
+    claimId: string, 
+    rejectionData: ClaimRejectionData
+  ): Promise<Claim | null> => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      const response = await claimsService.rejectClaim(claimId, rejectionData);
+      
+      if (response.success) {
+        return response.claim;
+      } else {
+        throw new Error(response.message || 'Failed to reject claim');
+      }
+    } catch (err) {
+      handleError(err as Error);
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [handleError]);
+
+  // Cancel claim (for claimant)
+  const cancelClaim = useCallback(async (
+    claimId: string, 
+    reason: string
+  ): Promise<Claim | null> => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      const response = await claimsService.cancelClaim(claimId, reason);
+      
+      if (response.success) {
+        return response.claim;
+      } else {
+        throw new Error(response.message || 'Failed to cancel claim');
+      }
+    } catch (err) {
+      handleError(err as Error);
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [handleError]);
+
+  // Complete claim (for donor)
+  const completeClaim = useCallback(async (claimId: string): Promise<Claim | null> => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      const response = await claimsService.completeClaim(claimId);
+      
+      if (response.success) {
+        return response.claim;
+      } else {
+        throw new Error(response.message || 'Failed to complete claim');
+      }
+    } catch (err) {
+      handleError(err as Error);
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [handleError]);
+
+  // Get donation claims
+  const getDonationClaims = useCallback(async (donationId: string): Promise<Claim[]> => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      const response = await claimsService.getDonationClaims(donationId);
+      
+      if (response.success) {
+        return response.claims;
+      } else {
+        throw new Error('Failed to fetch donation claims');
+      }
+    } catch (err) {
+      handleError(err as Error);
+      return [];
+    } finally {
+      setIsLoading(false);
+    }
+  }, [handleError]);
 
   return {
-    // Data
-    claims,
-    currentClaim,
-    stats,
-    timeline,
-    pagination,
+    // State
+    isLoading,
+    error,
     
     // Actions
-    getClaims,
-    getClaimById,
     createClaim,
+    getUserClaims,
+    getClaimById,
+    updateClaim,
     confirmClaim,
+    rejectClaim,
     cancelClaim,
     completeClaim,
-    getClaimTimeline,
-    getClaimStats,
-    getClaimTrends,
-    getMyClaims,
-    searchClaims,
-    
-    // State
-    loading,
-    error,
-    clearError: () => setError(null),
+    getDonationClaims,
+    clearError,
   };
 };

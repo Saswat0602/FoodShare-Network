@@ -9,7 +9,6 @@ import {
   MapPin, 
   Clock, 
   Package,
-  Star,
   CheckCircle,
   XCircle,
   AlertCircle,
@@ -25,7 +24,7 @@ import { useToast } from "@/hooks/useToast"
 import { ClaimsPageSkeleton } from "@/components/loader"
 import { DonationImage } from "@/components/ui/SmartImage"
 import { DeliveryMapView } from "@/components/ui/MapView"
-import type { SearchFilters } from "@/types/api"
+import type { ClaimFilters } from "@/types/claims"
 
 const statusFilters = [
   { value: 'all', label: 'All Claims' },
@@ -52,15 +51,12 @@ export default function ClaimsPage() {
 
   // Handle search and filtering
   useEffect(() => {
-    const filters: SearchFilters = {};
+    const filters: ClaimFilters = {};
     if (statusFilter !== 'all') {
       filters.status = statusFilter;
     }
-    if (searchQuery) {
-      filters.search = searchQuery;
-    }
     dispatch(setFilters(filters));
-  }, [searchQuery, statusFilter, dispatch]);
+  }, [statusFilter, dispatch]);
 
   // Handle errors
   useEffect(() => {
@@ -88,7 +84,7 @@ export default function ClaimsPage() {
       case 'status':
         return a.status.localeCompare(b.status);
       case 'donation':
-        return (a.donationTitle || '').localeCompare(b.donationTitle || '');
+        return (a.donation.title || '').localeCompare(b.donation.title || '');
       default:
         return 0;
     }
@@ -237,7 +233,7 @@ export default function ClaimsPage() {
                     {claim.donation?.images && claim.donation.images.length > 0 ? (
                       <DonationImage 
                         src={claim.donation.images[0].imageUrl} 
-                        alt={claim.donationTitle || 'Donation'}
+                        alt={claim.donation.title || 'Donation'}
                         className="w-full h-full"
                       />
                     ) : (
@@ -252,7 +248,7 @@ export default function ClaimsPage() {
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <h3 className="text-lg font-semibold text-foreground truncate">
-                          {claim.donationTitle}
+                          {claim.donation.title}
                         </h3>
                         <p className="text-muted-foreground text-sm mt-1 line-clamp-2">
                           {claim.donation?.description || 'No description available'}
@@ -262,23 +258,16 @@ export default function ClaimsPage() {
                         <div className="flex items-center gap-2 mt-2">
                           <span className="text-sm text-muted-foreground">Donor:</span>
                           <span className="text-sm font-medium text-foreground">
-                            {claim.donor?.name || 'Unknown'}
+                            {claim.donation.donor.profile.displayName || 'Unknown'}
                           </span>
-                          {claim.donor?.rating && (
-                            <div className="flex items-center gap-1">
-                              <Star className="w-3 h-3 text-yellow-400 fill-current" />
-                              <span className="text-xs text-muted-foreground">
-                                {claim.donor.rating}
-                              </span>
-                            </div>
-                          )}
+                          {/* Rating removed as it's not available in the current Claim type */}
                         </div>
 
                         {/* Location and Time */}
                         <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                           <div className="flex items-center gap-1">
                             <MapPin className="w-3 h-3" />
-                            <span>{claim.pickupAddress?.city || 'Location not specified'}</span>
+                            <span>{claim.donation.address?.city || 'Location not specified'}</span>
                           </div>
                           <div className="flex items-center gap-1">
                             <Clock className="w-3 h-3" />
@@ -324,12 +313,12 @@ export default function ClaimsPage() {
           <DeliveryMapView
             locations={sortedClaims.map(claim => ({
               id: claim.id,
-              name: claim.donationTitle || 'Unknown Donation',
-              address: claim.pickupAddress?.street || 'Address not specified',
-              city: claim.pickupAddress?.city || 'City not specified',
-              state: claim.pickupAddress?.state || 'State not specified',
-              zipCode: claim.pickupAddress?.zipCode || 'ZIP not specified',
-              country: claim.pickupAddress?.country || 'Country not specified',
+              name: claim.donation.title || 'Unknown Donation',
+              address: claim.donation.address?.street || 'Address not specified',
+              city: claim.donation.address?.city || 'City not specified',
+              state: claim.donation.address?.state || 'State not specified',
+              zipCode: claim.donation.address?.postalCode || 'ZIP not specified',
+              country: claim.donation.address?.country || 'Country not specified',
               type: 'delivery' as const,
             }))}
             className="mt-6"

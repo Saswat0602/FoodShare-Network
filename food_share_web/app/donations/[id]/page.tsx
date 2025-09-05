@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Donation } from '@/types/donations';
 import donationsService from '../../../services/donationsService';
+import claimsService from '../../../services/claimsService';
 import { useToast } from '@/hooks/useToast';
 import ActionButton from '@/components/common/ActionButton';
 import StatusBadge from '@/components/common/StatusBadge';
@@ -24,6 +25,7 @@ export default function DonationDetailsPage() {
 
   const [donation, setDonation] = useState<Donation | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isClaiming, setIsClaiming] = useState(false);
 
   useEffect(() => {
     const loadDonation = async () => {
@@ -95,8 +97,30 @@ export default function DonationDetailsPage() {
     return parts.length > 0 ? parts.join(', ') : 'Location not specified';
   };
 
-  const handleClaim = () => {
-    success('Claim request sent! The donor will be notified.');
+  const handleClaim = async () => {
+    if (!donation?.id) return;
+
+    try {
+      setIsClaiming(true);
+      
+      const claim = await claimsService.createClaim({
+        donationId: donation.id,
+        notes: `Claim for ${donation.title}`,
+      });
+
+      if (claim.success) {
+        success('Your claim has been submitted successfully! The donor will be notified and can accept or reject your claim.');
+        // Optionally redirect to claims page
+        // router.push('/claims');
+      } else {
+        showError(claim.message || 'Failed to submit claim. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error creating claim:', error);
+      showError('Failed to submit claim. Please try again.');
+    } finally {
+      setIsClaiming(false);
+    }
   };
 
   const expiryStatus = getExpiryStatus();
@@ -283,8 +307,9 @@ export default function DonationDetailsPage() {
                   onClick={handleClaim}
                   className="w-full"
                   size="lg"
+                  disabled={isClaiming}
                 >
-                  Claim This Donation
+                  {isClaiming ? 'Submitting Claim...' : 'Claim This Donation'}
                 </ActionButton>
               </CardContent>
             </Card>

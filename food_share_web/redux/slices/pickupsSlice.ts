@@ -206,7 +206,7 @@ const applyFilters = (pickups: PickupAssignment[], filters: PickupFilters): Pick
     filtered = filtered.filter(pickup => 
       pickup.claim.donation.title.toLowerCase().includes(searchTerm) ||
       (pickup.volunteer?.name && pickup.volunteer.name.toLowerCase().includes(searchTerm)) ||
-      (pickup.claim.claimant?.name && pickup.claim.claimant.name.toLowerCase().includes(searchTerm))
+      (pickup.claim.claimant?.profile?.displayName && pickup.claim.claimant.profile.displayName.toLowerCase().includes(searchTerm))
     );
   }
 
