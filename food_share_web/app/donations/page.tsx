@@ -41,7 +41,7 @@ export default function DonationsPage() {
   const [donationView, setDonationView] = useState<'all' | 'my'>('all');
   const [showFilterModal, setShowFilterModal] = useState(false);
 
-  // Use infinite scroll hook for all donations
+  // Use infinite scroll hook for donations
   const {
     donations,
     hasNextPage,
@@ -53,6 +53,7 @@ export default function DonationsPage() {
     applyFilters,
     currentFilters,
     totalCount,
+    setMode,
   } = useDonationsInfinite({
     initialFilters: { 
       limit: 12, 
@@ -61,6 +62,7 @@ export default function DonationsPage() {
       status: 'ACTIVE'
     },
     limit: 12,
+    mode: donationView, // Use the current view mode
   });
 
 
@@ -87,13 +89,8 @@ export default function DonationsPage() {
   const handleDonationViewChange = (view: 'all' | 'my') => {
     setDonationView(view);
     setSearchQuery('');
-    // Reset filters when switching views
-    applyFilters({ 
-      limit: 12, 
-      sortBy: 'publishedAt' as const, 
-      sortOrder: 'desc' as const,
-      status: 'ACTIVE'
-    });
+    // Change mode in the hook
+    setMode(view);
   };
 
   // Intersection Observer for infinite scroll

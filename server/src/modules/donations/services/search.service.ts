@@ -118,7 +118,8 @@ export class SearchService {
     }
 
     return {
-      donations: nearbyDonations,
+      success: true,
+      donations: nearbyDonations.map(donation => DonationHelper.formatDonationForPublic(donation)),
       pagination: {
         ...(cursor ? {
           cursor: nextCursor,
@@ -241,7 +242,8 @@ export class SearchService {
     }
 
     return {
-      donations,
+      success: true,
+      donations: donations.map(donation => DonationHelper.formatDonationForPublic(donation)),
       pagination: {
         ...(cursor ? {
           cursor: nextCursor,
