@@ -5,7 +5,7 @@ import { useDonations } from '../../hooks/useDonations';
 import Header from '../../components/common/Header';
 import FormInput from '../../components/common/FormInput';
 import ActionButton from '../../components/common/ActionButton';
-import styles from './CreateDonationScreenStyles';
+import styles from './DonationFormScreenStyles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { DonationsStackNavigationProp, DonationsStackRouteProp } from '../../types/navigation';
@@ -40,7 +40,7 @@ const CreateDonationScreen: React.FC<CreateDonationScreenProps> = ({ navigation 
     addressId: '', // Required by backend
     availableFrom: new Date().toISOString(),
     availableUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days from now
-    urgency: 'MEDIUM' as const,
+    urgency: 'MEDIUM' as string,
   });
 
   // Indian food categories with icons (matching backend enum)
@@ -95,9 +95,9 @@ const CreateDonationScreen: React.FC<CreateDonationScreenProps> = ({ navigation 
               price: donation.price?.toString() || '',
               currency: donation.currency || 'INR',
               addressId: donation.pickupAddress?.id || '',
-              availableFrom: donation.availableFrom || new Date().toISOString(),
-              availableUntil: donation.availableUntil || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-              urgency: donation.urgency || 'MEDIUM',
+              availableFrom: new Date().toISOString(),
+              availableUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+              urgency: (donation.urgency || 'MEDIUM') as string,
             });
           }
         } catch (error) {

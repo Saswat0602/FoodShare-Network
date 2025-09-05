@@ -77,7 +77,9 @@ export interface CreateClaimData {
 export interface UpdateClaimData {
   id: string;
   requestedQuantity?: number;
+  confirmedQuantity?: number;
   preferredPickupTime?: string;
+  scheduledPickupTime?: string;
   requirements?: string;
   notes?: string;
 }

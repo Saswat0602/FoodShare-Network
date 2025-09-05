@@ -35,15 +35,15 @@ const ClaimsListScreen: React.FC = () => {
         return '#FF9800';
       case 'CONFIRMED':
         return '#2196F3';
-      case 'APPROVED':
+      case 'CONFIRMED':
         return '#9C27B0';
-      case 'PICKED_UP':
+      case 'DELIVERED':
         return '#FF5722';
       case 'COMPLETED':
         return '#4CAF50';
       case 'CANCELLED':
         return '#F44336';
-      case 'REJECTED':
+      case 'CANCELLED':
         return '#757575';
       default:
         return theme.colors.textSecondary;
@@ -56,15 +56,15 @@ const ClaimsListScreen: React.FC = () => {
         return 'clock-outline';
       case 'CONFIRMED':
         return 'check-circle-outline';
-      case 'APPROVED':
+      case 'CONFIRMED':
         return 'calendar-clock';
-      case 'PICKED_UP':
+      case 'DELIVERED':
         return 'truck-delivery';
       case 'COMPLETED':
         return 'check-circle';
       case 'CANCELLED':
         return 'close-circle';
-      case 'REJECTED':
+      case 'CANCELLED':
         return 'alert-circle';
       default:
         return 'help-circle';
@@ -91,7 +91,7 @@ const ClaimsListScreen: React.FC = () => {
             {item.donation.title}
           </Text>
           <Text style={[styles.claimSubtitle, { color: theme.colors.textSecondary }]}>
-            {item.confirmedQuantity || item.requestedQuantity} {item.donation.unit}
+            {item.confirmedQuantity || item.requestedQuantity} lbs
           </Text>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '20' }]}>
@@ -110,8 +110,8 @@ const ClaimsListScreen: React.FC = () => {
         <View style={styles.detailRow}>
           <Icon name="map-marker" size={16} color={theme.colors.textSecondary} />
           <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
-            {item.donation.pickupAddress ? 
-              `${item.donation.pickupAddress.street}, ${item.donation.pickupAddress.city}` :
+                        {item.donation.address ?
+              `${item.donation.address.street}, ${item.donation.address.city}` :
               'Location not specified'
             }
           </Text>

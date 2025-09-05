@@ -67,40 +67,44 @@ const PickupDetailsScreen: React.FC = () => {
           donation: {
             id: '1',
             title: 'Fresh Vegetables',
-            description: 'Fresh organic vegetables from local garden',
-            category: 'vegetables',
-            quantity: 10,
-            unit: 'lbs',
-            expiryDate: '2024-01-15',
-            allergens: [],
-            photos: [],
-            pickupAddress: { 
+            donor: {
               id: '1',
-              type: 'pickup',
+              email: 'john@example.com',
+              profile: {
+                firstName: 'John',
+                lastName: 'Doe',
+                displayName: 'John Doe',
+                avatar: 'https://via.placeholder.com/150',
+                organizationName: undefined,
+                phoneNumber: '+1234567890'
+              }
+            },
+            address: { 
+              id: '1',
               street: '123 Main St', 
               city: 'Springfield', 
               state: 'IL', 
               postalCode: '62701', 
-              country: 'USA', 
-              latitude: 39.7817, 
+              country: 'USA',
+              latitude: 39.7817,
               longitude: -89.6501,
-              isDefault: false,
-              createdAt: '2024-01-10',
-              updatedAt: '2024-01-10'
-            },
-                        availableTimeSlots: [],
-            status: 'available',
-            dietaryInfo: [],
-            pickupInstructions: 'Ring doorbell and leave on porch',
-            isFree: true,
-            currency: 'USD',
-            createdAt: '2024-01-10',
-            updatedAt: '2024-01-10',
- 
-            donor: {} as any,
+              landmark: 'Near the park',
+              instructions: 'Ring the doorbell'
+            }
           },
           claimantId: '2',
-          claimant: {} as any,
+          claimant: {
+            id: '2',
+            email: 'jane@example.com',
+            profile: {
+              firstName: 'Jane',
+              lastName: 'Smith',
+              displayName: 'Jane Smith',
+              avatar: 'https://via.placeholder.com/150',
+              organizationName: undefined,
+              phoneNumber: '+1234567891'
+            }
+          },
           status: 'CONFIRMED',
           requestedQuantity: 5,
           confirmedQuantity: 5,
@@ -414,15 +418,15 @@ const PickupDetailsScreen: React.FC = () => {
           <View style={styles.infoRow}>
             <Icon name="scale" size={16} color={theme.colors.textSecondary} />
             <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-              {pickup.claim.confirmedQuantity || pickup.claim.requestedQuantity} {pickup.claim.donation.unit}
+              {pickup.claim.confirmedQuantity || pickup.claim.requestedQuantity} lbs
             </Text>
           </View>
           
           <View style={styles.infoRow}>
             <Icon name="map-marker" size={16} color={theme.colors.textSecondary} />
             <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-              {pickup.claim.donation.pickupAddress ? 
-                `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}` :
+                            {pickup.claim.donation.address ?
+                `${pickup.claim.donation.address.street}, ${pickup.claim.donation.address.city}` :
                 'Location not specified'
               }
             </Text>

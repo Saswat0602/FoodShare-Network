@@ -13,12 +13,13 @@ export type {
 export type { 
   Claim,
   ClaimStatus,
-  ClaimAction,
-  CreateClaimDto,
-  UpdateClaimDto,
-  ClaimStats,
-  ClaimTimeline,
-  ClaimResponse
+  CreateClaimData,
+  UpdateClaimData,
+  ClaimFilters,
+  ClaimResponse,
+  ClaimsListResponse,
+  ClaimAcceptanceData,
+  ClaimRejectionData
 } from './claims';
 export * from './ratings';
 export * from './notifications';

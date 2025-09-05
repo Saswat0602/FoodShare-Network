@@ -181,7 +181,7 @@ const DonorClaimManagementScreen: React.FC<any> = ({ navigation }) => {
                     color: theme.colors.textSecondary, 
                     marginBottom: 4 
                   }}>
-                    Requested Quantity: {claim.requestedQuantity} {claim.donation.unit}
+                    Requested Quantity: {claim.requestedQuantity} lbs
                   </Text>
                   {claim.preferredPickupTime && (
                     <Text style={{ 

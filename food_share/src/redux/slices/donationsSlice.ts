@@ -103,7 +103,7 @@ const applyFilters = (donations: Donation[] | null | undefined, filters: Donatio
       
       const title = donation.title?.toLowerCase() || '';
       const description = donation.description?.toLowerCase() || '';
-      const donorName = donation.donor?.fullName?.toLowerCase() || '';
+      const donorName = donation.donor?.profile?.displayName?.toLowerCase() || '';
       
       return title.includes(searchLower) || 
              description.includes(searchLower) || 

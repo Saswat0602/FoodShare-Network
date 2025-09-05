@@ -233,16 +233,18 @@ const generateCalendarEvents = (state: ScheduleState) => {
       description: `Pickup from ${pickup.claim.donation.donor?.profile?.firstName} ${pickup.claim.donation.donor?.profile?.lastName} to ${pickup.claim.claimant?.profile?.firstName} ${pickup.claim.claimant?.profile?.lastName}`,
       startTime: pickup.assignedAt,
       endTime: new Date(new Date(pickup.assignedAt).getTime() + 60 * 60 * 1000).toISOString(), // 1 hour duration
-      location: pickup.claim.donation.pickupAddress || {
-        id: 'default',
+      location: {
+        id: pickup.claim.donation.address?.id || 'default',
         type: 'pickup',
-        street: 'Location not specified',
-        city: '',
-        state: '',
-        country: '',
-        postalCode: '',
-        latitude: 0,
-        longitude: 0,
+        street: pickup.claim.donation.address?.street || 'Location not specified',
+        city: pickup.claim.donation.address?.city || '',
+        state: pickup.claim.donation.address?.state || '',
+        country: pickup.claim.donation.address?.country || '',
+        postalCode: pickup.claim.donation.address?.postalCode || '',
+        latitude: pickup.claim.donation.address?.latitude || 0,
+        longitude: pickup.claim.donation.address?.longitude || 0,
+        landmark: pickup.claim.donation.address?.landmark || '',
+        instructions: pickup.claim.donation.address?.instructions || '',
         isDefault: false,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()

@@ -56,12 +56,12 @@ const ScheduleOverviewScreen: React.FC = () => {
     id: pickup.id,
     donation: {
       title: pickup.claim.donation.title,
-      description: pickup.claim.donation.description || 'Food donation for pickup'
+      description: 'Food donation for pickup'
     },
     status: pickup.status,
     date: new Date(pickup.assignedAt),
-    location: pickup.claim.donation.pickupAddress ? 
-      `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}` :
+    location: pickup.claim.donation.address ? 
+      `${pickup.claim.donation.address.street}, ${pickup.claim.donation.address.city}` :
       'Location not specified'
   }));
 
@@ -69,12 +69,12 @@ const ScheduleOverviewScreen: React.FC = () => {
     id: pickup.id,
     donation: {
       title: pickup.claim.donation.title,
-      description: pickup.claim.donation.description || 'Food donation in progress'
+      description: 'Food donation in progress'
     },
     status: pickup.status,
     date: new Date(pickup.assignedAt),
-    location: pickup.claim.donation.pickupAddress ? 
-      `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}` :
+    location: pickup.claim.donation.address ? 
+      `${pickup.claim.donation.address.street}, ${pickup.claim.donation.address.city}` :
       'Location not specified'
   }));
 
@@ -82,12 +82,12 @@ const ScheduleOverviewScreen: React.FC = () => {
     id: pickup.id,
     donation: {
       title: pickup.claim.donation.title,
-      description: pickup.claim.donation.description || 'Completed food donation'
+      description: 'Completed food donation'
     },
     status: pickup.status,
     date: new Date(pickup.assignedAt),
-    location: pickup.claim.donation.pickupAddress ? 
-      `${pickup.claim.donation.pickupAddress.street}, ${pickup.claim.donation.pickupAddress.city}` :
+    location: pickup.claim.donation.address ? 
+      `${pickup.claim.donation.address.street}, ${pickup.claim.donation.address.city}` :
       'Location not specified'
   }));
 
