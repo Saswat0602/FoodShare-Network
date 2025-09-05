@@ -4,15 +4,12 @@ import { motion } from 'framer-motion';
 import { Calendar, MapPin, Clock, Users, AlertCircle } from 'lucide-react';
 import Card from '../common/Card';
 import StatusBadge from '../common/StatusBadge';
-import ActionButton from '../common/ActionButton';
 import { cn } from '../../lib/utils';
 import { Donation } from '../../types/donations';
 
 interface DonationCardProps {
   donation: Donation;
-  onClaim?: (donationId: string) => void;
   onCardClick?: (donationId: string) => void;
-  showActions?: boolean;
   isOwner?: boolean;
   viewMode?: 'grid' | 'list';
   className?: string;
@@ -20,9 +17,7 @@ interface DonationCardProps {
 
 const DonationCard = ({
   donation,
-  onClaim,
   onCardClick,
-  showActions = true,
   isOwner = false,
   viewMode = 'grid',
   className,
@@ -31,27 +26,41 @@ const DonationCard = ({
   const getExpiryStatus = () => {
     if (!donation.expiryDate) return null;
     
-    const expiryDate = new Date(donation.expiryDate);
-    const now = new Date();
-    const timeDiff = expiryDate.getTime() - now.getTime();
-    const daysDiff = timeDiff / (1000 * 3600 * 24);
-    
-    if (daysDiff < 0) {
-      return { status: 'expired', message: 'Expired', color: 'bg-red-100 text-red-700 border-red-200' };
-    } else if (daysDiff <= 1) {
-      return { status: 'expiring', message: 'Expires soon!', color: 'bg-orange-100 text-orange-700 border-orange-200' };
-    } else if (daysDiff <= 3) {
-      return { status: 'warning', message: 'Expires in 3 days', color: 'bg-yellow-100 text-yellow-700 border-yellow-200' };
+    try {
+      const expiryDate = new Date(donation.expiryDate);
+      if (isNaN(expiryDate.getTime())) return null;
+      
+      const now = new Date();
+      const timeDiff = expiryDate.getTime() - now.getTime();
+      const daysDiff = timeDiff / (1000 * 3600 * 24);
+      
+      if (daysDiff < 0) {
+        return { status: 'expired', message: 'Expired', color: 'bg-red-100 text-red-700 border-red-200' };
+      } else if (daysDiff <= 1) {
+        return { status: 'expiring', message: 'Expires soon!', color: 'bg-orange-100 text-orange-700 border-orange-200' };
+      } else if (daysDiff <= 3) {
+        return { status: 'warning', message: 'Expires in 3 days', color: 'bg-yellow-100 text-yellow-700 border-yellow-200' };
+      }
+    } catch (error) {
+      console.warn('Failed to parse expiry date:', donation.expiryDate, error);
     }
     return null;
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: new Date(dateString).getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined,
-    });
+    try {
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return 'Invalid date';
+      
+      return date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: date.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined,
+      });
+    } catch (error) {
+      console.warn('Failed to format date:', dateString, error);
+      return 'Invalid date';
+    }
   };
 
 
@@ -114,13 +123,6 @@ const DonationCard = ({
   const handleCardClick = () => {
     if (onCardClick) {
       onCardClick(donation.id);
-    }
-  };
-
-  const handleClaimClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (onClaim) {
-      onClaim(donation.id);
     }
   };
 
@@ -259,19 +261,6 @@ const DonationCard = ({
                     </div>
                   )}
                   
-                  {/* Action Button */}
-                  {showActions && !isOwner && donation.status === 'ACTIVE' && !isExpired && (
-                    <ActionButton
-                      onClick={() => {
-                        const mockEvent = {} as React.MouseEvent;
-                        handleClaimClick(mockEvent);
-                      }}
-                      size="sm"
-                      className="flex items-center gap-1 text-xs px-2 py-1 h-6"
-                    >
-                      Claim
-                    </ActionButton>
-                  )}
                   
                   {isOwner && (
                     <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded">
@@ -356,20 +345,6 @@ const DonationCard = ({
                     <Users className="h-3 w-3" />
                     <span className="text-xs font-medium">{donation.claimCount}</span>
                   </div>
-                )}
-                
-                {/* Action Button */}
-                {showActions && !isOwner && donation.status === 'ACTIVE' && !isExpired && (
-                  <ActionButton
-                    onClick={() => {
-                      const mockEvent = {} as React.MouseEvent;
-                      handleClaimClick(mockEvent);
-                    }}
-                    size="sm"
-                    className="flex items-center gap-1 text-xs px-2 py-1 h-5"
-                  >
-                    Claim
-                  </ActionButton>
                 )}
                 
                 {isOwner && (

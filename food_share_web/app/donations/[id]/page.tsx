@@ -6,15 +6,53 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../../redux/store';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Package, MapPin, ArrowLeft, Users } from 'lucide-react';
+import { Package, MapPin, ArrowLeft, Users, Edit, Trash2, Heart } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format, isValid, parseISO } from 'date-fns';
 import { Donation } from '@/types/donations';
 import donationsService from '../../../services/donationsService';
 import claimsService from '../../../services/claimsService';
 import { useToast } from '@/hooks/useToast';
 import ActionButton from '@/components/common/ActionButton';
 import StatusBadge from '@/components/common/StatusBadge';
+import { ProtectedRoute } from '../../../components/auth/ProtectedRoute';
+
+// Helper function to safely parse dates
+const safeParseDate = (dateString: string | undefined): Date | null => {
+  if (!dateString) return null;
+  
+  try {
+    // Try parsing with parseISO first (handles ISO strings)
+    const parsed = parseISO(dateString);
+    if (isValid(parsed)) {
+      return parsed;
+    }
+    
+    // Fallback to regular Date constructor
+    const fallback = new Date(dateString);
+    if (isValid(fallback)) {
+      return fallback;
+    }
+    
+    return null;
+  } catch (error) {
+    console.warn('Failed to parse date:', dateString, error);
+    return null;
+  }
+};
+
+// Helper function to safely format dates
+const safeFormatDate = (dateString: string | undefined, formatString: string = 'PPP p'): string => {
+  const date = safeParseDate(dateString);
+  if (!date) return 'Date not available';
+  
+  try {
+    return format(date, formatString);
+  } catch (error) {
+    console.warn('Failed to format date:', dateString, error);
+    return 'Invalid date';
+  }
+};
 
 export default function DonationDetailsPage() {
   const router = useRouter();
@@ -26,6 +64,7 @@ export default function DonationDetailsPage() {
   const [donation, setDonation] = useState<Donation | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isClaiming, setIsClaiming] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     const loadDonation = async () => {
@@ -49,7 +88,9 @@ export default function DonationDetailsPage() {
   const getExpiryStatus = () => {
     if (!donation?.expiryDate) return null;
     
-    const expiryDate = new Date(donation.expiryDate);
+    const expiryDate = safeParseDate(donation.expiryDate);
+    if (!expiryDate) return null;
+    
     const now = new Date();
     const timeDiff = expiryDate.getTime() - now.getTime();
     const daysDiff = timeDiff / (1000 * 3600 * 24);
@@ -141,8 +182,40 @@ export default function DonationDetailsPage() {
     }
   };
 
+  const handleDelete = async () => {
+    if (!donation?.id) return;
+
+    const confirmed = window.confirm(
+      'Are you sure you want to delete this donation? This action cannot be undone.'
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setIsDeleting(true);
+      await donationsService.deleteDonation(donation.id);
+      success('Donation deleted successfully!');
+      router.push('/donations');
+    } catch (error: unknown) {
+      console.error('Error deleting donation:', error);
+      const errorObj = error as { response?: { data?: { message?: string } }; message?: string };
+      const errorMessage = errorObj?.response?.data?.message || errorObj?.message || 'Failed to delete donation. Please try again.';
+      showError(errorMessage);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const handleEdit = () => {
+    if (!donation?.id) return;
+    
+    // Pass donation data as URL params for better performance
+    const donationData = encodeURIComponent(JSON.stringify(donation));
+    router.push(`/donations/${donation.id}/edit?donationData=${donationData}`);
+  };
+
   const expiryStatus = getExpiryStatus();
-  const isOwner = user?.id === donation?.donorId;
+  const isOwner = user?.id === donation?.donorId || user?.id === donation?.donor?.id;
 
   if (isLoading) {
     return (
@@ -172,59 +245,65 @@ export default function DonationDetailsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <div className="mb-8">
-        <Button
-          variant="ghost"
-          onClick={() => router.push('/donations')}
-          className="mb-4"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Donations
-        </Button>
-        
-        <div className="flex items-start justify-between">
-          <div>
-            <h1 className="text-3xl font-bold">{donation.title}</h1>
-            <p className="text-muted-foreground mt-2">{donation.description}</p>
+    <ProtectedRoute>
+      <div className="min-h-screen bg-gray-50">
+        <div className="container mx-auto px-4 py-8 max-w-6xl">
+          {/* Header */}
+          <div className="mb-8">
+            <Button
+              variant="ghost"
+              onClick={() => router.push('/donations')}
+              className="mb-4 hover:bg-gray-100"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Donations
+            </Button>
+            
+            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+              <div className="flex-1">
+                <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-2">{donation.title}</h1>
+                <p className="text-lg text-gray-600 leading-relaxed">{donation.description}</p>
+              </div>
+              <div className="flex-shrink-0">
+                <StatusBadge 
+                  status={donation.status.toLowerCase()} 
+                  pulse={donation.status === 'ACTIVE'}
+                />
+              </div>
+            </div>
           </div>
-          <StatusBadge 
-            status={donation.status.toLowerCase()} 
-            pulse={donation.status === 'ACTIVE'}
-          />
-        </div>
-      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Main Content */}
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
         {/* Main Details */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="xl:col-span-2 space-y-6">
           {/* Basic Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Package className="h-5 w-5" />
+          <Card className="shadow-sm border-0 bg-white">
+            <CardHeader className="pb-4">
+              <CardTitle className="flex items-center gap-2 text-xl">
+                <Package className="h-5 w-5 text-green-600" />
                 Food Details
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Category</label>
-                  <p className="font-medium">{donation.category.replace(/_/g, ' ')}</p>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">Category</label>
+                  <p className="font-semibold text-gray-900 mt-1">{donation.category.replace(/_/g, ' ')}</p>
                 </div>
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Quantity</label>
-                  <p className="font-medium">{donation.quantity} {donation.unit}</p>
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">Quantity</label>
+                  <p className="font-semibold text-gray-900 mt-1">{donation.quantity} {donation.unit}</p>
                 </div>
               </div>
               
               {donation.expiryDate && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Expiry Date</label>
-                  <p className={cn("font-medium", expiryStatus?.color)}>
-                    {format(new Date(donation.expiryDate), 'PPP p')}
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">Expiry Date</label>
+                  <p className={cn("font-semibold text-lg mt-1", expiryStatus?.color)}>
+                    {safeFormatDate(donation.expiryDate, 'PPP p')}
                     {expiryStatus && (
-                      <span className="ml-2">({expiryStatus.message})</span>
+                      <span className="ml-2 text-sm font-normal">({expiryStatus.message})</span>
                     )}
                   </p>
                 </div>
@@ -232,10 +311,10 @@ export default function DonationDetailsPage() {
 
               {donation.allergens && donation.allergens.length > 0 && (
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Allergens</label>
-                  <div className="flex flex-wrap gap-1 mt-1">
+                  <label className="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3 block">Allergens</label>
+                  <div className="flex flex-wrap gap-2">
                     {donation.allergens.map((allergen, index) => (
-                      <span key={index} className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-yellow-100 text-yellow-700 border border-yellow-200">
+                      <span key={index} className="inline-flex items-center px-3 py-2 rounded-full text-sm bg-yellow-100 text-yellow-800 border border-yellow-200 font-medium">
                         ⚠️ {allergen}
                       </span>
                     ))}
@@ -253,34 +332,34 @@ export default function DonationDetailsPage() {
           </Card>
 
           {/* Pickup Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MapPin className="h-5 w-5" />
+          <Card className="shadow-sm border-0 bg-white">
+            <CardHeader className="pb-4">
+              <CardTitle className="flex items-center gap-2 text-xl">
+                <MapPin className="h-5 w-5 text-blue-600" />
                 Pickup Information
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-muted-foreground">Location</label>
-                <p className="font-medium">{getLocation()}</p>
+            <CardContent className="space-y-6">
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">Location</label>
+                <p className="font-semibold text-gray-900 mt-1">{getLocation()}</p>
               </div>
 
               {donation.pickupInstructions && (
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Instructions</label>
-                  <p className="font-medium">{donation.pickupInstructions}</p>
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">Instructions</label>
+                  <p className="font-medium text-gray-900 mt-1">{donation.pickupInstructions}</p>
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Available From</label>
-                  <p className="font-medium">{format(new Date(donation.availableFrom), 'PPP p')}</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">Available From</label>
+                  <p className="font-semibold text-gray-900 mt-1">{safeFormatDate(donation.availableFrom, 'PPP p')}</p>
                 </div>
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Available Until</label>
-                  <p className="font-medium">{format(new Date(donation.availableUntil), 'PPP p')}</p>
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <label className="text-sm font-medium text-gray-500 uppercase tracking-wide">Available Until</label>
+                  <p className="font-semibold text-gray-900 mt-1">{safeFormatDate(donation.availableUntil, 'PPP p')}</p>
                 </div>
               </div>
             </CardContent>
@@ -290,24 +369,24 @@ export default function DonationDetailsPage() {
         {/* Sidebar */}
         <div className="space-y-6">
           {/* Donor Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Users className="h-5 w-5" />
+          <Card className="shadow-sm border-0 bg-white">
+            <CardHeader className="pb-4">
+              <CardTitle className="flex items-center gap-2 text-xl">
+                <Users className="h-5 w-5 text-purple-600" />
                 Donor Information
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center">
-                  <span className="text-lg font-semibold text-primary">
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-lg">
+                  <span className="text-xl font-bold text-white">
                     {getDonorName().charAt(0).toUpperCase()}
                   </span>
                 </div>
                 <div>
-                  <p className="font-medium">{getDonorName()}</p>
-                  <p className="text-sm text-muted-foreground">
-                    Posted {format(new Date(donation.createdAt), 'PPP')}
+                  <p className="font-semibold text-lg text-gray-900">{getDonorName()}</p>
+                  <p className="text-sm text-gray-500">
+                    Posted {safeFormatDate(donation.createdAt, 'PPP')}
                   </p>
                 </div>
               </div>
@@ -316,37 +395,55 @@ export default function DonationDetailsPage() {
 
           {/* Actions */}
           {!isOwner && donation.status === 'ACTIVE' && expiryStatus?.status !== 'expired' && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Actions</CardTitle>
+            <Card className="shadow-sm border-0 bg-white">
+              <CardHeader className="pb-4">
+                <CardTitle className="flex items-center gap-2 text-xl">
+                  <Heart className="h-5 w-5 text-red-500" />
+                  Claim This Donation
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <ActionButton
                   onClick={handleClaim}
-                  className="w-full"
+                  className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors"
                   size="lg"
                   disabled={isClaiming}
                 >
                   {isClaiming ? 'Submitting Claim...' : 'Claim This Donation'}
                 </ActionButton>
+                <p className="text-sm text-gray-500 text-center mt-3">
+                  The donor will be notified and can accept or reject your claim.
+                </p>
               </CardContent>
             </Card>
           )}
 
           {isOwner && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Manage Donation</CardTitle>
+            <Card className="shadow-sm border-0 bg-white">
+              <CardHeader className="pb-4">
+                <CardTitle className="flex items-center gap-2 text-xl">
+                  <Edit className="h-5 w-5 text-blue-600" />
+                  Manage Donation
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-2">
+              <CardContent className="space-y-4">
                 <Button
-                  onClick={() => router.push(`/donations/${donation.id}/edit`)}
-                  className="w-full"
-                  variant="outline"
+                  onClick={handleEdit}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors"
+                  disabled={isDeleting}
                 >
+                  <Edit className="h-4 w-4 mr-2" />
                   Edit Donation
                 </Button>
-                <p className="text-xs text-muted-foreground text-center">
+                <Button
+                  onClick={handleDelete}
+                  className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors"
+                  disabled={isDeleting}
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  {isDeleting ? 'Deleting...' : 'Delete Donation'}
+                </Button>
+                <p className="text-sm text-gray-500 text-center">
                   You can edit or delete this donation since you created it.
                 </p>
               </CardContent>
@@ -354,23 +451,23 @@ export default function DonationDetailsPage() {
           )}
 
           {/* Stats */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Statistics</CardTitle>
+          <Card className="shadow-sm border-0 bg-white">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-xl">Statistics</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Views</span>
-                <span className="font-medium">{donation.viewCount || 0}</span>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <span className="text-sm font-medium text-gray-600">Views</span>
+                <span className="font-bold text-lg text-gray-900">{donation.viewCount || 0}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Claims</span>
-                <span className="font-medium">{donation.claimCount || 0}</span>
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <span className="text-sm font-medium text-gray-600">Claims</span>
+                <span className="font-bold text-lg text-gray-900">{donation.claimCount || 0}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Urgency</span>
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <span className="text-sm font-medium text-gray-600">Urgency</span>
                 <span className={cn(
-                  "font-medium text-xs px-2 py-1 rounded",
+                  "font-bold text-sm px-3 py-1 rounded-full",
                   donation.urgency === 'HIGH' && "bg-red-100 text-red-700",
                   donation.urgency === 'MEDIUM' && "bg-yellow-100 text-yellow-700",
                   donation.urgency === 'LOW' && "bg-green-100 text-green-700"
@@ -382,6 +479,8 @@ export default function DonationDetailsPage() {
           </Card>
         </div>
       </div>
-    </div>
+        </div>
+      </div>
+    </ProtectedRoute>
   );
 }
