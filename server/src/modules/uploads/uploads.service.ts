@@ -11,6 +11,7 @@ import * as crypto from 'crypto';
 @Injectable()
 export class UploadsService {
   // private s3: AWS.S3;
+  private s3: any = null; // Temporary fix for S3 property
   private uploadDir: string;
 
   constructor(
