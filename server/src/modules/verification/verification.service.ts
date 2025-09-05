@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CreateVerificationDocumentDto } from './dto/create-verification-document.dto';
 import { UpdateVerificationStatusDto } from './dto/update-verification-status.dto';
@@ -8,8 +12,12 @@ import { VerificationStatus } from '@prisma/client';
 export class VerificationService {
   constructor(private prisma: PrismaService) {}
 
-  async submitVerificationDocument(userId: string, createVerificationDocumentDto: CreateVerificationDocumentDto) {
-    const { documentType, documentUrl, documentNumber } = createVerificationDocumentDto;
+  async submitVerificationDocument(
+    userId: string,
+    createVerificationDocumentDto: CreateVerificationDocumentDto,
+  ) {
+    const { documentType, documentUrl, documentNumber } =
+      createVerificationDocumentDto;
 
     // Use transaction for atomic operation
     const verificationDocument = await this.prisma.$transaction(async (tx) => {
@@ -24,7 +32,9 @@ export class VerificationService {
       });
 
       if (existingDocument) {
-        throw new BadRequestException('You already have a pending or verified document of this type');
+        throw new BadRequestException(
+          'You already have a pending or verified document of this type',
+        );
       }
 
       // Create verification document
@@ -119,7 +129,11 @@ export class VerificationService {
     return document;
   }
 
-  async updateVerificationStatus(documentId: string, adminId: string, updateVerificationStatusDto: UpdateVerificationStatusDto) {
+  async updateVerificationStatus(
+    documentId: string,
+    adminId: string,
+    updateVerificationStatusDto: UpdateVerificationStatusDto,
+  ) {
     const { status, reviewNotes } = updateVerificationStatusDto;
 
     // Use transaction for atomic operation
@@ -138,8 +152,13 @@ export class VerificationService {
         throw new NotFoundException('Verification document not found');
       }
 
-      if (document.status === VerificationStatus.VERIFIED || document.status === VerificationStatus.REJECTED) {
-        throw new BadRequestException('Document status cannot be changed once verified or rejected');
+      if (
+        document.status === VerificationStatus.VERIFIED ||
+        document.status === VerificationStatus.REJECTED
+      ) {
+        throw new BadRequestException(
+          'Document status cannot be changed once verified or rejected',
+        );
       }
 
       // Update verification document
@@ -193,11 +212,13 @@ export class VerificationService {
     return updatedDocument;
   }
 
-  async getPendingVerifications(filters: {
-    page?: number;
-    limit?: number;
-    documentType?: string;
-  } = {}) {
+  async getPendingVerifications(
+    filters: {
+      page?: number;
+      limit?: number;
+      documentType?: string;
+    } = {},
+  ) {
     const { page = 1, limit = 20, documentType } = filters;
     const offset = (page - 1) * limit;
 
@@ -270,17 +291,25 @@ export class VerificationService {
       pendingDocuments,
       verifiedDocuments,
       rejectedDocuments,
-      byType: stats.reduce((acc, stat) => {
-        if (!acc[stat.documentType]) {
-          acc[stat.documentType] = {};
-        }
-        acc[stat.documentType][stat.status] = stat._count.status;
-        return acc;
-      }, {} as Record<string, Record<string, number>>),
+      byType: stats.reduce(
+        (acc, stat) => {
+          if (!acc[stat.documentType]) {
+            acc[stat.documentType] = {};
+          }
+          acc[stat.documentType][stat.status] = stat._count.status;
+          return acc;
+        },
+        {} as Record<string, Record<string, number>>,
+      ),
     };
   }
 
-  async bulkUpdateVerificationStatus(documentIds: string[], adminId: string, status: VerificationStatus, reviewNotes?: string) {
+  async bulkUpdateVerificationStatus(
+    documentIds: string[],
+    adminId: string,
+    status: VerificationStatus,
+    reviewNotes?: string,
+  ) {
     return this.prisma.$transaction(async (tx) => {
       // Update all documents
       await tx.verificationDocument.updateMany({
@@ -302,7 +331,7 @@ export class VerificationService {
         select: { userId: true },
       });
 
-      const userIds = [...new Set(documents.map(doc => doc.userId))];
+      const userIds = [...new Set(documents.map((doc) => doc.userId))];
 
       // Update user verification status
       if (status === VerificationStatus.VERIFIED) {
@@ -389,7 +418,7 @@ export class VerificationService {
       _count: { status: true },
     });
 
-    return trends.map(trend => ({
+    return trends.map((trend) => ({
       date: trend.createdAt,
       status: trend.status,
       count: trend._count.status,
@@ -419,4 +448,4 @@ export class VerificationService {
 
     return { expiredCount: expiredDocuments.length };
   }
-} 
+}

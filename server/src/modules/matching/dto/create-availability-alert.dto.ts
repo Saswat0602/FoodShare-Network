@@ -1,4 +1,11 @@
-import { IsString, IsEnum, IsOptional, IsBoolean, IsNumber, IsArray } from 'class-validator';
+import {
+  IsString,
+  IsEnum,
+  IsOptional,
+  IsBoolean,
+  IsNumber,
+  IsArray,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export enum AlertType {
@@ -31,7 +38,10 @@ export class CreateAvailabilityAlertDto {
   @IsEnum(AlertPriority)
   priority: AlertPriority;
 
-  @ApiProperty({ description: 'Food category for category alerts', required: false })
+  @ApiProperty({
+    description: 'Food category for category alerts',
+    required: false,
+  })
   @IsOptional()
   @IsString()
   category?: string;
@@ -99,4 +109,4 @@ export class CreateAvailabilityAlertDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean = true;
-} 
+}

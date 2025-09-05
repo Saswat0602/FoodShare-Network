@@ -32,7 +32,11 @@ export class PersonalAnalyticsService {
         totalAchievements: user.achievements.length,
         totalBadges: user.badges.length,
         currentStreak: user.streaks[0]?.currentStreak || 0,
-        totalImpact: user.impactStats.reduce((sum, stat) => sum + stat.carbonSaved + stat.moneySaved + stat.peopleHelped, 0),
+        totalImpact: user.impactStats.reduce(
+          (sum, stat) =>
+            sum + stat.carbonSaved + stat.moneySaved + stat.peopleHelped,
+          0,
+        ),
       },
       recentActivity: await this.getRecentActivity(userId),
       trends: await this.getPersonalTrends(userId),
@@ -65,10 +69,16 @@ export class PersonalAnalyticsService {
 
     const impact = {
       totalFoodSaved: user.donations.reduce((sum, donation) => {
-        const claimedQuantity = donation.claims.reduce((qty, claim) => qty + (claim.confirmedQuantity || 0), 0);
+        const claimedQuantity = donation.claims.reduce(
+          (qty, claim) => qty + (claim.confirmedQuantity || 0),
+          0,
+        );
         return sum + claimedQuantity;
       }, 0),
-      totalPeopleHelped: user.donations.reduce((sum, donation) => sum + donation.claims.length, 0),
+      totalPeopleHelped: user.donations.reduce(
+        (sum, donation) => sum + donation.claims.length,
+        0,
+      ),
       carbonFootprintReduced: this.calculateCarbonFootprint(user.donations),
       impactStats: user.impactStats,
       impactHistory: await this.getImpactHistory(userId),
@@ -167,22 +177,31 @@ export class PersonalAnalyticsService {
     const stats = {
       donationStats: {
         totalDonations: user.donations.length,
-        activeDonations: user.donations.filter(d => d.status === 'ACTIVE').length,
+        activeDonations: user.donations.filter((d) => d.status === 'ACTIVE')
+          .length,
         totalQuantity: user.donations.reduce((sum, d) => sum + d.quantity, 0),
-        averageRating: this.calculateAverageRating(user.donations.flatMap(d => d.ratings)),
+        averageRating: this.calculateAverageRating(
+          user.donations.flatMap((d) => d.ratings),
+        ),
         successRate: this.calculateSuccessRate(user.donations),
       },
       claimStats: {
         totalClaims: user.claims.length,
-        successfulClaims: user.claims.filter(c => c.status === 'COMPLETED').length,
-        totalQuantity: user.claims.reduce((sum, c) => sum + (c.confirmedQuantity || 0), 0),
+        successfulClaims: user.claims.filter((c) => c.status === 'COMPLETED')
+          .length,
+        totalQuantity: user.claims.reduce(
+          (sum, c) => sum + (c.confirmedQuantity || 0),
+          0,
+        ),
         averageResponseTime: this.calculateAverageResponseTime(user.claims),
       },
       ratingStats: {
         givenRatings: user.givenRatings.length,
         receivedRatings: user.receivedRatings.length,
         averageGivenRating: this.calculateAverageRating(user.givenRatings),
-        averageReceivedRating: this.calculateAverageRating(user.receivedRatings),
+        averageReceivedRating: this.calculateAverageRating(
+          user.receivedRatings,
+        ),
       },
       activityStats: {
         totalActivity: user.donations.length + user.claims.length,
@@ -241,8 +260,11 @@ export class PersonalAnalyticsService {
     // Simplified carbon footprint calculation
     // In a real implementation, this would use more sophisticated calculations
     return donations.reduce((sum, donation) => {
-      const claimedQuantity = donation.claims.reduce((qty, claim) => qty + (claim.confirmedQuantity || 0), 0);
-      return sum + (claimedQuantity * 0.5); // 0.5 kg CO2 per kg of food saved
+      const claimedQuantity = donation.claims.reduce(
+        (qty, claim) => qty + (claim.confirmedQuantity || 0),
+        0,
+      );
+      return sum + claimedQuantity * 0.5; // 0.5 kg CO2 per kg of food saved
     }, 0);
   }
 
@@ -264,14 +286,26 @@ export class PersonalAnalyticsService {
       },
     });
 
-    const userImpact = allUsers.find(u => u.id === userId)?.impactStats.reduce((sum, stat) => sum + stat.carbonSaved + stat.moneySaved + stat.peopleHelped, 0) || 0;
-    const ranking = allUsers
-      .map(u => ({
-        userId: u.id,
-        impact: u.impactStats.reduce((sum, stat) => sum + stat.carbonSaved + stat.moneySaved + stat.peopleHelped, 0),
-      }))
-      .sort((a, b) => b.impact - a.impact)
-      .findIndex(u => u.userId === userId) + 1;
+    const userImpact =
+      allUsers
+        .find((u) => u.id === userId)
+        ?.impactStats.reduce(
+          (sum, stat) =>
+            sum + stat.carbonSaved + stat.moneySaved + stat.peopleHelped,
+          0,
+        ) || 0;
+    const ranking =
+      allUsers
+        .map((u) => ({
+          userId: u.id,
+          impact: u.impactStats.reduce(
+            (sum, stat) =>
+              sum + stat.carbonSaved + stat.moneySaved + stat.peopleHelped,
+            0,
+          ),
+        }))
+        .sort((a, b) => b.impact - a.impact)
+        .findIndex((u) => u.userId === userId) + 1;
 
     return {
       ranking,
@@ -365,7 +399,8 @@ export class PersonalAnalyticsService {
         type: 'DONATION_MILESTONE',
         current: user.donations.length,
         next: Math.ceil(user.donations.length / 10) * 10,
-        remaining: Math.ceil(user.donations.length / 10) * 10 - user.donations.length,
+        remaining:
+          Math.ceil(user.donations.length / 10) * 10 - user.donations.length,
       },
       {
         type: 'CLAIM_MILESTONE',
@@ -386,18 +421,25 @@ export class PersonalAnalyticsService {
 
   private calculateSuccessRate(donations: any[]): number {
     if (!donations.length) return 0;
-    const successfulDonations = donations.filter(d => d.claims.some(c => c.status === 'COMPLETED')).length;
+    const successfulDonations = donations.filter((d) =>
+      d.claims.some((c) => c.status === 'COMPLETED'),
+    ).length;
     return (successfulDonations / donations.length) * 100;
   }
 
   private calculateAverageResponseTime(claims: any[]): number {
     if (!claims.length) return 0;
     const responseTimes = claims
-      .filter(c => c.confirmedAt)
-      .map(c => new Date(c.confirmedAt).getTime() - new Date(c.createdAt).getTime());
-    
+      .filter((c) => c.confirmedAt)
+      .map(
+        (c) =>
+          new Date(c.confirmedAt).getTime() - new Date(c.createdAt).getTime(),
+      );
+
     if (!responseTimes.length) return 0;
-    return responseTimes.reduce((sum, time) => sum + time, 0) / responseTimes.length;
+    return (
+      responseTimes.reduce((sum, time) => sum + time, 0) / responseTimes.length
+    );
   }
 
   private async calculateActivityFrequency(userId: string): Promise<number> {
@@ -418,13 +460,21 @@ export class PersonalAnalyticsService {
       select: { createdAt: true },
     });
 
-    const dayCount = activities.reduce((acc, activity) => {
-      const day = new Date(activity.createdAt).toLocaleDateString('en-US', { weekday: 'long' });
-      acc[day] = (acc[day] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const dayCount = activities.reduce(
+      (acc, activity) => {
+        const day = new Date(activity.createdAt).toLocaleDateString('en-US', {
+          weekday: 'long',
+        });
+        acc[day] = (acc[day] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
-    return Object.entries(dayCount).sort(([,a], [,b]) => (b as number) - (a as number))[0]?.[0] || 'Unknown';
+    return (
+      Object.entries(dayCount).sort(([, a], [, b]) => b - a)[0]?.[0] ||
+      'Unknown'
+    );
   }
 
   private async getMostActiveHour(userId: string): Promise<number> {
@@ -433,13 +483,18 @@ export class PersonalAnalyticsService {
       select: { createdAt: true },
     });
 
-    const hourCount = activities.reduce((acc, activity) => {
-      const hour = new Date(activity.createdAt).getHours();
-      acc[hour] = (acc[hour] || 0) + 1;
-      return acc;
-    }, {} as Record<number, number>);
+    const hourCount = activities.reduce(
+      (acc, activity) => {
+        const hour = new Date(activity.createdAt).getHours();
+        acc[hour] = (acc[hour] || 0) + 1;
+        return acc;
+      },
+      {} as Record<number, number>,
+    );
 
-    return parseInt(Object.entries(hourCount).sort(([,a], [,b]) => (b as number) - (a as number))[0]?.[0] || '0');
+    return parseInt(
+      Object.entries(hourCount).sort(([, a], [, b]) => b - a)[0]?.[0] || '0',
+    );
   }
 
   private groupActivitiesByDate(activities: any[]) {
@@ -462,4 +517,4 @@ export class PersonalAnalyticsService {
       count,
     }));
   }
-} 
+}

@@ -9,4 +9,4 @@ import { DatabaseModule } from '../../shared/database/database.module';
   providers: [SustainabilityService],
   exports: [SustainabilityService],
 })
-export class SustainabilityModule {} 
+export class SustainabilityModule {}

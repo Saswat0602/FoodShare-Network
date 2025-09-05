@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
 import {
   AdminDonationQueryDto,
@@ -11,7 +15,7 @@ import {
   AdminClaimDto,
   AdminRatingDto,
   DeletedUserDto,
-  AdminStatsOverviewDto
+  AdminStatsOverviewDto,
 } from '../dto/admin-management.dto';
 
 @Injectable()
@@ -19,11 +23,15 @@ export class AdminManagementService {
   constructor(private prisma: PrismaService) {}
 
   // ===== USER MANAGEMENT WITH SOFT DELETE =====
-  
-  async softDeleteUser(userId: string, adminId: string, deleteDto: SoftDeleteUserDto) {
+
+  async softDeleteUser(
+    userId: string,
+    adminId: string,
+    deleteDto: SoftDeleteUserDto,
+  ) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      include: { profile: true }
+      include: { profile: true },
     });
 
     if (!user) {
@@ -48,15 +56,15 @@ export class AdminManagementService {
       data: {
         deletedAt: new Date(),
         deletedBy: adminId,
-        isActive: false
-      }
+        isActive: false,
+      },
     });
 
     // Log the deletion
     await this.prisma.activityLog.create({
       data: {
         user: {
-          connect: { id: adminId }
+          connect: { id: adminId },
         },
         entity: 'user',
         entityId: userId,
@@ -64,9 +72,11 @@ export class AdminManagementService {
         metadata: {
           deletedUserId: userId,
           reason: deleteDto.reason,
-          userName: user.profile ? `${user.profile.firstName} ${user.profile.lastName}` : user.email
-        }
-      }
+          userName: user.profile
+            ? `${user.profile.firstName} ${user.profile.lastName}`
+            : user.email,
+        },
+      },
     });
 
     // Send notification to user if requested (non-blocking)
@@ -83,9 +93,9 @@ export class AdminManagementService {
             data: {
               source: 'admin_action',
               adminId,
-              reason: deleteDto.reason
-            }
-          }
+              reason: deleteDto.reason,
+            },
+          },
         });
       } catch (err) {
         // Do not block the main action on notification failure
@@ -96,10 +106,14 @@ export class AdminManagementService {
     return deletedUser;
   }
 
-  async recoverUser(userId: string, adminId: string, recoverDto: RecoverUserDto) {
+  async recoverUser(
+    userId: string,
+    adminId: string,
+    recoverDto: RecoverUserDto,
+  ) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      include: { profile: true }
+      include: { profile: true },
     });
 
     if (!user) {
@@ -111,7 +125,9 @@ export class AdminManagementService {
     }
 
     // Check if user can be recovered (e.g., not deleted for more than 90 days)
-    const daysSinceDeletion = Math.floor((Date.now() - user.deletedAt.getTime()) / (1000 * 60 * 60 * 24));
+    const daysSinceDeletion = Math.floor(
+      (Date.now() - user.deletedAt.getTime()) / (1000 * 60 * 60 * 24),
+    );
     if (daysSinceDeletion > 90) {
       throw new BadRequestException('User cannot be recovered after 90 days');
     }
@@ -122,15 +138,15 @@ export class AdminManagementService {
       data: {
         deletedAt: null,
         deletedBy: null,
-        isActive: true
-      }
+        isActive: true,
+      },
     });
 
     // Log the recovery
     await this.prisma.activityLog.create({
       data: {
         user: {
-          connect: { id: adminId }
+          connect: { id: adminId },
         },
         entity: 'user',
         entityId: userId,
@@ -138,10 +154,12 @@ export class AdminManagementService {
         metadata: {
           recoveredUserId: userId,
           reason: recoverDto.recoveryReason,
-          userName: user.profile ? `${user.profile.firstName} ${user.profile.lastName}` : user.email,
-          daysSinceDeletion
-        }
-      }
+          userName: user.profile
+            ? `${user.profile.firstName} ${user.profile.lastName}`
+            : user.email,
+          daysSinceDeletion,
+        },
+      },
     });
 
     // Send notification to user if requested (non-blocking)
@@ -153,14 +171,15 @@ export class AdminManagementService {
             type: 'ACCOUNT_RESTORED',
             priority: 'MEDIUM',
             title: 'Account Restored',
-            message: 'Your account has been restored and is now active. Welcome back!',
+            message:
+              'Your account has been restored and is now active. Welcome back!',
             isRead: false,
             data: {
               source: 'admin_action',
               adminId,
-              reason: recoverDto.recoveryReason
-            }
-          }
+              reason: recoverDto.recoveryReason,
+            },
+          },
         });
       } catch (err) {
         console.warn('Notification create failed (recover):', err);
@@ -170,7 +189,10 @@ export class AdminManagementService {
     return recoveredUser;
   }
 
-  async getDeletedUsers(page: number = 1, limit: number = 10): Promise<{ users: DeletedUserDto[]; total: number; totalPages: number }> {
+  async getDeletedUsers(
+    page: number = 1,
+    limit: number = 10,
+  ): Promise<{ users: DeletedUserDto[]; total: number; totalPages: number }> {
     const offset = (page - 1) * limit;
 
     const [users, total] = await Promise.all([
@@ -179,33 +201,41 @@ export class AdminManagementService {
         include: { profile: true },
         orderBy: { deletedAt: 'desc' },
         skip: offset,
-        take: limit
+        take: limit,
       }),
       this.prisma.user.count({
-        where: { deletedAt: { not: null } }
-      })
+        where: { deletedAt: { not: null } },
+      }),
     ]);
 
     const deletedUsers: DeletedUserDto[] = await Promise.all(
       users.map(async (user) => {
         const [donationCount, claimCount] = await Promise.all([
           this.prisma.donation.count({ where: { donorId: user.id } }),
-          this.prisma.claim.count({ where: { claimantId: user.id } })
+          this.prisma.claim.count({ where: { claimantId: user.id } }),
         ]);
 
-        const daysSinceCreation = Math.floor((Date.now() - user.createdAt.getTime()) / (1000 * 60 * 60 * 24));
-        const daysSinceDeletion = user.deletedAt ? Math.floor((Date.now() - user.deletedAt.getTime()) / (1000 * 60 * 60 * 24)) : 0;
+        const daysSinceCreation = Math.floor(
+          (Date.now() - user.createdAt.getTime()) / (1000 * 60 * 60 * 24),
+        );
+        const daysSinceDeletion = user.deletedAt
+          ? Math.floor(
+              (Date.now() - user.deletedAt.getTime()) / (1000 * 60 * 60 * 24),
+            )
+          : 0;
 
         return {
           id: user.id,
           email: user.email,
           role: user.role,
           userType: user.userType,
-          profile: user.profile ? {
-            firstName: user.profile.firstName,
-            lastName: user.profile.lastName,
-            organizationName: user.profile.organizationName || undefined
-          } : undefined,
+          profile: user.profile
+            ? {
+                firstName: user.profile.firstName,
+                lastName: user.profile.lastName,
+                organizationName: user.profile.organizationName || undefined,
+              }
+            : undefined,
           deletedAt: user.deletedAt!,
           deletedBy: user.deletedBy!,
           originalCreatedAt: user.createdAt,
@@ -213,22 +243,36 @@ export class AdminManagementService {
           daysSinceDeletion,
           totalDonations: donationCount,
           totalClaims: claimCount,
-          canRecover: daysSinceDeletion <= 90
+          canRecover: daysSinceDeletion <= 90,
         };
-      })
+      }),
     );
 
     return {
       users: deletedUsers,
       total,
-      totalPages: Math.ceil(total / limit)
+      totalPages: Math.ceil(total / limit),
     };
   }
 
   // ===== DONATION MANAGEMENT =====
 
-  async getDonations(query: AdminDonationQueryDto): Promise<{ donations: AdminDonationDto[]; total: number; totalPages: number }> {
-    const { page = 1, limit = 10, status, category, urgency, donorId, search, startDate, endDate } = query;
+  async getDonations(query: AdminDonationQueryDto): Promise<{
+    donations: AdminDonationDto[];
+    total: number;
+    totalPages: number;
+  }> {
+    const {
+      page = 1,
+      limit = 10,
+      status,
+      category,
+      urgency,
+      donorId,
+      search,
+      startDate,
+      endDate,
+    } = query;
     const offset = (page - 1) * limit;
 
     const whereClause: any = {};
@@ -240,13 +284,13 @@ export class AdminManagementService {
     if (startDate && endDate) {
       whereClause.createdAt = {
         gte: new Date(startDate),
-        lte: new Date(endDate)
+        lte: new Date(endDate),
       };
     }
     if (search) {
       whereClause.OR = [
         { title: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } }
+        { description: { contains: search, mode: 'insensitive' } },
       ];
     }
 
@@ -255,22 +299,24 @@ export class AdminManagementService {
         where: whereClause,
         include: {
           donor: {
-            include: { profile: true }
+            include: { profile: true },
           },
           address: true,
           claims: true,
-          _count: { select: { claims: true } }
+          _count: { select: { claims: true } },
         },
         orderBy: { createdAt: 'desc' },
         skip: offset,
-        take: limit
+        take: limit,
       }),
-      this.prisma.donation.count({ where: whereClause })
+      this.prisma.donation.count({ where: whereClause }),
     ]);
 
-    const formattedDonations: AdminDonationDto[] = donations.map(donation => {
-      const claimedClaim = donation.claims.find(claim => claim.status !== 'CANCELLED');
-      
+    const formattedDonations: AdminDonationDto[] = donations.map((donation) => {
+      const claimedClaim = donation.claims.find(
+        (claim) => claim.status !== 'CANCELLED',
+      );
+
       return {
         id: donation.id,
         title: donation.title,
@@ -283,40 +329,42 @@ export class AdminManagementService {
         expiryDate: donation.expiryDate || undefined,
         donor: {
           id: donation.donor.id,
-          name: donation.donor.profile ? 
-            `${donation.donor.profile.firstName} ${donation.donor.profile.lastName}` : 
-            donation.donor.email,
+          name: donation.donor.profile
+            ? `${donation.donor.profile.firstName} ${donation.donor.profile.lastName}`
+            : donation.donor.email,
           email: donation.donor.email,
-          isVerified: donation.donor.isVerified
+          isVerified: donation.donor.isVerified,
         },
         address: {
           street: donation.address.street,
           city: donation.address.city,
-          state: donation.address.state
+          state: donation.address.state,
         },
         createdAt: donation.createdAt,
         claimsCount: donation._count.claims,
         viewsCount: donation.viewCount || 0,
         claimedAt: claimedClaim?.createdAt,
-        claimedBy: claimedClaim ? {
-          id: claimedClaim.claimantId,
-          name: 'Claimant', // Would need to join with claimant data
-          email: 'claimant@example.com'
-        } : undefined
+        claimedBy: claimedClaim
+          ? {
+              id: claimedClaim.claimantId,
+              name: 'Claimant', // Would need to join with claimant data
+              email: 'claimant@example.com',
+            }
+          : undefined,
       };
     });
 
     return {
       donations: formattedDonations,
       total,
-      totalPages: Math.ceil(total / limit)
+      totalPages: Math.ceil(total / limit),
     };
   }
 
   async deleteDonation(donationId: string, adminId: string, reason: string) {
     const donation = await this.prisma.donation.findUnique({
       where: { id: donationId },
-      include: { donor: { include: { profile: true } }, claims: true }
+      include: { donor: { include: { profile: true } }, claims: true },
     });
 
     if (!donation) {
@@ -324,24 +372,26 @@ export class AdminManagementService {
     }
 
     // Check if donation has active claims
-    const activeClaims = donation.claims.filter(claim => 
-      !['CANCELLED', 'COMPLETED'].includes(claim.status)
+    const activeClaims = donation.claims.filter(
+      (claim) => !['CANCELLED', 'COMPLETED'].includes(claim.status),
     );
 
     if (activeClaims.length > 0) {
-      throw new BadRequestException('Cannot delete donation with active claims');
+      throw new BadRequestException(
+        'Cannot delete donation with active claims',
+      );
     }
 
     // Delete the donation
     await this.prisma.donation.delete({
-      where: { id: donationId }
+      where: { id: donationId },
     });
 
     // Log the deletion
     await this.prisma.activityLog.create({
       data: {
         user: {
-          connect: { id: adminId }
+          connect: { id: adminId },
         },
         entity: 'donation',
         entityId: donationId,
@@ -350,9 +400,9 @@ export class AdminManagementService {
           donationId,
           donorId: donation.donorId,
           reason,
-          donationTitle: donation.title
-        }
-      }
+          donationTitle: donation.title,
+        },
+      },
     });
 
     // Notify donor
@@ -368,9 +418,9 @@ export class AdminManagementService {
           source: 'admin_action',
           adminId,
           reason,
-          donationId
-        }
-      }
+          donationId,
+        },
+      },
     });
 
     return { success: true, message: 'Donation deleted successfully' };
@@ -378,8 +428,18 @@ export class AdminManagementService {
 
   // ===== CLAIMS MANAGEMENT =====
 
-  async getClaims(query: AdminClaimQueryDto): Promise<{ claims: AdminClaimDto[]; total: number; totalPages: number }> {
-    const { page = 1, limit = 10, status, claimantId, donationId, startDate, endDate } = query;
+  async getClaims(
+    query: AdminClaimQueryDto,
+  ): Promise<{ claims: AdminClaimDto[]; total: number; totalPages: number }> {
+    const {
+      page = 1,
+      limit = 10,
+      status,
+      claimantId,
+      donationId,
+      startDate,
+      endDate,
+    } = query;
     const offset = (page - 1) * limit;
 
     const whereClause: any = {};
@@ -390,7 +450,7 @@ export class AdminManagementService {
     if (startDate && endDate) {
       whereClause.createdAt = {
         gte: new Date(startDate),
-        lte: new Date(endDate)
+        lte: new Date(endDate),
       };
     }
 
@@ -401,62 +461,62 @@ export class AdminManagementService {
           claimant: { include: { profile: true } },
           donation: {
             include: {
-              donor: { include: { profile: true } }
-            }
-          }
+              donor: { include: { profile: true } },
+            },
+          },
         },
         orderBy: { createdAt: 'desc' },
         skip: offset,
-        take: limit
+        take: limit,
       }),
-      this.prisma.claim.count({ where: whereClause })
+      this.prisma.claim.count({ where: whereClause }),
     ]);
 
-    const formattedClaims: AdminClaimDto[] = claims.map(claim => ({
+    const formattedClaims: AdminClaimDto[] = claims.map((claim) => ({
       id: claim.id,
       status: claim.status,
       claimant: {
         id: claim.claimant.id,
-        name: claim.claimant.profile ? 
-          `${claim.claimant.profile.firstName} ${claim.claimant.profile.lastName}` : 
-          claim.claimant.email,
+        name: claim.claimant.profile
+          ? `${claim.claimant.profile.firstName} ${claim.claimant.profile.lastName}`
+          : claim.claimant.email,
         email: claim.claimant.email,
-        isVerified: claim.claimant.isVerified
+        isVerified: claim.claimant.isVerified,
       },
       donation: {
         id: claim.donation.id,
         title: claim.donation.title,
         category: claim.donation.category,
         quantity: claim.donation.quantity,
-        unit: claim.donation.unit
+        unit: claim.donation.unit,
       },
       donor: {
         id: claim.donation.donor.id,
-        name: claim.donation.donor.profile ? 
-          `${claim.donation.donor.profile.firstName} ${claim.donation.donor.profile.lastName}` : 
-          claim.donation.donor.email,
-        email: claim.donation.donor.email
+        name: claim.donation.donor.profile
+          ? `${claim.donation.donor.profile.firstName} ${claim.donation.donor.profile.lastName}`
+          : claim.donation.donor.email,
+        email: claim.donation.donor.email,
       },
       createdAt: claim.createdAt,
       scheduledPickupTime: claim.scheduledPickupTime || undefined,
       completedAt: claim.completedAt || undefined,
-      notes: claim.notes || undefined
+      notes: claim.notes || undefined,
     }));
 
     return {
       claims: formattedClaims,
       total,
-      totalPages: Math.ceil(total / limit)
+      totalPages: Math.ceil(total / limit),
     };
   }
 
   async deleteClaim(claimId: string, adminId: string, reason: string) {
     const claim = await this.prisma.claim.findUnique({
       where: { id: claimId },
-      include: { 
+      include: {
         claimant: { include: { profile: true } },
-        donation: { include: { donor: { include: { profile: true } } } }
-      }
+        donation: { include: { donor: { include: { profile: true } } } },
+      },
     });
 
     if (!claim) {
@@ -469,14 +529,14 @@ export class AdminManagementService {
 
     // Delete the claim
     await this.prisma.claim.delete({
-      where: { id: claimId }
+      where: { id: claimId },
     });
 
     // Update donation status if needed
     if (claim.donation.status === 'CLAIMED') {
       await this.prisma.donation.update({
         where: { id: claim.donationId },
-        data: { status: 'ACTIVE' }
+        data: { status: 'ACTIVE' },
       });
     }
 
@@ -484,7 +544,7 @@ export class AdminManagementService {
     await this.prisma.activityLog.create({
       data: {
         user: {
-          connect: { id: adminId }
+          connect: { id: adminId },
         },
         entity: 'claim',
         entityId: claimId,
@@ -493,9 +553,9 @@ export class AdminManagementService {
           claimId,
           claimantId: claim.claimantId,
           donationId: claim.donationId,
-          reason
-        }
-      }
+          reason,
+        },
+      },
     });
 
     // Notify both parties
@@ -508,8 +568,8 @@ export class AdminManagementService {
           title: 'Claim Cancelled',
           message: `Your claim for "${claim.donation.title}" has been cancelled by an administrator. Reason: ${reason}`,
           isRead: false,
-          metadata: { source: 'admin_action', adminId, reason, claimId }
-        }
+          metadata: { source: 'admin_action', adminId, reason, claimId },
+        },
       }),
       this.prisma.notification.create({
         data: {
@@ -519,9 +579,9 @@ export class AdminManagementService {
           title: 'Claim Cancelled',
           message: `A claim for your donation "${claim.donation.title}" has been cancelled by an administrator.`,
           isRead: false,
-          metadata: { source: 'admin_action', adminId, reason, claimId }
-        }
-      })
+          metadata: { source: 'admin_action', adminId, reason, claimId },
+        },
+      }),
     ]);
 
     return { success: true, message: 'Claim deleted successfully' };
@@ -529,8 +589,19 @@ export class AdminManagementService {
 
   // ===== RATINGS MANAGEMENT =====
 
-  async getRatings(query: AdminRatingQueryDto): Promise<{ ratings: AdminRatingDto[]; total: number; totalPages: number }> {
-    const { page = 1, limit = 10, type, minScore, maxScore, flaggedOnly, fromUserId, toUserId } = query;
+  async getRatings(
+    query: AdminRatingQueryDto,
+  ): Promise<{ ratings: AdminRatingDto[]; total: number; totalPages: number }> {
+    const {
+      page = 1,
+      limit = 10,
+      type,
+      minScore,
+      maxScore,
+      flaggedOnly,
+      fromUserId,
+      toUserId,
+    } = query;
     const offset = (page - 1) * limit;
 
     const whereClause: any = {};
@@ -548,45 +619,45 @@ export class AdminManagementService {
         where: whereClause,
         include: {
           fromUser: { include: { profile: true } },
-          toUser: { include: { profile: true } }
+          toUser: { include: { profile: true } },
         },
         orderBy: { createdAt: 'desc' },
         skip: offset,
-        take: limit
+        take: limit,
       }),
-      this.prisma.rating.count({ where: whereClause })
+      this.prisma.rating.count({ where: whereClause }),
     ]);
 
-    const formattedRatings: AdminRatingDto[] = ratings.map(rating => ({
+    const formattedRatings: AdminRatingDto[] = ratings.map((rating) => ({
       id: rating.id,
       type: rating.type,
       score: rating.score,
       comment: rating.review || undefined,
       fromUser: {
         id: rating.fromUser.id,
-        name: rating.fromUser.profile ? 
-          `${rating.fromUser.profile.firstName} ${rating.fromUser.profile.lastName}` : 
-          rating.fromUser.email,
-        email: rating.fromUser.email
+        name: rating.fromUser.profile
+          ? `${rating.fromUser.profile.firstName} ${rating.fromUser.profile.lastName}`
+          : rating.fromUser.email,
+        email: rating.fromUser.email,
       },
       toUser: {
         id: rating.toUser.id,
-        name: rating.toUser.profile ? 
-          `${rating.toUser.profile.firstName} ${rating.toUser.profile.lastName}` : 
-          rating.toUser.email,
-        email: rating.toUser.email
+        name: rating.toUser.profile
+          ? `${rating.toUser.profile.firstName} ${rating.toUser.profile.lastName}`
+          : rating.toUser.email,
+        email: rating.toUser.email,
       },
       createdAt: rating.createdAt,
       isFlagged: rating.isFlagged,
       flagReason: rating.flagReason || undefined,
       relatedDonationId: rating.relatedDonationId || undefined,
-      relatedClaimId: rating.relatedClaimId || undefined
+      relatedClaimId: rating.relatedClaimId || undefined,
     }));
 
     return {
       ratings: formattedRatings,
       total,
-      totalPages: Math.ceil(total / limit)
+      totalPages: Math.ceil(total / limit),
     };
   }
 
@@ -595,8 +666,8 @@ export class AdminManagementService {
       where: { id: ratingId },
       include: {
         fromUser: { include: { profile: true } },
-        toUser: { include: { profile: true } }
-      }
+        toUser: { include: { profile: true } },
+      },
     });
 
     if (!rating) {
@@ -605,29 +676,29 @@ export class AdminManagementService {
 
     // Delete the rating
     await this.prisma.rating.delete({
-      where: { id: ratingId }
+      where: { id: ratingId },
     });
 
     // Recalculate average rating for the rated user
     const avgRating = await this.prisma.rating.aggregate({
       where: { toUserId: rating.toUserId },
       _avg: { score: true },
-      _count: { score: true }
+      _count: { score: true },
     });
 
     await this.prisma.userProfile.update({
       where: { userId: rating.toUserId },
       data: {
         averageRating: avgRating._avg.score || 0,
-        totalRatings: avgRating._count.score
-      }
+        totalRatings: avgRating._count.score,
+      },
     });
 
     // Log the deletion
     await this.prisma.activityLog.create({
       data: {
         user: {
-          connect: { id: adminId }
+          connect: { id: adminId },
         },
         entity: 'rating',
         entityId: ratingId,
@@ -637,9 +708,9 @@ export class AdminManagementService {
           fromUserId: rating.fromUserId,
           toUserId: rating.toUserId,
           score: rating.score,
-          reason
-        }
-      }
+          reason,
+        },
+      },
     });
 
     return { success: true, message: 'Rating deleted successfully' };
@@ -652,24 +723,24 @@ export class AdminManagementService {
         isFlagged: true,
         flagReason,
         moderatedBy: adminId,
-        moderatedAt: new Date()
-      }
+        moderatedAt: new Date(),
+      },
     });
 
     // Log the flag action
     await this.prisma.activityLog.create({
       data: {
         user: {
-          connect: { id: adminId }
+          connect: { id: adminId },
         },
         entity: 'rating',
         entityId: ratingId,
         action: 'RATING_FLAGGED',
         metadata: {
           ratingId,
-          flagReason
-        }
-      }
+          flagReason,
+        },
+      },
     });
 
     return rating;
@@ -679,7 +750,12 @@ export class AdminManagementService {
 
   async performBulkAction(bulkAction: BulkActionDto, adminId: string) {
     const { ids, action, reason } = bulkAction;
-    const results: Array<{ id: string; success: boolean; result?: any; error?: string }> = [];
+    const results: Array<{
+      id: string;
+      success: boolean;
+      result?: any;
+      error?: string;
+    }> = [];
 
     for (const id of ids) {
       try {
@@ -687,34 +763,40 @@ export class AdminManagementService {
         switch (action) {
           case 'delete':
             if (reason) {
-              result = await this.softDeleteUser(id, adminId, { reason, notifyUser: true });
+              result = await this.softDeleteUser(id, adminId, {
+                reason,
+                notifyUser: true,
+              });
             }
             break;
           case 'recover':
-            result = await this.recoverUser(id, adminId, { recoveryReason: reason, notifyUser: true });
+            result = await this.recoverUser(id, adminId, {
+              recoveryReason: reason,
+              notifyUser: true,
+            });
             break;
           case 'activate':
             result = await this.prisma.user.update({
               where: { id },
-              data: { isActive: true }
+              data: { isActive: true },
             });
             break;
           case 'deactivate':
             result = await this.prisma.user.update({
               where: { id },
-              data: { isActive: false }
+              data: { isActive: false },
             });
             break;
           case 'verify':
             result = await this.prisma.user.update({
               where: { id },
-              data: { isVerified: true, verificationStatus: 'VERIFIED' }
+              data: { isVerified: true, verificationStatus: 'VERIFIED' },
             });
             break;
           case 'unverify':
             result = await this.prisma.user.update({
               where: { id },
-              data: { isVerified: false, verificationStatus: 'PENDING' }
+              data: { isVerified: false, verificationStatus: 'PENDING' },
             });
             break;
         }
@@ -728,7 +810,7 @@ export class AdminManagementService {
     await this.prisma.activityLog.create({
       data: {
         user: {
-          connect: { id: adminId }
+          connect: { id: adminId },
         },
         entity: 'bulk_action',
         entityId: action,
@@ -737,17 +819,17 @@ export class AdminManagementService {
           action,
           targetIds: ids,
           reason,
-          results: results.map(r => ({ id: r.id, success: r.success }))
-        }
-      }
+          results: results.map((r) => ({ id: r.id, success: r.success })),
+        },
+      },
     });
 
     return {
       action,
       totalProcessed: ids.length,
-      successful: results.filter(r => r.success).length,
-      failed: results.filter(r => !r.success).length,
-      results
+      successful: results.filter((r) => r.success).length,
+      failed: results.filter((r) => !r.success).length,
+      results,
     };
   }
 
@@ -767,7 +849,7 @@ export class AdminManagementService {
       ratingsStats,
       flaggedRatings,
       pendingReports,
-      pendingVerifications
+      pendingVerifications,
     ] = await Promise.all([
       this.prisma.user.count({ where: { deletedAt: null } }),
       this.prisma.user.count({ where: { isActive: true, deletedAt: null } }),
@@ -778,10 +860,13 @@ export class AdminManagementService {
       this.prisma.claim.count(),
       this.prisma.claim.count({ where: { status: 'PENDING' } }),
       this.prisma.claim.count({ where: { status: 'COMPLETED' } }),
-      this.prisma.rating.aggregate({ _avg: { score: true }, _count: { score: true } }),
+      this.prisma.rating.aggregate({
+        _avg: { score: true },
+        _count: { score: true },
+      }),
       this.prisma.rating.count({ where: { isFlagged: true } }),
       this.prisma.report.count({ where: { status: 'PENDING' } }),
-      this.prisma.verificationDocument.count({ where: { status: 'PENDING' } })
+      this.prisma.verificationDocument.count({ where: { status: 'PENDING' } }),
     ]);
 
     return {
@@ -798,7 +883,7 @@ export class AdminManagementService {
       flaggedRatings,
       averageRating: Number(ratingsStats._avg.score?.toFixed(1)) || 0,
       pendingReports,
-      pendingVerifications
+      pendingVerifications,
     };
   }
 }

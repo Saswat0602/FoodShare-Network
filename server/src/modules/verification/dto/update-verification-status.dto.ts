@@ -3,7 +3,10 @@ import { ApiProperty } from '@nestjs/swagger';
 import { VerificationStatus } from '@prisma/client';
 
 export class UpdateVerificationStatusDto {
-  @ApiProperty({ enum: VerificationStatus, description: 'New verification status' })
+  @ApiProperty({
+    enum: VerificationStatus,
+    description: 'New verification status',
+  })
   @IsEnum(VerificationStatus)
   status: VerificationStatus;
 
@@ -11,4 +14,4 @@ export class UpdateVerificationStatusDto {
   @IsOptional()
   @IsString()
   reviewNotes?: string;
-} 
+}

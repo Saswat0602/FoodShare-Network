@@ -48,12 +48,28 @@ const DonationDetailsScreen: React.FC<any> = memo(({ route, navigation }) => {
                   ]
                 );
               }
-            } catch (error) {
-              Alert.alert(
-                'Error',
-                'Failed to submit claim. Please try again.',
-                [{ text: 'OK' }]
-              );
+            } catch (error: any) {
+              const errorMessage = error?.response?.data?.message || error?.message || 'Failed to submit claim. Please try again.';
+              
+              if (errorMessage.includes('change your role') || errorMessage.includes('role to claim')) {
+                Alert.alert(
+                  'Role Change Required',
+                  'You need to change your role to claim donations. Please go to your profile and update your role to "Recipient" or "Both" to claim donations.',
+                  [
+                    { text: 'Cancel', style: 'cancel' },
+                    { 
+                      text: 'Go to Profile', 
+                      onPress: () => navigation.navigate('Profile')
+                    }
+                  ]
+                );
+              } else {
+                Alert.alert(
+                  'Error',
+                  errorMessage,
+                  [{ text: 'OK' }]
+                );
+              }
             }
           }
         }

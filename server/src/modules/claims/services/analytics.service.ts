@@ -10,16 +10,20 @@ export class AnalyticsService {
   /**
    * Get user claims with pagination
    */
-  async getUserClaims(userId: string, role: 'claimant' | 'donor', filters: {
-    page?: number;
-    limit?: number;
-    status?: ClaimStatus;
-  } = {}) {
+  async getUserClaims(
+    userId: string,
+    role: 'claimant' | 'donor',
+    filters: {
+      page?: number;
+      limit?: number;
+      status?: ClaimStatus;
+    } = {},
+  ) {
     const { page = 1, limit = 20, status } = filters;
     const skip = (page - 1) * limit;
 
     const where: any = {};
-    
+
     if (role === 'claimant') {
       where.claimantId = userId;
     } else if (role === 'donor') {
@@ -70,7 +74,7 @@ export class AnalyticsService {
     ]);
 
     return {
-      claims: claims.map(claim => ClaimHelper.formatClaimForPublic(claim)),
+      claims: claims.map((claim) => ClaimHelper.formatClaimForPublic(claim)),
       pagination: {
         page,
         limit,
@@ -154,7 +158,8 @@ export class AnalyticsService {
       combined: {
         totalClaims: claimantStats.totalClaims + donorStats.totalClaims,
         totalValue: claimantStats.totalValue + donorStats.totalValue,
-        averageSuccessRate: (claimantStats.successRate + donorStats.successRate) / 2,
+        averageSuccessRate:
+          (claimantStats.successRate + donorStats.successRate) / 2,
       },
     };
   }
@@ -185,10 +190,7 @@ export class AnalyticsService {
     };
 
     if (userId) {
-      where.OR = [
-        { claimantId: userId },
-        { donation: { donorId: userId } },
-      ];
+      where.OR = [{ claimantId: userId }, { donation: { donorId: userId } }];
     }
 
     const claims = await this.prisma.claim.findMany({
@@ -229,10 +231,15 @@ export class AnalyticsService {
    * Get daily trends
    */
   private getDailyTrends(claims: any[], startDate: Date, endDate: Date) {
-    const dailyData: { [key: string]: { claims: number; completed: number } } = {};
+    const dailyData: { [key: string]: { claims: number; completed: number } } =
+      {};
 
     // Initialize all days
-    for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+    for (
+      let d = new Date(startDate);
+      d <= endDate;
+      d.setDate(d.getDate() + 1)
+    ) {
       const dateKey = d.toISOString().split('T')[0];
       dailyData[dateKey] = { claims: 0, completed: 0 };
     }
@@ -255,16 +262,18 @@ export class AnalyticsService {
    * Calculate average response time
    */
   private calculateAverageResponseTime(claims: any[]): number {
-    const respondedClaims = claims.filter(c => 
-      c.status === 'CONFIRMED' || c.status === 'COMPLETED'
+    const respondedClaims = claims.filter(
+      (c) => c.status === 'CONFIRMED' || c.status === 'COMPLETED',
     );
-    
+
     let totalResponseTime = 0;
     let responseCount = 0;
-    
-    respondedClaims.forEach(claim => {
+
+    respondedClaims.forEach((claim) => {
       if (claim.confirmedAt && claim.createdAt) {
-        const responseTime = new Date(claim.confirmedAt).getTime() - new Date(claim.createdAt).getTime();
+        const responseTime =
+          new Date(claim.confirmedAt).getTime() -
+          new Date(claim.createdAt).getTime();
         totalResponseTime += responseTime;
         responseCount++;
       }
@@ -298,10 +307,10 @@ export class AnalyticsService {
   private calculateSuccessRate(claims: any[]): number {
     if (claims.length === 0) return 0;
 
-    const successfulClaims = claims.filter(c => 
-      c.status === 'COMPLETED' || c.status === 'CONFIRMED'
+    const successfulClaims = claims.filter(
+      (c) => c.status === 'COMPLETED' || c.status === 'CONFIRMED',
     ).length;
 
     return (successfulClaims / claims.length) * 100;
   }
-} 
+}

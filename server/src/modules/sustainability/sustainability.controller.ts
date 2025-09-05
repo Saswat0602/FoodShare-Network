@@ -26,4 +26,4 @@ export class SustainabilityController {
   async calculateImpact(@Body() data: { donationId: string }) {
     return this.sustainabilityService.calculateImpact(data.donationId);
   }
-} 
+}

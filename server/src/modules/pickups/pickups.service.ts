@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { PickupStatus } from '@prisma/client';
 
@@ -169,7 +173,11 @@ export class PickupsService {
     });
   }
 
-  async startPickup(assignmentId: string, volunteerId: string, location: { latitude: number; longitude: number }) {
+  async startPickup(
+    assignmentId: string,
+    volunteerId: string,
+    location: { latitude: number; longitude: number },
+  ) {
     const assignment = await this.prisma.pickupAssignment.findUnique({
       where: { id: assignmentId },
     });
@@ -252,4 +260,4 @@ export class PickupsService {
       },
     });
   }
-} 
+}

@@ -1,4 +1,8 @@
-import { Injectable, ForbiddenException, ExecutionContext } from '@nestjs/common';
+import {
+  Injectable,
+  ForbiddenException,
+  ExecutionContext,
+} from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { UserRole } from '@prisma/client';
 
@@ -18,5 +22,3 @@ export class AdminJwtGuard extends AuthGuard('jwt') {
     return true;
   }
 }
-
-

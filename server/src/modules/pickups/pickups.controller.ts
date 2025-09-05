@@ -1,5 +1,20 @@
-import { Controller, Get, Post, Put, Body, Param, UseGuards, Request, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+  Query,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { PickupsService } from './pickups.service';
 import { PickupAssignmentsService } from './pickup-assignments.service';
 import { PickupLogsService } from './pickup-logs.service';
@@ -19,7 +34,10 @@ export class PickupsController {
 
   @Get()
   @ApiOperation({ summary: 'Get pickup assignments' })
-  @ApiResponse({ status: 200, description: 'Pickup assignments retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Pickup assignments retrieved successfully',
+  })
   async getPickupAssignments(
     @Query('status') status?: string,
     @Query('volunteerId') volunteerId?: string,
@@ -34,7 +52,10 @@ export class PickupsController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get pickup assignment by ID' })
-  @ApiResponse({ status: 200, description: 'Pickup assignment retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Pickup assignment retrieved successfully',
+  })
   @ApiResponse({ status: 404, description: 'Pickup assignment not found' })
   async getPickupAssignmentById(@Param('id') id: string) {
     return this.pickupsService.getPickupAssignmentById(id);
@@ -42,7 +63,10 @@ export class PickupsController {
 
   @Post(':id/accept')
   @ApiOperation({ summary: 'Accept pickup assignment' })
-  @ApiResponse({ status: 200, description: 'Pickup assignment accepted successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Pickup assignment accepted successfully',
+  })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 404, description: 'Pickup assignment not found' })
   async acceptPickup(@Param('id') id: string, @Request() req) {
@@ -73,7 +97,10 @@ export class PickupsController {
 
   @Post(':id/verify')
   @ApiOperation({ summary: 'Verify pickup completion' })
-  @ApiResponse({ status: 201, description: 'Pickup verification logged successfully' })
+  @ApiResponse({
+    status: 201,
+    description: 'Pickup verification logged successfully',
+  })
   async verifyPickup(
     @Param('id') id: string,
     @Request() req,
@@ -88,15 +115,21 @@ export class PickupsController {
 
   @Get(':id/logs')
   @ApiOperation({ summary: 'Get pickup logs' })
-  @ApiResponse({ status: 200, description: 'Pickup logs retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Pickup logs retrieved successfully',
+  })
   async getPickupLogs(@Param('id') id: string) {
     return this.pickupLogsService.getPickupLogs(undefined, id);
   }
 
   @Get(':id/locations')
   @ApiOperation({ summary: 'Get pickup locations' })
-  @ApiResponse({ status: 200, description: 'Pickup locations retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Pickup locations retrieved successfully',
+  })
   async getPickupLocations(@Param('id') id: string) {
     return this.pickupAssignmentsService.getPickupLocations(id);
   }
-} 
+}

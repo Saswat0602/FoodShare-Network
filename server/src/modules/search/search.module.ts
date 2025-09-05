@@ -9,4 +9,4 @@ import { DatabaseModule } from '../../shared/database/database.module';
   providers: [SearchService],
   exports: [SearchService],
 })
-export class SearchModule {} 
+export class SearchModule {}

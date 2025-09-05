@@ -18,4 +18,4 @@ export class LoginDto {
     platform?: string;
     version?: string;
   };
-} 
+}

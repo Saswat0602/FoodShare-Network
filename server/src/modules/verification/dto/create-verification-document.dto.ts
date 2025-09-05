@@ -2,13 +2,25 @@ import { IsString, IsOptional, IsIn } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateVerificationDocumentDto {
-  @ApiProperty({ 
+  @ApiProperty({
     description: 'Type of document',
-    enum: ['business_license', 'charity_registration', 'id_proof', 'address_proof', 'organization_certificate'],
-    example: 'business_license'
+    enum: [
+      'business_license',
+      'charity_registration',
+      'id_proof',
+      'address_proof',
+      'organization_certificate',
+    ],
+    example: 'business_license',
   })
   @IsString()
-  @IsIn(['business_license', 'charity_registration', 'id_proof', 'address_proof', 'organization_certificate'])
+  @IsIn([
+    'business_license',
+    'charity_registration',
+    'id_proof',
+    'address_proof',
+    'organization_certificate',
+  ])
   documentType: string;
 
   @ApiProperty({ description: 'URL to the uploaded document' })
@@ -19,4 +31,4 @@ export class CreateVerificationDocumentDto {
   @IsOptional()
   @IsString()
   documentNumber?: string;
-} 
+}

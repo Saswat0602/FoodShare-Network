@@ -11,4 +11,4 @@ export class UpdateReportDto {
   @IsOptional()
   @IsString()
   resolution?: string;
-} 
+}

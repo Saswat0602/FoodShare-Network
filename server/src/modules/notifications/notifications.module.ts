@@ -13,6 +13,10 @@ import { DatabaseModule } from '../../shared/database/database.module';
     PushNotificationService,
     EmailNotificationService,
   ],
-  exports: [NotificationsService, PushNotificationService, EmailNotificationService],
+  exports: [
+    NotificationsService,
+    PushNotificationService,
+    EmailNotificationService,
+  ],
 })
-export class NotificationsModule {} 
+export class NotificationsModule {}

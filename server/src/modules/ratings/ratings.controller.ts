@@ -1,5 +1,21 @@
-import { Controller, Post, Get, Put, Delete, Body, Param, UseGuards, Request, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Post,
+  Get,
+  Put,
+  Delete,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+  Query,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { RatingsService } from './ratings.service';
 import { CreateRatingDto } from './dto/create-rating.dto';
 import { UpdateRatingDto } from './dto/update-rating.dto';
@@ -41,14 +57,20 @@ export class RatingsController {
 
   @Get('stats')
   @ApiOperation({ summary: 'Get user rating statistics' })
-  @ApiResponse({ status: 200, description: 'Rating statistics retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Rating statistics retrieved successfully',
+  })
   async getUserRatingStats(@Request() req) {
     return this.ratingsService.getUserRatingStats(req.user.id);
   }
 
   @Get('top-users')
   @ApiOperation({ summary: 'Get top rated users' })
-  @ApiResponse({ status: 200, description: 'Top rated users retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Top rated users retrieved successfully',
+  })
   async getTopRatedUsers(@Query('limit') limit?: number) {
     return this.ratingsService.getTopRatedUsers(limit);
   }
@@ -98,7 +120,10 @@ export class RatingsController {
 
   @Get('donation/:donationId')
   @ApiOperation({ summary: 'Get ratings for a specific donation' })
-  @ApiResponse({ status: 200, description: 'Donation ratings retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Donation ratings retrieved successfully',
+  })
   async getDonationRatings(
     @Param('donationId') donationId: string,
     @Query('page') page?: number,
@@ -109,4 +134,4 @@ export class RatingsController {
       limit,
     });
   }
-} 
+}

@@ -1,5 +1,19 @@
-import { Controller, Post, Body, UseGuards, Request, Get, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Post,
+  Body,
+  UseGuards,
+  Request,
+  Get,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -44,9 +58,18 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Link Google account to existing user' })
-  @ApiResponse({ status: 200, description: 'Google account linked successfully' })
-  @ApiResponse({ status: 409, description: 'Google account already linked to another user' })
-  async linkGoogleAccount(@Request() req, @Body() googleLoginDto: GoogleLoginDto) {
+  @ApiResponse({
+    status: 200,
+    description: 'Google account linked successfully',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'Google account already linked to another user',
+  })
+  async linkGoogleAccount(
+    @Request() req,
+    @Body() googleLoginDto: GoogleLoginDto,
+  ) {
     return this.authService.linkGoogleAccount(req.user.id, googleLoginDto);
   }
 
@@ -54,7 +77,10 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Unlink Google account from user' })
-  @ApiResponse({ status: 200, description: 'Google account unlinked successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Google account unlinked successfully',
+  })
   async unlinkGoogleAccount(@Request() req) {
     return this.authService.unlinkGoogleAccount(req.user.id);
   }
@@ -77,7 +103,10 @@ export class AuthController {
 
   @Post('forgot-password')
   @ApiOperation({ summary: 'Send password reset email' })
-  @ApiResponse({ status: 200, description: 'Password reset email sent successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Password reset email sent successfully',
+  })
   @ApiResponse({ status: 404, description: 'User not found' })
   async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
     return this.authService.forgotPassword(forgotPasswordDto);
@@ -116,4 +145,4 @@ export class AuthController {
   async getProfile(@Request() req) {
     return req.user;
   }
-} 
+}

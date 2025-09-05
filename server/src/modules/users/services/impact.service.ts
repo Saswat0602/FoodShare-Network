@@ -8,22 +8,25 @@ export class ImpactService {
   /**
    * Add impact statistics for user
    */
-  async addImpactStat(userId: string, impactData: {
-    donationsMade?: number;
-    donationsReceived?: number;
-    claimsMade?: number;
-    claimsReceived?: number;
-    volunteerHours?: number;
-    carbonSaved?: number;
-    moneySaved?: number;
-    peopleHelped?: number;
-  }) {
+  async addImpactStat(
+    userId: string,
+    impactData: {
+      donationsMade?: number;
+      donationsReceived?: number;
+      claimsMade?: number;
+      claimsReceived?: number;
+      volunteerHours?: number;
+      carbonSaved?: number;
+      moneySaved?: number;
+      peopleHelped?: number;
+    },
+  ) {
     return this.prisma.impactStat.create({
       data: {
         userId,
         date: new Date(),
-        ...impactData
-      }
+        ...impactData,
+      },
     });
   }
 
@@ -38,10 +41,10 @@ export class ImpactService {
       where: {
         userId,
         date: {
-          gte: startDate
-        }
+          gte: startDate,
+        },
       },
-      orderBy: { date: 'desc' }
+      orderBy: { date: 'desc' },
     });
   }
-} 
+}

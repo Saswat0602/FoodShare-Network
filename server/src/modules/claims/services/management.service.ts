@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
 import { ClaimStatus } from '@prisma/client';
 import { ClaimHelper } from '../helpers/claim.helper';
@@ -16,7 +20,11 @@ export class ManagementService {
   /**
    * Confirm a claim (donor action)
    */
-  async confirmClaim(claimId: string, donorId: string, updateClaimDto: UpdateClaimDto) {
+  async confirmClaim(
+    claimId: string,
+    donorId: string,
+    updateClaimDto: UpdateClaimDto,
+  ) {
     const { confirmedQuantity, scheduledPickupTime, notes } = updateClaimDto;
 
     const claim = await this.prisma.claim.findUnique({
@@ -38,11 +46,15 @@ export class ManagementService {
     }
 
     if (claim.donation.donorId !== donorId) {
-      throw new BadRequestException('You can only confirm claims for your donations');
+      throw new BadRequestException(
+        'You can only confirm claims for your donations',
+      );
     }
 
     if (claim.donation.status !== 'ACTIVE') {
-      throw new BadRequestException('Donation is not available for confirmation');
+      throw new BadRequestException(
+        'Donation is not available for confirmation',
+      );
     }
 
     if (claim.status !== ClaimStatus.PENDING) {
@@ -51,7 +63,9 @@ export class ManagementService {
 
     // Validate confirmed quantity
     if (confirmedQuantity && confirmedQuantity > claim.donation.quantity) {
-      throw new BadRequestException('Confirmed quantity cannot exceed available quantity');
+      throw new BadRequestException(
+        'Confirmed quantity cannot exceed available quantity',
+      );
     }
 
     // Use transaction for atomic operation
@@ -62,7 +76,9 @@ export class ManagementService {
         data: {
           status: ClaimStatus.CONFIRMED,
           confirmedQuantity: confirmedQuantity || claim.requestedQuantity,
-          scheduledPickupTime: scheduledPickupTime ? new Date(scheduledPickupTime) : null,
+          scheduledPickupTime: scheduledPickupTime
+            ? new Date(scheduledPickupTime)
+            : null,
           notes: notes || claim.notes,
           confirmedAt: new Date(),
         },
@@ -95,7 +111,7 @@ export class ManagementService {
       });
 
       const totalConfirmed = totalConfirmedQuantity._sum.confirmedQuantity || 0;
-      
+
       if (totalConfirmed >= claim.donation.quantity) {
         await tx.donation.update({
           where: { id: claim.donationId },
@@ -131,11 +147,21 @@ export class ManagementService {
     }
 
     // Check if user can cancel this claim
-    const canManage = ClaimHelper.canUserManageClaim(claim as any, userId, 'claimant');
+    const canManage = ClaimHelper.canUserManageClaim(
+      claim as any,
+      userId,
+      'claimant',
+    );
     if (!canManage.canManage) {
-      const canManageAsDonor = ClaimHelper.canUserManageClaim(claim as any, userId, 'donor');
+      const canManageAsDonor = ClaimHelper.canUserManageClaim(
+        claim as any,
+        userId,
+        'donor',
+      );
       if (!canManageAsDonor.canManage) {
-        throw new BadRequestException(canManage.reason || 'You cannot cancel this claim');
+        throw new BadRequestException(
+          canManage.reason || 'You cannot cancel this claim',
+        );
       }
     }
 
@@ -155,7 +181,6 @@ export class ManagementService {
         data: {
           status: ClaimStatus.CANCELLED,
           notes: reason,
-
         },
         include: {
           donation: {
@@ -221,13 +246,21 @@ export class ManagementService {
     }
 
     // Check if user can complete this claim
-    const canManage = ClaimHelper.canUserManageClaim(claim as any, userId, 'donor');
+    const canManage = ClaimHelper.canUserManageClaim(
+      claim as any,
+      userId,
+      'donor',
+    );
     if (!canManage.canManage) {
-      throw new BadRequestException(canManage.reason || 'You cannot complete this claim');
+      throw new BadRequestException(
+        canManage.reason || 'You cannot complete this claim',
+      );
     }
 
     if (claim.status !== ClaimStatus.CONFIRMED) {
-      throw new BadRequestException('Claim must be confirmed before completion');
+      throw new BadRequestException(
+        'Claim must be confirmed before completion',
+      );
     }
 
     // Use transaction for atomic operation
@@ -294,4 +327,4 @@ export class ManagementService {
 
     return ClaimHelper.calculateClaimTimeline(claim);
   }
-} 
+}

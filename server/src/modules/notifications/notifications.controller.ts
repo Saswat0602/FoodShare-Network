@@ -1,5 +1,20 @@
-import { Controller, Get, Post, Put, Body, Param, UseGuards, Request, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+  Query,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { NotificationsService } from './notifications.service';
 import { CreateNotificationDto } from './dto/create-notification.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -14,7 +29,10 @@ export class NotificationsController {
 
   @Get()
   @ApiOperation({ summary: 'Get user notifications' })
-  @ApiResponse({ status: 200, description: 'Notifications retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Notifications retrieved successfully',
+  })
   async getUserNotifications(
     @Request() req,
     @Query('page') page?: number,
@@ -41,7 +59,10 @@ export class NotificationsController {
   @ApiOperation({ summary: 'Update notification settings' })
   @ApiResponse({ status: 200, description: 'Settings updated successfully' })
   async updateNotificationSettings(@Request() req, @Body() settings: any) {
-    return this.notificationsService.updateNotificationSettings(req.user.id, settings);
+    return this.notificationsService.updateNotificationSettings(
+      req.user.id,
+      settings,
+    );
   }
 
   @Put(':id/read')
@@ -71,4 +92,4 @@ export class NotificationsController {
   async removePushToken(@Request() req, @Body() body: { token: string }) {
     return this.notificationsService.removePushToken(req.user.id, body.token);
   }
-} 
+}

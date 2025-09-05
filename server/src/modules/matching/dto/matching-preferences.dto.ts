@@ -1,8 +1,18 @@
-import { IsArray, IsNumber, IsBoolean, IsOptional, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsNumber,
+  IsBoolean,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class MatchingPreferencesDto {
-  @ApiProperty({ description: 'Dietary restrictions', type: [String], required: false })
+  @ApiProperty({
+    description: 'Dietary restrictions',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
@@ -20,42 +30,68 @@ export class MatchingPreferencesDto {
   @IsString({ each: true })
   dietaryInfo?: string[];
 
-  @ApiProperty({ description: 'Preferred categories', type: [String], required: false })
+  @ApiProperty({
+    description: 'Preferred categories',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   preferredCategories?: string[];
 
-  @ApiProperty({ description: 'Acceptable categories', type: [String], required: false })
+  @ApiProperty({
+    description: 'Acceptable categories',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   acceptableCategories?: string[];
 
-  @ApiProperty({ description: 'Excluded categories', type: [String], required: false })
+  @ApiProperty({
+    description: 'Excluded categories',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   excludedCategories?: string[];
 
-  @ApiProperty({ description: 'Maximum distance in kilometers', required: false })
+  @ApiProperty({
+    description: 'Maximum distance in kilometers',
+    required: false,
+  })
   @IsOptional()
   @IsNumber()
   maxDistance?: number;
 
-  @ApiProperty({ description: 'Preferred locations', type: [String], required: false })
+  @ApiProperty({
+    description: 'Preferred locations',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   preferredLocations?: string[];
 
-  @ApiProperty({ description: 'Preferred pickup times', type: [String], required: false })
+  @ApiProperty({
+    description: 'Preferred pickup times',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   preferredPickupTimes?: string[];
 
-  @ApiProperty({ description: 'Maximum pickup delay in hours', required: false })
+  @ApiProperty({
+    description: 'Maximum pickup delay in hours',
+    required: false,
+  })
   @IsOptional()
   @IsNumber()
   maxPickupDelay?: number;
@@ -90,13 +126,21 @@ export class MatchingPreferencesDto {
   @IsBoolean()
   requireTransport?: boolean;
 
-  @ApiProperty({ description: 'Preferred donors', type: [String], required: false })
+  @ApiProperty({
+    description: 'Preferred donors',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   preferredDonors?: string[];
 
-  @ApiProperty({ description: 'Excluded donors', type: [String], required: false })
+  @ApiProperty({
+    description: 'Excluded donors',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
@@ -107,7 +151,11 @@ export class MatchingPreferencesDto {
   @IsNumber()
   minDonorRating?: number;
 
-  @ApiProperty({ description: 'Preferred urgency levels', type: [String], required: false })
+  @ApiProperty({
+    description: 'Preferred urgency levels',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
@@ -119,13 +167,21 @@ export class MatchingPreferencesDto {
   maxUrgency?: string;
 
   // New properties for matching preferences
-  @ApiProperty({ description: 'Urgency preferences', type: [String], required: false })
+  @ApiProperty({
+    description: 'Urgency preferences',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   urgencyPreferences?: string[];
 
-  @ApiProperty({ description: 'Freshness preferences', type: [String], required: false })
+  @ApiProperty({
+    description: 'Freshness preferences',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
@@ -164,4 +220,4 @@ export class MatchingPreferencesDto {
     considerDonorRating: boolean;
     considerUserRating: boolean;
   };
-} 
+}

@@ -147,6 +147,21 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginLeft: 4,
   },
+  roleChangeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    marginBottom: 16,
+  },
+  roleChangeText: {
+    fontSize: 12,
+    fontWeight: '500',
+    marginLeft: 6,
+  },
   completenessContainer: {
     alignItems: 'center',
     width: '100%',

@@ -28,13 +28,16 @@ export class PickupAssignmentsService {
     });
   }
 
-  async updatePickupLocation(assignmentId: string, locationData: {
-    addressId: string;
-    type: string;
-    order: number;
-    estimatedArrival?: Date;
-    notes?: string;
-  }) {
+  async updatePickupLocation(
+    assignmentId: string,
+    locationData: {
+      addressId: string;
+      type: string;
+      order: number;
+      estimatedArrival?: Date;
+      notes?: string;
+    },
+  ) {
     return this.prisma.pickupLocation.create({
       data: {
         pickupAssignmentId: assignmentId,
@@ -55,4 +58,4 @@ export class PickupAssignmentsService {
       orderBy: { order: 'asc' },
     });
   }
-} 
+}

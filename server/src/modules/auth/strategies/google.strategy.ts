@@ -15,4 +15,4 @@ export class GoogleStrategy {
     // The actual verification is done in the auth service using google-auth-library
     return true;
   }
-} 
+}

@@ -9,4 +9,4 @@ import { DatabaseModule } from '../../shared/database/database.module';
   providers: [RatingsService],
   exports: [RatingsService],
 })
-export class RatingsModule {} 
+export class RatingsModule {}

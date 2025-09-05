@@ -1,5 +1,20 @@
-import { Controller, Post, Get, Put, Body, Param, UseGuards, Request, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Post,
+  Get,
+  Put,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+  Query,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { ClaimsService } from './claims.service';
 import { CreateClaimDto } from './dto/create-claim.dto';
 import { UpdateClaimDto } from './dto/update-claim.dto';
@@ -26,7 +41,7 @@ export class ClaimsController {
   @ApiResponse({ status: 200, description: 'Claims retrieved successfully' })
   async getUserClaims(
     @Request() req,
-    @Query('role') role: 'claimant' | 'donor' = 'claimant'
+    @Query('role') role: 'claimant' | 'donor' = 'claimant',
   ) {
     return this.claimsService.getUserClaims(req.user.id, role);
   }
@@ -47,7 +62,7 @@ export class ClaimsController {
   async confirmClaim(
     @Param('id') id: string,
     @Request() req,
-    @Body() updateClaimDto: UpdateClaimDto
+    @Body() updateClaimDto: UpdateClaimDto,
   ) {
     return this.claimsService.confirmClaim(id, req.user.id, updateClaimDto);
   }
@@ -60,7 +75,7 @@ export class ClaimsController {
   async cancelClaim(
     @Param('id') id: string,
     @Request() req,
-    @Body() body: { reason: string }
+    @Body() body: { reason: string },
   ) {
     return this.claimsService.cancelClaim(id, req.user.id, body.reason);
   }
@@ -77,7 +92,10 @@ export class ClaimsController {
   // NEW: Get claim timeline
   @Get(':id/timeline')
   @ApiOperation({ summary: 'Get claim timeline' })
-  @ApiResponse({ status: 200, description: 'Claim timeline retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Claim timeline retrieved successfully',
+  })
   async getClaimTimeline(@Param('id') id: string) {
     return this.claimsService.getClaimTimeline(id);
   }
@@ -85,7 +103,10 @@ export class ClaimsController {
   // NEW: Get claim statistics
   @Get('stats')
   @ApiOperation({ summary: 'Get claim statistics' })
-  @ApiResponse({ status: 200, description: 'Claim statistics retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Claim statistics retrieved successfully',
+  })
   async getClaimStats() {
     return this.claimsService.getClaimStats();
   }
@@ -97,4 +118,4 @@ export class ClaimsController {
   async searchClaims(@Query() searchFilters: any) {
     return this.claimsService.searchClaims(searchFilters);
   }
-} 
+}

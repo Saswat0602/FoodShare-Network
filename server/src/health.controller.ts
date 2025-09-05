@@ -14,7 +14,7 @@ export class HealthController {
     try {
       // Test database connection
       await this.prisma.$queryRaw`SELECT 1`;
-      
+
       return {
         status: 'ok',
         timestamp: new Date().toISOString(),
@@ -33,4 +33,4 @@ export class HealthController {
       };
     }
   }
-} 
+}

@@ -15,22 +15,24 @@ import { WsJwtGuard } from './ws-jwt.guard';
 
 @WebSocketGateway({
   cors: {
-    origin: process.env.CORS_ORIGIN 
-      ? process.env.CORS_ORIGIN.split(',') 
+    origin: process.env.CORS_ORIGIN
+      ? process.env.CORS_ORIGIN.split(',')
       : [
-          'http://localhost:3000',  // Next.js default
-          'http://localhost:3001',  // Alternative Next.js port
-          'http://localhost:3002',  // Another alternative
-          'http://127.0.0.1:3000',  // IP version
-          'http://127.0.0.1:3001',  // IP version
-          'http://127.0.0.1:3002',  // IP version
+          'http://localhost:3000', // Next.js default
+          'http://localhost:3001', // Alternative Next.js port
+          'http://localhost:3002', // Another alternative
+          'http://127.0.0.1:3000', // IP version
+          'http://127.0.0.1:3001', // IP version
+          'http://127.0.0.1:3002', // IP version
         ],
     credentials: true,
   },
   namespace: '/',
 })
 @UseGuards(WsJwtGuard)
-export class CustomWebSocketGateway implements OnGatewayConnection, OnGatewayDisconnect {
+export class CustomWebSocketGateway
+  implements OnGatewayConnection, OnGatewayDisconnect
+{
   @WebSocketServer()
   server: Server;
 
@@ -166,4 +168,4 @@ export class CustomWebSocketGateway implements OnGatewayConnection, OnGatewayDis
     const lonGrid = Math.floor(longitude * 100);
     return `location_${latGrid}_${lonGrid}`;
   }
-} 
+}

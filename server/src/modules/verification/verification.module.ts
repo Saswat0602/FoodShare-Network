@@ -9,4 +9,4 @@ import { DatabaseModule } from '../../shared/database/database.module';
   providers: [VerificationService],
   exports: [VerificationService],
 })
-export class VerificationModule {} 
+export class VerificationModule {}

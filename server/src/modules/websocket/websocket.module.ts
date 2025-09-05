@@ -12,7 +12,12 @@ import { PrismaService } from '../../shared/database/prisma.service';
       signOptions: { expiresIn: '1h' },
     }),
   ],
-  providers: [CustomWebSocketGateway, WebSocketService, WsJwtGuard, PrismaService],
+  providers: [
+    CustomWebSocketGateway,
+    WebSocketService,
+    WsJwtGuard,
+    PrismaService,
+  ],
   exports: [WebSocketService],
 })
-export class WebSocketModule {} 
+export class WebSocketModule {}

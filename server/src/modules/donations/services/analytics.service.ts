@@ -107,7 +107,7 @@ export class AnalyticsService {
     status?: string;
   }) {
     const page = filters?.page || 1;
-    const limit = filters?.limit || 10;
+    const limit = parseInt(String(filters?.limit || 10), 10);
     const skip = (page - 1) * limit;
 
     const where: any = { donorId: userId };

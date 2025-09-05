@@ -1,4 +1,11 @@
-import { IsArray, IsNumber, IsBoolean, IsOptional, IsString, IsEnum } from 'class-validator';
+import {
+  IsArray,
+  IsNumber,
+  IsBoolean,
+  IsOptional,
+  IsString,
+  IsEnum,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export enum SortBy {
@@ -16,30 +23,48 @@ export enum SortOrder {
 }
 
 export class MatchingFiltersDto {
-  @ApiProperty({ description: 'Food categories', type: [String], required: false })
+  @ApiProperty({
+    description: 'Food categories',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   category?: string[];
 
-  @ApiProperty({ description: 'Urgency levels', type: [String], required: false })
+  @ApiProperty({
+    description: 'Urgency levels',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   urgency?: string[];
 
-  @ApiProperty({ description: 'Status filters', type: [String], required: false })
+  @ApiProperty({
+    description: 'Status filters',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   status?: string[];
 
-  @ApiProperty({ description: 'Latitude for location-based search', required: false })
+  @ApiProperty({
+    description: 'Latitude for location-based search',
+    required: false,
+  })
   @IsOptional()
   @IsNumber()
   latitude?: number;
 
-  @ApiProperty({ description: 'Longitude for location-based search', required: false })
+  @ApiProperty({
+    description: 'Longitude for location-based search',
+    required: false,
+  })
   @IsOptional()
   @IsNumber()
   longitude?: number;
@@ -113,4 +138,4 @@ export class MatchingFiltersDto {
   @IsOptional()
   @IsNumber()
   limit?: number;
-} 
+}

@@ -1,4 +1,12 @@
-import { IsString, IsNumber, IsOptional, IsEnum, IsObject, Min, Max } from 'class-validator';
+import {
+  IsString,
+  IsNumber,
+  IsOptional,
+  IsEnum,
+  IsObject,
+  Min,
+  Max,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { RatingType } from '@prisma/client';
 
@@ -7,7 +15,10 @@ export class CreateRatingDto {
   @IsString()
   toUserId: string;
 
-  @ApiProperty({ description: 'ID of the donation (optional)', required: false })
+  @ApiProperty({
+    description: 'ID of the donation (optional)',
+    required: false,
+  })
   @IsOptional()
   @IsString()
   donationId?: string;
@@ -32,12 +43,12 @@ export class CreateRatingDto {
   @IsString()
   review?: string;
 
-  @ApiProperty({ 
-    description: 'Detailed rating criteria (optional)', 
+  @ApiProperty({
+    description: 'Detailed rating criteria (optional)',
     required: false,
-    example: { punctuality: 5, quality: 4, communication: 5 }
+    example: { punctuality: 5, quality: 4, communication: 5 },
   })
   @IsOptional()
   @IsObject()
   criteria?: Record<string, number>;
-} 
+}

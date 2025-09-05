@@ -3,25 +3,25 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { UserRole } from '@prisma/client';
 
 export class ChangeRoleDto {
-  @ApiProperty({ 
-    enum: UserRole, 
+  @ApiProperty({
+    enum: UserRole,
     description: 'New role for the user',
-    example: 'BOTH'
+    example: 'BOTH',
   })
   @IsEnum(UserRole)
   newRole: UserRole;
 
-  @ApiPropertyOptional({ 
+  @ApiPropertyOptional({
     description: 'Reason for role change',
-    example: 'Want to both donate and receive food'
+    example: 'Want to both donate and receive food',
   })
   @IsOptional()
   @IsString()
   reason?: string;
 
-  @ApiPropertyOptional({ 
+  @ApiPropertyOptional({
     description: 'Whether to update profile capabilities based on new role',
-    example: true
+    example: true,
   })
   @IsOptional()
   @IsBoolean()

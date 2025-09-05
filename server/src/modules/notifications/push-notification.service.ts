@@ -15,7 +15,9 @@ export class PushNotificationService implements OnModuleInit {
     const clientEmail = this.configService.get('FIREBASE_CLIENT_EMAIL');
 
     if (!projectId || !privateKey || !clientEmail) {
-      console.warn('Firebase configuration missing. Push notifications will be disabled.');
+      console.warn(
+        'Firebase configuration missing. Push notifications will be disabled.',
+      );
       return;
     }
 
@@ -37,12 +39,15 @@ export class PushNotificationService implements OnModuleInit {
     }
   }
 
-  async sendToToken(token: string, message: {
-    title: string;
-    body: string;
-    data?: Record<string, string>;
-    imageUrl?: string;
-  }) {
+  async sendToToken(
+    token: string,
+    message: {
+      title: string;
+      body: string;
+      data?: Record<string, string>;
+      imageUrl?: string;
+    },
+  ) {
     if (!this.firebaseApp) {
       console.warn('Firebase not initialized. Push notification skipped.');
       return null;
@@ -83,12 +88,15 @@ export class PushNotificationService implements OnModuleInit {
     }
   }
 
-  async sendToTokens(tokens: string[], message: {
-    title: string;
-    body: string;
-    data?: Record<string, string>;
-    imageUrl?: string;
-  }) {
+  async sendToTokens(
+    tokens: string[],
+    message: {
+      title: string;
+      body: string;
+      data?: Record<string, string>;
+      imageUrl?: string;
+    },
+  ) {
     if (!this.firebaseApp) {
       console.warn('Firebase not initialized. Push notification skipped.');
       return null;
@@ -130,12 +138,15 @@ export class PushNotificationService implements OnModuleInit {
     }
   }
 
-  async sendToTopic(topic: string, message: {
-    title: string;
-    body: string;
-    data?: Record<string, string>;
-    imageUrl?: string;
-  }) {
+  async sendToTopic(
+    topic: string,
+    message: {
+      title: string;
+      body: string;
+      data?: Record<string, string>;
+      imageUrl?: string;
+    },
+  ) {
     try {
       const result = await this.firebaseApp.messaging().send({
         topic,
@@ -173,7 +184,9 @@ export class PushNotificationService implements OnModuleInit {
 
   async subscribeToTopic(tokens: string[], topic: string) {
     try {
-      const result = await this.firebaseApp.messaging().subscribeToTopic(tokens, topic);
+      const result = await this.firebaseApp
+        .messaging()
+        .subscribeToTopic(tokens, topic);
       return result;
     } catch (error) {
       console.error('Topic subscription failed:', error);
@@ -183,11 +196,13 @@ export class PushNotificationService implements OnModuleInit {
 
   async unsubscribeFromTopic(tokens: string[], topic: string) {
     try {
-      const result = await this.firebaseApp.messaging().unsubscribeFromTopic(tokens, topic);
+      const result = await this.firebaseApp
+        .messaging()
+        .unsubscribeFromTopic(tokens, topic);
       return result;
     } catch (error) {
       console.error('Topic unsubscription failed:', error);
       throw error;
     }
   }
-} 
+}

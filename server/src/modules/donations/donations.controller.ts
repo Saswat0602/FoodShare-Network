@@ -1,5 +1,23 @@
-import { Controller, Get, Post, Body, Param, Delete, Put, Query, UseGuards, Request, UploadedFiles, UseInterceptors } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Delete,
+  Put,
+  Query,
+  UseGuards,
+  Request,
+  UploadedFiles,
+  UseInterceptors,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { Express } from 'express';
 import { DonationsService } from './donations.service';
@@ -23,8 +41,9 @@ export class DonationsController {
   }
 
   @Get()
-  @ApiOperation({ 
-    summary: 'Get donations with comprehensive filtering and cursor-based pagination',
+  @ApiOperation({
+    summary:
+      'Get donations with comprehensive filtering and cursor-based pagination',
     description: `
       Get donations with advanced filtering options:
       - Cursor-based pagination for fast data fetching
@@ -38,17 +57,17 @@ export class DonationsController {
       - Multiple sorting options
       
       Example: /api/v1/donations?limit=10&category=FRUITS_VEGETABLES&isFree=true&expiryStatus=not_expired&sortBy=publishedAt&sortOrder=desc
-    `
+    `,
   })
   @ApiResponse({ status: 200, description: 'Donations retrieved successfully' })
   async findAll(@Query() filters: DonationFiltersDto) {
     // If coordinates are provided, use nearby search, otherwise get all donations
     if (filters.latitude && filters.longitude) {
       return this.donationsService.findNearbyDonations(
-        filters.latitude, 
-        filters.longitude, 
-        filters.radius || 10, 
-        filters
+        filters.latitude,
+        filters.longitude,
+        filters.radius || 10,
+        filters,
       );
     } else {
       // Get all donations without distance filtering
@@ -57,42 +76,63 @@ export class DonationsController {
   }
 
   @Get('nearby')
-  @ApiOperation({ 
+  @ApiOperation({
     summary: 'Find nearby donations with advanced filtering',
-    description: 'Find donations within a specified radius with comprehensive filtering options'
+    description:
+      'Find donations within a specified radius with comprehensive filtering options',
   })
-  @ApiResponse({ status: 200, description: 'Nearby donations retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Nearby donations retrieved successfully',
+  })
   async findNearby(
     @Query('latitude') latitude: number,
     @Query('longitude') longitude: number,
     @Query('radius') radius: number = 10,
     @Query() filters: DonationFiltersDto,
   ) {
-    return this.donationsService.findNearbyDonations(latitude, longitude, radius, filters);
+    return this.donationsService.findNearbyDonations(
+      latitude,
+      longitude,
+      radius,
+      filters,
+    );
   }
 
   @Get('smart-matches')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get smart matches for user based on preferences and user type' })
-  @ApiResponse({ status: 200, description: 'Smart matches retrieved successfully' })
-  async getSmartMatches(
-    @Request() req,
-    @Query() preferences: any,
-  ) {
-    return this.donationsService.getSmartMatches(req.user.id, req.user.userType, preferences);
+  @ApiOperation({
+    summary: 'Get smart matches for user based on preferences and user type',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Smart matches retrieved successfully',
+  })
+  async getSmartMatches(@Request() req, @Query() preferences: any) {
+    return this.donationsService.getSmartMatches(
+      req.user.id,
+      req.user.userType,
+      preferences,
+    );
   }
 
   @Get('trends')
   @ApiOperation({ summary: 'Get donation trends' })
-  @ApiResponse({ status: 200, description: 'Donation trends retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Donation trends retrieved successfully',
+  })
   async getTrends(@Query('timeframe') timeframe: string = '7d') {
     return this.donationsService.getTrends(timeframe);
   }
 
   @Get('stats')
   @ApiOperation({ summary: 'Get donation statistics' })
-  @ApiResponse({ status: 200, description: 'Donation statistics retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Donation statistics retrieved successfully',
+  })
   async getStats() {
     return this.donationsService.getStats();
   }
@@ -107,12 +147,12 @@ export class DonationsController {
   @Get('my-donations')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get user\'s donations' })
-  @ApiResponse({ status: 200, description: 'User donations retrieved successfully' })
-  async getMyDonations(
-    @Request() req,
-    @Query() filters: any,
-  ) {
+  @ApiOperation({ summary: "Get user's donations" })
+  @ApiResponse({
+    status: 200,
+    description: 'User donations retrieved successfully',
+  })
+  async getMyDonations(@Request() req, @Query() filters: any) {
     return this.donationsService.getUserDonations(req.user.id, filters);
   }
 
@@ -137,7 +177,11 @@ export class DonationsController {
     @Request() req,
     @Body() updateDonationDto: UpdateDonationDto,
   ) {
-    return this.donationsService.updateDonation(id, req.user.id, updateDonationDto);
+    return this.donationsService.updateDonation(
+      id,
+      req.user.id,
+      updateDonationDto,
+    );
   }
 
   @Delete(':id')
@@ -164,4 +208,4 @@ export class DonationsController {
   ) {
     return this.donationsService.uploadImages(id, req.user.id, files);
   }
-} 
+}

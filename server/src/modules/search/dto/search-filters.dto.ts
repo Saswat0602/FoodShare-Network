@@ -1,4 +1,12 @@
-import { IsString, IsOptional, IsNumber, IsBoolean, IsArray, IsEnum, IsDateString } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsNumber,
+  IsBoolean,
+  IsArray,
+  IsEnum,
+  IsDateString,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { FoodCategory, DonationUrgency } from '@prisma/client';
 
@@ -8,29 +16,49 @@ export class SearchFiltersDto {
   @IsString()
   query?: string;
 
-  @ApiProperty({ enum: FoodCategory, isArray: true, description: 'Food categories', required: false })
+  @ApiProperty({
+    enum: FoodCategory,
+    isArray: true,
+    description: 'Food categories',
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsEnum(FoodCategory, { each: true })
   category?: FoodCategory[];
 
-  @ApiProperty({ enum: DonationUrgency, isArray: true, description: 'Urgency levels', required: false })
+  @ApiProperty({
+    enum: DonationUrgency,
+    isArray: true,
+    description: 'Urgency levels',
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsEnum(DonationUrgency, { each: true })
   urgency?: DonationUrgency[];
 
-  @ApiProperty({ description: 'Latitude for location-based search', required: false })
+  @ApiProperty({
+    description: 'Latitude for location-based search',
+    required: false,
+  })
   @IsOptional()
   @IsNumber()
   latitude?: number;
 
-  @ApiProperty({ description: 'Longitude for location-based search', required: false })
+  @ApiProperty({
+    description: 'Longitude for location-based search',
+    required: false,
+  })
   @IsOptional()
   @IsNumber()
   longitude?: number;
 
-  @ApiProperty({ description: 'Search radius in kilometers', required: false, default: 10 })
+  @ApiProperty({
+    description: 'Search radius in kilometers',
+    required: false,
+    default: 10,
+  })
   @IsOptional()
   @IsNumber()
   radius?: number;
@@ -45,7 +73,11 @@ export class SearchFiltersDto {
   @IsNumber()
   limit?: number;
 
-  @ApiProperty({ description: 'Sort by field', required: false, default: 'distance' })
+  @ApiProperty({
+    description: 'Sort by field',
+    required: false,
+    default: 'distance',
+  })
   @IsOptional()
   @IsString()
   sortBy?: string;
@@ -75,13 +107,21 @@ export class SearchFiltersDto {
   @IsBoolean()
   requiresRefrigeration?: boolean;
 
-  @ApiProperty({ description: 'Dietary information', type: [String], required: false })
+  @ApiProperty({
+    description: 'Dietary information',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   dietaryInfo?: string[];
 
-  @ApiProperty({ description: 'Allergens to exclude', type: [String], required: false })
+  @ApiProperty({
+    description: 'Allergens to exclude',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
@@ -97,8 +137,11 @@ export class SearchFiltersDto {
   @IsDateString()
   availableUntil?: string;
 
-  @ApiProperty({ description: 'Filter by verification status', required: false })
+  @ApiProperty({
+    description: 'Filter by verification status',
+    required: false,
+  })
   @IsOptional()
   @IsBoolean()
   isVerified?: boolean;
-} 
+}

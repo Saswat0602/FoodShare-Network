@@ -115,9 +115,27 @@ export default function DonationDetailsPage() {
       } else {
         showError(claim.message || 'Failed to submit claim. Please try again.');
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error creating claim:', error);
-      showError('Failed to submit claim. Please try again.');
+      
+      // Check if the error is related to role change
+      const errorObj = error as { response?: { data?: { message?: string } }; message?: string };
+      const errorMessage = errorObj?.response?.data?.message || errorObj?.message || 'Failed to submit claim. Please try again.';
+      
+      if (errorMessage.includes('change your role') || errorMessage.includes('role to claim')) {
+        // Show role change alert with action button
+        showError(
+          'You need to change your role to claim donations. Please go to your profile and update your role to "Recipient" or "Both" to claim donations.',
+          {
+            action: {
+              label: 'Go to Profile',
+              onClick: () => router.push('/profile')
+            }
+          }
+        );
+      } else {
+        showError(errorMessage);
+      }
     } finally {
       setIsClaiming(false);
     }

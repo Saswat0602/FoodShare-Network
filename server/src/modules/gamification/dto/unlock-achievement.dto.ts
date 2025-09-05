@@ -6,28 +6,28 @@ export class UnlockAchievementDto {
   @ApiProperty({
     description: 'Type of achievement',
     enum: AchievementType,
-    example: 'DONATION_MILESTONE'
+    example: 'DONATION_MILESTONE',
   })
   @IsEnum(AchievementType)
   type: AchievementType;
 
   @ApiProperty({
     description: 'Achievement title',
-    example: 'First Donation'
+    example: 'First Donation',
   })
   @IsString()
   title: string;
 
   @ApiProperty({
     description: 'Achievement description',
-    example: 'You made your first donation!'
+    example: 'You made your first donation!',
   })
   @IsString()
   description: string;
 
   @ApiPropertyOptional({
     description: 'Achievement icon',
-    example: '🎉'
+    example: '🎉',
   })
   @IsOptional()
   @IsString()
@@ -35,7 +35,7 @@ export class UnlockAchievementDto {
 
   @ApiPropertyOptional({
     description: 'Points awarded for this achievement',
-    example: 100
+    example: 100,
   })
   @IsOptional()
   @IsNumber()
@@ -43,7 +43,7 @@ export class UnlockAchievementDto {
 
   @ApiPropertyOptional({
     description: 'Additional metadata for the achievement',
-    example: { milestone: 1, category: 'donation' }
+    example: { milestone: 1, category: 'donation' },
   })
   @IsOptional()
   metadata?: Record<string, any>;

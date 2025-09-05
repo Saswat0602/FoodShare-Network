@@ -1,4 +1,12 @@
-import { IsString, IsNumber, IsEnum, IsOptional, IsBoolean, IsArray, IsDateString } from 'class-validator';
+import {
+  IsString,
+  IsNumber,
+  IsEnum,
+  IsOptional,
+  IsBoolean,
+  IsArray,
+  IsDateString,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { FoodCategory, DonationUrgency } from '@prisma/client';
 
@@ -134,41 +142,52 @@ export class CreateDonationDto {
   @IsNumber()
   price?: number;
 
-  @ApiProperty({ required: false, default: 'USD', description: 'Currency code' })
+  @ApiProperty({
+    required: false,
+    default: 'USD',
+    description: 'Currency code',
+  })
   @IsOptional()
   @IsString()
   currency?: string;
 
-  @ApiProperty({ required: false, description: 'Payment method (cash, card, online, etc.)' })
+  @ApiProperty({
+    required: false,
+    description: 'Payment method (cash, card, online, etc.)',
+  })
   @IsOptional()
   @IsString()
   paymentMethod?: string;
 
-  @ApiProperty({ default: false, description: 'Whether the price is negotiable' })
+  @ApiProperty({
+    default: false,
+    description: 'Whether the price is negotiable',
+  })
   @IsOptional()
   @IsBoolean()
   negotiable?: boolean;
 
   // Target Recipients
-  @ApiProperty({ 
-    required: false, 
-    type: [String], 
-    description: 'Target recipients (individuals, ngos, charities, social_workers)',
-    example: ['individuals', 'ngos', 'charities']
+  @ApiProperty({
+    required: false,
+    type: [String],
+    description:
+      'Target recipients (individuals, ngos, charities, social_workers)',
+    example: ['individuals', 'ngos', 'charities'],
   })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   targetRecipients?: string[];
 
-  @ApiProperty({ 
-    required: false, 
-    type: [String], 
+  @ApiProperty({
+    required: false,
+    type: [String],
     description: 'Priority recipients for urgent donations',
-    example: ['social_workers', 'charities']
+    example: ['social_workers', 'charities'],
   })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   priorityRecipients?: string[];
-} 
+}

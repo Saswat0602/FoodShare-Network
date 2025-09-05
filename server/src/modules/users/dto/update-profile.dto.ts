@@ -1,4 +1,10 @@
-import { IsOptional, IsObject, IsString, IsNumber, IsArray } from 'class-validator';
+import {
+  IsOptional,
+  IsObject,
+  IsString,
+  IsNumber,
+  IsArray,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UpdateProfileDto {
@@ -21,7 +27,7 @@ export class UpdateProfileDto {
     serviceRadius?: number;
     operatingHours?: any;
     specializations?: string[];
-    
+
     // User Preferences & Capabilities
     canReceiveDonations?: boolean;
     canMakeDonations?: boolean;
@@ -49,4 +55,4 @@ export class UpdateProfileDto {
     instructions?: string;
     isDefault?: boolean;
   }>;
-} 
+}

@@ -19,4 +19,4 @@ import { PrismaService } from '../../shared/database/prisma.service';
   ],
   exports: [AnalyticsService],
 })
-export class AnalyticsModule {} 
+export class AnalyticsModule {}

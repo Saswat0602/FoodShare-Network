@@ -35,7 +35,7 @@ import { SustainabilityModule } from './modules/sustainability/sustainability.mo
       },
     ]),
     DatabaseModule,
-    
+
     // All modules
     AuthModule,
     UsersModule,

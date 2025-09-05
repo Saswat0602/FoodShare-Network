@@ -17,4 +17,4 @@ import { DatabaseModule } from '../../shared/database/database.module';
   ],
   exports: [DonationsService],
 })
-export class DonationsModule {} 
+export class DonationsModule {}

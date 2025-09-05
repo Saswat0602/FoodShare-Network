@@ -140,14 +140,4 @@ export class DonationFiltersDto {
   @Transform(({ value }) => Array.isArray(value) ? value : value.split(','))
   excludeAllergens?: string[];
 
-  // Enhanced sort options
-  @ApiProperty({ required: false, description: 'Sort field', enum: ['createdAt', 'publishedAt', 'expiryDate', 'urgency', 'distance'] })
-  @IsOptional()
-  @IsIn(['createdAt', 'publishedAt', 'expiryDate', 'urgency', 'distance'])
-  sortBy?: 'createdAt' | 'publishedAt' | 'expiryDate' | 'urgency' | 'distance';
-
-  @ApiProperty({ required: false, description: 'Sort order', enum: ['asc', 'desc'], default: 'desc' })
-  @IsOptional()
-  @IsIn(['asc', 'desc'])
-  sortOrder?: 'asc' | 'desc' = 'desc';
 } 

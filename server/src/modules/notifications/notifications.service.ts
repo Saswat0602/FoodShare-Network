@@ -27,11 +27,14 @@ export class NotificationsService {
     // Send push notification if enabled
     if (userSettings?.pushEnabled && userSettings.pushTokens.length > 0) {
       try {
-        await this.pushNotificationService.sendToTokens(userSettings.pushTokens, {
-          title: notification.title,
-          body: notification.message,
-          data: notification.data as any,
-        });
+        await this.pushNotificationService.sendToTokens(
+          userSettings.pushTokens,
+          {
+            title: notification.title,
+            body: notification.message,
+            data: notification.data as any,
+          },
+        );
 
         // Update notification as pushed
         await this.prisma.notification.update({
@@ -41,7 +44,7 @@ export class NotificationsService {
       } catch (error) {
         await this.prisma.notification.update({
           where: { id: notification.id },
-          data: { 
+          data: {
             isPushed: true,
             pushError: error.message,
           },
@@ -61,12 +64,15 @@ export class NotificationsService {
     return notification;
   }
 
-  async getUserNotifications(userId: string, filters: {
-    page?: number;
-    limit?: number;
-    unreadOnly?: boolean;
-    type?: NotificationType;
-  }) {
+  async getUserNotifications(
+    userId: string,
+    filters: {
+      page?: number;
+      limit?: number;
+      unreadOnly?: boolean;
+      type?: NotificationType;
+    },
+  ) {
     const { page = 1, limit = 20, unreadOnly = false, type } = filters;
 
     const whereClause: any = {
@@ -193,7 +199,7 @@ export class NotificationsService {
 
   async addPushToken(userId: string, token: string) {
     const settings = await this.getNotificationSettings(userId);
-    
+
     if (!settings.pushTokens.includes(token)) {
       await this.prisma.notificationSettings.update({
         where: { userId },
@@ -210,9 +216,9 @@ export class NotificationsService {
 
   async removePushToken(userId: string, token: string) {
     const settings = await this.getNotificationSettings(userId);
-    
-    const updatedTokens = settings.pushTokens.filter(t => t !== token);
-    
+
+    const updatedTokens = settings.pushTokens.filter((t) => t !== token);
+
     await this.prisma.notificationSettings.update({
       where: { userId },
       data: {
@@ -226,8 +232,11 @@ export class NotificationsService {
   // Helper methods for specific notification types
   async notifyNewDonation(donation: any) {
     // Notify nearby charities about new donation
-    const nearbyCharities = await this.findNearbyCharities(donation.address.latitude, donation.address.longitude);
-    
+    const nearbyCharities = await this.findNearbyCharities(
+      donation.address.latitude,
+      donation.address.longitude,
+    );
+
     for (const charity of nearbyCharities) {
       await this.sendNotification({
         userId: charity.id,
@@ -262,7 +271,11 @@ export class NotificationsService {
     });
   }
 
-  private async findNearbyCharities(latitude: number, longitude: number, radius: number = 10) {
+  private async findNearbyCharities(
+    latitude: number,
+    longitude: number,
+    radius: number = 10,
+  ) {
     // This would use a geospatial query to find charities within radius
     // For now, returning all charities
     return this.prisma.user.findMany({
@@ -278,4 +291,4 @@ export class NotificationsService {
       },
     });
   }
-} 
+}

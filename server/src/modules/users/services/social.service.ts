@@ -14,7 +14,7 @@ export class SocialService {
     }
 
     const existingFollow = await this.prisma.userFollow.findUnique({
-      where: { followerId_followingId: { followerId, followingId } }
+      where: { followerId_followingId: { followerId, followingId } },
     });
 
     if (existingFollow) {
@@ -24,16 +24,16 @@ export class SocialService {
     return this.prisma.userFollow.create({
       data: {
         followerId,
-        followingId
+        followingId,
       },
       include: {
         follower: {
-          include: { profile: true }
+          include: { profile: true },
         },
         following: {
-          include: { profile: true }
-        }
-      }
+          include: { profile: true },
+        },
+      },
     });
   }
 
@@ -42,7 +42,7 @@ export class SocialService {
    */
   async unfollowUser(followerId: string, followingId: string) {
     return this.prisma.userFollow.delete({
-      where: { followerId_followingId: { followerId, followingId } }
+      where: { followerId_followingId: { followerId, followingId } },
     });
   }
 
@@ -54,9 +54,9 @@ export class SocialService {
       where: { followingId: userId },
       include: {
         follower: {
-          include: { profile: true }
-        }
-      }
+          include: { profile: true },
+        },
+      },
     });
   }
 
@@ -68,9 +68,9 @@ export class SocialService {
       where: { followerId: userId },
       include: {
         following: {
-          include: { profile: true }
-        }
-      }
+          include: { profile: true },
+        },
+      },
     });
   }
 
@@ -79,28 +79,28 @@ export class SocialService {
    */
   async getSocialFeed(userId: string, page: number = 1, limit: number = 20) {
     const skip = (page - 1) * limit;
-    
+
     // Get activities from followed users
     const following = await this.prisma.userFollow.findMany({
       where: { followerId: userId },
-      select: { followingId: true }
+      select: { followingId: true },
     });
 
-    const followingIds = following.map(f => f.followingId);
+    const followingIds = following.map((f) => f.followingId);
     followingIds.push(userId); // Include user's own activities
 
     const activities = await this.prisma.activityLog.findMany({
       where: {
-        userId: { in: followingIds }
+        userId: { in: followingIds },
       },
       include: {
         user: {
-          include: { profile: true }
-        }
+          include: { profile: true },
+        },
       },
       orderBy: { createdAt: 'desc' },
       skip,
-      take: limit
+      take: limit,
     });
 
     return {
@@ -108,8 +108,8 @@ export class SocialService {
       page,
       limit,
       total: await this.prisma.activityLog.count({
-        where: { userId: { in: followingIds } }
-      })
+        where: { userId: { in: followingIds } },
+      }),
     };
   }
 
@@ -120,28 +120,28 @@ export class SocialService {
     // Get users with similar interests based on donation categories
     const userDonations = await this.prisma.donation.findMany({
       where: { donorId: userId },
-      select: { category: true }
+      select: { category: true },
     });
 
-    const userCategories = userDonations.map(d => d.category);
-    
+    const userCategories = userDonations.map((d) => d.category);
+
     const recommendations = await this.prisma.user.findMany({
       where: {
         id: { not: userId },
         donations: {
           some: {
-            category: { in: userCategories }
-          }
-        }
+            category: { in: userCategories },
+          },
+        },
       },
       include: {
         profile: true,
         donations: {
           where: { category: { in: userCategories } },
-          take: 5
-        }
+          take: 5,
+        },
       },
-      take: 10
+      take: 10,
     });
 
     return recommendations;
@@ -154,10 +154,10 @@ export class SocialService {
     return this.prisma.notification.findMany({
       where: {
         userId,
-        type: 'SOCIAL_INTERACTION'
+        type: 'SOCIAL_INTERACTION',
       },
       orderBy: { createdAt: 'desc' },
-      take: 20
+      take: 20,
     });
   }
 
@@ -170,14 +170,14 @@ export class SocialService {
       update: {
         socialNotifications: settings.socialNotifications ?? true,
         profileVisibility: settings.profileVisibility ?? 'public',
-        allowMessages: settings.allowMessages ?? true
+        allowMessages: settings.allowMessages ?? true,
       },
       create: {
         userId,
         socialNotifications: settings.socialNotifications ?? true,
         profileVisibility: settings.profileVisibility ?? 'public',
-        allowMessages: settings.allowMessages ?? true
-      }
+        allowMessages: settings.allowMessages ?? true,
+      },
     });
   }
 
@@ -188,14 +188,14 @@ export class SocialService {
     const [followers, following, totalActivity] = await Promise.all([
       this.prisma.userFollow.count({ where: { followingId: userId } }),
       this.prisma.userFollow.count({ where: { followerId: userId } }),
-      this.prisma.activityLog.count({ where: { userId } })
+      this.prisma.activityLog.count({ where: { userId } }),
     ]);
 
     return {
       followers,
       following,
       totalActivity,
-      socialScore: followers + following + totalActivity
+      socialScore: followers + following + totalActivity,
     };
   }
 
@@ -208,18 +208,19 @@ export class SocialService {
         profile: true,
         followers: true,
         donations: true,
-        claims: true
+        claims: true,
       },
       orderBy: [
         { followers: { _count: 'desc' } },
-        { donations: { _count: 'desc' } }
+        { donations: { _count: 'desc' } },
       ],
-      take: 20
+      take: 20,
     });
 
-    return topUsers.map(user => ({
+    return topUsers.map((user) => ({
       ...user,
-      socialScore: user.followers.length + user.donations.length + user.claims.length
+      socialScore:
+        user.followers.length + user.donations.length + user.claims.length,
     }));
   }
 
@@ -234,15 +235,15 @@ export class SocialService {
         title: 'Share Your First Donation',
         description: 'Share your first donation on social media',
         reward: 100,
-        completed: false
+        completed: false,
       },
       {
         id: '2',
         title: 'Follow 10 Users',
         description: 'Follow 10 other users to expand your network',
         reward: 50,
-        completed: false
-      }
+        completed: false,
+      },
     ];
   }
 
@@ -257,8 +258,8 @@ export class SocialService {
         name: 'Local Food Heroes',
         description: 'Connect with local food donors and recipients',
         memberCount: 150,
-        isMember: true
-      }
+        isMember: true,
+      },
     ];
   }
 
@@ -274,8 +275,8 @@ export class SocialService {
         description: 'Join us for a community food drive event',
         date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
         location: 'Central Park',
-        attendees: 25
-      }
+        attendees: 25,
+      },
     ];
   }
 
@@ -293,9 +294,9 @@ export class SocialService {
         metadata: {
           title: activityData.title,
           type: activityData.type,
-          ...activityData.metadata
-        }
-      }
+          ...activityData.metadata,
+        },
+      },
     });
 
     return activity;
@@ -308,24 +309,26 @@ export class SocialService {
     const [userFollowers, targetFollowers] = await Promise.all([
       this.prisma.userFollow.findMany({
         where: { followerId: userId },
-        select: { followingId: true }
+        select: { followingId: true },
       }),
       this.prisma.userFollow.findMany({
         where: { followerId: targetUserId },
-        select: { followingId: true }
-      })
+        select: { followingId: true },
+      }),
     ]);
 
-    const userFollowingIds = userFollowers.map(f => f.followingId);
-    const targetFollowingIds = targetFollowers.map(f => f.followingId);
+    const userFollowingIds = userFollowers.map((f) => f.followingId);
+    const targetFollowingIds = targetFollowers.map((f) => f.followingId);
 
-    const mutualIds = userFollowingIds.filter(id => targetFollowingIds.includes(id));
+    const mutualIds = userFollowingIds.filter((id) =>
+      targetFollowingIds.includes(id),
+    );
 
     if (mutualIds.length === 0) return [];
 
     return this.prisma.user.findMany({
       where: { id: { in: mutualIds } },
-      include: { profile: true }
+      include: { profile: true },
     });
   }
-} 
+}

@@ -61,17 +61,18 @@ export class SmartMatchingService {
           },
         },
       },
-      orderBy: [
-        { urgency: 'desc' },
-        { publishedAt: 'desc' },
-      ],
+      orderBy: [{ urgency: 'desc' }, { publishedAt: 'desc' }],
       take: 50,
     });
 
     // Calculate relevance scores and filter
     const scoredDonations = donations
       .map((donation) => {
-        const relevanceScore = this.calculateRelevanceScore(donation, user, preferences);
+        const relevanceScore = this.calculateRelevanceScore(
+          donation,
+          user,
+          preferences,
+        );
         return {
           ...donation,
           relevanceScore,
@@ -125,11 +126,11 @@ export class SmartMatchingService {
 
     // Analyze user behavior patterns
     const behaviorPatterns = this.analyzeUserBehavior(user.claims);
-    
+
     // Get recommendations based on patterns
     const recommendations = await this.getRecommendationsBasedOnBehavior(
       userId,
-      behaviorPatterns
+      behaviorPatterns,
     );
 
     return {
@@ -148,7 +149,7 @@ export class SmartMatchingService {
     if (user.addresses?.[0] && donation.donor.addresses?.[0]) {
       const distance = this.calculateDistance(
         user.addresses[0],
-        donation.donor.addresses[0]
+        donation.donor.addresses[0],
       );
       const distanceScore = Math.max(0, 100 - distance * 2);
       score += distanceScore * 0.3;
@@ -193,7 +194,8 @@ export class SmartMatchingService {
     }
 
     // Time factor (newer donations get higher scores)
-    const hoursSincePublished = (Date.now() - donation.publishedAt.getTime()) / (1000 * 60 * 60);
+    const hoursSincePublished =
+      (Date.now() - donation.publishedAt.getTime()) / (1000 * 60 * 60);
     const timeScore = Math.max(0, 100 - hoursSincePublished * 2);
     score += timeScore * 0.1;
     factors['time'] = timeScore;
@@ -201,7 +203,9 @@ export class SmartMatchingService {
     return { score: Math.min(100, score), factors };
   }
 
-  private getMatchQuality(score: number): 'excellent' | 'good' | 'fair' | 'poor' {
+  private getMatchQuality(
+    score: number,
+  ): 'excellent' | 'good' | 'fair' | 'poor' {
     if (score >= 80) return 'excellent';
     if (score >= 60) return 'good';
     if (score >= 40) return 'fair';
@@ -216,18 +220,24 @@ export class SmartMatchingService {
     const lon2 = donorAddress.longitude;
 
     const R = 6371; // Earth's radius in km
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((lat1 * Math.PI) / 180) *
+        Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
   }
 
   private calculateAverageRating(claims: any[]): number {
     if (!claims.length) return 0;
-    const totalRating = claims.reduce((sum, claim) => sum + (claim.rating || 0), 0);
+    const totalRating = claims.reduce(
+      (sum, claim) => sum + (claim.rating || 0),
+      0,
+    );
     return totalRating / claims.length;
   }
 
@@ -244,42 +254,49 @@ export class SmartMatchingService {
 
     // Analyze categories
     const categoryCount = {} as Record<string, number>;
-    claims.forEach(claim => {
+    claims.forEach((claim) => {
       const category = claim.donation.category;
       categoryCount[category] = (categoryCount[category] || 0) + 1;
     });
 
     patterns.preferredCategories = Object.entries(categoryCount)
-      .sort(([,a], [,b]) => (b as number) - (a as number))
+      .sort(([, a], [, b]) => b - a)
       .slice(0, 3)
       .map(([category]) => category);
 
     // Analyze donors
     const donorCount = {} as Record<string, number>;
-    claims.forEach(claim => {
+    claims.forEach((claim) => {
       const donorId = claim.donation.donorId;
       donorCount[donorId] = (donorCount[donorId] || 0) + 1;
     });
 
     patterns.preferredDonors = Object.entries(donorCount)
-      .sort(([,a], [,b]) => (b as number) - (a as number))
+      .sort(([, a], [, b]) => b - a)
       .slice(0, 5)
       .map(([donorId]) => donorId);
 
     // Calculate average quantity
-    const totalQuantity = claims.reduce((sum, claim) => sum + (claim.quantity || 0), 0);
+    const totalQuantity = claims.reduce(
+      (sum, claim) => sum + (claim.quantity || 0),
+      0,
+    );
     patterns.averageQuantity = totalQuantity / claims.length;
 
     // Calculate claim frequency (claims per week)
     const firstClaim = claims[claims.length - 1];
     const lastClaim = claims[0];
-    const weeksDiff = (lastClaim.createdAt - firstClaim.createdAt) / (1000 * 60 * 60 * 24 * 7);
+    const weeksDiff =
+      (lastClaim.createdAt - firstClaim.createdAt) / (1000 * 60 * 60 * 24 * 7);
     patterns.claimFrequency = claims.length / Math.max(1, weeksDiff);
 
     return patterns;
   }
 
-  private async getRecommendationsBasedOnBehavior(userId: string, behaviorPatterns: any) {
+  private async getRecommendationsBasedOnBehavior(
+    userId: string,
+    behaviorPatterns: any,
+  ) {
     const where: any = {
       status: 'ACTIVE',
       publishedAt: { not: null },
@@ -307,13 +324,10 @@ export class SmartMatchingService {
           orderBy: { order: 'asc' },
         },
       },
-      orderBy: [
-        { urgency: 'desc' },
-        { publishedAt: 'desc' },
-      ],
+      orderBy: [{ urgency: 'desc' }, { publishedAt: 'desc' }],
       take: 10,
     });
 
     return recommendations;
   }
-} 
+}

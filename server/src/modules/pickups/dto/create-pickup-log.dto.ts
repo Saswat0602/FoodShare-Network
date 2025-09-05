@@ -16,7 +16,11 @@ export class CreatePickupLogDto {
   @IsString()
   verifiedBy: string;
 
-  @ApiProperty({ description: 'Verification photos URLs', type: [String], required: false })
+  @ApiProperty({
+    description: 'Verification photos URLs',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
@@ -38,12 +42,18 @@ export class CreatePickupLogDto {
   @IsIn(['excellent', 'good', 'fair', 'poor'])
   condition?: string;
 
-  @ApiProperty({ description: 'Latitude of verification location', required: false })
+  @ApiProperty({
+    description: 'Latitude of verification location',
+    required: false,
+  })
   @IsOptional()
   @IsNumber()
   latitude?: number;
 
-  @ApiProperty({ description: 'Longitude of verification location', required: false })
+  @ApiProperty({
+    description: 'Longitude of verification location',
+    required: false,
+  })
   @IsOptional()
   @IsNumber()
   longitude?: number;
@@ -67,4 +77,4 @@ export class CreatePickupLogDto {
   @IsOptional()
   @IsString()
   recipientSignature?: string;
-} 
+}

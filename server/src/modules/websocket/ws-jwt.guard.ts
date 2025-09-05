@@ -24,4 +24,4 @@ export class WsJwtGuard implements CanActivate {
       throw new WsException('Invalid token');
     }
   }
-} 
+}
