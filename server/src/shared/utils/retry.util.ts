@@ -28,7 +28,11 @@ export interface RetryError extends Error {
   lastError: Error;
 }
 
-export const createRetryError = (message: string, attempts: number, lastError: Error): RetryError => {
+export const createRetryError = (
+  message: string,
+  attempts: number,
+  lastError: Error,
+): RetryError => {
   const error = new Error(message) as RetryError;
   error.name = 'RetryError';
   error.attempts = attempts;
@@ -36,24 +40,32 @@ export const createRetryError = (message: string, attempts: number, lastError: E
   return error;
 };
 
-export const isRetryableError = (error: Error, retryableErrors: string[]): boolean => {
+export const isRetryableError = (
+  error: Error,
+  retryableErrors: string[],
+): boolean => {
   const errorMessage = error.message.toLowerCase();
   const errorName = error.name.toLowerCase();
-  
-  return retryableErrors.some(retryableError => 
-    errorMessage.includes(retryableError.toLowerCase()) ||
-    errorName.includes(retryableError.toLowerCase())
+
+  return retryableErrors.some(
+    (retryableError) =>
+      errorMessage.includes(retryableError.toLowerCase()) ||
+      errorName.includes(retryableError.toLowerCase()),
   );
 };
 
-export const calculateDelay = (attempt: number, options: RetryOptions): number => {
-  const delay = options.baseDelay * Math.pow(options.backoffMultiplier, attempt - 1);
+export const calculateDelay = (
+  attempt: number,
+  options: RetryOptions,
+): number => {
+  const delay =
+    options.baseDelay * Math.pow(options.backoffMultiplier, attempt - 1);
   return Math.min(delay, options.maxDelay);
 };
 
 export const retry = async <T>(
   operation: () => Promise<T>,
-  options: Partial<RetryOptions> = {}
+  options: Partial<RetryOptions> = {},
 ): Promise<T> => {
   const config = { ...DEFAULT_RETRY_OPTIONS, ...options };
   let lastError: Error;
@@ -63,13 +75,13 @@ export const retry = async <T>(
       return await operation();
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));
-      
+
       // Don't retry on the last attempt
       if (attempt === config.maxAttempts) {
         throw createRetryError(
           `Operation failed after ${config.maxAttempts} attempts`,
           attempt,
-          lastError
+          lastError,
         );
       }
 
@@ -85,7 +97,7 @@ export const retry = async <T>(
 
       // Calculate delay and wait
       const delay = calculateDelay(attempt, config);
-      await new Promise(resolve => setTimeout(resolve, delay));
+      await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
 
@@ -93,14 +105,14 @@ export const retry = async <T>(
   throw createRetryError(
     `Operation failed after ${config.maxAttempts} attempts`,
     config.maxAttempts,
-    lastError!
+    lastError!,
   );
 };
 
 // Utility for database operations
 export const retryDatabaseOperation = async <T>(
   operation: () => Promise<T>,
-  options: Partial<RetryOptions> = {}
+  options: Partial<RetryOptions> = {},
 ): Promise<T> => {
   const dbOptions: RetryOptions = {
     ...DEFAULT_RETRY_OPTIONS,
@@ -122,7 +134,7 @@ export const retryDatabaseOperation = async <T>(
 // Utility for external API calls
 export const retryApiCall = async <T>(
   operation: () => Promise<T>,
-  options: Partial<RetryOptions> = {}
+  options: Partial<RetryOptions> = {},
 ): Promise<T> => {
   const apiOptions: RetryOptions = {
     ...DEFAULT_RETRY_OPTIONS,

@@ -197,7 +197,6 @@ const DashboardPage = () => {
                 <div key={donation.id}>
                   <DonationCard
                     donation={donation}
-                    onClaim={(id) => console.log('Claim donation:', id)}
                     onCardClick={(id) => console.log('View details:', id)}
                   />
                 </div>

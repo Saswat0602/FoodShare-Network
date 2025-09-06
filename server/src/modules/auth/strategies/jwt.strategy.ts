@@ -39,4 +39,4 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       profile: user.profile,
     };
   }
-} 
+}

@@ -92,7 +92,10 @@ export class AnalyticsService {
       throw new Error('Donation not available');
     }
 
-    return DonationHelper.formatDonationForPublic(donation);
+    return {
+      success: true,
+      donation: DonationHelper.formatDonationForPublic(donation),
+    };
   }
 
   /**
@@ -104,7 +107,7 @@ export class AnalyticsService {
     status?: string;
   }) {
     const page = filters?.page || 1;
-    const limit = filters?.limit || 10;
+    const limit = parseInt(String(filters?.limit || 10), 10);
     const skip = (page - 1) * limit;
 
     const where: any = { donorId: userId };
@@ -138,7 +141,8 @@ export class AnalyticsService {
     ]);
 
     return {
-      donations,
+      success: true,
+      donations: donations.map(donation => DonationHelper.formatDonationForPublic(donation)),
       pagination: {
         page,
         limit,

@@ -15,31 +15,31 @@ export class AnalyticsService {
       include: {
         profile: true,
         achievements: {
-          orderBy: { unlockedAt: 'desc' }
+          orderBy: { unlockedAt: 'desc' },
         },
         badges: {
-          orderBy: { earnedAt: 'desc' }
+          orderBy: { earnedAt: 'desc' },
         },
         streaks: true,
         impactStats: {
           orderBy: { date: 'desc' },
-          take: 30
+          take: 30,
         },
         followers: true,
         following: true,
         donations: {
           where: {
-            status: { in: ['COMPLETED', 'ACTIVE'] }
-          }
+            status: { in: ['COMPLETED', 'ACTIVE'] },
+          },
         },
         claims: {
           where: {
-            status: { in: ['COMPLETED', 'CONFIRMED'] }
-          }
+            status: { in: ['COMPLETED', 'CONFIRMED'] },
+          },
         },
         givenRatings: true,
-        receivedRatings: true
-      }
+        receivedRatings: true,
+      },
     });
 
     if (!user) {
@@ -51,21 +51,24 @@ export class AnalyticsService {
     return {
       user: {
         ...user,
-        password: undefined
+        password: undefined,
       },
-      analytics
+      analytics,
     };
   }
 
   /**
    * Get user donations with pagination
    */
-  async getUserDonations(userId: string, filters?: {
-    status?: string;
-    category?: string;
-    page?: number;
-    limit?: number;
-  }) {
+  async getUserDonations(
+    userId: string,
+    filters?: {
+      status?: string;
+      category?: string;
+      page?: number;
+      limit?: number;
+    },
+  ) {
     const page = filters?.page || 1;
     const limit = filters?.limit || 10;
     const skip = (page - 1) * limit;
@@ -89,17 +92,17 @@ export class AnalyticsService {
             include: {
               claimant: {
                 include: {
-                  profile: true
-                }
-              }
-            }
-          }
+                  profile: true,
+                },
+              },
+            },
+          },
         },
         orderBy: { createdAt: 'desc' },
         skip,
-        take: limit
+        take: limit,
       }),
-      this.prisma.donation.count({ where })
+      this.prisma.donation.count({ where }),
     ]);
 
     return {
@@ -108,19 +111,22 @@ export class AnalyticsService {
         page,
         limit,
         total,
-        totalPages: Math.ceil(total / limit)
-      }
+        totalPages: Math.ceil(total / limit),
+      },
     };
   }
 
   /**
    * Get user claims with pagination
    */
-  async getUserClaims(userId: string, filters?: {
-    status?: string;
-    page?: number;
-    limit?: number;
-  }) {
+  async getUserClaims(
+    userId: string,
+    filters?: {
+      status?: string;
+      page?: number;
+      limit?: number;
+    },
+  ) {
     const page = filters?.page || 1;
     const limit = filters?.limit || 10;
     const skip = (page - 1) * limit;
@@ -139,27 +145,27 @@ export class AnalyticsService {
             include: {
               donor: {
                 include: {
-                  profile: true
-                }
+                  profile: true,
+                },
               },
-              images: true
-            }
+              images: true,
+            },
           },
           pickupAssignments: {
             include: {
               volunteer: {
                 include: {
-                  profile: true
-                }
-              }
-            }
-          }
+                  profile: true,
+                },
+              },
+            },
+          },
         },
         orderBy: { createdAt: 'desc' },
         skip,
-        take: limit
+        take: limit,
       }),
-      this.prisma.claim.count({ where })
+      this.prisma.claim.count({ where }),
     ]);
 
     return {
@@ -168,8 +174,8 @@ export class AnalyticsService {
         page,
         limit,
         total,
-        totalPages: Math.ceil(total / limit)
-      }
+        totalPages: Math.ceil(total / limit),
+      },
     };
   }
-} 
+}

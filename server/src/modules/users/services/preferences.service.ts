@@ -14,8 +14,8 @@ export class PreferencesService {
       update: preferencesData,
       create: {
         userId,
-        ...preferencesData
-      }
+        ...preferencesData,
+      },
     });
   }
 
@@ -24,7 +24,7 @@ export class PreferencesService {
    */
   async getPreferences(userId: string) {
     return this.prisma.userPreferences.findUnique({
-      where: { userId }
+      where: { userId },
     });
   }
 
@@ -37,8 +37,8 @@ export class PreferencesService {
       update: dietaryData,
       create: {
         userId,
-        ...dietaryData
-      }
+        ...dietaryData,
+      },
     });
   }
 
@@ -47,7 +47,7 @@ export class PreferencesService {
    */
   async getDietaryPreferences(userId: string) {
     return this.prisma.dietaryPreference.findUnique({
-      where: { userId }
+      where: { userId },
     });
   }
-} 
+}

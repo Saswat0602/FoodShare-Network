@@ -32,7 +32,7 @@ export class DonationHelper {
     lat1: number,
     lon1: number,
     lat2: number,
-    lon2: number
+    lon2: number,
   ): number {
     const R = 6371; // Earth's radius in kilometers
     const dLat = this.toRadians(lat2 - lat1);
@@ -57,7 +57,7 @@ export class DonationHelper {
   static calculateRelevanceScore(
     donation: Donation & { donor?: User & { addresses?: any[] } },
     user: User & { addresses?: any[] },
-    preferences: any
+    preferences: any,
   ): RelevanceScore {
     let totalScore = 0;
     const factors = {
@@ -74,7 +74,7 @@ export class DonationHelper {
         user.addresses[0].latitude,
         user.addresses[0].longitude,
         donation.donor.addresses[0].latitude,
-        donation.donor.addresses[0].longitude
+        donation.donor.addresses[0].longitude,
       );
       factors.distance = Math.max(0, 25 - distance * 2); // 25 points for 0km, 0 points for 12.5km+
     }
@@ -97,8 +97,8 @@ export class DonationHelper {
 
     // Dietary compatibility (0-20 points)
     if (preferences?.dietaryRestrictions) {
-      const hasAllergen = preferences.dietaryRestrictions.some((restriction: string) =>
-        donation.allergens?.includes(restriction)
+      const hasAllergen = preferences.dietaryRestrictions.some(
+        (restriction: string) => donation.allergens?.includes(restriction),
       );
       if (!hasAllergen) {
         factors.dietary = 20;
@@ -110,8 +110,10 @@ export class DonationHelper {
     // Timing factor (0-15 points)
     const now = new Date();
     const expiryDate = new Date(donation.expiryDate || new Date());
-    const daysUntilExpiry = Math.ceil((expiryDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-    
+    const daysUntilExpiry = Math.ceil(
+      (expiryDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
+    );
+
     if (daysUntilExpiry <= 1) {
       factors.timing = 15;
     } else if (daysUntilExpiry <= 3) {
@@ -122,7 +124,10 @@ export class DonationHelper {
       factors.timing = 5;
     }
 
-    totalScore = Object.values(factors).reduce((sum, factor) => sum + factor, 0);
+    totalScore = Object.values(factors).reduce(
+      (sum, factor) => sum + factor,
+      0,
+    );
 
     return {
       score: totalScore,
@@ -151,15 +156,24 @@ export class DonationHelper {
   /**
    * Calculate donation statistics
    */
-  static calculateDonationStats(donations: any[], claims: any[]): DonationStats {
+  static calculateDonationStats(
+    donations: any[],
+    claims: any[],
+  ): DonationStats {
     const totalDonations = donations.length;
-    const activeDonations = donations.filter(d => d.status === 'ACTIVE').length;
-    const completedDonations = donations.filter(d => d.status === 'COMPLETED').length;
+    const activeDonations = donations.filter(
+      (d) => d.status === 'ACTIVE',
+    ).length;
+    const completedDonations = donations.filter(
+      (d) => d.status === 'COMPLETED',
+    ).length;
     const totalClaims = claims.length;
-    
-    const averageRating = donations.length > 0 
-      ? donations.reduce((sum, d) => sum + (d.averageRating || 0), 0) / donations.length 
-      : 0;
+
+    const averageRating =
+      donations.length > 0
+        ? donations.reduce((sum, d) => sum + (d.averageRating || 0), 0) /
+          donations.length
+        : 0;
 
     const totalImpact = {
       peopleFed: claims.reduce((sum, c) => sum + (c.estimatedServings || 0), 0),
@@ -180,7 +194,10 @@ export class DonationHelper {
   /**
    * Validate donation data
    */
-  static validateDonationData(data: any): { isValid: boolean; errors: string[] } {
+  static validateDonationData(data: any): {
+    isValid: boolean;
+    errors: string[];
+  } {
     const errors: string[] = [];
 
     if (!data.title || data.title.trim().length < 3) {
@@ -279,4 +296,4 @@ export class DonationHelper {
       })),
     };
   }
-} 
+}

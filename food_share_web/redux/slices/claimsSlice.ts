@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { claimsService } from '../../services/claimsService';
-import { Claim, ClaimFilters, ClaimStats, CreateClaimDto, UpdateClaimDto, ClaimStatus } from '../../types/claims';
+import claimsService from '../../services/claimsService';
+import { Claim, ClaimFilters, ClaimStats, CreateClaimDto, UpdateClaimDto, BackendClaimStatus } from '../../types/claims';
 
 // State interface
 interface ClaimsState {
@@ -41,8 +41,8 @@ export const fetchClaims = createAsyncThunk(
   'claims/fetchClaims',
   async (filters: ClaimFilters = {}, { rejectWithValue }) => {
     try {
-      const response = await claimsService.getUserClaims(filters);
-      return response;
+      const response = await claimsService.getUserClaims('claimant', filters);
+      return response.claims;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to fetch claims';
       return rejectWithValue(message);
@@ -55,7 +55,7 @@ export const fetchClaimById = createAsyncThunk(
   async (claimId: string, { rejectWithValue }) => {
     try {
       const response = await claimsService.getClaimById(claimId);
-      return response;
+      return response.claim;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to fetch claim';
       return rejectWithValue(message);
@@ -68,7 +68,7 @@ export const createClaim = createAsyncThunk(
   async (claimData: CreateClaimDto, { rejectWithValue }) => {
     try {
       const response = await claimsService.createClaim(claimData);
-      return response;
+      return response.claim;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to create claim';
       return rejectWithValue(message);
@@ -80,8 +80,8 @@ export const updateClaim = createAsyncThunk(
   'claims/updateClaim',
   async ({ id, updateData }: { id: string; updateData: UpdateClaimDto }, { rejectWithValue }) => {
     try {
-      const response = await claimsService.updateClaim(id, updateData);
-      return response;
+      const response = await claimsService.updateClaim(id, { ...updateData, id });
+      return response.claim;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to update claim';
       return rejectWithValue(message);
@@ -89,25 +89,18 @@ export const updateClaim = createAsyncThunk(
   }
 );
 
-export const deleteClaim = createAsyncThunk(
-  'claims/deleteClaim',
-  async (id: string, { rejectWithValue }) => {
-    try {
-      await claimsService.deleteClaim(id);
-      return id;
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Failed to delete claim';
-      return rejectWithValue(message);
-    }
-  }
-);
+// Note: deleteClaim method removed as it's not implemented in the service
 
 export const approveClaim = createAsyncThunk(
   'claims/approveClaim',
   async (claimId: string, { rejectWithValue }) => {
     try {
-      const response = await claimsService.confirmClaim(claimId, {});
-      return response;
+      const response = await claimsService.confirmClaim(claimId, {
+        claimId,
+        scheduledPickupTime: new Date().toISOString(),
+        notes: 'Claim approved'
+      });
+      return response.claim;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to approve claim';
       return rejectWithValue(message);
@@ -119,8 +112,11 @@ export const rejectClaim = createAsyncThunk(
   'claims/rejectClaim',
   async ({ claimId, reason }: { claimId: string; reason: string }, { rejectWithValue }) => {
     try {
-      const response = await claimsService.rejectClaim(claimId, reason);
-      return response;
+      const response = await claimsService.rejectClaim(claimId, {
+        claimId,
+        reason
+      });
+      return response.claim;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to reject claim';
       return rejectWithValue(message);
@@ -133,7 +129,7 @@ export const cancelClaim = createAsyncThunk(
   async ({ claimId, reason }: { claimId: string; reason: string }, { rejectWithValue }) => {
     try {
       const response = await claimsService.cancelClaim(claimId, reason);
-      return response;
+      return response.claim;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to cancel claim';
       return rejectWithValue(message);
@@ -145,8 +141,8 @@ export const fetchUserClaims = createAsyncThunk(
   'claims/fetchUserClaims',
   async (filters: ClaimFilters = {}, { rejectWithValue }) => {
     try {
-      const response = await claimsService.getUserClaims(filters);
-      return response;
+      const response = await claimsService.getUserClaims('claimant', filters);
+      return response.claims;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to fetch user claims';
       return rejectWithValue(message);
@@ -159,7 +155,7 @@ export const fetchDonationClaims = createAsyncThunk(
   async (donationId: string, { rejectWithValue }) => {
     try {
       const response = await claimsService.getDonationClaims(donationId);
-      return response;
+      return response.claims;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to fetch donation claims';
       return rejectWithValue(message);
@@ -221,7 +217,7 @@ const claimsSlice = createSlice({
         state.selectedClaim = null;
       }
     },
-    updateClaimStatus: (state, action: PayloadAction<{ id: string; status: ClaimStatus }>) => {
+    updateClaimStatus: (state, action: PayloadAction<{ id: string; status: BackendClaimStatus }>) => {
       const { id, status } = action.payload;
       const updateClaimInArray = (claims: Claim[]) => 
         claims.map(claim => claim.id === id ? { ...claim, status } : claim);
@@ -283,16 +279,7 @@ const claimsSlice = createSlice({
         }
       })
       
-      // Delete Claim
-      .addCase(deleteClaim.fulfilled, (state, action) => {
-        const claimId = action.payload;
-        state.claims = state.claims.filter(claim => claim.id !== claimId);
-        state.filteredClaims = state.filteredClaims.filter(claim => claim.id !== claimId);
-        
-        if (state.selectedClaim?.id === claimId) {
-          state.selectedClaim = null;
-        }
-      })
+      // Note: deleteClaim reducer removed as the method is not implemented
       
       // Approve Claim
       .addCase(approveClaim.fulfilled, (state, action) => {
@@ -363,20 +350,14 @@ function applyFilters(claims: Claim[], filters: ClaimFilters): Claim[] {
     filtered = filtered.filter(c => c.status === filters.status);
   }
   
-  if (filters.userId) {
-    filtered = filtered.filter(c => c.userId === filters.userId);
-  }
-  
   if (filters.donationId) {
     filtered = filtered.filter(c => c.donationId === filters.donationId);
   }
   
-  if (filters.dateFrom) {
-    filtered = filtered.filter(c => new Date(c.createdAt) >= new Date(filters.dateFrom!));
-  }
-  
-  if (filters.dateTo) {
-    filtered = filtered.filter(c => new Date(c.createdAt) <= new Date(filters.dateTo!));
+  if (filters.page && filters.limit) {
+    const startIndex = (filters.page - 1) * filters.limit;
+    const endIndex = startIndex + filters.limit;
+    filtered = filtered.slice(startIndex, endIndex);
   }
   
   return filtered;

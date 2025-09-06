@@ -11,4 +11,4 @@ import { DatabaseModule } from '../../shared/database/database.module';
   providers: [PickupsService, PickupAssignmentsService, PickupLogsService],
   exports: [PickupsService, PickupAssignmentsService, PickupLogsService],
 })
-export class PickupsModule {} 
+export class PickupsModule {}

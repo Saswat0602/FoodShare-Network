@@ -25,14 +25,27 @@ export class ClaimsService {
 
     // Use transaction for atomic operation with optimized queries
     const claim = await this.prisma.$transaction(async (tx) => {
-      // Check if donation exists and is available with minimal data
+      // Get user role for validation
+      const user = await tx.user.findUnique({
+        where: { id: userId },
+        select: { role: true },
+      });
+
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+
+      // Check if donation exists and is available with claims for role validation
       const donation = await tx.donation.findUnique({
         where: { id: donationId },
-        select: {
-          id: true,
-          status: true,
-          donorId: true,
-          title: true,
+        include: {
+          claims: {
+            where: {
+              claimantId: userId,
+              status: { in: ['PENDING', 'CONFIRMED', 'SCHEDULED'] },
+            },
+            select: { id: true },
+          },
         },
       });
 
@@ -40,22 +53,10 @@ export class ClaimsService {
         throw new NotFoundException('Donation not found');
       }
 
-      if (donation.status !== 'ACTIVE') {
-        throw new BadRequestException('Donation is not available for claiming');
-      }
-
-      // Check if user has already claimed this donation with optimized query
-      const existingClaim = await tx.claim.findFirst({
-        where: {
-          donationId,
-          claimantId: userId,
-          status: { in: ['PENDING', 'CONFIRMED', 'SCHEDULED'] },
-        },
-        select: { id: true },
-      });
-
-      if (existingClaim) {
-        throw new BadRequestException('You have already claimed this donation');
+      // Use ClaimHelper to validate if user can claim
+      const canClaim = ClaimHelper.canUserClaimDonation(donation, userId, user.role);
+      if (!canClaim.canClaim) {
+        throw new BadRequestException(canClaim.reason);
       }
 
       // Create claim with optimized includes

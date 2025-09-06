@@ -64,4 +64,4 @@ export class PickupLogsService {
       where: { id },
     });
   }
-} 
+}

@@ -223,6 +223,18 @@ const ProfileScreen: React.FC = () => {
             <Text style={styles.verificationText}>Verified Member</Text>
           </View>
           
+          {/* Role Change Button */}
+          <TouchableOpacity 
+            style={[styles.roleChangeButton, { backgroundColor: theme.colors.primary + '20', borderColor: theme.colors.primary }]}
+            onPress={() => navigation.navigate('RoleChange' as never)}
+            activeOpacity={0.8}
+          >
+            <MaterialCommunityIcons name="account-switch" size={16} color={theme.colors.primary} />
+            <Text style={[styles.roleChangeText, { color: theme.colors.primary }]}>
+              Change Role
+            </Text>
+          </TouchableOpacity>
+          
           {/* Profile Completeness Indicator - Moved below verified badge */}
           <View style={styles.completenessContainer}>
             <View style={styles.completenessProgress}>

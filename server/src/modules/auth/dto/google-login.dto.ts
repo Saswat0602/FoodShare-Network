@@ -2,25 +2,25 @@ import { IsString, IsOptional, IsObject } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class GoogleLoginDto {
-  @ApiProperty({ 
+  @ApiProperty({
     description: 'Google ID token from client-side authentication',
-    example: 'eyJhbGciOiJSUzI1NiIsImtpZCI6IjFlOWdkazcifQ...'
+    example: 'eyJhbGciOiJSUzI1NiIsImtpZCI6IjFlOWdkazcifQ...',
   })
   @IsString()
   idToken: string;
 
-  @ApiProperty({ 
+  @ApiProperty({
     description: 'Google access token',
     example: 'ya29.a0AfH6SMC...',
-    required: false 
+    required: false,
   })
   @IsOptional()
   @IsString()
   accessToken?: string;
 
-  @ApiProperty({ 
+  @ApiProperty({
     description: 'Device information for tracking',
-    required: false 
+    required: false,
   })
   @IsOptional()
   @IsObject()
@@ -43,4 +43,4 @@ export class GoogleAuthResponseDto {
 
   @ApiProperty()
   isNewUser: boolean;
-} 
+}

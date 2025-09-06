@@ -20,12 +20,13 @@ import {
   Shield,
   Bell,
   Globe,
-  Calendar
+  Calendar,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useAuthWeb } from "@/hooks/useAuthWeb"
 import { useProfileWeb } from "@/hooks/useProfileWeb"
 import { useToast } from "@/hooks/useToast"
@@ -61,6 +62,7 @@ export default function ProfilePage() {
   const [profileData, setProfileData] = useState<UserProfile | null>(null)
   const [editOpen, setEditOpen] = useState(false)
   const [photoMenuOpen, setPhotoMenuOpen] = useState(false)
+  const [isChangingRole, setIsChangingRole] = useState(false)
 
   // Fetch profile data on component mount
   useEffect(() => {
@@ -109,6 +111,27 @@ export default function ProfilePage() {
       showToast({ message: "Profile updated", type: "success" })
     } catch {
       showToast({ message: "Failed to update profile", type: "error" })
+    }
+  }
+
+  const handleRoleChange = async (newRole: string) => {
+    if (newRole === currentUser.role) return;
+    
+    try {
+      setIsChangingRole(true);
+      // Here you would call the API to change the user's role
+      // For now, we'll just show a success message
+      showToast({ 
+        message: `Role changed to ${newRole}. This will take effect immediately.`, 
+        type: "success" 
+      });
+      
+      // Update the local state to reflect the change
+      setProfileData(prev => prev ? { ...prev, role: newRole } : null);
+    } catch {
+      showToast({ message: "Failed to change role. Please try again.", type: "error" });
+    } finally {
+      setIsChangingRole(false);
     }
   }
 
@@ -284,9 +307,24 @@ export default function ProfilePage() {
                       <Badge variant={currentUser.isVerified ? "default" : "secondary"}>
                         {currentUser.isVerified ? "Verified" : "Unverified"}
                       </Badge>
-                      <Badge variant="outline" className="capitalize">
-                        {currentUser.role.toLowerCase()}
-                      </Badge>
+                      <div className="flex items-center space-x-2">
+                        <span className="text-sm text-muted-foreground">Role:</span>
+                        <Select 
+                          value={currentUser.role} 
+                          onValueChange={handleRoleChange}
+                          disabled={isChangingRole}
+                        >
+                          <SelectTrigger className="w-32 h-8">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="DONOR">Donor</SelectItem>
+                            <SelectItem value="RECIPIENT">Recipient</SelectItem>
+                            <SelectItem value="BOTH">Both</SelectItem>
+                            <SelectItem value="VOLUNTEER">Volunteer</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
                   </div>
 

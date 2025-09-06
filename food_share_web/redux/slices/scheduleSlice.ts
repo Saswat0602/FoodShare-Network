@@ -244,8 +244,8 @@ const generateCalendarEvents = (state: ScheduleState) => {
         state: pickup.claim.donation.address.state,
         zipCode: pickup.claim.donation.address.postalCode,
         country: pickup.claim.donation.address.country,
-        latitude: pickup.claim.donation.address.latitude,
-        longitude: pickup.claim.donation.address.longitude
+        latitude: pickup.claim.donation.address.latitude || 0,
+        longitude: pickup.claim.donation.address.longitude || 0
       },
       status: pickup.status === 'ASSIGNED' ? 'pending' :
               pickup.status === 'EN_ROUTE' || pickup.status === 'PICKED_UP' || pickup.status === 'ARRIVED' ? 'confirmed' :

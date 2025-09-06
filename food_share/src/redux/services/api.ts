@@ -38,7 +38,7 @@ interface UserAnalytics {
   activeUsers: number;
   newUsers: number;
 }
-import type { Claim, ClaimFilters, CreateClaimDto, UpdateClaimDto, ClaimStats } from '../../types';
+import type { Claim, ClaimFilters, CreateClaimData, UpdateClaimData, ClaimStatus } from '../../types';
 
 export const api = createApi({
   reducerPath: 'api',
@@ -110,15 +110,15 @@ export const api = createApi({
       query: (id) => API_ENDPOINTS.CLAIMS.GET_BY_ID(id),
       providesTags: (_r, _e, id) => [{ type: 'Claims', id }],
     }),
-    createClaim: builder.mutation<Claim, CreateClaimDto>({
+    createClaim: builder.mutation<Claim, CreateClaimData>({
       query: (body) => ({ url: API_ENDPOINTS.CLAIMS.CREATE, method: 'POST', body }),
       invalidatesTags: ['Claims'],
     }),
-    updateClaim: builder.mutation<Claim, { id: string; data: UpdateClaimDto }>({
+    updateClaim: builder.mutation<Claim, { id: string; data: UpdateClaimData }>({
       query: ({ id, data }) => ({ url: API_ENDPOINTS.CLAIMS.UPDATE(id), method: 'PUT', body: data }),
       invalidatesTags: (_r, _e, arg) => [{ type: 'Claims', id: arg.id }, 'Claims'],
     }),
-    confirmClaim: builder.mutation<Claim, { id: string; data: UpdateClaimDto }>({
+    confirmClaim: builder.mutation<Claim, { id: string; data: UpdateClaimData }>({
       query: ({ id, data }) => ({ url: API_ENDPOINTS.CLAIMS.CONFIRM(id), method: 'POST', body: data }),
       invalidatesTags: (_r, _e, arg) => [{ type: 'Claims', id: arg.id }, 'Claims'],
     }),
@@ -130,7 +130,7 @@ export const api = createApi({
       query: (id) => ({ url: API_ENDPOINTS.CLAIMS.COMPLETE(id), method: 'POST' }),
       invalidatesTags: (_r, _e, id) => [{ type: 'Claims', id }, 'Claims'],
     }),
-    getClaimStats: builder.query<ClaimStats, void>({
+    getClaimStats: builder.query<any, void>({
       query: () => API_ENDPOINTS.CLAIMS.STATS,
       providesTags: ['Claims'],
     }),

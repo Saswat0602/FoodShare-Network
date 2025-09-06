@@ -8,11 +8,7 @@ import { DatabaseModule } from '../../shared/database/database.module';
 @Module({
   imports: [DatabaseModule],
   controllers: [ClaimsController],
-  providers: [
-    ClaimsService,
-    AnalyticsService,
-    ManagementService,
-  ],
+  providers: [ClaimsService, AnalyticsService, ManagementService],
   exports: [ClaimsService],
 })
-export class ClaimsModule {} 
+export class ClaimsModule {}

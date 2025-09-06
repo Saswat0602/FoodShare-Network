@@ -89,6 +89,9 @@ export interface CreateDonationData {
   pickupDate?: string;
   pickupTime?: string;
   location?: string;
+  availableFrom?: string;
+  availableUntil?: string;
+  urgency?: string;
 }
 
 export interface DonationStats {
@@ -170,6 +173,9 @@ export interface UpdateDonationData {
   pickupDate?: string;
   pickupTime?: string;
   location?: string;
+  availableFrom?: string;
+  availableUntil?: string;
+  urgency?: string;
 }
 
 export interface DonationTrends {

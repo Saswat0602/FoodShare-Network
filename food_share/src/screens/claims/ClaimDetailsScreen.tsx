@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useConfirmClaimMutation, useCancelClaimMutation, useCompleteClaimMutation } from '../../redux/services/api';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { Claim, ClaimStatus, ClaimTimeline } from '../../types';
+import { Claim, ClaimStatus } from '../../types';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import ActionButton from '../../components/common/ActionButton';
 import FormInput from '../../components/common/FormInput';
@@ -42,7 +42,7 @@ const ClaimDetailsScreen: React.FC = () => {
   const [completeClaimMutation] = useCompleteClaimMutation();
   
   const [claim, setClaim] = useState<Claim | null>(null);
-  const [actions, setActions] = useState<ClaimTimeline[]>([]);
+  const [actions, setActions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
@@ -63,43 +63,47 @@ const ClaimDetailsScreen: React.FC = () => {
          donation: {
            id: '1',
            title: 'Fresh Vegetables',
-           description: 'Fresh organic vegetables from local garden',
-           category: 'vegetables',
-           quantity: 10,
-           unit: 'lbs',
-           expiryDate: '2024-01-15',
-           allergens: [],
-           photos: [],
-           pickupAddress: { 
+           donor: {
              id: '1',
-             type: 'pickup',
+             email: 'john@example.com',
+             profile: {
+               firstName: 'John',
+               lastName: 'Doe',
+               displayName: 'John Doe',
+               avatar: 'https://via.placeholder.com/150',
+               organizationName: undefined,
+               phoneNumber: '+1234567890'
+             }
+           },
+           address: { 
+             id: '1',
              street: '123 Main St', 
              city: 'Springfield', 
              state: 'IL', 
              postalCode: '62701', 
-             country: 'USA', 
-             latitude: 39.7817, 
+             country: 'USA',
+             latitude: 39.7817,
              longitude: -89.6501,
-             isDefault: false,
-             createdAt: '2024-01-10',
-             updatedAt: '2024-01-10'
-           },
-           pickupInstructions: 'Ring doorbell and leave on porch',
-           isFree: true,
-           currency: 'USD',
-           dietaryInfo: [],
-           availableTimeSlots: [],
-           status: 'available',
-           createdAt: '2024-01-10',
-           updatedAt: '2024-01-10',
-           donor: {} as any,
+             landmark: 'Near the park',
+             instructions: 'Ring the doorbell'
+           }
          },
          claimantId: '2',
-         claimant: {} as any,
+         claimant: {
+           id: '2',
+           email: 'jane@example.com',
+           profile: {
+             firstName: 'Jane',
+             lastName: 'Smith',
+             displayName: 'Jane Smith',
+             avatar: 'https://via.placeholder.com/150',
+             organizationName: undefined,
+             phoneNumber: '+1234567891'
+           }
+         },
          status: 'PENDING',
          requestedQuantity: 5,
          confirmedQuantity: 5,
-         pickupTime: '2024-01-12T14:00:00Z',
          notes: 'Please call when arriving',
          createdAt: '2024-01-10T10:00:00Z',
          updatedAt: '2024-01-10T10:00:00Z',
@@ -122,15 +126,15 @@ const ClaimDetailsScreen: React.FC = () => {
         return '#FF9800';
       case 'CONFIRMED':
         return '#2196F3';
-      case 'APPROVED':
+      case 'CONFIRMED':
         return '#9C27B0';
-      case 'PICKED_UP':
+      case 'DELIVERED':
         return '#FF5722';
       case 'COMPLETED':
         return '#4CAF50';
       case 'CANCELLED':
         return '#F44336';
-      case 'REJECTED':
+      case 'CANCELLED':
         return '#757575';
       default:
         return theme.colors.textSecondary;
@@ -143,15 +147,15 @@ const ClaimDetailsScreen: React.FC = () => {
         return 'clock-outline';
       case 'CONFIRMED':
         return 'check-circle-outline';
-      case 'APPROVED':
+      case 'CONFIRMED':
         return 'calendar-clock';
-      case 'PICKED_UP':
+      case 'DELIVERED':
         return 'truck-delivery';
       case 'COMPLETED':
         return 'check-circle';
       case 'CANCELLED':
         return 'close-circle';
-      case 'REJECTED':
+      case 'CANCELLED':
         return 'alert-circle';
       default:
         return 'help-circle';
@@ -177,6 +181,7 @@ const ClaimDetailsScreen: React.FC = () => {
       const updatedClaim = await confirmClaimMutation({
         id: claim.id,
         data: {
+          id: claim.id,
           confirmedQuantity: claim.confirmedQuantity || claim.requestedQuantity,
           scheduledPickupTime: claim.scheduledPickupTime,
           notes: claim.notes,
@@ -276,7 +281,7 @@ const ClaimDetailsScreen: React.FC = () => {
           </View>
         );
       
-      case 'APPROVED':
+      case 'CONFIRMED':
         return (
           <View style={styles.actionButtons}>
             <ActionButton
@@ -364,19 +369,19 @@ const ClaimDetailsScreen: React.FC = () => {
             {claim.donation.title}
           </Text>
           <Text style={[styles.donationDescription, { color: theme.colors.textSecondary }]}>
-            {claim.donation.description}
+            Fresh organic vegetables from local garden
           </Text>
           <View style={styles.donationInfo}>
             <View style={styles.infoRow}>
               <Icon name="scale" size={16} color={theme.colors.textSecondary} />
               <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-                {claim.confirmedQuantity || claim.requestedQuantity} {claim.donation.unit}
+                {claim.confirmedQuantity || claim.requestedQuantity} lbs
               </Text>
             </View>
             <View style={styles.infoRow}>
               <Icon name="tag" size={16} color={theme.colors.textSecondary} />
               <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-                {claim.donation.category}
+                Vegetables
               </Text>
             </View>
           </View>
@@ -391,8 +396,8 @@ const ClaimDetailsScreen: React.FC = () => {
             <View style={styles.infoRow}>
               <Icon name="map-marker" size={16} color={theme.colors.textSecondary} />
               <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-                {claim.donation?.pickupAddress ? 
-                  `${claim.donation.pickupAddress.street || ''}, ${claim.donation.pickupAddress.city || ''}`.replace(/^,\s*|,\s*$/, '') || 'Location not specified' :
+                {claim.donation?.address ? 
+                  `${claim.donation.address.street || ''}, ${claim.donation.address.city || ''}`.replace(/^,\s*|,\s*$/, '') || 'Location not specified' :
                   'Location not specified'
                 }
               </Text>

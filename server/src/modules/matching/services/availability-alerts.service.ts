@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
 import { CreateAvailabilityAlertDto } from '../dto/create-availability-alert.dto';
 import { UpdateAvailabilityAlertDto } from '../dto/update-availability-alert.dto';
@@ -23,11 +27,14 @@ export class AvailabilityAlertsService {
     return {
       alerts,
       totalAlerts: alerts.length,
-      activeAlerts: alerts.filter(alert => alert.isActive).length,
+      activeAlerts: alerts.filter((alert) => alert.isActive).length,
     };
   }
 
-  async createAvailabilityAlert(userId: string, alertDto: CreateAvailabilityAlertDto) {
+  async createAvailabilityAlert(
+    userId: string,
+    alertDto: CreateAvailabilityAlertDto,
+  ) {
     const {
       category,
       subcategory,
@@ -85,7 +92,11 @@ export class AvailabilityAlertsService {
     };
   }
 
-  async updateAvailabilityAlert(userId: string, alertId: string, updateDto: UpdateAvailabilityAlertDto) {
+  async updateAvailabilityAlert(
+    userId: string,
+    alertId: string,
+    updateDto: UpdateAvailabilityAlertDto,
+  ) {
     // Check if alert exists and belongs to user
     const existingAlert = await this.prisma.availabilityAlert.findFirst({
       where: {
@@ -232,24 +243,21 @@ export class AvailabilityAlertsService {
           orderBy: { order: 'asc' },
         },
       },
-      orderBy: [
-        { urgency: 'desc' },
-        { publishedAt: 'desc' },
-      ],
+      orderBy: [{ urgency: 'desc' }, { publishedAt: 'desc' }],
       take: 20,
     });
 
     // Filter by location if specified
     let filteredDonations = donations;
     if (alert.location && alert.radius) {
-      filteredDonations = donations.filter(donation => {
+      filteredDonations = donations.filter((donation) => {
         if (!donation.donor.addresses?.[0]) return false;
-        
+
         const distance = this.calculateDistance(
           alert.location,
-          donation.donor.addresses[0]
+          donation.donor.addresses[0],
         );
-        
+
         return distance <= alert.radius;
       });
     }
@@ -268,12 +276,15 @@ export class AvailabilityAlertsService {
     const lon2 = donorAddress.longitude;
 
     const R = 6371; // Earth's radius in km
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((lat1 * Math.PI) / 180) *
+        Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
   }
-} 
+}

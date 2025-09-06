@@ -4,7 +4,7 @@ import { ApiProperty } from '@nestjs/swagger';
 export class VerifyOtpDto {
   @ApiProperty({
     description: 'User email address',
-    example: 'user@example.com'
+    example: 'user@example.com',
   })
   @IsEmail()
   @IsNotEmpty()
@@ -14,7 +14,7 @@ export class VerifyOtpDto {
     description: 'OTP code received via email',
     example: '123456',
     minLength: 6,
-    maxLength: 6
+    maxLength: 6,
   })
   @IsString()
   @IsNotEmpty()

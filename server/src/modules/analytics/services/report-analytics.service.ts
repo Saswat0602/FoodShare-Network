@@ -37,7 +37,7 @@ export class ReportAnalyticsService {
 
   async generateReport(reportType: string, filters?: any) {
     const reportData = await this.generateReportData(reportType, filters);
-    
+
     const report = await this.prisma.report.create({
       data: {
         type: 'OTHER', // Using a valid ReportType value
@@ -106,7 +106,11 @@ export class ReportAnalyticsService {
   async exportAnalytics(userId: string, exportOptions: any) {
     const { format = 'json', dateRange, dataTypes } = exportOptions;
 
-    const exportData = await this.generateExportData(userId, dateRange, dataTypes);
+    const exportData = await this.generateExportData(
+      userId,
+      dateRange,
+      dataTypes,
+    );
 
     return {
       exportData,
@@ -149,10 +153,13 @@ export class ReportAnalyticsService {
 
     const report = {
       totalDonations: donations.length,
-      activeDonations: donations.filter(d => d.status === 'ACTIVE').length,
-      completedDonations: donations.filter(d => d.status === 'COMPLETED').length,
+      activeDonations: donations.filter((d) => d.status === 'ACTIVE').length,
+      completedDonations: donations.filter((d) => d.status === 'COMPLETED')
+        .length,
       totalQuantity: donations.reduce((sum, d) => sum + d.quantity, 0),
-      averageRating: this.calculateAverageRating(donations.flatMap(d => d.ratings)),
+      averageRating: this.calculateAverageRating(
+        donations.flatMap((d) => d.ratings),
+      ),
       categoryBreakdown: this.getCategoryBreakdown(donations),
       timeSeries: this.getTimeSeries(donations, 'createdAt'),
       topDonors: this.getTopDonors(donations),
@@ -184,9 +191,12 @@ export class ReportAnalyticsService {
 
     const report = {
       totalClaims: claims.length,
-      successfulClaims: claims.filter(c => c.status === 'COMPLETED').length,
-      pendingClaims: claims.filter(c => c.status === 'PENDING').length,
-      totalQuantity: claims.reduce((sum, c) => sum + (c.confirmedQuantity || 0), 0),
+      successfulClaims: claims.filter((c) => c.status === 'COMPLETED').length,
+      pendingClaims: claims.filter((c) => c.status === 'PENDING').length,
+      totalQuantity: claims.reduce(
+        (sum, c) => sum + (c.confirmedQuantity || 0),
+        0,
+      ),
       averageResponseTime: this.calculateAverageResponseTime(claims),
       statusBreakdown: this.getStatusBreakdown(claims),
       timeSeries: this.getTimeSeries(claims, 'createdAt'),
@@ -209,13 +219,17 @@ export class ReportAnalyticsService {
 
     const report = {
       totalUsers: users.length,
-      activeUsers: users.filter(u => u.isActive).length,
-      newUsersThisMonth: users.filter(u => 
-        u.createdAt >= new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+      activeUsers: users.filter((u) => u.isActive).length,
+      newUsersThisMonth: users.filter(
+        (u) =>
+          u.createdAt >=
+          new Date(new Date().getFullYear(), new Date().getMonth(), 1),
       ).length,
       userTypes: this.getUserTypeBreakdown(users),
       activityLevels: this.getActivityLevels(users),
-      averageRating: this.calculateAverageRating(users.flatMap(u => u.receivedRatings)),
+      averageRating: this.calculateAverageRating(
+        users.flatMap((u) => u.receivedRatings),
+      ),
       topUsers: this.getTopUsers(users),
     };
 
@@ -234,7 +248,10 @@ export class ReportAnalyticsService {
     });
 
     const report = {
-      totalFoodSaved: claims.reduce((sum, c) => sum + (c.confirmedQuantity || 0), 0),
+      totalFoodSaved: claims.reduce(
+        (sum, c) => sum + (c.confirmedQuantity || 0),
+        0,
+      ),
       totalPeopleHelped: claims.length,
       carbonFootprintReduced: this.calculateCarbonFootprint(claims),
       moneySaved: this.calculateMoneySaved(claims),
@@ -251,10 +268,16 @@ export class ReportAnalyticsService {
     const oneMonthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
     const [donations, claims, users, ratings] = await Promise.all([
-      this.prisma.donation.findMany({ where: { createdAt: { gte: oneMonthAgo } } }),
-      this.prisma.claim.findMany({ where: { createdAt: { gte: oneMonthAgo } } }),
+      this.prisma.donation.findMany({
+        where: { createdAt: { gte: oneMonthAgo } },
+      }),
+      this.prisma.claim.findMany({
+        where: { createdAt: { gte: oneMonthAgo } },
+      }),
       this.prisma.user.findMany({ where: { createdAt: { gte: oneMonthAgo } } }),
-      this.prisma.rating.findMany({ where: { createdAt: { gte: oneMonthAgo } } }),
+      this.prisma.rating.findMany({
+        where: { createdAt: { gte: oneMonthAgo } },
+      }),
     ]);
 
     const report = {
@@ -300,7 +323,11 @@ export class ReportAnalyticsService {
     };
   }
 
-  private async generateExportData(userId: string, dateRange: any, dataTypes: string[]) {
+  private async generateExportData(
+    userId: string,
+    dateRange: any,
+    dataTypes: string[],
+  ) {
     const exportData: any = {};
 
     if (dataTypes.includes('donations')) {
@@ -337,10 +364,7 @@ export class ReportAnalyticsService {
     if (dataTypes.includes('ratings')) {
       exportData.ratings = await this.prisma.rating.findMany({
         where: {
-          OR: [
-            { fromUserId: userId },
-            { toUserId: userId },
-          ],
+          OR: [{ fromUserId: userId }, { toUserId: userId }],
           createdAt: {
             gte: dateRange?.start,
             lte: dateRange?.end,
@@ -355,14 +379,19 @@ export class ReportAnalyticsService {
   // Helper methods
   private calculateAverageRating(ratings: any[]): number {
     if (!ratings.length) return 0;
-    return ratings.reduce((sum, rating) => sum + rating.score, 0) / ratings.length;
+    return (
+      ratings.reduce((sum, rating) => sum + rating.score, 0) / ratings.length
+    );
   }
 
   private getCategoryBreakdown(donations: any[]) {
-    const breakdown = donations.reduce((acc, donation) => {
-      acc[donation.category] = (acc[donation.category] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const breakdown = donations.reduce(
+      (acc, donation) => {
+        acc[donation.category] = (acc[donation.category] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return Object.entries(breakdown).map(([category, count]) => ({
       category,
@@ -371,11 +400,14 @@ export class ReportAnalyticsService {
   }
 
   private getTimeSeries(data: any[], dateField: string) {
-    const grouped = data.reduce((acc, item) => {
-      const date = new Date(item[dateField]).toDateString();
-      acc[date] = (acc[date] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const grouped = data.reduce(
+      (acc, item) => {
+        const date = new Date(item[dateField]).toDateString();
+        acc[date] = (acc[date] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return Object.entries(grouped).map(([date, count]) => ({
       date,
@@ -384,22 +416,28 @@ export class ReportAnalyticsService {
   }
 
   private getTopDonors(donations: any[]) {
-    const donorCount = donations.reduce((acc, donation) => {
-      acc[donation.donorId] = (acc[donation.donorId] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const donorCount = donations.reduce(
+      (acc, donation) => {
+        acc[donation.donorId] = (acc[donation.donorId] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return Object.entries(donorCount)
-      .sort(([,a], [,b]) => (b as number) - (a as number))
+      .sort(([, a], [, b]) => (b as number) - (a as number))
       .slice(0, 10)
       .map(([donorId, count]) => ({ donorId, count }));
   }
 
   private getStatusBreakdown(claims: any[]) {
-    const breakdown = claims.reduce((acc, claim) => {
-      acc[claim.status] = (acc[claim.status] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const breakdown = claims.reduce(
+      (acc, claim) => {
+        acc[claim.status] = (acc[claim.status] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return Object.entries(breakdown).map(([status, count]) => ({
       status,
@@ -409,21 +447,29 @@ export class ReportAnalyticsService {
 
   private calculateAverageResponseTime(claims: any[]): number {
     const responseTimes = claims
-      .filter(c => c.confirmedAt)
-      .map(c => new Date(c.confirmedAt).getTime() - new Date(c.createdAt).getTime());
-    
+      .filter((c) => c.confirmedAt)
+      .map(
+        (c) =>
+          new Date(c.confirmedAt).getTime() - new Date(c.createdAt).getTime(),
+      );
+
     if (!responseTimes.length) return 0;
-    return responseTimes.reduce((sum, time) => sum + time, 0) / responseTimes.length;
+    return (
+      responseTimes.reduce((sum, time) => sum + time, 0) / responseTimes.length
+    );
   }
 
   private getTopClaimers(claims: any[]) {
-    const claimerCount = claims.reduce((acc, claim) => {
-      acc[claim.claimantId] = (acc[claim.claimantId] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const claimerCount = claims.reduce(
+      (acc, claim) => {
+        acc[claim.claimantId] = (acc[claim.claimantId] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return Object.entries(claimerCount)
-      .sort(([,a], [,b]) => (b as number) - (a as number))
+      .sort(([, a], [, b]) => (b as number) - (a as number))
       .slice(0, 10)
       .map(([claimerId, count]) => ({ claimerId, count }));
   }
@@ -441,7 +487,7 @@ export class ReportAnalyticsService {
   }
 
   private getActivityLevels(users: any[]) {
-    return users.map(user => ({
+    return users.map((user) => ({
       userId: user.id,
       activityLevel: user.donations.length + user.claims.length,
     }));
@@ -449,7 +495,7 @@ export class ReportAnalyticsService {
 
   private getTopUsers(users: any[]) {
     return users
-      .map(user => ({
+      .map((user) => ({
         userId: user.id,
         activityLevel: user.donations.length + user.claims.length,
       }))
@@ -458,13 +504,19 @@ export class ReportAnalyticsService {
   }
 
   private calculateCarbonFootprint(claims: any[]): number {
-    const totalQuantity = claims.reduce((sum, claim) => sum + (claim.confirmedQuantity || 0), 0);
+    const totalQuantity = claims.reduce(
+      (sum, claim) => sum + (claim.confirmedQuantity || 0),
+      0,
+    );
     return totalQuantity * 0.5; // 0.5 kg CO2 per kg of food saved
   }
 
   private calculateMoneySaved(claims: any[]): number {
     // Simplified calculation: $5 per kg of food saved
-    const totalQuantity = claims.reduce((sum, claim) => sum + (claim.confirmedQuantity || 0), 0);
+    const totalQuantity = claims.reduce(
+      (sum, claim) => sum + (claim.confirmedQuantity || 0),
+      0,
+    );
     return totalQuantity * 5;
   }
 
@@ -488,12 +540,16 @@ export class ReportAnalyticsService {
 
   private calculateSuccessRate(claims: any[]): number {
     if (!claims.length) return 0;
-    const successfulClaims = claims.filter(c => c.status === 'COMPLETED').length;
+    const successfulClaims = claims.filter(
+      (c) => c.status === 'COMPLETED',
+    ).length;
     return (successfulClaims / claims.length) * 100;
   }
 
   private calculateUserSatisfaction(ratings: any[]): number {
     if (!ratings.length) return 0;
-    return ratings.reduce((sum, rating) => sum + rating.rating, 0) / ratings.length;
+    return (
+      ratings.reduce((sum, rating) => sum + rating.rating, 0) / ratings.length
+    );
   }
-} 
+}

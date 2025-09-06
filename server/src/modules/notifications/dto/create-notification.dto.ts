@@ -11,7 +11,11 @@ export class CreateNotificationDto {
   @IsEnum(NotificationType)
   type: NotificationType;
 
-  @ApiProperty({ enum: NotificationPriority, description: 'Priority level', default: 'MEDIUM' })
+  @ApiProperty({
+    enum: NotificationPriority,
+    description: 'Priority level',
+    default: 'MEDIUM',
+  })
   @IsEnum(NotificationPriority)
   priority: NotificationPriority = NotificationPriority.MEDIUM;
 
@@ -38,7 +42,10 @@ export class CreateNotificationDto {
   @IsString()
   actionLabel?: string;
 
-  @ApiProperty({ description: 'Schedule notification for specific time', required: false })
+  @ApiProperty({
+    description: 'Schedule notification for specific time',
+    required: false,
+  })
   @IsOptional()
   scheduledFor?: Date;
-} 
+}

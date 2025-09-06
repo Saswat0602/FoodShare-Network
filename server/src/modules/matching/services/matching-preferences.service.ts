@@ -70,7 +70,10 @@ export class MatchingPreferencesService {
     };
   }
 
-  async updateMatchingPreferences(userId: string, preferencesDto: MatchingPreferencesDto) {
+  async updateMatchingPreferences(
+    userId: string,
+    preferencesDto: MatchingPreferencesDto,
+  ) {
     // Validate user exists
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -88,8 +91,16 @@ export class MatchingPreferencesService {
         acceptableCategories: preferencesDto.acceptableCategories || [],
         dietaryRestrictions: preferencesDto.dietaryRestrictions || [],
         maxDistance: preferencesDto.maxDistance || 10,
-        urgencyPreferences: preferencesDto.urgencyPreferences || ['HIGH', 'MEDIUM', 'LOW'],
-        freshnessPreferences: preferencesDto.freshnessPreferences || ['EXCELLENT', 'GOOD', 'ACCEPTABLE'],
+        urgencyPreferences: preferencesDto.urgencyPreferences || [
+          'HIGH',
+          'MEDIUM',
+          'LOW',
+        ],
+        freshnessPreferences: preferencesDto.freshnessPreferences || [
+          'EXCELLENT',
+          'GOOD',
+          'ACCEPTABLE',
+        ],
         quantityPreferences: preferencesDto.quantityPreferences || {
           min: 1,
           max: 100,
@@ -119,8 +130,16 @@ export class MatchingPreferencesService {
         acceptableCategories: preferencesDto.acceptableCategories || [],
         dietaryRestrictions: preferencesDto.dietaryRestrictions || [],
         maxDistance: preferencesDto.maxDistance || 10,
-        urgencyPreferences: preferencesDto.urgencyPreferences || ['HIGH', 'MEDIUM', 'LOW'],
-        freshnessPreferences: preferencesDto.freshnessPreferences || ['EXCELLENT', 'GOOD', 'ACCEPTABLE'],
+        urgencyPreferences: preferencesDto.urgencyPreferences || [
+          'HIGH',
+          'MEDIUM',
+          'LOW',
+        ],
+        freshnessPreferences: preferencesDto.freshnessPreferences || [
+          'EXCELLENT',
+          'GOOD',
+          'ACCEPTABLE',
+        ],
         quantityPreferences: preferencesDto.quantityPreferences || {
           min: 1,
           max: 100,
@@ -210,7 +229,7 @@ export class MatchingPreferencesService {
 
   async getMatchingSettings(userId: string) {
     const preferences = await this.getMatchingPreferences(userId);
-    
+
     return {
       settings: {
         algorithm: preferences.preferences.algorithmSettings,
@@ -224,7 +243,7 @@ export class MatchingPreferencesService {
 
   async updateMatchingSettings(userId: string, settings: any) {
     const currentPreferences = await this.getMatchingPreferences(userId);
-    
+
     const updatedPreferences = await this.prisma.matchingPreferences.update({
       where: { userId },
       data: {
@@ -257,4 +276,4 @@ export class MatchingPreferencesService {
       message: 'Matching settings updated successfully',
     };
   }
-} 
+}

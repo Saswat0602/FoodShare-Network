@@ -102,7 +102,7 @@ const PickupListScreen: React.FC = () => {
             {item.claim.donation.title}
           </Text>
           <Text style={[styles.pickupSubtitle, { color: theme.colors.textSecondary }]}>
-            {item.claim.confirmedQuantity || item.claim.requestedQuantity} {item.claim.donation.unit}
+            {item.claim.confirmedQuantity || item.claim.requestedQuantity} lbs
           </Text>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '20' }]}>
@@ -121,8 +121,8 @@ const PickupListScreen: React.FC = () => {
         <View style={styles.detailRow}>
           <Icon name="map-marker" size={16} color={theme.colors.textSecondary} />
           <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
-            {item.claim?.donation?.pickupAddress ? 
-              `${item.claim.donation.pickupAddress.street || ''}, ${item.claim.donation.pickupAddress.city || ''}`.replace(/^,\s*|,\s*$/, '') || 'Location not specified' :
+                        {item.claim?.donation?.address ?
+              `${item.claim.donation.address.street || ''}, ${item.claim.donation.address.city || ''}`.replace(/^,\s*|,\s*$/, '') || 'Location not specified' :
               'Location not specified'
             }
           </Text>

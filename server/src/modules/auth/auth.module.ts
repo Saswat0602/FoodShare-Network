@@ -27,4 +27,4 @@ import { DatabaseModule } from '../../shared/database/database.module';
   providers: [AuthService, JwtStrategy, LocalStrategy, GoogleStrategy],
   exports: [AuthService],
 })
-export class AuthModule {} 
+export class AuthModule {}

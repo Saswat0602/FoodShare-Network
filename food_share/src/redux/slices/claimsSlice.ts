@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { Claim, ClaimFilters, ClaimStats } from '../../types';
+import { Claim, ClaimFilters, ClaimStatus } from '../../types';
 
 // State interface
 interface ClaimsState {
@@ -7,7 +7,7 @@ interface ClaimsState {
   filteredClaims: Claim[];
   selectedClaim: Claim | null;
   filters: ClaimFilters;
-  stats: ClaimStats | null;
+  stats: any | null;
   isLoading: boolean;
   error: string | null;
   pagination: {

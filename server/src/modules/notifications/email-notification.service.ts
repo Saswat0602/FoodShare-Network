@@ -216,4 +216,4 @@ export class EmailNotificationService {
       profile: { firstName: 'User' },
     };
   }
-} 
+}

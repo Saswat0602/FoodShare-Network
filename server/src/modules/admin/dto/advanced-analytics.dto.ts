@@ -9,14 +9,14 @@ export enum TimePeriod {
   LAST_3_MONTHS = '3m',
   LAST_6_MONTHS = '6m',
   LAST_YEAR = '1y',
-  ALL_TIME = 'all'
+  ALL_TIME = 'all',
 }
 
 export class AdvancedAnalyticsQueryDto {
-  @ApiProperty({ 
+  @ApiProperty({
     enum: TimePeriod,
     default: TimePeriod.LAST_30_DAYS,
-    description: 'Time period for analytics data'
+    description: 'Time period for analytics data',
   })
   @IsOptional()
   @IsString()
@@ -33,7 +33,9 @@ export class AdvancedAnalyticsQueryDto {
   @IsDateString()
   endDate?: string;
 
-  @ApiPropertyOptional({ description: 'Include comparison with previous period' })
+  @ApiPropertyOptional({
+    description: 'Include comparison with previous period',
+  })
   @IsOptional()
   includeComparison?: boolean = true;
 }

@@ -25,7 +25,8 @@ export class MatchingService {
     }
 
     // Get target recipients for user type
-    const targetRecipients = DonationHelper.getTargetRecipientsForUserType(userType);
+    const targetRecipients =
+      DonationHelper.getTargetRecipientsForUserType(userType);
 
     // Build query for matching donations
     const where: any = {
@@ -72,10 +73,7 @@ export class MatchingService {
           },
         },
       },
-      orderBy: [
-        { urgency: 'desc' },
-        { publishedAt: 'desc' },
-      ],
+      orderBy: [{ urgency: 'desc' }, { publishedAt: 'desc' }],
       take: 50, // Get more to filter and rank
     });
 
@@ -85,7 +83,7 @@ export class MatchingService {
         const relevanceScore = DonationHelper.calculateRelevanceScore(
           donation,
           user,
-          preferences
+          preferences,
         );
 
         return {
@@ -187,7 +185,10 @@ export class MatchingService {
     const ratedClaims = claims.filter((claim) => claim.rating);
     if (ratedClaims.length === 0) return 0;
 
-    const totalRating = ratedClaims.reduce((sum, claim) => sum + claim.rating, 0);
+    const totalRating = ratedClaims.reduce(
+      (sum, claim) => sum + claim.rating,
+      0,
+    );
     return totalRating / ratedClaims.length;
   }
 
@@ -209,4 +210,4 @@ export class MatchingService {
       .slice(0, 5)
       .map(([donorId]) => donorId);
   }
-} 
+}

@@ -2,10 +2,10 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsOptional, IsString, IsIn } from 'class-validator';
 
 export class AnalyticsQueryDto {
-  @ApiProperty({ 
-    required: false, 
+  @ApiProperty({
+    required: false,
     enum: ['7d', '30d', '90d', '1y'],
-    default: '30d'
+    default: '30d',
   })
   @IsOptional()
   @IsString()

@@ -6,7 +6,7 @@ export enum NotificationType {
   INFO = 'info',
   WARNING = 'warning',
   SUCCESS = 'success',
-  ERROR = 'error'
+  ERROR = 'error',
 }
 
 export class BroadcastNotificationDto {

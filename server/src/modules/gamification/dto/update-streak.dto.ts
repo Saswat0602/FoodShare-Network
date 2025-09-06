@@ -4,14 +4,14 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 export class UpdateStreakDto {
   @ApiProperty({
     description: 'Type of streak',
-    example: 'donation'
+    example: 'donation',
   })
   @IsString()
   type: string;
 
   @ApiPropertyOptional({
     description: 'Current streak count',
-    example: 5
+    example: 5,
   })
   @IsOptional()
   @IsNumber()
@@ -19,7 +19,7 @@ export class UpdateStreakDto {
 
   @ApiPropertyOptional({
     description: 'Longest streak achieved',
-    example: 10
+    example: 10,
   })
   @IsOptional()
   @IsNumber()
@@ -27,7 +27,7 @@ export class UpdateStreakDto {
 
   @ApiPropertyOptional({
     description: 'Last activity date',
-    example: '2024-01-15T10:30:00Z'
+    example: '2024-01-15T10:30:00Z',
   })
   @IsOptional()
   @IsDateString()

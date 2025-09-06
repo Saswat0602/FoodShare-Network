@@ -6,7 +6,7 @@ export abstract class CustomError extends HttpException {
     message: string,
     statusCode: HttpStatus,
     public readonly code: string,
-    public readonly details?: any
+    public readonly details?: any,
   ) {
     super(
       {
@@ -15,7 +15,7 @@ export abstract class CustomError extends HttpException {
         details,
         timestamp: new Date().toISOString(),
       },
-      statusCode
+      statusCode,
     );
   }
 }
@@ -55,13 +55,23 @@ export class InvalidInputError extends CustomError {
 // Resource errors
 export class ResourceNotFoundError extends CustomError {
   constructor(resource: string = 'Resource', details?: any) {
-    super(`${resource} not found`, HttpStatus.NOT_FOUND, 'RESOURCE_NOT_FOUND', details);
+    super(
+      `${resource} not found`,
+      HttpStatus.NOT_FOUND,
+      'RESOURCE_NOT_FOUND',
+      details,
+    );
   }
 }
 
 export class ResourceAlreadyExistsError extends CustomError {
   constructor(resource: string = 'Resource', details?: any) {
-    super(`${resource} already exists`, HttpStatus.CONFLICT, 'RESOURCE_EXISTS', details);
+    super(
+      `${resource} already exists`,
+      HttpStatus.CONFLICT,
+      'RESOURCE_EXISTS',
+      details,
+    );
   }
 }
 
@@ -80,13 +90,22 @@ export class DatabaseError extends CustomError {
 
 export class DatabaseConnectionError extends CustomError {
   constructor(message: string = 'Database connection failed', details?: any) {
-    super(message, HttpStatus.SERVICE_UNAVAILABLE, 'DB_CONNECTION_ERROR', details);
+    super(
+      message,
+      HttpStatus.SERVICE_UNAVAILABLE,
+      'DB_CONNECTION_ERROR',
+      details,
+    );
   }
 }
 
 // External service errors
 export class ExternalServiceError extends CustomError {
-  constructor(service: string, message: string = 'External service error', details?: any) {
+  constructor(
+    service: string,
+    message: string = 'External service error',
+    details?: any,
+  ) {
     super(message, HttpStatus.BAD_GATEWAY, 'EXTERNAL_SERVICE_ERROR', {
       service,
       ...details,
@@ -133,7 +152,7 @@ export class AchievementAlreadyUnlockedError extends CustomError {
       `Achievement ${achievementId} is already unlocked`,
       HttpStatus.CONFLICT,
       'ACHIEVEMENT_ALREADY_UNLOCKED',
-      details
+      details,
     );
   }
 }
@@ -144,7 +163,7 @@ export class BadgeAlreadyAwardedError extends CustomError {
       `Badge ${badgeId} is already awarded`,
       HttpStatus.CONFLICT,
       'BADGE_ALREADY_AWARDED',
-      details
+      details,
     );
   }
 }
@@ -156,13 +175,16 @@ export class MatchingPreferencesNotFoundError extends CustomError {
       `Matching preferences not found for user ${userId}`,
       HttpStatus.NOT_FOUND,
       'MATCHING_PREFERENCES_NOT_FOUND',
-      details
+      details,
     );
   }
 }
 
 export class NoMatchesFoundError extends CustomError {
-  constructor(message: string = 'No matches found for the given criteria', details?: any) {
+  constructor(
+    message: string = 'No matches found for the given criteria',
+    details?: any,
+  ) {
     super(message, HttpStatus.NOT_FOUND, 'NO_MATCHES_FOUND', details);
   }
 }
@@ -170,7 +192,7 @@ export class NoMatchesFoundError extends CustomError {
 // Utility function to create error responses
 export const createErrorResponse = (
   error: Error | CustomError,
-  context?: string
+  context?: string,
 ) => {
   if (error instanceof CustomError) {
     return {
@@ -197,40 +219,40 @@ export enum ErrorCodes {
   AUTH_ERROR = 'AUTH_ERROR',
   AUTHORIZATION_ERROR = 'AUTHORIZATION_ERROR',
   TOKEN_EXPIRED = 'TOKEN_EXPIRED',
-  
+
   // Validation
   VALIDATION_ERROR = 'VALIDATION_ERROR',
   INVALID_INPUT = 'INVALID_INPUT',
-  
+
   // Resources
   RESOURCE_NOT_FOUND = 'RESOURCE_NOT_FOUND',
   RESOURCE_EXISTS = 'RESOURCE_EXISTS',
   RESOURCE_CONFLICT = 'RESOURCE_CONFLICT',
-  
+
   // Database
   DATABASE_ERROR = 'DATABASE_ERROR',
   DB_CONNECTION_ERROR = 'DB_CONNECTION_ERROR',
-  
+
   // External services
   EXTERNAL_SERVICE_ERROR = 'EXTERNAL_SERVICE_ERROR',
   RATE_LIMIT_ERROR = 'RATE_LIMIT_ERROR',
-  
+
   // Business logic
   BUSINESS_LOGIC_ERROR = 'BUSINESS_LOGIC_ERROR',
   INSUFFICIENT_PERMISSIONS = 'INSUFFICIENT_PERMISSIONS',
-  
+
   // Files
   FILE_UPLOAD_ERROR = 'FILE_UPLOAD_ERROR',
   FILE_NOT_FOUND = 'FILE_NOT_FOUND',
-  
+
   // Gamification
   ACHIEVEMENT_ALREADY_UNLOCKED = 'ACHIEVEMENT_ALREADY_UNLOCKED',
   BADGE_ALREADY_AWARDED = 'BADGE_ALREADY_AWARDED',
-  
+
   // Matching
   MATCHING_PREFERENCES_NOT_FOUND = 'MATCHING_PREFERENCES_NOT_FOUND',
   NO_MATCHES_FOUND = 'NO_MATCHES_FOUND',
-  
+
   // Generic
   INTERNAL_ERROR = 'INTERNAL_ERROR',
 }

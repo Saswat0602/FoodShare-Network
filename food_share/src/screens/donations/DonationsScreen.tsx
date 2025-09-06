@@ -94,7 +94,12 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
     currentFilters,
     totalCount,
   } = useDonationsInfinite({
-    initialFilters: { limit: 10, sortBy: 'publishedAt', sortOrder: 'desc' },
+    initialFilters: { 
+      limit: 10, 
+      sortBy: 'publishedAt', 
+      sortOrder: 'desc',
+      status: 'ACTIVE' // Only show active donations (exclude claimed ones)
+    },
     limit: 10,
   });
 

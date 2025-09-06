@@ -1,5 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString, IsBoolean, IsEnum, IsArray, IsNumber, Min } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsBoolean,
+  IsEnum,
+  IsArray,
+  IsNumber,
+  Min,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class AdminDonationQueryDto {
@@ -185,7 +193,13 @@ export class BulkActionDto {
 
   @ApiProperty()
   @IsString()
-  action: 'delete' | 'recover' | 'activate' | 'deactivate' | 'verify' | 'unverify';
+  action:
+    | 'delete'
+    | 'recover'
+    | 'activate'
+    | 'deactivate'
+    | 'verify'
+    | 'unverify';
 
   @ApiPropertyOptional()
   @IsOptional()

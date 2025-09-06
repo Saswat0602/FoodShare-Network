@@ -1,6 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { UserRole, UserType, VerificationStatus } from '@prisma/client';
-import { IsOptional, IsBoolean, IsString, IsEnum, IsNumber, Min } from 'class-validator';
+import {
+  IsOptional,
+  IsBoolean,
+  IsString,
+  IsEnum,
+  IsNumber,
+  Min,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class UserManagementQueryDto {

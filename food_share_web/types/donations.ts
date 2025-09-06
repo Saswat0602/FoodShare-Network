@@ -184,7 +184,7 @@ export interface DonationFilters {
 export interface CreateDonationData {
   title: string;
   description?: string;
-  category: FoodCategory;
+  category: BackendFoodCategory;
   subcategory?: string;
   quantity: number;
   unit: string;

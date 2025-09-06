@@ -1,13 +1,32 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
-import { UserManagementQueryDto, UpdateUserStatusDto, AdminUserDto, UserManagementResponseDto } from '../dto/user-management.dto';
+import {
+  UserManagementQueryDto,
+  UpdateUserStatusDto,
+  AdminUserDto,
+  UserManagementResponseDto,
+} from '../dto/user-management.dto';
 
 @Injectable()
 export class AdminUserManagementService {
   constructor(private prisma: PrismaService) {}
 
-  async getUsers(query: UserManagementQueryDto): Promise<UserManagementResponseDto> {
-    const { page = 1, limit = 10, role, userType, verificationStatus, isActive, search } = query;
+  async getUsers(
+    query: UserManagementQueryDto,
+  ): Promise<UserManagementResponseDto> {
+    const {
+      page = 1,
+      limit = 10,
+      role,
+      userType,
+      verificationStatus,
+      isActive,
+      search,
+    } = query;
     const offset = (page - 1) * limit;
 
     const whereClause: any = {};
@@ -33,7 +52,11 @@ export class AdminUserManagementService {
         { email: { contains: search, mode: 'insensitive' } },
         { profile: { firstName: { contains: search, mode: 'insensitive' } } },
         { profile: { lastName: { contains: search, mode: 'insensitive' } } },
-        { profile: { organizationName: { contains: search, mode: 'insensitive' } } },
+        {
+          profile: {
+            organizationName: { contains: search, mode: 'insensitive' },
+          },
+        },
       ];
     }
 
@@ -48,18 +71,18 @@ export class AdminUserManagementService {
               organizationName: true,
               totalDonations: true,
               totalClaims: true,
-              impactScore: true
-            }
-          }
+              impactScore: true,
+            },
+          },
         },
         orderBy: { createdAt: 'desc' },
         skip: offset,
-        take: limit
+        take: limit,
       }),
-      this.prisma.user.count({ where: whereClause })
+      this.prisma.user.count({ where: whereClause }),
     ]);
 
-    const formattedUsers: AdminUserDto[] = users.map(user => ({
+    const formattedUsers: AdminUserDto[] = users.map((user) => ({
       id: user.id,
       email: user.email,
       role: user.role,
@@ -67,16 +90,18 @@ export class AdminUserManagementService {
       isActive: user.isActive,
       isVerified: user.isVerified,
       verificationStatus: user.verificationStatus,
-      profile: user.profile ? {
-        firstName: user.profile.firstName,
-        lastName: user.profile.lastName,
-        organizationName: user.profile.organizationName || undefined
-      } : undefined,
+      profile: user.profile
+        ? {
+            firstName: user.profile.firstName,
+            lastName: user.profile.lastName,
+            organizationName: user.profile.organizationName || undefined,
+          }
+        : undefined,
       createdAt: user.createdAt,
       lastLoginAt: user.lastLoginAt || undefined,
       totalDonations: user.profile?.totalDonations || 0,
       totalClaims: user.profile?.totalClaims || 0,
-      impactScore: user.profile?.impactScore || 0
+      impactScore: user.profile?.impactScore || 0,
     }));
 
     return {
@@ -84,11 +109,15 @@ export class AdminUserManagementService {
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit)
+      totalPages: Math.ceil(total / limit),
     };
   }
 
-  async updateUserStatus(userId: string, updateDto: UpdateUserStatusDto, adminId: string): Promise<AdminUserDto> {
+  async updateUserStatus(
+    userId: string,
+    updateDto: UpdateUserStatusDto,
+    adminId: string,
+  ): Promise<AdminUserDto> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       include: {
@@ -99,10 +128,10 @@ export class AdminUserManagementService {
             organizationName: true,
             totalDonations: true,
             totalClaims: true,
-            impactScore: true
-          }
-        }
-      }
+            impactScore: true,
+          },
+        },
+      },
     });
 
     if (!user) {
@@ -112,20 +141,37 @@ export class AdminUserManagementService {
     // Prevent admin from changing their own role or deactivating themselves
     if (userId === adminId) {
       if (updateDto.role || updateDto.isActive === false) {
-        throw new BadRequestException('Cannot change your own role or deactivate your own account');
+        throw new BadRequestException(
+          'Cannot change your own role or deactivate your own account',
+        );
       }
     }
 
     // Log the changes for audit trail
     const changes: string[] = [];
-    if (updateDto.isActive !== undefined && updateDto.isActive !== user.isActive) {
-      changes.push(`status: ${user.isActive ? 'active' : 'inactive'} → ${updateDto.isActive ? 'active' : 'inactive'}`);
+    if (
+      updateDto.isActive !== undefined &&
+      updateDto.isActive !== user.isActive
+    ) {
+      changes.push(
+        `status: ${user.isActive ? 'active' : 'inactive'} → ${updateDto.isActive ? 'active' : 'inactive'}`,
+      );
     }
-    if (updateDto.isVerified !== undefined && updateDto.isVerified !== user.isVerified) {
-      changes.push(`verification: ${user.isVerified ? 'verified' : 'unverified'} → ${updateDto.isVerified ? 'verified' : 'unverified'}`);
+    if (
+      updateDto.isVerified !== undefined &&
+      updateDto.isVerified !== user.isVerified
+    ) {
+      changes.push(
+        `verification: ${user.isVerified ? 'verified' : 'unverified'} → ${updateDto.isVerified ? 'verified' : 'unverified'}`,
+      );
     }
-    if (updateDto.verificationStatus && updateDto.verificationStatus !== user.verificationStatus) {
-      changes.push(`verification status: ${user.verificationStatus} → ${updateDto.verificationStatus}`);
+    if (
+      updateDto.verificationStatus &&
+      updateDto.verificationStatus !== user.verificationStatus
+    ) {
+      changes.push(
+        `verification status: ${user.verificationStatus} → ${updateDto.verificationStatus}`,
+      );
     }
     if (updateDto.role && updateDto.role !== user.role) {
       changes.push(`role: ${user.role} → ${updateDto.role}`);
@@ -142,10 +188,10 @@ export class AdminUserManagementService {
             organizationName: true,
             totalDonations: true,
             totalClaims: true,
-            impactScore: true
-          }
-        }
-      }
+            impactScore: true,
+          },
+        },
+      },
     });
 
     // Create activity log
@@ -163,10 +209,10 @@ export class AdminUserManagementService {
               isActive: user.isActive,
               isVerified: user.isVerified,
               verificationStatus: user.verificationStatus,
-              role: user.role
-            }
-          }
-        }
+              role: user.role,
+            },
+          },
+        },
       });
 
       // Send notification to the user about status changes
@@ -181,23 +227,25 @@ export class AdminUserManagementService {
       isActive: updatedUser.isActive,
       isVerified: updatedUser.isVerified,
       verificationStatus: updatedUser.verificationStatus,
-      profile: updatedUser.profile ? {
-        firstName: updatedUser.profile.firstName,
-        lastName: updatedUser.profile.lastName,
-        organizationName: updatedUser.profile.organizationName || undefined
-      } : undefined,
+      profile: updatedUser.profile
+        ? {
+            firstName: updatedUser.profile.firstName,
+            lastName: updatedUser.profile.lastName,
+            organizationName: updatedUser.profile.organizationName || undefined,
+          }
+        : undefined,
       createdAt: updatedUser.createdAt,
       lastLoginAt: updatedUser.lastLoginAt || undefined,
       totalDonations: updatedUser.profile?.totalDonations || 0,
       totalClaims: updatedUser.profile?.totalClaims || 0,
-      impactScore: updatedUser.profile?.impactScore || 0
+      impactScore: updatedUser.profile?.impactScore || 0,
     };
   }
 
   async deleteUser(userId: string, adminId: string): Promise<void> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, email: true, role: true }
+      select: { id: true, email: true, role: true },
     });
 
     if (!user) {
@@ -219,8 +267,8 @@ export class AdminUserManagementService {
       where: { id: userId },
       data: {
         isActive: false,
-        email: `deleted_${Date.now()}_${user.email}` // Prevent email conflicts
-      }
+        email: `deleted_${Date.now()}_${user.email}`, // Prevent email conflicts
+      },
     });
 
     // Log the deletion
@@ -233,9 +281,9 @@ export class AdminUserManagementService {
         metadata: {
           deletedUserId: userId,
           deletedUserEmail: user.email,
-          deletedUserRole: user.role
-        }
-      }
+          deletedUserRole: user.role,
+        },
+      },
     });
   }
 
@@ -250,10 +298,10 @@ export class AdminUserManagementService {
             organizationName: true,
             totalDonations: true,
             totalClaims: true,
-            impactScore: true
-          }
-        }
-      }
+            impactScore: true,
+          },
+        },
+      },
     });
 
     if (!user) {
@@ -268,35 +316,45 @@ export class AdminUserManagementService {
       isActive: user.isActive,
       isVerified: user.isVerified,
       verificationStatus: user.verificationStatus,
-      profile: user.profile ? {
-        firstName: user.profile.firstName,
-        lastName: user.profile.lastName,
-        organizationName: user.profile.organizationName || undefined
-      } : undefined,
+      profile: user.profile
+        ? {
+            firstName: user.profile.firstName,
+            lastName: user.profile.lastName,
+            organizationName: user.profile.organizationName || undefined,
+          }
+        : undefined,
       createdAt: user.createdAt,
       lastLoginAt: user.lastLoginAt || undefined,
       totalDonations: user.profile?.totalDonations || 0,
       totalClaims: user.profile?.totalClaims || 0,
-      impactScore: user.profile?.impactScore || 0
+      impactScore: user.profile?.impactScore || 0,
     };
   }
 
-  private async sendUserStatusNotification(userId: string, updates: UpdateUserStatusDto, adminId: string): Promise<void> {
+  private async sendUserStatusNotification(
+    userId: string,
+    updates: UpdateUserStatusDto,
+    adminId: string,
+  ): Promise<void> {
     let title = '';
     let message = '';
 
     if (updates.isVerified === true) {
       title = 'Account Verified';
-      message = 'Your account has been verified by an administrator. You now have full access to all platform features.';
+      message =
+        'Your account has been verified by an administrator. You now have full access to all platform features.';
     } else if (updates.isVerified === false) {
       title = 'Account Verification Revoked';
-      message = 'Your account verification has been revoked by an administrator. Some features may be limited.';
+      message =
+        'Your account verification has been revoked by an administrator. Some features may be limited.';
     } else if (updates.isActive === false) {
       title = 'Account Deactivated';
-      message = 'Your account has been deactivated by an administrator. Please contact support if you believe this is an error.';
+      message =
+        'Your account has been deactivated by an administrator. Please contact support if you believe this is an error.';
     } else if (updates.isActive === true) {
       title = 'Account Reactivated';
-      message = 'Your account has been reactivated by an administrator. Welcome back!';
+      message =
+        'Your account has been reactivated by an administrator. Welcome back!';
     }
 
     if (title && message) {
@@ -311,9 +369,9 @@ export class AdminUserManagementService {
           data: {
             source: 'admin_action',
             adminId,
-            updates
-          }
-        }
+            updates,
+          },
+        },
       });
     }
   }

@@ -55,19 +55,14 @@ export class AnalyticsService {
   async getUserAnalytics(days: number = 30) {
     const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
-    const [
-      totalUsers,
-      activeUsers,
-      newUsers,
-      userTypes,
-      userActivity,
-    ] = await Promise.all([
-      this.prisma.user.count(),
-      this.prisma.user.count({ where: { isActive: true } }),
-      this.prisma.user.count({ where: { createdAt: { gte: startDate } } }),
-      this.getUserTypeBreakdown(),
-      this.getUserActivityTrend(startDate),
-    ]);
+    const [totalUsers, activeUsers, newUsers, userTypes, userActivity] =
+      await Promise.all([
+        this.prisma.user.count(),
+        this.prisma.user.count({ where: { isActive: true } }),
+        this.prisma.user.count({ where: { createdAt: { gte: startDate } } }),
+        this.getUserTypeBreakdown(),
+        this.getUserActivityTrend(startDate),
+      ]);
 
     return {
       totalUsers,
@@ -190,17 +185,13 @@ export class AnalyticsService {
   async getPerformanceMetrics(days: number = 30) {
     const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
-    const [
-      responseTime,
-      successRate,
-      userSatisfaction,
-      systemUptime,
-    ] = await Promise.all([
-      this.getAverageResponseTime(),
-      this.getSuccessRate(),
-      this.getUserSatisfaction(),
-      this.getSystemUptime(),
-    ]);
+    const [responseTime, successRate, userSatisfaction, systemUptime] =
+      await Promise.all([
+        this.getAverageResponseTime(),
+        this.getSuccessRate(),
+        this.getUserSatisfaction(),
+        this.getSystemUptime(),
+      ]);
 
     return {
       responseTime,
@@ -289,7 +280,10 @@ export class AnalyticsService {
   }
 
   async updateAnalyticsSettings(userId: string, settings: any) {
-    return this.reportAnalyticsService.updateAnalyticsSettings(userId, settings);
+    return this.reportAnalyticsService.updateAnalyticsSettings(
+      userId,
+      settings,
+    );
   }
 
   // Export - Delegated to ReportAnalyticsService
@@ -379,7 +373,9 @@ export class AnalyticsService {
     });
 
     if (ratings.length === 0) return 0;
-    return ratings.reduce((sum, rating) => sum + rating.score, 0) / ratings.length;
+    return (
+      ratings.reduce((sum, rating) => sum + rating.score, 0) / ratings.length
+    );
   }
 
   private async getRatingDistribution() {
@@ -415,11 +411,15 @@ export class AnalyticsService {
 
     if (claims.length === 0) return 0;
 
-    const responseTimes = claims.map(claim => 
-      new Date(claim.confirmedAt!).getTime() - new Date(claim.createdAt).getTime()
+    const responseTimes = claims.map(
+      (claim) =>
+        new Date(claim.confirmedAt!).getTime() -
+        new Date(claim.createdAt).getTime(),
     );
 
-    return responseTimes.reduce((sum, time) => sum + time, 0) / responseTimes.length;
+    return (
+      responseTimes.reduce((sum, time) => sum + time, 0) / responseTimes.length
+    );
   }
 
   private async getSuccessRate(): Promise<number> {
@@ -453,4 +453,4 @@ export class AnalyticsService {
       count,
     }));
   }
-} 
+}

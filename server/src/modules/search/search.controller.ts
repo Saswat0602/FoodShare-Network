@@ -43,8 +43,6 @@ export class SearchController {
       radius,
       page,
       limit,
-      isVerified,
-      minRating,
     });
   }
 

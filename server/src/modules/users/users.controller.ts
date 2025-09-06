@@ -1,4 +1,15 @@
-import { Controller, Get, Put, Post, Body, Param, UseGuards, Request, Query, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Put,
+  Post,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+  Query,
+  Delete,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CreateAddressDto } from './dto/create-address.dto';
@@ -19,7 +30,10 @@ export class UsersController {
   }
 
   @Put('profile')
-  async updateProfile(@Request() req, @Body() updateProfileDto: UpdateProfileDto) {
+  async updateProfile(
+    @Request() req,
+    @Body() updateProfileDto: UpdateProfileDto,
+  ) {
     return this.usersService.updateProfile(req.user.id, updateProfileDto);
   }
 
@@ -39,13 +53,13 @@ export class UsersController {
     @Query('status') status?: string,
     @Query('category') category?: string,
     @Query('page') page?: string,
-    @Query('limit') limit?: string
+    @Query('limit') limit?: string,
   ) {
     const filters = {
       status,
       category,
       page: page ? parseInt(page) : undefined,
-      limit: limit ? parseInt(limit) : undefined
+      limit: limit ? parseInt(limit) : undefined,
     };
     return this.usersService.getUserDonations(req.user.id, filters);
   }
@@ -55,12 +69,12 @@ export class UsersController {
     @Request() req,
     @Query('status') status?: string,
     @Query('page') page?: string,
-    @Query('limit') limit?: string
+    @Query('limit') limit?: string,
   ) {
     const filters = {
       status,
       page: page ? parseInt(page) : undefined,
-      limit: limit ? parseInt(limit) : undefined
+      limit: limit ? parseInt(limit) : undefined,
     };
     return this.usersService.getUserClaims(req.user.id, filters);
   }
@@ -80,17 +94,18 @@ export class UsersController {
   async updateAddress(
     @Request() req,
     @Param('addressId') addressId: string,
-    @Body() updateAddressDto: UpdateAddressDto
+    @Body() updateAddressDto: UpdateAddressDto,
   ) {
-    return this.usersService.updateAddress(req.user.id, addressId, updateAddressDto);
+    return this.usersService.updateAddress(
+      req.user.id,
+      addressId,
+      updateAddressDto,
+    );
   }
 
   // Delete an address
   @Delete('addresses/:addressId')
-  async deleteAddress(
-    @Request() req,
-    @Param('addressId') addressId: string
-  ) {
+  async deleteAddress(@Request() req, @Param('addressId') addressId: string) {
     return this.usersService.deleteAddress(req.user.id, addressId);
   }
 
@@ -108,9 +123,9 @@ export class UsersController {
 
   // NEW: Role management endpoints
   @ApiOperation({ summary: 'Get available roles for user to change to' })
-  @ApiResponse({ 
-    status: 200, 
-    description: 'Returns current role and available roles with descriptions' 
+  @ApiResponse({
+    status: 200,
+    description: 'Returns current role and available roles with descriptions',
   })
   @Get('roles/available')
   async getAvailableRoles(@Request() req) {
@@ -118,13 +133,13 @@ export class UsersController {
   }
 
   @ApiOperation({ summary: 'Change user role' })
-  @ApiResponse({ 
-    status: 200, 
-    description: 'Role changed successfully with updated user data' 
+  @ApiResponse({
+    status: 200,
+    description: 'Role changed successfully with updated user data',
   })
-  @ApiResponse({ 
-    status: 400, 
-    description: 'Invalid role change request' 
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid role change request',
   })
   @Put('roles/change')
   async changeRole(@Request() req, @Body() changeRoleDto: ChangeRoleDto) {
@@ -212,7 +227,11 @@ export class UsersController {
 
   // NEW: Social Feed endpoints
   @Get('social-feed')
-  async getSocialFeed(@Request() req, @Query('page') page?: string, @Query('limit') limit?: string) {
+  async getSocialFeed(
+    @Request() req,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
     const pageNum = page ? parseInt(page) : 1;
     const limitNum = limit ? parseInt(limit) : 20;
     return this.usersService.getSocialFeed(req.user.id, pageNum, limitNum);
@@ -273,4 +292,4 @@ export class UsersController {
   async getUserStats(@Request() req: any) {
     return this.usersService.getUserStats(req.user.id);
   }
-} 
+}

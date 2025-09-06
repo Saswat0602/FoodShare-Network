@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
 import { MatchFeedbackDto } from '../dto/match-feedback.dto';
 
@@ -184,7 +188,11 @@ export class MatchingActionsService {
     };
   }
 
-  async provideMatchFeedback(userId: string, donationId: string, feedbackDto: MatchFeedbackDto) {
+  async provideMatchFeedback(
+    userId: string,
+    donationId: string,
+    feedbackDto: MatchFeedbackDto,
+  ) {
     // Check if donation exists
     const donation = await this.prisma.donation.findUnique({
       where: { id: donationId },
@@ -292,7 +300,11 @@ export class MatchingActionsService {
     };
   }
 
-  async trackMatchInteraction(userId: string, donationId: string, interactionType: string) {
+  async trackMatchInteraction(
+    userId: string,
+    donationId: string,
+    interactionType: string,
+  ) {
     // Check if donation exists
     const donation = await this.prisma.donation.findUnique({
       where: { id: donationId },
@@ -316,4 +328,4 @@ export class MatchingActionsService {
       message: 'Match interaction tracked successfully',
     };
   }
-} 
+}

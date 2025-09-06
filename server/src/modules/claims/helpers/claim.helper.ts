@@ -122,9 +122,10 @@ export class ClaimHelper {
    * Check if user can claim a donation
    */
   static canUserClaimDonation(
-    donation: Donation & { claims?: Claim[] },
-    userId: string
-  ): { canClaim: boolean; reason?: string } {
+    donation: any,
+    userId: string,
+    userRole?: string
+  ): { canClaim: boolean; reason?: string; needsRoleChange?: boolean } {
     // Check if donation is active
     if (donation.status !== 'ACTIVE') {
       return { canClaim: false, reason: 'Donation is not available for claiming' };
@@ -133,6 +134,15 @@ export class ClaimHelper {
     // Check if user is the donor
     if (donation.donorId === userId) {
       return { canClaim: false, reason: 'You cannot claim your own donation' };
+    }
+
+    // Check user role - only RECIPIENT and BOTH can claim donations
+    if (userRole && !['RECIPIENT', 'BOTH'].includes(userRole)) {
+      return { 
+        canClaim: false, 
+        reason: 'You need to change your role to claim donations. Please update your profile to "Recipient" or "Both" to claim donations.',
+        needsRoleChange: true
+      };
     }
 
     // Check if user has already claimed this donation

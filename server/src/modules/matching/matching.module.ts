@@ -19,4 +19,4 @@ import { PrismaService } from '../../shared/database/prisma.service';
   ],
   exports: [MatchingService],
 })
-export class MatchingModule {} 
+export class MatchingModule {}

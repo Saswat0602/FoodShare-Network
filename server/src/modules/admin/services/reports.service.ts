@@ -1,13 +1,20 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
-import { ReportsQueryDto, UpdateReportStatusDto, AdminReportDto, ReportsManagementResponseDto } from '../dto/reports.dto';
+import {
+  ReportsQueryDto,
+  UpdateReportStatusDto,
+  AdminReportDto,
+  ReportsManagementResponseDto,
+} from '../dto/reports.dto';
 import { ReportStatus } from '@prisma/client';
 
 @Injectable()
 export class AdminReportsService {
   constructor(private prisma: PrismaService) {}
 
-  async getReports(query: ReportsQueryDto): Promise<ReportsManagementResponseDto> {
+  async getReports(
+    query: ReportsQueryDto,
+  ): Promise<ReportsManagementResponseDto> {
     const { page = 1, limit = 10, type, status } = query;
     const offset = (page - 1) * limit;
 
@@ -33,10 +40,10 @@ export class AdminReportsService {
                 select: {
                   firstName: true,
                   lastName: true,
-                  displayName: true
-                }
-              }
-            }
+                  displayName: true,
+                },
+              },
+            },
           },
           reportedUser: {
             select: {
@@ -46,20 +53,20 @@ export class AdminReportsService {
                 select: {
                   firstName: true,
                   lastName: true,
-                  displayName: true
-                }
-              }
-            }
-          }
+                  displayName: true,
+                },
+              },
+            },
+          },
         },
         orderBy: { createdAt: 'desc' },
         skip: offset,
-        take: limit
+        take: limit,
       }),
-      this.prisma.report.count({ where: whereClause })
+      this.prisma.report.count({ where: whereClause }),
     ]);
 
-    const formattedReports: AdminReportDto[] = reports.map(report => ({
+    const formattedReports: AdminReportDto[] = reports.map((report) => ({
       id: report.id,
       type: report.type,
       status: report.status,
@@ -68,7 +75,7 @@ export class AdminReportsService {
       description: report.description,
       createdAt: report.createdAt,
       resolvedAt: report.resolvedAt || undefined,
-      resolution: report.resolution || undefined
+      resolution: report.resolution || undefined,
     }));
 
     return {
@@ -76,11 +83,15 @@ export class AdminReportsService {
       total,
       page,
       limit,
-      totalPages: Math.ceil(total / limit)
+      totalPages: Math.ceil(total / limit),
     };
   }
 
-  async updateReportStatus(reportId: string, updateDto: UpdateReportStatusDto, adminId: string): Promise<AdminReportDto> {
+  async updateReportStatus(
+    reportId: string,
+    updateDto: UpdateReportStatusDto,
+    adminId: string,
+  ): Promise<AdminReportDto> {
     const report = await this.prisma.report.findUnique({
       where: { id: reportId },
       include: {
@@ -92,10 +103,10 @@ export class AdminReportsService {
               select: {
                 firstName: true,
                 lastName: true,
-                displayName: true
-              }
-            }
-          }
+                displayName: true,
+              },
+            },
+          },
         },
         reportedUser: {
           select: {
@@ -105,12 +116,12 @@ export class AdminReportsService {
               select: {
                 firstName: true,
                 lastName: true,
-                displayName: true
-              }
-            }
-          }
-        }
-      }
+                displayName: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     if (!report) {
@@ -119,10 +130,13 @@ export class AdminReportsService {
 
     const updateData: any = {
       status: updateDto.status,
-      reviewedBy: adminId
+      reviewedBy: adminId,
     };
 
-    if (updateDto.status === ReportStatus.RESOLVED || updateDto.status === ReportStatus.DISMISSED) {
+    if (
+      updateDto.status === ReportStatus.RESOLVED ||
+      updateDto.status === ReportStatus.DISMISSED
+    ) {
       updateData.resolvedAt = new Date();
       updateData.resolution = updateDto.resolution;
     }
@@ -139,10 +153,10 @@ export class AdminReportsService {
               select: {
                 firstName: true,
                 lastName: true,
-                displayName: true
-              }
-            }
-          }
+                displayName: true,
+              },
+            },
+          },
         },
         reportedUser: {
           select: {
@@ -152,12 +166,12 @@ export class AdminReportsService {
               select: {
                 firstName: true,
                 lastName: true,
-                displayName: true
-              }
-            }
-          }
-        }
-      }
+                displayName: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     // Log the admin action
@@ -171,9 +185,9 @@ export class AdminReportsService {
           reportId,
           oldStatus: report.status,
           newStatus: updateDto.status,
-          resolution: updateDto.resolution
-        }
-      }
+          resolution: updateDto.resolution,
+        },
+      },
     });
 
     return {
@@ -185,7 +199,7 @@ export class AdminReportsService {
       description: updatedReport.description,
       createdAt: updatedReport.createdAt,
       resolvedAt: updatedReport.resolvedAt || undefined,
-      resolution: updatedReport.resolution || undefined
+      resolution: updatedReport.resolution || undefined,
     };
   }
 
@@ -201,10 +215,10 @@ export class AdminReportsService {
               select: {
                 firstName: true,
                 lastName: true,
-                displayName: true
-              }
-            }
-          }
+                displayName: true,
+              },
+            },
+          },
         },
         reportedUser: {
           select: {
@@ -214,12 +228,12 @@ export class AdminReportsService {
               select: {
                 firstName: true,
                 lastName: true,
-                displayName: true
-              }
-            }
-          }
-        }
-      }
+                displayName: true,
+              },
+            },
+          },
+        },
+      },
     });
 
     if (!report) {
@@ -235,7 +249,7 @@ export class AdminReportsService {
       description: report.description,
       createdAt: report.createdAt,
       resolvedAt: report.resolvedAt || undefined,
-      resolution: report.resolution || undefined
+      resolution: report.resolution || undefined,
     };
   }
 
@@ -246,11 +260,13 @@ export class AdminReportsService {
       underReviewReports,
       resolvedReports,
       dismissedReports,
-      recentReports
+      recentReports,
     ] = await Promise.all([
       this.prisma.report.count(),
       this.prisma.report.count({ where: { status: ReportStatus.PENDING } }),
-      this.prisma.report.count({ where: { status: ReportStatus.UNDER_REVIEW } }),
+      this.prisma.report.count({
+        where: { status: ReportStatus.UNDER_REVIEW },
+      }),
       this.prisma.report.count({ where: { status: ReportStatus.RESOLVED } }),
       this.prisma.report.count({ where: { status: ReportStatus.DISMISSED } }),
       this.prisma.report.findMany({
@@ -260,12 +276,12 @@ export class AdminReportsService {
           reporter: {
             select: {
               profile: {
-                select: { firstName: true, lastName: true }
-              }
-            }
-          }
-        }
-      })
+                select: { firstName: true, lastName: true },
+              },
+            },
+          },
+        },
+      }),
     ]);
 
     return {
@@ -274,26 +290,26 @@ export class AdminReportsService {
       underReviewReports,
       resolvedReports,
       dismissedReports,
-      recentReports: recentReports.map(report => ({
+      recentReports: recentReports.map((report) => ({
         id: report.id,
         type: report.type,
         reporterName: this.getUserDisplayName(report.reporter),
-        createdAt: report.createdAt
-      }))
+        createdAt: report.createdAt,
+      })),
     };
   }
 
   private getUserDisplayName(user: any): string {
     if (!user) return 'Unknown User';
-    
+
     if (user.profile?.firstName && user.profile?.lastName) {
       return `${user.profile.firstName} ${user.profile.lastName}`;
     }
-    
+
     if (user.profile?.displayName) {
       return user.profile.displayName;
     }
-    
+
     return user.email || 'Unknown User';
   }
 }

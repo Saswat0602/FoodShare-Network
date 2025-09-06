@@ -1,4 +1,12 @@
-import { IsNumber, IsOptional, IsBoolean, IsString, Min, Max, IsArray } from 'class-validator';
+import {
+  IsNumber,
+  IsOptional,
+  IsBoolean,
+  IsString,
+  Min,
+  Max,
+  IsArray,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class MatchFeedbackDto {
@@ -19,12 +27,18 @@ export class MatchFeedbackDto {
   @IsString({ each: true })
   categories?: string[];
 
-  @ApiProperty({ description: 'Whether the match was helpful', required: false })
+  @ApiProperty({
+    description: 'Whether the match was helpful',
+    required: false,
+  })
   @IsOptional()
   @IsBoolean()
   helpful?: boolean;
 
-  @ApiProperty({ description: 'Whether user would claim again', required: false })
+  @ApiProperty({
+    description: 'Whether user would claim again',
+    required: false,
+  })
   @IsOptional()
   @IsBoolean()
   wouldClaimAgain?: boolean;
@@ -42,4 +56,4 @@ export class MatchFeedbackDto {
   @IsOptional()
   @IsString()
   comment?: string;
-} 
+}

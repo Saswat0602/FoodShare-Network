@@ -61,7 +61,10 @@ export class RealTimeAnalyticsService {
     const [hourlyStats, dailyStats, weeklyStats] = await Promise.all([
       this.getTimeBasedStats(oneHourAgo, now),
       this.getTimeBasedStats(oneDayAgo, now),
-      this.getTimeBasedStats(new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000), now),
+      this.getTimeBasedStats(
+        new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
+        now,
+      ),
     ]);
 
     return {
@@ -94,7 +97,7 @@ export class RealTimeAnalyticsService {
       take: 20,
     });
 
-    return activeUsers.map(user => ({
+    return activeUsers.map((user) => ({
       ...user,
       activityCount: user.donations.length + user.claims.length,
     }));
@@ -125,12 +128,13 @@ export class RealTimeAnalyticsService {
     const now = new Date();
     const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
 
-    const [totalUsers, activeUsers, totalDonations, activeDonations] = await Promise.all([
-      this.prisma.user.count(),
-      this.prisma.user.count({ where: { lastLoginAt: { gte: oneHourAgo } } }),
-      this.prisma.donation.count(),
-      this.prisma.donation.count({ where: { status: 'ACTIVE' } }),
-    ]);
+    const [totalUsers, activeUsers, totalDonations, activeDonations] =
+      await Promise.all([
+        this.prisma.user.count(),
+        this.prisma.user.count({ where: { lastLoginAt: { gte: oneHourAgo } } }),
+        this.prisma.donation.count(),
+        this.prisma.donation.count({ where: { status: 'ACTIVE' } }),
+      ]);
 
     const responseTime = await this.measureResponseTime();
     const errorRate = await this.getErrorRate(oneHourAgo);
@@ -234,10 +238,18 @@ export class RealTimeAnalyticsService {
 
   private async getTimeBasedStats(since: Date, until: Date) {
     const [donations, claims, ratings, users] = await Promise.all([
-      this.prisma.donation.count({ where: { createdAt: { gte: since, lte: until } } }),
-      this.prisma.claim.count({ where: { createdAt: { gte: since, lte: until } } }),
-      this.prisma.rating.count({ where: { createdAt: { gte: since, lte: until } } }),
-      this.prisma.user.count({ where: { createdAt: { gte: since, lte: until } } }),
+      this.prisma.donation.count({
+        where: { createdAt: { gte: since, lte: until } },
+      }),
+      this.prisma.claim.count({
+        where: { createdAt: { gte: since, lte: until } },
+      }),
+      this.prisma.rating.count({
+        where: { createdAt: { gte: since, lte: until } },
+      }),
+      this.prisma.user.count({
+        where: { createdAt: { gte: since, lte: until } },
+      }),
     ]);
 
     return {
@@ -273,7 +285,9 @@ export class RealTimeAnalyticsService {
   private async getErrorRate(since: Date): Promise<number> {
     // Simulate error rate calculation
     // In a real implementation, this would count actual errors from logs
-    const totalRequests = await this.prisma.activityLog.count({ where: { createdAt: { gte: since } } });
+    const totalRequests = await this.prisma.activityLog.count({
+      where: { createdAt: { gte: since } },
+    });
     const errorRequests = await this.prisma.activityLog.count({
       where: {
         createdAt: { gte: since },
@@ -296,4 +310,4 @@ export class RealTimeAnalyticsService {
     if (responseTime < 1000 && errorRate < 10) return 'fair';
     return 'poor';
   }
-} 
+}

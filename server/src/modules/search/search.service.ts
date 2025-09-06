@@ -36,16 +36,20 @@ export class SearchService {
     const searchConditions: string[] = [];
     if (query) {
       searchConditions.push(
-        `(d.title ILIKE '%${query}%' OR d.description ILIKE '%${query}%' OR d.subcategory ILIKE '%${query}%')`
+        `(d.title ILIKE '%${query}%' OR d.description ILIKE '%${query}%' OR d.subcategory ILIKE '%${query}%')`,
       );
     }
 
     if (category && category.length > 0) {
-      searchConditions.push(`d.category = ANY(ARRAY[${category.map(c => `'${c}'`).join(',')}])`);
+      searchConditions.push(
+        `d.category = ANY(ARRAY[${category.map((c) => `'${c}'`).join(',')}])`,
+      );
     }
 
     if (urgency && urgency.length > 0) {
-      searchConditions.push(`d.urgency = ANY(ARRAY[${urgency.map(u => `'${u}'`).join(',')}])`);
+      searchConditions.push(
+        `d.urgency = ANY(ARRAY[${urgency.map((u) => `'${u}'`).join(',')}])`,
+      );
     }
 
     if (minQuantity !== undefined) {
@@ -61,15 +65,21 @@ export class SearchService {
     }
 
     if (requiresRefrigeration !== undefined) {
-      searchConditions.push(`d.requires_refrigeration = ${requiresRefrigeration}`);
+      searchConditions.push(
+        `d.requires_refrigeration = ${requiresRefrigeration}`,
+      );
     }
 
     if (dietaryInfo && dietaryInfo.length > 0) {
-      searchConditions.push(`d.dietary_info && ARRAY[${dietaryInfo.map(d => `'${d}'`).join(',')}]`);
+      searchConditions.push(
+        `d.dietary_info && ARRAY[${dietaryInfo.map((d) => `'${d}'`).join(',')}]`,
+      );
     }
 
     if (allergens && allergens.length > 0) {
-      searchConditions.push(`NOT (d.allergens && ARRAY[${allergens.map(a => `'${a}'`).join(',')}])`);
+      searchConditions.push(
+        `NOT (d.allergens && ARRAY[${allergens.map((a) => `'${a}'`).join(',')}])`,
+      );
     }
 
     if (availableFrom) {
@@ -80,35 +90,38 @@ export class SearchService {
       searchConditions.push(`d.available_until <= '${availableUntil}'`);
     }
 
-    const whereClause = searchConditions.length > 0 ? `AND ${searchConditions.join(' AND ')}` : '';
+    const whereClause =
+      searchConditions.length > 0
+        ? `AND ${searchConditions.join(' AND ')}`
+        : '';
 
     // Use Prisma findMany instead of raw SQL to avoid column name issues
     const donations = await this.prisma.donation.findMany({
       where: {
         status: 'ACTIVE',
         availableUntil: {
-          gt: new Date()
+          gt: new Date(),
         },
         ...(query && {
           OR: [
             { title: { contains: query, mode: 'insensitive' } },
-            { description: { contains: query, mode: 'insensitive' } }
-          ]
-        })
+            { description: { contains: query, mode: 'insensitive' } },
+          ],
+        }),
       },
       include: {
         donor: {
           include: {
-            profile: true
-          }
+            profile: true,
+          },
         },
-        address: true
+        address: true,
       },
       orderBy: {
-        createdAt: sortOrder === 'desc' ? 'desc' : 'asc'
+        createdAt: sortOrder === 'desc' ? 'desc' : 'asc',
       },
       take: limit,
-      skip: offset
+      skip: offset,
     });
 
     // Get total count for pagination
@@ -116,15 +129,15 @@ export class SearchService {
       where: {
         status: 'ACTIVE',
         availableUntil: {
-          gt: new Date()
+          gt: new Date(),
         },
         ...(query && {
           OR: [
             { title: { contains: query, mode: 'insensitive' } },
-            { description: { contains: query, mode: 'insensitive' } }
-          ]
-        })
-      }
+            { description: { contains: query, mode: 'insensitive' } },
+          ],
+        }),
+      },
     });
 
     return {
@@ -133,7 +146,9 @@ export class SearchService {
         page,
         limit,
         total: Number((totalCount as any)[0]?.count || 0),
-        totalPages: Math.ceil(Number((totalCount as any)[0]?.count || 0) / limit),
+        totalPages: Math.ceil(
+          Number((totalCount as any)[0]?.count || 0) / limit,
+        ),
       },
     };
   }
@@ -148,7 +163,16 @@ export class SearchService {
     page?: number;
     limit?: number;
   }) {
-    const { query, role, userType, latitude, longitude, radius = 50, page = 1, limit = 20 } = searchFilters;
+    const {
+      query,
+      role,
+      userType,
+      latitude,
+      longitude,
+      radius = 50,
+      page = 1,
+      limit = 20,
+    } = searchFilters;
     const offset = (page - 1) * limit;
 
     const whereClause: any = {
@@ -166,15 +190,17 @@ export class SearchService {
     if (query) {
       whereClause.OR = [
         { email: { contains: query, mode: 'insensitive' } },
-        { profile: { 
-          OR: [
-            { firstName: { contains: query, mode: 'insensitive' } },
-            { lastName: { contains: query, mode: 'insensitive' } },
-            { displayName: { contains: query, mode: 'insensitive' } },
-            { organizationName: { contains: query, mode: 'insensitive' } },
-            { bio: { contains: query, mode: 'insensitive' } }
-          ]
-        } }
+        {
+          profile: {
+            OR: [
+              { firstName: { contains: query, mode: 'insensitive' } },
+              { lastName: { contains: query, mode: 'insensitive' } },
+              { displayName: { contains: query, mode: 'insensitive' } },
+              { organizationName: { contains: query, mode: 'insensitive' } },
+              { bio: { contains: query, mode: 'insensitive' } },
+            ],
+          },
+        },
       ];
     }
 
@@ -184,19 +210,19 @@ export class SearchService {
         profile: true,
         addresses: {
           where: { isDefault: true },
-          take: 1
-        }
+          take: 1,
+        },
       },
       orderBy: [
         { profile: { averageRating: 'desc' } },
-        { profile: { totalDonations: 'desc' } }
+        { profile: { totalDonations: 'desc' } },
       ],
       take: limit,
-      skip: offset
+      skip: offset,
     });
 
     const totalCount = await this.prisma.user.count({
-      where: whereClause
+      where: whereClause,
     });
 
     return {
@@ -294,23 +320,26 @@ export class SearchService {
     };
   }
 
-  async getSearchSuggestions(query: string, type: 'donations' | 'users' = 'donations') {
+  async getSearchSuggestions(
+    query: string,
+    type: 'donations' | 'users' = 'donations',
+  ) {
     if (type === 'donations') {
       const suggestions = await this.prisma.donation.findMany({
         where: {
           status: 'ACTIVE',
           OR: [
             { title: { contains: query, mode: 'insensitive' } },
-            { subcategory: { contains: query, mode: 'insensitive' } }
-          ]
+            { subcategory: { contains: query, mode: 'insensitive' } },
+          ],
         },
         select: {
           title: true,
           category: true,
-          subcategory: true
+          subcategory: true,
         },
         distinct: ['title'],
-        take: 10
+        take: 10,
       });
 
       return suggestions;
@@ -323,9 +352,9 @@ export class SearchService {
               { firstName: { contains: query, mode: 'insensitive' } },
               { lastName: { contains: query, mode: 'insensitive' } },
               { displayName: { contains: query, mode: 'insensitive' } },
-              { organizationName: { contains: query, mode: 'insensitive' } }
-            ]
-          }
+              { organizationName: { contains: query, mode: 'insensitive' } },
+            ],
+          },
         },
         select: {
           profile: {
@@ -333,14 +362,14 @@ export class SearchService {
               firstName: true,
               lastName: true,
               displayName: true,
-              organizationName: true
-            }
-          }
+              organizationName: true,
+            },
+          },
         },
-        take: 10
+        take: 10,
       });
 
-      return suggestions.map(s => s.profile);
+      return suggestions.map((s) => s.profile);
     }
   }
 
@@ -410,4 +439,4 @@ export class SearchService {
       ],
     };
   }
-} 
+}

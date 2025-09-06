@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Alert } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../hooks/useAuth';
 import { useDonations } from '../../hooks/useDonations';
+import { useClaims } from '../../hooks/useClaims';
 import DonationItem from '../../components/donations/DonationItem';
 import Header from '../../components/common/Header';
 import ActionButton from '../../components/common/ActionButton';
@@ -12,12 +13,15 @@ const DonationDetailsScreen: React.FC<any> = memo(({ route, navigation }) => {
   const { theme } = useTheme();
   const { user } = useAuth();
   const { deleteDonation } = useDonations();
+  const { createClaim } = useClaims();
   const donation = route.params?.donation;
 
   // Check if the donation belongs to the current user
   const isMyDonation = user && donation && donation.donorId === user.id;
 
-  const handleClaimDonation = useCallback(() => {
+  const handleClaimDonation = useCallback(async () => {
+    if (!donation?.id) return;
+
     Alert.alert(
       'Claim Donation',
       'Are you sure you want to claim this donation?',
@@ -25,14 +29,53 @@ const DonationDetailsScreen: React.FC<any> = memo(({ route, navigation }) => {
         { text: 'Cancel', style: 'cancel' },
         { 
           text: 'Claim', 
-          onPress: () => {
-            // Navigate to claim creation screen
-            navigation.navigate('CreateClaim', { donationId: donation?.id });
+          onPress: async () => {
+            try {
+              const claim = await createClaim({
+                donationId: donation.id,
+                notes: `Claim for ${donation.title}`,
+              });
+
+              if (claim) {
+                Alert.alert(
+                  'Success',
+                  'Your claim has been submitted successfully! The donor will be notified and can accept or reject your claim.',
+                  [
+                    { 
+                      text: 'OK', 
+                      onPress: () => navigation.goBack() 
+                    }
+                  ]
+                );
+              }
+            } catch (error: any) {
+              const errorMessage = error?.response?.data?.message || error?.message || 'Failed to submit claim. Please try again.';
+              
+              if (errorMessage.includes('change your role') || errorMessage.includes('role to claim')) {
+                Alert.alert(
+                  'Role Change Required',
+                  'You need to change your role to claim donations. Please go to your profile and update your role to "Recipient" or "Both" to claim donations.',
+                  [
+                    { text: 'Cancel', style: 'cancel' },
+                    { 
+                      text: 'Go to Profile', 
+                      onPress: () => navigation.navigate('Profile')
+                    }
+                  ]
+                );
+              } else {
+                Alert.alert(
+                  'Error',
+                  errorMessage,
+                  [{ text: 'OK' }]
+                );
+              }
+            }
           }
         }
       ]
     );
-  }, [navigation, donation?.id]);
+  }, [navigation, donation?.id, donation?.title, createClaim]);
 
   const handleEditDonation = useCallback(() => {
     if (donation?.id) {

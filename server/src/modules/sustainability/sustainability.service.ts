@@ -7,43 +7,43 @@ export class SustainabilityService {
 
   async getImpactStats() {
     const totalDonations = await this.prisma.donation.count({
-      where: { status: 'COMPLETED' }
+      where: { status: 'COMPLETED' },
     });
 
     const totalClaims = await this.prisma.claim.count({
-      where: { status: 'COMPLETED' }
+      where: { status: 'COMPLETED' },
     });
 
     const totalCarbonSaved = await this.prisma.impactStat.aggregate({
-      _sum: { carbonSaved: true }
+      _sum: { carbonSaved: true },
     });
 
     const totalMoneySaved = await this.prisma.impactStat.aggregate({
-      _sum: { moneySaved: true }
+      _sum: { moneySaved: true },
     });
 
     return {
       totalDonations,
       totalClaims,
       totalCarbonSaved: totalCarbonSaved._sum.carbonSaved || 0,
-      totalMoneySaved: totalMoneySaved._sum.moneySaved || 0
+      totalMoneySaved: totalMoneySaved._sum.moneySaved || 0,
     };
   }
 
   async getCarbonSaved() {
     const result = await this.prisma.impactStat.aggregate({
-      _sum: { carbonSaved: true }
+      _sum: { carbonSaved: true },
     });
 
     return {
-      carbonSaved: result._sum.carbonSaved || 0
+      carbonSaved: result._sum.carbonSaved || 0,
     };
   }
 
   async getFoodWastePrevented() {
     const completedDonations = await this.prisma.donation.findMany({
       where: { status: 'COMPLETED' },
-      select: { quantity: true, unit: true }
+      select: { quantity: true, unit: true },
     });
 
     // Calculate total food waste prevented based on quantity and unit
@@ -66,14 +66,14 @@ export class SustainabilityService {
     }
 
     return {
-      foodWastePrevented: totalWastePrevented
+      foodWastePrevented: totalWastePrevented,
     };
   }
 
   async calculateImpact(donationId: string) {
     const donation = await this.prisma.donation.findUnique({
       where: { id: donationId },
-      include: { claims: true }
+      include: { claims: true },
     });
 
     if (!donation) {
@@ -90,7 +90,7 @@ export class SustainabilityService {
       donationId,
       carbonSaved,
       moneySaved,
-      peopleHelped: donation.claims.length
+      peopleHelped: donation.claims.length,
     };
   }
-} 
+}

@@ -24,14 +24,12 @@ import ActionButton from '../../components/common/ActionButton';
 import FormInput from '../../components/common/FormInput';
 import LoadingState from '../../components/common/LoadingState';
 import { cn } from '../../lib/utils';
-import { useToast } from '@/hooks/useToast';
 import { useRouter } from 'next/navigation';
 import { useDonationsInfinite } from '../../hooks/useDonationsInfinite';
 import { Donation, DonationFilters } from '../../types/donations';
 
 export default function DonationsPage() {
   const { user } = useSelector((state: RootState) => state.auth);
-  const { success, info } = useToast();
   const router = useRouter();
   const observerRef = useRef<IntersectionObserver | null>(null);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
@@ -41,7 +39,7 @@ export default function DonationsPage() {
   const [donationView, setDonationView] = useState<'all' | 'my'>('all');
   const [showFilterModal, setShowFilterModal] = useState(false);
 
-  // Use infinite scroll hook for all donations
+  // Use infinite scroll hook for donations
   const {
     donations,
     hasNextPage,
@@ -53,6 +51,7 @@ export default function DonationsPage() {
     applyFilters,
     currentFilters,
     totalCount,
+    setMode,
   } = useDonationsInfinite({
     initialFilters: { 
       limit: 12, 
@@ -61,6 +60,7 @@ export default function DonationsPage() {
       status: 'ACTIVE'
     },
     limit: 12,
+    mode: donationView, // Use the current view mode
   });
 
 
@@ -87,13 +87,8 @@ export default function DonationsPage() {
   const handleDonationViewChange = (view: 'all' | 'my') => {
     setDonationView(view);
     setSearchQuery('');
-    // Reset filters when switching views
-    applyFilters({ 
-      limit: 12, 
-      sortBy: 'publishedAt' as const, 
-      sortOrder: 'desc' as const,
-      status: 'ACTIVE'
-    });
+    // Change mode in the hook
+    setMode(view);
   };
 
   // Intersection Observer for infinite scroll
@@ -376,16 +371,12 @@ export default function DonationsPage() {
               >
                 <DonationCard
                   donation={donation}
-                  onClaim={() => {
-                    success(`Successfully claimed donation! Check your claims for updates.`);
-                    info(`Donation "${donation.title}" has been claimed.`);
-                  }}
                   onCardClick={(id) => {
                     // Navigate to edit page for owner, details for others
-                    if (donationView === 'my' && user?.id && (donation.donorId === user.id || donation.donor?.id === user.id)) {
-                      // For my donations, go to edit page with donation data (NO API CALL NEEDED!)
-                      
-                      // Pass donation data in URL params to avoid API call
+                    const isOwner = user?.id && (donation.donorId === user.id || donation.donor?.id === user.id);
+                    
+                    if (isOwner) {
+                      // For owner's donations, go to edit page with donation data (NO API CALL NEEDED!)
                       try {
                         const donationDataParam = encodeURIComponent(JSON.stringify(donation));
                         
@@ -400,12 +391,11 @@ export default function DonationsPage() {
                         router.push(`/donations/${id}/edit`);
                       }
                     } else {
-                      // For all donations or non-owner, go to details page
+                      // For non-owner donations, go to details page
                       router.push(`/donations/${id}`);
                     }
                   }}
-                  showActions={donationView === 'all'}
-                  isOwner={Boolean(donationView === 'my' && user?.id && (donation.donorId === user.id || donation.donor?.id === user.id))}
+                  isOwner={Boolean(user?.id && (donation.donorId === user.id || donation.donor?.id === user.id))}
                   viewMode={viewMode}
                   className={viewMode === 'list' ? 'max-w-none' : ''}
                 />

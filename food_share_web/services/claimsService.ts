@@ -1,178 +1,98 @@
-import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
 import { 
   Claim, 
-  CreateClaimDto, 
-  UpdateClaimDto, 
+  CreateClaimData, 
+  UpdateClaimData, 
   ClaimFilters, 
-  ClaimStats,
-  ClaimAction 
-} from '../types';
+  ClaimApiResponse, 
+  ClaimsListResponse,
+  ClaimAcceptanceData,
+  ClaimRejectionData,
+  ClaimManagementData
+} from '../types/claims';
+import axiosInstance from './axiosInstance';
 
 class ClaimsService {
-  // Get user claims
-  async getUserClaims(filters?: ClaimFilters): Promise<Claim[]> {
-    try {
-      const params = new URLSearchParams();
-      if (filters?.status) params.append('status', filters.status);
-      if (filters?.page) params.append('page', filters.page.toString());
-      if (filters?.limit) params.append('limit', filters.limit.toString());
+  // Create a new claim
+  async createClaim(claimData: CreateClaimData): Promise<ClaimApiResponse> {
+    const response = await axiosInstance.post('/claims', claimData);
+    return response.data;
+  }
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.CLAIMS.LIST}?${params}`);
-      return response.data.claims || response.data;
-    } catch (error) {
-      console.error('Error fetching user claims:', error);
-      throw error;
-    }
+  // Get user's claims (as claimant or donor)
+  async getUserClaims(
+    role: 'claimant' | 'donor' = 'claimant',
+    filters: ClaimFilters = {}
+  ): Promise<ClaimsListResponse> {
+    const params = new URLSearchParams();
+    
+    if (filters.status) params.append('status', filters.status);
+    if (filters.page) params.append('page', filters.page.toString());
+    if (filters.limit) params.append('limit', filters.limit.toString());
+    params.append('role', role);
+
+    const response = await axiosInstance.get(`/claims?${params.toString()}`);
+    return response.data;
   }
 
   // Get claim by ID
-  async getClaimById(id: string): Promise<Claim> {
-    try {
-      const response = await axiosInstance.get(`${API_ENDPOINTS.CLAIMS}/${id}`);
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching claim:', error);
-      throw error;
-    }
+  async getClaimById(claimId: string): Promise<ClaimApiResponse> {
+    const response = await axiosInstance.get(`/claims/${claimId}`);
+    return response.data;
   }
 
-  // Create new claim
-  async createClaim(claimData: CreateClaimDto): Promise<Claim> {
-    try {
-      const response = await axiosInstance.post(API_ENDPOINTS.CLAIMS.CREATE, claimData);
-      return response.data;
-    } catch (error) {
-      console.error('Error creating claim:', error);
-      throw error;
-    }
+  // Update claim (for claimant)
+  async updateClaim(claimId: string, updateData: UpdateClaimData): Promise<ClaimApiResponse> {
+    const response = await axiosInstance.put(`/claims/${claimId}`, updateData);
+    return response.data;
   }
 
-  // Update claim
-  async updateClaim(id: string, updateData: UpdateClaimDto): Promise<Claim> {
-    try {
-      const response = await axiosInstance.put(`${API_ENDPOINTS.CLAIMS}/${id}`, updateData);
-      return response.data;
-    } catch (error) {
-      console.error('Error updating claim:', error);
-      throw error;
-    }
+  // Confirm claim (for donor)
+  async confirmClaim(claimId: string, acceptanceData: ClaimAcceptanceData): Promise<ClaimApiResponse> {
+    const response = await axiosInstance.post(`/claims/${claimId}/confirm`, acceptanceData);
+    return response.data;
   }
 
-  // Confirm claim (donor action)
-  async confirmClaim(id: string, updateData: UpdateClaimDto): Promise<Claim> {
-    try {
-      const response = await axiosInstance.put(`${API_ENDPOINTS.CLAIMS}/${id}/confirm`, updateData);
-      return response.data;
-    } catch (error) {
-      console.error('Error confirming claim:', error);
-      throw error;
-    }
+  // Reject claim (for donor)
+  async rejectClaim(claimId: string, rejectionData: ClaimRejectionData): Promise<ClaimApiResponse> {
+    const response = await axiosInstance.post(`/claims/${claimId}/reject`, rejectionData);
+    return response.data;
   }
 
-  // Cancel claim
-  async cancelClaim(id: string, reason: string): Promise<Claim> {
-    try {
-      const response = await axiosInstance.put(`${API_ENDPOINTS.CLAIMS}/${id}/cancel`, { reason });
-      return response.data;
-    } catch (error) {
-      console.error('Error cancelling claim:', error);
-      throw error;
-    }
+  // Cancel claim (for claimant)
+  async cancelClaim(claimId: string, reason: string): Promise<ClaimApiResponse> {
+    const response = await axiosInstance.post(`/claims/${claimId}/cancel`, { reason });
+    return response.data;
   }
 
-  // Complete claim
-  async completeClaim(id: string): Promise<Claim> {
-    try {
-      const response = await axiosInstance.put(`${API_ENDPOINTS.CLAIMS}/${id}/complete`);
-      return response.data;
-    } catch (error) {
-      console.error('Error completing claim:', error);
-      throw error;
-    }
+  // Complete claim (for donor)
+  async completeClaim(claimId: string): Promise<ClaimApiResponse> {
+    const response = await axiosInstance.post(`/claims/${claimId}/complete`);
+    return response.data;
   }
 
-  // Delete claim
-  async deleteClaim(id: string): Promise<void> {
-    try {
-      await axiosInstance.delete(`${API_ENDPOINTS.CLAIMS}/${id}`);
-    } catch (error) {
-      console.error('Error deleting claim:', error);
-      throw error;
-    }
+  // Get claims for a specific donation (for donor)
+  async getDonationClaims(donationId: string): Promise<ClaimsListResponse> {
+    const response = await axiosInstance.get(`/donations/${donationId}/claims`);
+    return response.data;
   }
 
-  // Get claims for a specific donation
-  async getDonationClaims(donationId: string): Promise<Claim[]> {
-    try {
-      const response = await axiosInstance.get(`${API_ENDPOINTS.CLAIMS}/donation/${donationId}`);
-      return response.data.claims || response.data;
-    } catch (error) {
-      console.error('Error fetching donation claims:', error);
-      throw error;
-    }
-  }
-
-  // Accept claim (donor action)
-  async acceptClaim(claimId: string): Promise<Claim> {
-    try {
-      const response = await axiosInstance.put(`${API_ENDPOINTS.CLAIMS}/${claimId}/accept`);
-      return response.data;
-    } catch (error) {
-      console.error('Error accepting claim:', error);
-      throw error;
-    }
-  }
-
-  // Reject claim (donor action)
-  async rejectClaim(claimId: string, reason: string): Promise<Claim> {
-    try {
-      const response = await axiosInstance.put(`${API_ENDPOINTS.CLAIMS}/${claimId}/reject`, { reason });
-      return response.data;
-    } catch (error) {
-      console.error('Error rejecting claim:', error);
-      throw error;
-    }
+  // Get claim management data for donor
+  async getClaimManagementData(): Promise<ClaimManagementData> {
+    const response = await axiosInstance.get('/claims/management');
+    return response.data;
   }
 
   // Get claim statistics
-  async getClaimStats(): Promise<ClaimStats> {
-    try {
-      const response = await axiosInstance.get(`/claims/stats`);
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching claim stats:', error);
-      throw error;
-    }
-  }
-
-  // Get claim actions/history
-  async getClaimActions(id: string): Promise<ClaimAction[]> {
-    try {
-      const response = await axiosInstance.get(`/claims/${id}/timeline`);
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching claim actions:', error);
-      throw error;
-    }
-  }
-
-  // Search claims
-  async searchClaims(query: string, filters?: ClaimFilters): Promise<Claim[]> {
-    try {
-      const params = new URLSearchParams();
-      params.append('query', query);
-      if (filters?.status) params.append('status', filters.status);
-      if (filters?.page) params.append('page', filters.page.toString());
-      if (filters?.limit) params.append('limit', filters.limit.toString());
-
-      const response = await axiosInstance.get(`${API_ENDPOINTS.CLAIMS.LIST}?${params}`);
-      return response.data.claims || response.data;
-    } catch (error) {
-      console.error('Error searching claims:', error);
-      throw error;
-    }
+  async getClaimStats(): Promise<{
+    totalClaims: number;
+    pendingClaims: number;
+    confirmedClaims: number;
+    completedClaims: number;
+    successRate: number;
+  }> {
+    const response = await axiosInstance.get('/claims/stats');
+    return response.data;
   }
 }
 
-export const claimsService = new ClaimsService();
-export default claimsService; 
+export default new ClaimsService();

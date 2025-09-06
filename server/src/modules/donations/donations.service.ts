@@ -119,6 +119,8 @@ export class DonationsService {
           negotiable: negotiable ?? false,
           targetRecipients: targetRecipients ?? [],
           priorityRecipients: priorityRecipients ?? [],
+          // Explicitly set status and publishedAt
+          status: 'ACTIVE',
           publishedAt: new Date(),
           images: {
             create: images?.map((url, index) => ({
@@ -189,7 +191,11 @@ export class DonationsService {
       });
 
       console.log('🎉 Transaction completed successfully');
-      return donation;
+      return {
+        success: true,
+        donation: DonationHelper.formatDonationForPublic(donation),
+        message: 'Donation created successfully',
+      };
     } catch (error) {
       console.error('❌ Error creating donation:', error);
       console.error('❌ Error details:', error.message);

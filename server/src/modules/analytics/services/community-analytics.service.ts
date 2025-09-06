@@ -34,7 +34,9 @@ export class CommunityAnalyticsService {
       this.prisma.user.count({ where: { isActive: true } }),
       this.prisma.user.count({
         where: {
-          createdAt: { gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1) },
+          createdAt: {
+            gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+          },
         },
       }),
       this.getTotalFoodSaved(),
@@ -58,12 +60,13 @@ export class CommunityAnalyticsService {
   async getCommunityTrends() {
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
-    const [donationTrend, claimTrend, userTrend, ratingTrend] = await Promise.all([
-      this.getTrendData('donation', thirtyDaysAgo),
-      this.getTrendData('claim', thirtyDaysAgo),
-      this.getTrendData('user', thirtyDaysAgo),
-      this.getTrendData('rating', thirtyDaysAgo),
-    ]);
+    const [donationTrend, claimTrend, userTrend, ratingTrend] =
+      await Promise.all([
+        this.getTrendData('donation', thirtyDaysAgo),
+        this.getTrendData('claim', thirtyDaysAgo),
+        this.getTrendData('user', thirtyDaysAgo),
+        this.getTrendData('rating', thirtyDaysAgo),
+      ]);
 
     return {
       donationTrend,
@@ -129,20 +132,27 @@ export class CommunityAnalyticsService {
     });
 
     return {
-      topDonors: topDonors.map(user => ({
+      topDonors: topDonors.map((user) => ({
         ...user,
         totalDonations: user.donations.length,
-        totalClaims: user.donations.reduce((sum, donation) => sum + donation.claims.length, 0),
+        totalClaims: user.donations.reduce(
+          (sum, donation) => sum + donation.claims.length,
+          0,
+        ),
       })),
-      topClaimers: topClaimers.map(user => ({
+      topClaimers: topClaimers.map((user) => ({
         ...user,
         totalClaims: user.claims.length,
       })),
-      topRatedUsers: topRatedUsers.map(user => ({
+      topRatedUsers: topRatedUsers.map((user) => ({
         ...user,
-        averageRating: user.receivedRatings.length > 0 
-          ? user.receivedRatings.reduce((sum, rating) => sum + rating.score, 0) / user.receivedRatings.length 
-          : 0,
+        averageRating:
+          user.receivedRatings.length > 0
+            ? user.receivedRatings.reduce(
+                (sum, rating) => sum + rating.score,
+                0,
+              ) / user.receivedRatings.length
+            : 0,
         totalRatings: user.receivedRatings.length,
       })),
     };
@@ -213,7 +223,8 @@ export class CommunityAnalyticsService {
       recentDonations,
       recentClaims,
       recentRatings,
-      totalEvents: recentDonations.length + recentClaims.length + recentRatings.length,
+      totalEvents:
+        recentDonations.length + recentClaims.length + recentRatings.length,
     };
   }
 
@@ -224,7 +235,10 @@ export class CommunityAnalyticsService {
       select: { confirmedQuantity: true },
     });
 
-    return claims.reduce((sum, claim) => sum + (claim.confirmedQuantity || 0), 0);
+    return claims.reduce(
+      (sum, claim) => sum + (claim.confirmedQuantity || 0),
+      0,
+    );
   }
 
   private async getTotalCarbonSaved(): Promise<number> {
@@ -239,7 +253,9 @@ export class CommunityAnalyticsService {
     });
 
     if (ratings.length === 0) return 0;
-    return ratings.reduce((sum, rating) => sum + rating.score, 0) / ratings.length;
+    return (
+      ratings.reduce((sum, rating) => sum + rating.score, 0) / ratings.length
+    );
   }
 
   private async getSuccessRate(): Promise<number> {
@@ -254,7 +270,7 @@ export class CommunityAnalyticsService {
 
   private async getTrendData(entity: string, since: Date) {
     let data;
-    
+
     switch (entity) {
       case 'donation':
         data = await this.prisma.donation.findMany({
@@ -292,13 +308,16 @@ export class CommunityAnalyticsService {
       select: { category: true },
     });
 
-    const categoryCount = donations.reduce((acc, donation) => {
-      acc[donation.category] = (acc[donation.category] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const categoryCount = donations.reduce(
+      (acc, donation) => {
+        acc[donation.category] = (acc[donation.category] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return Object.entries(categoryCount)
-      .sort(([,a], [,b]) => (b as number) - (a as number))
+      .sort(([, a], [, b]) => b - a)
       .map(([category, count]) => ({ category, count }));
   }
 
@@ -309,14 +328,17 @@ export class CommunityAnalyticsService {
       },
     });
 
-    const locationCount = donations.reduce((acc, donation) => {
-      const city = donation.address?.city || 'Unknown';
-      acc[city] = (acc[city] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const locationCount = donations.reduce(
+      (acc, donation) => {
+        const city = donation.address?.city || 'Unknown';
+        acc[city] = (acc[city] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return Object.entries(locationCount)
-      .sort(([,a], [,b]) => (b as number) - (a as number))
+      .sort(([, a], [, b]) => b - a)
       .slice(0, 10)
       .map(([location, count]) => ({ location, count }));
   }
@@ -333,4 +355,4 @@ export class CommunityAnalyticsService {
       count,
     }));
   }
-} 
+}

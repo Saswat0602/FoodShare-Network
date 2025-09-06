@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CreateRatingDto } from './dto/create-rating.dto';
 import { UpdateRatingDto } from './dto/update-rating.dto';
@@ -9,15 +13,8 @@ export class RatingsService {
   constructor(private prisma: PrismaService) {}
 
   async createRating(userId: string, createRatingDto: CreateRatingDto) {
-    const {
-      toUserId,
-      donationId,
-      claimId,
-      type,
-      score,
-      review,
-      criteria,
-    } = createRatingDto;
+    const { toUserId, donationId, claimId, type, score, review, criteria } =
+      createRatingDto;
 
     // Use transaction for atomic operation
     const rating = await this.prisma.$transaction(async (tx) => {
@@ -83,19 +80,23 @@ export class RatingsService {
               },
             },
           },
-          donation: donationId ? {
-            select: {
-              id: true,
-              title: true,
-              category: true,
-            },
-          } : undefined,
-          claim: claimId ? {
-            select: {
-              id: true,
-              status: true,
-            },
-          } : undefined,
+          donation: donationId
+            ? {
+                select: {
+                  id: true,
+                  title: true,
+                  category: true,
+                },
+              }
+            : undefined,
+          claim: claimId
+            ? {
+                select: {
+                  id: true,
+                  status: true,
+                },
+              }
+            : undefined,
         },
       });
 
@@ -108,16 +109,19 @@ export class RatingsService {
     return rating;
   }
 
-  async getUserRatings(userId: string, filters: {
-    page?: number;
-    limit?: number;
-    type?: RatingType;
-    received?: boolean; // true for received ratings, false for given ratings
-  } = {}) {
+  async getUserRatings(
+    userId: string,
+    filters: {
+      page?: number;
+      limit?: number;
+      type?: RatingType;
+      received?: boolean; // true for received ratings, false for given ratings
+    } = {},
+  ) {
     const { page = 1, limit = 20, type, received = true } = filters;
     const offset = (page - 1) * limit;
 
-    const whereClause: any = received 
+    const whereClause: any = received
       ? { toUserId: userId }
       : { fromUserId: userId };
 
@@ -247,7 +251,11 @@ export class RatingsService {
     return rating;
   }
 
-  async updateRating(ratingId: string, userId: string, updateRatingDto: UpdateRatingDto) {
+  async updateRating(
+    ratingId: string,
+    userId: string,
+    updateRatingDto: UpdateRatingDto,
+  ) {
     const rating = await this.prisma.rating.findUnique({
       where: { id: ratingId },
       select: {
@@ -381,24 +389,33 @@ export class RatingsService {
     return {
       totalRatings,
       averageRating: averageRating._avg.score || 0,
-      byType: stats.reduce((acc, stat) => {
-        acc[stat.type] = {
-          count: stat._count.type,
-          average: stat._avg.score || 0,
-        };
-        return acc;
-      }, {} as Record<string, { count: number; average: number }>),
-      distribution: ratingDistribution.reduce((acc, stat) => {
-        acc[stat.score] = stat._count.score;
-        return acc;
-      }, {} as Record<number, number>),
+      byType: stats.reduce(
+        (acc, stat) => {
+          acc[stat.type] = {
+            count: stat._count.type,
+            average: stat._avg.score || 0,
+          };
+          return acc;
+        },
+        {} as Record<string, { count: number; average: number }>,
+      ),
+      distribution: ratingDistribution.reduce(
+        (acc, stat) => {
+          acc[stat.score] = stat._count.score;
+          return acc;
+        },
+        {} as Record<number, number>,
+      ),
     };
   }
 
-  async getDonationRatings(donationId: string, filters: {
-    page?: number;
-    limit?: number;
-  } = {}) {
+  async getDonationRatings(
+    donationId: string,
+    filters: {
+      page?: number;
+      limit?: number;
+    } = {},
+  ) {
     const { page = 1, limit = 20 } = filters;
     const offset = (page - 1) * limit;
 
@@ -521,4 +538,4 @@ export class RatingsService {
       take: limit,
     });
   }
-} 
+}

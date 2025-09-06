@@ -33,7 +33,9 @@ export class WebSocketService {
       10, // 10km radius
     );
 
-    const socketIds = await this.getUsersSocketIds(nearbyUsers.map(u => u.id));
+    const socketIds = await this.getUsersSocketIds(
+      nearbyUsers.map((u) => u.id),
+    );
     if (socketIds.length > 0) {
       this.server.to(socketIds).emit('new_donation', donation);
     }
@@ -66,7 +68,9 @@ export class WebSocketService {
       5, // 5km radius
     );
 
-    const socketIds = await this.getUsersSocketIds(nearbyVolunteers.map(v => v.id));
+    const socketIds = await this.getUsersSocketIds(
+      nearbyVolunteers.map((v) => v.id),
+    );
     if (socketIds.length > 0) {
       this.server.to(socketIds).emit('emergency_notification', emergency);
     }
@@ -105,7 +109,12 @@ export class WebSocketService {
   }
 
   // Location-based notifications
-  async broadcastToLocation(latitude: number, longitude: number, event: string, data: any) {
+  async broadcastToLocation(
+    latitude: number,
+    longitude: number,
+    event: string,
+    data: any,
+  ) {
     if (!this.server) return;
 
     const locationRoom = this.getLocationRoom(latitude, longitude);
@@ -125,7 +134,11 @@ export class WebSocketService {
     return [];
   }
 
-  private async getNearbyUsers(latitude: number, longitude: number, radiusKm: number) {
+  private async getNearbyUsers(
+    latitude: number,
+    longitude: number,
+    radiusKm: number,
+  ) {
     // Use raw SQL for geospatial query
     const users = await this.prisma.$queryRaw`
       SELECT u.id, u.role, u.user_type, up.first_name, up.last_name, up.display_name,
@@ -145,7 +158,11 @@ export class WebSocketService {
     return users as any[];
   }
 
-  private async getNearbyVolunteers(latitude: number, longitude: number, radiusKm: number) {
+  private async getNearbyVolunteers(
+    latitude: number,
+    longitude: number,
+    radiusKm: number,
+  ) {
     // Get volunteers specifically
     const volunteers = await this.prisma.$queryRaw`
       SELECT u.id, u.role, u.user_type, up.first_name, up.last_name, up.display_name,
@@ -173,4 +190,4 @@ export class WebSocketService {
     const lonGrid = Math.floor(longitude * 100);
     return `location_${latGrid}_${lonGrid}`;
   }
-} 
+}

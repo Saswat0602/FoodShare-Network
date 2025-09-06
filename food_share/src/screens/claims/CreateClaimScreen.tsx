@@ -1,402 +1,332 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Alert,
-  StatusBar,
-  TouchableOpacity,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { useState, useEffect, useCallback } from 'react';
+import { View, Text, ScrollView, Alert, TextInput } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useAuth } from '../../hooks/useAuth';
+import { useDonations } from '../../hooks/useDonations';
 import { useClaims } from '../../hooks/useClaims';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { CreateClaimDto, Donation } from '../../types';
+import Header from '../../components/common/Header';
 import ActionButton from '../../components/common/ActionButton';
-import FormInput from '../../components/common/FormInput';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import Card from '../../components/common/Card';
+import { Donation } from '../../types/donations';
 
-const CreateClaimScreen: React.FC = () => {
+interface CreateClaimScreenProps {
+  route: {
+    params: {
+      donationId: string;
+    };
+  };
+  navigation: any;
+}
+
+const CreateClaimScreen: React.FC<CreateClaimScreenProps> = ({ route, navigation }) => {
   const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
-  const navigation = useNavigation();
-  const route = useRoute();
-  const { donationId } = route.params as { donationId: string };
-  
+  const { user } = useAuth();
+  const { getDonationById } = useDonations();
   const { createClaim } = useClaims();
   
+  const { donationId } = route.params;
+  
   const [donation, setDonation] = useState<Donation | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState<CreateClaimDto>({
-    donationId: donationId,
-    requestedQuantity: 0,
-    preferredPickupTime: '',
-    requirements: '',
-    notes: '',
-  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // Form data
+  const [requestedQuantity, setRequestedQuantity] = useState<string>('');
+  const [preferredPickupTime, setPreferredPickupTime] = useState<string>('');
+  const [requirements, setRequirements] = useState<string>('');
+  const [notes, setNotes] = useState<string>('');
 
   useEffect(() => {
-    loadDonationDetails();
+    loadDonation();
   }, [donationId]);
 
-  const loadDonationDetails = async () => {
+  const loadDonation = useCallback(async () => {
     try {
-      // In a real app, you'd fetch the donation details here
-      // For now, we'll use mock data
-      const mockDonation: Donation = {
-        id: donationId,
-        title: 'Fresh Vegetables',
-        description: 'Fresh organic vegetables from local garden',
-        category: 'vegetables',
-        quantity: 10,
-        unit: 'lbs',
-        expiryDate: '2024-01-15',
-        allergens: [],
-        photos: [],
-        pickupAddress: { 
-          id: '1',
-          type: 'pickup',
-          street: '123 Main St', 
-          city: 'Springfield', 
-          state: 'IL', 
-          postalCode: '62701', 
-          country: 'USA', 
-          latitude: 39.7817, 
-          longitude: -89.6501,
-          isDefault: false,
-          createdAt: '2024-01-10',
-          updatedAt: '2024-01-10'
-        },
-                pickupInstructions: 'Ring doorbell and leave on porch',
-        isFree: true,
-        currency: 'USD',
-        dietaryInfo: [],
-        availableTimeSlots: [],
-        status: 'available',
-        createdAt: '2024-01-10',
-        updatedAt: '2024-01-10',
-        donor: {} as any,
-      };
-      
-      setDonation(mockDonation);
-      
-      // Pre-fill form with donation data
-      setFormData(prev => ({
-        ...prev,
-        requestedQuantity: mockDonation.quantity,
-      }));
+      setIsLoading(true);
+      const donationData = await getDonationById(donationId);
+      if (donationData) {
+        setDonation(donationData);
+        // Pre-fill quantity with full donation quantity
+        setRequestedQuantity(donationData.quantity.toString());
+      }
     } catch (error) {
-      console.error('Error loading donation details:', error);
+      console.error('Error loading donation:', error);
       Alert.alert('Error', 'Failed to load donation details');
+      navigation.goBack();
+    } finally {
+      setIsLoading(false);
     }
-  };
+  }, [donationId, getDonationById, navigation]);
 
-  const validateForm = (): boolean => {
-    if (!formData.requestedQuantity || formData.requestedQuantity <= 0) {
+  const handleSubmitClaim = useCallback(async () => {
+    if (!donation || !user) return;
+
+    // Validation
+    if (!requestedQuantity || parseFloat(requestedQuantity) <= 0) {
       Alert.alert('Error', 'Please enter a valid quantity');
-      return false;
+      return;
     }
-    
-    if (donation && formData.requestedQuantity > donation.quantity) {
-      Alert.alert('Error', `Quantity cannot exceed available amount (${donation.quantity} ${donation.unit})`);
-      return false;
+
+    if (parseFloat(requestedQuantity) > donation.quantity) {
+      Alert.alert('Error', 'Requested quantity cannot exceed available quantity');
+      return;
     }
-    
-    return true;
-  };
 
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-
-    setLoading(true);
     try {
-      const newClaim = await createClaim(formData);
+      setIsSubmitting(true);
       
-      if (newClaim) {
+      const claim = await createClaim({
+        donationId: donation.id,
+        requestedQuantity: parseFloat(requestedQuantity),
+        preferredPickupTime: preferredPickupTime || undefined,
+        requirements: requirements || undefined,
+        notes: notes || undefined,
+      });
+
+      if (claim) {
         Alert.alert(
-          'Success', 
-          'Claim created successfully!',
+          'Success',
+          'Your claim has been submitted successfully! The donor will be notified and can accept or reject your claim.',
           [
-            {
-              text: 'OK',
-              onPress: () => navigation.navigate('ClaimsList' as never),
-            },
+            { 
+              text: 'OK', 
+              onPress: () => navigation.goBack() 
+            }
           ]
         );
       }
     } catch (error) {
-      Alert.alert('Error', 'Failed to create claim');
+      console.error('Error creating claim:', error);
+      Alert.alert('Error', 'Failed to submit claim. Please try again.');
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
-  };
+  }, [donation, user, requestedQuantity, preferredPickupTime, requirements, notes, createClaim, navigation]);
+
+  if (isLoading) {
+    return (
+      <View style={{ backgroundColor: theme.colors.background, flex: 1 }}>
+        <Header 
+          title="Create Claim"
+          showBackButton
+          onBackPress={() => navigation.goBack()}
+        />
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ color: theme.colors.textSecondary }}>Loading donation details...</Text>
+        </View>
+      </View>
+    );
+  }
 
   if (!donation) {
     return (
-      <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-        <View style={styles.loadingContainer}>
-          <Text style={[styles.loadingText, { color: theme.colors.textPrimary }]}>
-            Loading donation details...
+      <View style={{ backgroundColor: theme.colors.background, flex: 1 }}>
+        <Header 
+          title="Create Claim"
+          showBackButton
+          onBackPress={() => navigation.goBack()}
+        />
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
+          <Text style={{ color: theme.colors.error, textAlign: 'center', marginBottom: 16 }}>
+            Donation not found
           </Text>
+          <ActionButton
+            title="Go Back"
+            onPress={() => navigation.goBack()}
+            variant="secondary"
+          />
         </View>
       </View>
     );
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+    <View style={{ backgroundColor: theme.colors.background, flex: 1 }}>
+      <Header 
+        title="Create Claim"
+        showBackButton
+        onBackPress={() => navigation.goBack()}
+      />
       
-      {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <Icon name="arrow-left" size={24} color={theme.colors.primary} />
-        </TouchableOpacity>
-        <View style={styles.headerContent}>
-          <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-            Create Claim
-          </Text>
-          <Text style={[styles.headerSubtitle, { color: theme.colors.textSecondary }]}>
-            Submit a claim for this donation
-          </Text>
-        </View>
-      </View>
-
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Donation Info Card */}
-        <View style={[styles.donationCard, { backgroundColor: theme.colors.surface }]}>
-          <Text style={[styles.cardTitle, { color: theme.colors.textPrimary }]}>
-            Donation Details
-          </Text>
-          <Text style={[styles.donationTitle, { color: theme.colors.textPrimary }]}>
-            {donation.title}
-          </Text>
-          <Text style={[styles.donationDescription, { color: theme.colors.textSecondary }]}>
-            {donation.description}
-          </Text>
-          <View style={styles.donationInfo}>
-            <View style={styles.infoRow}>
-              <Icon name="scale" size={16} color={theme.colors.textSecondary} />
-              <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
+        {/* Donation Info */}
+        <Card style={{ marginBottom: 20 }}>
+          <View style={{ padding: 16 }}>
+            <Text style={{ 
+              fontSize: 18, 
+              fontWeight: '600', 
+              color: theme.colors.textPrimary, 
+              marginBottom: 8 
+            }}>
+              {donation.title}
+            </Text>
+            <Text style={{ 
+              fontSize: 14, 
+              color: theme.colors.textSecondary, 
+              marginBottom: 12 
+            }}>
+              {donation.description}
+            </Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={{ fontSize: 14, color: theme.colors.textSecondary }}>
                 Available: {donation.quantity} {donation.unit}
               </Text>
-            </View>
-            <View style={styles.infoRow}>
-              <Icon name="tag" size={16} color={theme.colors.textSecondary} />
-              <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
+              <Text style={{ fontSize: 14, color: theme.colors.textSecondary }}>
                 Category: {donation.category}
               </Text>
             </View>
-            <View style={styles.infoRow}>
-              <Icon name="calendar" size={16} color={theme.colors.textSecondary} />
-              <Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-                Expires: {donation.expiryDate ? new Date(donation.expiryDate).toLocaleDateString() : 'No expiry date'}
-              </Text>
-            </View>
           </View>
-        </View>
+        </Card>
 
         {/* Claim Form */}
-        <View style={[styles.formCard, { backgroundColor: theme.colors.surface }]}>
-          <Text style={[styles.cardTitle, { color: theme.colors.textPrimary }]}>
-            Claim Information
-          </Text>
-
-          <FormInput
-            placeholder="Quantity"
-            value={formData.requestedQuantity?.toString() || ''}
-            onChangeText={(text) => setFormData({ ...formData, requestedQuantity: parseFloat(text) || 0 })}
-            icon="scale"
-            iconColor={theme.colors.primary}
-            keyboardType="numeric"
-          />
-
-          <FormInput
-            placeholder="Requirements (Optional)"
-            value={formData.requirements || ''}
-            onChangeText={(text) => setFormData({ ...formData, requirements: text })}
-            icon="information"
-            iconColor={theme.colors.primary}
-            multiline
-            numberOfLines={3}
-          />
-
-          <FormInput
-            placeholder="Preferred Pickup Time (Optional)"
-            value={formData.preferredPickupTime || ''}
-            onChangeText={(text) => setFormData({ ...formData, preferredPickupTime: text })}
-            icon="clock"
-            iconColor={theme.colors.primary}
-          />
-
-          <FormInput
-            placeholder="Additional Notes (Optional)"
-            value={formData.notes || ''}
-            onChangeText={(text) => setFormData({ ...formData, notes: text })}
-            icon="note-text"
-            iconColor={theme.colors.primary}
-            multiline
-            numberOfLines={2}
-          />
-        </View>
-
-        {/* Guidelines */}
-        <View style={[styles.guidelinesCard, { backgroundColor: theme.colors.surface }]}>
-          <Text style={[styles.cardTitle, { color: theme.colors.textPrimary }]}>
-            Claim Guidelines
-          </Text>
-          <View style={styles.guidelineItem}>
-            <Icon name="check-circle" size={16} color={theme.colors.primary} />
-            <Text style={[styles.guidelineText, { color: theme.colors.textSecondary }]}>
-              Only claim what you can actually use
+        <Card style={{ marginBottom: 20 }}>
+          <View style={{ padding: 16 }}>
+            <Text style={{ 
+              fontSize: 16, 
+              fontWeight: '600', 
+              color: theme.colors.textPrimary, 
+              marginBottom: 16 
+            }}>
+              Claim Details
             </Text>
+
+            {/* Requested Quantity */}
+            <View style={{ marginBottom: 16 }}>
+              <Text style={{ 
+                fontSize: 14, 
+                fontWeight: '500', 
+                color: theme.colors.textPrimary, 
+                marginBottom: 8 
+              }}>
+                Requested Quantity *
+              </Text>
+              <TextInput
+                style={{
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
+                  borderRadius: 8,
+                  padding: 12,
+                  fontSize: 16,
+                  color: theme.colors.textPrimary,
+                  backgroundColor: theme.colors.surface,
+                }}
+                value={requestedQuantity}
+                onChangeText={setRequestedQuantity}
+                placeholder="Enter quantity"
+                keyboardType="numeric"
+                placeholderTextColor={theme.colors.textHint}
+              />
+              <Text style={{ 
+                fontSize: 12, 
+                color: theme.colors.textHint, 
+                marginTop: 4 
+              }}>
+                Available: {donation.quantity} {donation.unit}
+              </Text>
+            </View>
+
+            {/* Preferred Pickup Time */}
+            <View style={{ marginBottom: 16 }}>
+              <Text style={{ 
+                fontSize: 14, 
+                fontWeight: '500', 
+                color: theme.colors.textPrimary, 
+                marginBottom: 8 
+              }}>
+                Preferred Pickup Time
+              </Text>
+              <TextInput
+                style={{
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
+                  borderRadius: 8,
+                  padding: 12,
+                  fontSize: 16,
+                  color: theme.colors.textPrimary,
+                  backgroundColor: theme.colors.surface,
+                }}
+                value={preferredPickupTime}
+                onChangeText={setPreferredPickupTime}
+                placeholder="e.g., Tomorrow morning, Weekend, etc."
+                placeholderTextColor={theme.colors.textHint}
+              />
+            </View>
+
+            {/* Special Requirements */}
+            <View style={{ marginBottom: 16 }}>
+              <Text style={{ 
+                fontSize: 14, 
+                fontWeight: '500', 
+                color: theme.colors.textPrimary, 
+                marginBottom: 8 
+              }}>
+                Special Requirements
+              </Text>
+              <TextInput
+                style={{
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
+                  borderRadius: 8,
+                  padding: 12,
+                  fontSize: 16,
+                  color: theme.colors.textPrimary,
+                  backgroundColor: theme.colors.surface,
+                  minHeight: 80,
+                  textAlignVertical: 'top',
+                }}
+                value={requirements}
+                onChangeText={setRequirements}
+                placeholder="Any special requirements or instructions..."
+                multiline
+                numberOfLines={3}
+                placeholderTextColor={theme.colors.textHint}
+              />
+            </View>
+
+            {/* Additional Notes */}
+            <View style={{ marginBottom: 16 }}>
+              <Text style={{ 
+                fontSize: 14, 
+                fontWeight: '500', 
+                color: theme.colors.textPrimary, 
+                marginBottom: 8 
+              }}>
+                Additional Notes
+              </Text>
+              <TextInput
+                style={{
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
+                  borderRadius: 8,
+                  padding: 12,
+                  fontSize: 16,
+                  color: theme.colors.textPrimary,
+                  backgroundColor: theme.colors.surface,
+                  minHeight: 80,
+                  textAlignVertical: 'top',
+                }}
+                value={notes}
+                onChangeText={setNotes}
+                placeholder="Any additional information for the donor..."
+                multiline
+                numberOfLines={3}
+                placeholderTextColor={theme.colors.textHint}
+              />
+            </View>
           </View>
-          <View style={styles.guidelineItem}>
-            <Icon name="check-circle" size={16} color={theme.colors.primary} />
-            <Text style={[styles.guidelineText, { color: theme.colors.textSecondary }]}>
-              Pick up within the specified time frame
-            </Text>
-          </View>
-          <View style={styles.guidelineItem}>
-            <Icon name="check-circle" size={16} color={theme.colors.primary} />
-            <Text style={[styles.guidelineText, { color: theme.colors.textSecondary }]}>
-              Communicate with the donor if needed
-            </Text>
-          </View>
-          <View style={styles.guidelineItem}>
-            <Icon name="check-circle" size={16} color={theme.colors.primary} />
-            <Text style={[styles.guidelineText, { color: theme.colors.textSecondary }]}>
-              Be respectful and punctual
-            </Text>
-          </View>
-        </View>
+        </Card>
 
         {/* Submit Button */}
         <ActionButton
-          title={loading ? "Creating Claim..." : "Create Claim"}
-          onPress={handleSubmit}
-          icon={loading ? undefined : "plus"}
+          title={isSubmitting ? 'Submitting Claim...' : 'Submit Claim'}
+          onPress={handleSubmitClaim}
+          disabled={isSubmitting}
           variant="primary"
           size="large"
-          disabled={loading}
-          loading={loading}
         />
       </ScrollView>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 20,
-    marginRight: 12,
-  },
-  headerContent: {
-    flex: 1,
-  },
-  headerTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    marginBottom: 4,
-  },
-  headerSubtitle: {
-    fontSize: 16,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 20,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    fontSize: 16,
-  },
-  donationCard: {
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
-  },
-  formCard: {
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
-  },
-  guidelinesCard: {
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
-  },
-  cardTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 16,
-  },
-  donationTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 8,
-  },
-  donationDescription: {
-    fontSize: 14,
-    marginBottom: 12,
-  },
-  donationInfo: {
-    marginTop: 8,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  infoText: {
-    fontSize: 14,
-    marginLeft: 8,
-  },
-  formRow: {
-    flexDirection: 'row',
-    marginBottom: 16,
-  },
-  quantityContainer: {
-    flex: 2,
-    marginRight: 8,
-  },
-  unitContainer: {
-    flex: 1,
-    marginLeft: 8,
-  },
-  guidelineItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  guidelineText: {
-    fontSize: 14,
-    marginLeft: 8,
-    flex: 1,
-  },
-  submitButton: {
-    marginBottom: 20,
-  },
-});
-
-export default CreateClaimScreen; 
+export default CreateClaimScreen;

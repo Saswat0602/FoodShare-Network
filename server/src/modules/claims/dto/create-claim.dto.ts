@@ -6,7 +6,10 @@ export class CreateClaimDto {
   @IsString()
   donationId: string;
 
-  @ApiProperty({ description: 'Requested quantity (can be less than total donation)', required: false })
+  @ApiProperty({
+    description: 'Requested quantity (can be less than total donation)',
+    required: false,
+  })
   @IsOptional()
   @IsNumber()
   requestedQuantity?: number;
@@ -16,7 +19,10 @@ export class CreateClaimDto {
   @IsDateString()
   preferredPickupTime?: string;
 
-  @ApiProperty({ description: 'Special requirements for pickup', required: false })
+  @ApiProperty({
+    description: 'Special requirements for pickup',
+    required: false,
+  })
   @IsOptional()
   @IsString()
   requirements?: string;
@@ -25,4 +31,4 @@ export class CreateClaimDto {
   @IsOptional()
   @IsString()
   notes?: string;
-} 
+}

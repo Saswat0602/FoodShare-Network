@@ -35,4 +35,4 @@ import { DatabaseModule } from '../../shared/database/database.module';
     AdminManagementService,
   ],
 })
-export class AdminModule {} 
+export class AdminModule {}

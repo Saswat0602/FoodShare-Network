@@ -9,4 +9,4 @@ import { DatabaseModule } from '../../shared/database/database.module';
   providers: [GamificationService],
   exports: [GamificationService],
 })
-export class GamificationModule {} 
+export class GamificationModule {}

@@ -1,5 +1,19 @@
-import { Controller, Get, Post, Body, Param, UseGuards, Request, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+  Query,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { GamificationService } from './gamification.service';
 import { UnlockAchievementDto } from './dto/unlock-achievement.dto';
@@ -20,7 +34,10 @@ export class GamificationController {
 
   @Get('achievements/:userId')
   @ApiOperation({ summary: 'Get user achievements' })
-  @ApiResponse({ status: 200, description: 'User achievements retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'User achievements retrieved successfully',
+  })
   @ApiResponse({ status: 404, description: 'User not found' })
   async getUserAchievements(@Param('userId') userId: string) {
     return this.gamificationService.getUserAchievements(userId);
@@ -28,19 +45,28 @@ export class GamificationController {
 
   @Post('unlock-achievement')
   @ApiOperation({ summary: 'Unlock an achievement for a user' })
-  @ApiResponse({ status: 201, description: 'Achievement unlocked successfully' })
+  @ApiResponse({
+    status: 201,
+    description: 'Achievement unlocked successfully',
+  })
   @ApiResponse({ status: 400, description: 'Achievement already unlocked' })
   @ApiResponse({ status: 404, description: 'User not found' })
   async unlockAchievement(
     @Request() req,
-    @Body() achievementData: UnlockAchievementDto
+    @Body() achievementData: UnlockAchievementDto,
   ) {
-    return this.gamificationService.unlockAchievement(req.user.id, achievementData);
+    return this.gamificationService.unlockAchievement(
+      req.user.id,
+      achievementData,
+    );
   }
 
   @Get('achievements/:userId/stats')
   @ApiOperation({ summary: 'Get user achievement statistics' })
-  @ApiResponse({ status: 200, description: 'Achievement stats retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Achievement stats retrieved successfully',
+  })
   @ApiResponse({ status: 404, description: 'User not found' })
   async getAchievementStats(@Param('userId') userId: string) {
     return this.gamificationService.getAchievementStats(userId);
@@ -52,7 +78,10 @@ export class GamificationController {
 
   @Get('badges/:userId')
   @ApiOperation({ summary: 'Get user badges' })
-  @ApiResponse({ status: 200, description: 'User badges retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'User badges retrieved successfully',
+  })
   @ApiResponse({ status: 404, description: 'User not found' })
   async getUserBadges(@Param('userId') userId: string) {
     return this.gamificationService.getUserBadges(userId);
@@ -63,16 +92,16 @@ export class GamificationController {
   @ApiResponse({ status: 201, description: 'Badge awarded successfully' })
   @ApiResponse({ status: 400, description: 'Badge already awarded' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async awardBadge(
-    @Request() req,
-    @Body() badgeData: AwardBadgeDto
-  ) {
+  async awardBadge(@Request() req, @Body() badgeData: AwardBadgeDto) {
     return this.gamificationService.awardBadge(req.user.id, badgeData);
   }
 
   @Get('badges/:userId/stats')
   @ApiOperation({ summary: 'Get user badge statistics' })
-  @ApiResponse({ status: 200, description: 'Badge stats retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Badge stats retrieved successfully',
+  })
   @ApiResponse({ status: 404, description: 'User not found' })
   async getBadgeStats(@Param('userId') userId: string) {
     return this.gamificationService.getBadgeStats(userId);
@@ -84,7 +113,10 @@ export class GamificationController {
 
   @Get('streaks/:userId')
   @ApiOperation({ summary: 'Get user streaks' })
-  @ApiResponse({ status: 200, description: 'User streaks retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'User streaks retrieved successfully',
+  })
   @ApiResponse({ status: 404, description: 'User not found' })
   async getUserStreaks(@Param('userId') userId: string) {
     return this.gamificationService.getUserStreaks(userId);
@@ -94,10 +126,7 @@ export class GamificationController {
   @ApiOperation({ summary: 'Update user streak' })
   @ApiResponse({ status: 200, description: 'Streak updated successfully' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async updateStreak(
-    @Request() req,
-    @Body() streakData: UpdateStreakDto
-  ) {
+  async updateStreak(@Request() req, @Body() streakData: UpdateStreakDto) {
     return this.gamificationService.updateStreak(req.user.id, streakData);
   }
 
@@ -105,10 +134,7 @@ export class GamificationController {
   @ApiOperation({ summary: 'Increment user streak for a specific type' })
   @ApiResponse({ status: 200, description: 'Streak incremented successfully' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async incrementStreak(
-    @Request() req,
-    @Param('type') type: string
-  ) {
+  async incrementStreak(@Request() req, @Param('type') type: string) {
     return this.gamificationService.incrementStreak(req.user.id, type);
   }
 
@@ -118,7 +144,10 @@ export class GamificationController {
 
   @Get('points/:userId')
   @ApiOperation({ summary: 'Get user points' })
-  @ApiResponse({ status: 200, description: 'User points retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'User points retrieved successfully',
+  })
   @ApiResponse({ status: 404, description: 'User not found' })
   async getUserPoints(@Param('userId') userId: string) {
     return this.gamificationService.getUserPoints(userId);
@@ -129,10 +158,7 @@ export class GamificationController {
   @ApiResponse({ status: 200, description: 'Points updated successfully' })
   @ApiResponse({ status: 400, description: 'Invalid points action' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async updatePoints(
-    @Request() req,
-    @Body() pointsData: UpdatePointsDto
-  ) {
+  async updatePoints(@Request() req, @Body() pointsData: UpdatePointsDto) {
     return this.gamificationService.updatePoints(req.user.id, pointsData);
   }
 
@@ -142,9 +168,13 @@ export class GamificationController {
   @ApiResponse({ status: 404, description: 'User not found' })
   async addPoints(
     @Request() req,
-    @Body() body: { points: number; reason?: string }
+    @Body() body: { points: number; reason?: string },
   ) {
-    return this.gamificationService.addPoints(req.user.id, body.points, body.reason);
+    return this.gamificationService.addPoints(
+      req.user.id,
+      body.points,
+      body.reason,
+    );
   }
 
   // ============================================
@@ -153,7 +183,10 @@ export class GamificationController {
 
   @Get('leaderboard')
   @ApiOperation({ summary: 'Get gamification leaderboard' })
-  @ApiResponse({ status: 200, description: 'Leaderboard retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Leaderboard retrieved successfully',
+  })
   async getLeaderboard(@Query('limit') limit?: number) {
     return this.gamificationService.getLeaderboard(limit);
   }
@@ -164,7 +197,10 @@ export class GamificationController {
 
   @Get('challenges')
   @ApiOperation({ summary: 'Get available challenges for user' })
-  @ApiResponse({ status: 200, description: 'Challenges retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Challenges retrieved successfully',
+  })
   @ApiResponse({ status: 404, description: 'User not found' })
   async getAvailableChallenges(@Request() req) {
     return this.gamificationService.getAvailableChallenges(req.user.id);
@@ -176,7 +212,10 @@ export class GamificationController {
 
   @Get('rewards/:userId')
   @ApiOperation({ summary: 'Get user rewards' })
-  @ApiResponse({ status: 200, description: 'User rewards retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'User rewards retrieved successfully',
+  })
   @ApiResponse({ status: 404, description: 'User not found' })
   async getRewards(@Param('userId') userId: string) {
     return this.gamificationService.getRewards(userId);
@@ -188,7 +227,10 @@ export class GamificationController {
 
   @Get('my-achievements')
   @ApiOperation({ summary: 'Get current user achievements' })
-  @ApiResponse({ status: 200, description: 'Achievements retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Achievements retrieved successfully',
+  })
   async getMyAchievements(@Request() req) {
     return this.gamificationService.getUserAchievements(req.user.id);
   }
@@ -223,8 +265,11 @@ export class GamificationController {
 
   @Get('my-challenges')
   @ApiOperation({ summary: 'Get current user challenges' })
-  @ApiResponse({ status: 200, description: 'Challenges retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Challenges retrieved successfully',
+  })
   async getMyChallenges(@Request() req) {
     return this.gamificationService.getAvailableChallenges(req.user.id);
   }
-} 
+}

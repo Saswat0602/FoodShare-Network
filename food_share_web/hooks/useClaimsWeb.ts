@@ -6,7 +6,6 @@ import {
   fetchClaims,
   createClaim,
   updateClaim,
-  deleteClaim,
   fetchClaimById,
   fetchUserClaims,
   fetchDonationClaims,
@@ -48,12 +47,7 @@ export const useClaimsWeb = () => {
   );
 
   // Delete claim
-  const deleteClaimById = useCallback(
-    async (id: string) => {
-      return dispatch(deleteClaim(id));
-    },
-    [dispatch]
-  );
+  // deleteClaimById removed as deleteClaim is not implemented in the service
 
   // Get user's claims
   const getMyClaims = useCallback(
@@ -135,7 +129,7 @@ export const useClaimsWeb = () => {
     createClaim: createNewClaim,
     getClaimById: getClaim,
     updateClaim: updateClaimById,
-    deleteClaim: deleteClaimById,
+    // deleteClaim removed as it's not implemented
     getUserClaims: getMyClaims,
     getDonationClaims: getClaimsForDonation,
     acceptClaim: acceptClaimById,

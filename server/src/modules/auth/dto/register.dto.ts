@@ -1,4 +1,11 @@
-import { IsEmail, IsString, IsEnum, IsObject, MinLength, IsOptional } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  IsEnum,
+  IsObject,
+  MinLength,
+  IsOptional,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { UserRole, UserType } from '@prisma/client';
 
@@ -49,4 +56,4 @@ export class RegisterDto {
     instructions?: string;
     isDefault?: boolean;
   };
-} 
+}

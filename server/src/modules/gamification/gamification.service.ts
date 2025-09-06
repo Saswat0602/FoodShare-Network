@@ -437,7 +437,7 @@ export class GamificationService {
     const claimCount = user.claims.length;
     const achievementCount = user.achievements.length;
 
-    const challenges = [];
+    const challenges: any[] = [];
 
     // First donation challenge
     if (donationCount === 0) {

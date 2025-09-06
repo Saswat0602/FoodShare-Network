@@ -16,4 +16,4 @@ export class UpdateClaimDto {
   @IsOptional()
   @IsString()
   notes?: string;
-} 
+}

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { UserRole, UserType, VerificationStatus } from '@prisma/client';
 import { DashboardStatsDto } from './dto/dashboard-stats.dto';
@@ -65,29 +69,29 @@ export class AdminService {
     const [foodSavedData, co2Data, peopleHelpedData] = await Promise.all([
       this.prisma.donation.aggregate({
         where: { status: 'COMPLETED' },
-        _sum: { quantity: true }
+        _sum: { quantity: true },
       }),
       this.prisma.impactStat.aggregate({
-        _sum: { carbonSaved: true }
+        _sum: { carbonSaved: true },
       }),
       this.prisma.claim.count({
-        where: { status: 'COMPLETED' }
-      })
+        where: { status: 'COMPLETED' },
+      }),
     ]);
 
     // Count volunteers
     const totalVolunteers = await this.prisma.user.count({
-      where: { role: UserRole.VOLUNTEER }
+      where: { role: UserRole.VOLUNTEER },
     });
 
     // Count active donations
     const activeDonations = await this.prisma.donation.count({
-      where: { status: 'ACTIVE' }
+      where: { status: 'ACTIVE' },
     });
 
     // Count completed pickups
     const completedPickups = await this.prisma.pickupAssignment.count({
-      where: { status: 'COMPLETED' }
+      where: { status: 'COMPLETED' },
     });
 
     return {
@@ -101,21 +105,31 @@ export class AdminService {
       impactMetrics: {
         foodSaved: Math.round(foodSavedData._sum.quantity || 0),
         co2Reduced: Math.round(co2Data._sum.carbonSaved || 0),
-        peopleHelped: peopleHelpedData
-      }
+        peopleHelped: peopleHelpedData,
+      },
     };
   }
 
-  async getUserManagement(filters: {
-    page?: number;
-    limit?: number;
-    role?: UserRole;
-    userType?: UserType;
-    isActive?: boolean;
-    isVerified?: boolean;
-    search?: string;
-  } = {}) {
-    const { page = 1, limit = 20, role, userType, isActive, isVerified, search } = filters;
+  async getUserManagement(
+    filters: {
+      page?: number;
+      limit?: number;
+      role?: UserRole;
+      userType?: UserType;
+      isActive?: boolean;
+      isVerified?: boolean;
+      search?: string;
+    } = {},
+  ) {
+    const {
+      page = 1,
+      limit = 20,
+      role,
+      userType,
+      isActive,
+      isVerified,
+      search,
+    } = filters;
     const offset = (page - 1) * limit;
 
     const whereClause: any = {};
@@ -141,7 +155,11 @@ export class AdminService {
         { email: { contains: search, mode: 'insensitive' } },
         { profile: { firstName: { contains: search, mode: 'insensitive' } } },
         { profile: { lastName: { contains: search, mode: 'insensitive' } } },
-        { profile: { organizationName: { contains: search, mode: 'insensitive' } } },
+        {
+          profile: {
+            organizationName: { contains: search, mode: 'insensitive' },
+          },
+        },
       ];
     }
 
@@ -189,12 +207,16 @@ export class AdminService {
     };
   }
 
-  async updateUserStatus(userId: string, adminId: string, updates: {
-    isActive?: boolean;
-    isVerified?: boolean;
-    verificationStatus?: VerificationStatus;
-    role?: UserRole;
-  }) {
+  async updateUserStatus(
+    userId: string,
+    adminId: string,
+    updates: {
+      isActive?: boolean;
+      isVerified?: boolean;
+      verificationStatus?: VerificationStatus;
+      role?: UserRole;
+    },
+  ) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, role: true },
@@ -248,94 +270,95 @@ export class AdminService {
   }
 
   async getModerationQueue() {
-    const [pendingReports, pendingVerifications, flaggedRatings] = await Promise.all([
-      this.prisma.report.findMany({
-        where: { status: 'PENDING' },
-        include: {
-          reporter: {
-            select: {
-              id: true,
-              email: true,
-              profile: {
-                select: {
-                  firstName: true,
-                  lastName: true,
-                  displayName: true,
+    const [pendingReports, pendingVerifications, flaggedRatings] =
+      await Promise.all([
+        this.prisma.report.findMany({
+          where: { status: 'PENDING' },
+          include: {
+            reporter: {
+              select: {
+                id: true,
+                email: true,
+                profile: {
+                  select: {
+                    firstName: true,
+                    lastName: true,
+                    displayName: true,
+                  },
+                },
+              },
+            },
+            reportedUser: {
+              select: {
+                id: true,
+                email: true,
+                profile: {
+                  select: {
+                    firstName: true,
+                    lastName: true,
+                    displayName: true,
+                  },
                 },
               },
             },
           },
-          reportedUser: {
-            select: {
-              id: true,
-              email: true,
-              profile: {
-                select: {
-                  firstName: true,
-                  lastName: true,
-                  displayName: true,
+          orderBy: { createdAt: 'asc' },
+          take: 20,
+        }),
+        this.prisma.verificationDocument.findMany({
+          where: { status: VerificationStatus.PENDING },
+          include: {
+            user: {
+              select: {
+                id: true,
+                email: true,
+                profile: {
+                  select: {
+                    firstName: true,
+                    lastName: true,
+                    displayName: true,
+                  },
                 },
               },
             },
           },
-        },
-        orderBy: { createdAt: 'asc' },
-        take: 20,
-      }),
-      this.prisma.verificationDocument.findMany({
-        where: { status: VerificationStatus.PENDING },
-        include: {
-          user: {
-            select: {
-              id: true,
-              email: true,
-              profile: {
-                select: {
-                  firstName: true,
-                  lastName: true,
-                  displayName: true,
+          orderBy: { createdAt: 'asc' },
+          take: 20,
+        }),
+        this.prisma.rating.findMany({
+          where: { isFlagged: true },
+          include: {
+            fromUser: {
+              select: {
+                id: true,
+                email: true,
+                profile: {
+                  select: {
+                    firstName: true,
+                    lastName: true,
+                    displayName: true,
+                  },
+                },
+              },
+            },
+            toUser: {
+              select: {
+                id: true,
+                email: true,
+                profile: {
+                  select: {
+                    firstName: true,
+                    lastName: true,
+                    displayName: true,
+                  },
                 },
               },
             },
           },
-        },
-        orderBy: { createdAt: 'asc' },
-        take: 20,
-      }),
-      this.prisma.rating.findMany({
-        where: { isFlagged: true },
-        include: {
-          fromUser: {
-            select: {
-              id: true,
-              email: true,
-              profile: {
-                select: {
-                  firstName: true,
-                  lastName: true,
-                  displayName: true,
-                },
-              },
-            },
-          },
-          toUser: {
-            select: {
-              id: true,
-              email: true,
-              profile: {
-                select: {
-                  firstName: true,
-                  lastName: true,
-                  displayName: true,
-                },
-              },
-            },
-          },
-        },
-        orderBy: { createdAt: 'desc' },
-        take: 20,
-      }),
-    ]);
+          orderBy: { createdAt: 'desc' },
+          take: 20,
+        }),
+      ]);
 
     return {
       pendingReports,
@@ -348,19 +371,14 @@ export class AdminService {
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
 
-    const [
-      userStats,
-      donationStats,
-      claimStats,
-      reportStats,
-      ratingStats,
-    ] = await Promise.all([
-      this.getUserAnalytics(startDate),
-      this.getDonationAnalytics(startDate),
-      this.getClaimAnalytics(startDate),
-      this.getReportAnalytics(startDate),
-      this.getRatingAnalytics(startDate),
-    ]);
+    const [userStats, donationStats, claimStats, reportStats, ratingStats] =
+      await Promise.all([
+        this.getUserAnalytics(startDate),
+        this.getDonationAnalytics(startDate),
+        this.getClaimAnalytics(startDate),
+        this.getReportAnalytics(startDate),
+        this.getRatingAnalytics(startDate),
+      ]);
 
     return {
       userStats,
@@ -394,7 +412,7 @@ export class AdminService {
     });
 
     return {
-      userGrowth: userGrowth.map(item => ({
+      userGrowth: userGrowth.map((item) => ({
         date: item.createdAt,
         count: item._count.createdAt,
       })),
@@ -486,7 +504,7 @@ export class AdminService {
       _count: { createdAt: true },
     });
 
-    return trends.map(trend => ({
+    return trends.map((trend) => ({
       date: trend.createdAt,
       count: trend._count.createdAt,
     }));
@@ -502,7 +520,7 @@ export class AdminService {
       _count: { createdAt: true },
     });
 
-    return trends.map(trend => ({
+    return trends.map((trend) => ({
       date: trend.createdAt,
       count: trend._count.createdAt,
     }));
@@ -548,7 +566,10 @@ export class AdminService {
   }
 
   private getSystemUptime() {
-    return { uptime: process.uptime(), startTime: new Date(Date.now() - process.uptime() * 1000) };
+    return {
+      uptime: process.uptime(),
+      startTime: new Date(Date.now() - process.uptime() * 1000),
+    };
   }
 
   private getMemoryUsage() {
@@ -619,7 +640,7 @@ export class AdminService {
     const csvRows = [headers.join(',')];
 
     for (const row of data) {
-      const values = headers.map(header => {
+      const values = headers.map((header) => {
         const value = row[header];
         return typeof value === 'string' ? `"${value}"` : value;
       });
@@ -628,4 +649,4 @@ export class AdminService {
 
     return csvRows.join('\n');
   }
-} 
+}

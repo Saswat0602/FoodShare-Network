@@ -1,21 +1,27 @@
-import { 
-  Controller, 
-  Post, 
-  Get, 
-  Delete, 
-  Body, 
-  Param, 
-  UseGuards, 
-  Request, 
-  UseInterceptors, 
-  UploadedFile, 
+import {
+  Controller,
+  Post,
+  Get,
+  Delete,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+  UseInterceptors,
+  UploadedFile,
   UploadedFiles,
   ParseFilePipe,
   MaxFileSizeValidator,
   FileTypeValidator,
 } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiConsumes } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiConsumes,
+} from '@nestjs/swagger';
 import { UploadsService } from './uploads.service';
 import { UploadFileDto } from './dto/upload-file.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -37,7 +43,9 @@ export class UploadsController {
       new ParseFilePipe({
         validators: [
           new MaxFileSizeValidator({ maxSize: 20 * 1024 * 1024 }), // 20MB
-          new FileTypeValidator({ fileType: '.(jpg|jpeg|png|gif|pdf|doc|docx)' }),
+          new FileTypeValidator({
+            fileType: '.(jpg|jpeg|png|gif|pdf|doc|docx)',
+          }),
         ],
       }),
     )
@@ -135,13 +143,20 @@ export class UploadsController {
 
   @Get('file/:id/presigned-url')
   @ApiOperation({ summary: 'Generate presigned URL for file access' })
-  @ApiResponse({ status: 200, description: 'Presigned URL generated successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Presigned URL generated successfully',
+  })
   async generatePresignedUrl(
     @Param('id') id: string,
     @Request() req,
     @Body() body: { expiresIn?: number },
   ) {
-    return this.uploadsService.generatePresignedUrl(id, req.user.id, body.expiresIn);
+    return this.uploadsService.generatePresignedUrl(
+      id,
+      req.user.id,
+      body.expiresIn,
+    );
   }
 
   @Get('stats')
@@ -157,4 +172,4 @@ export class UploadsController {
   async cleanupOrphanedFiles() {
     return this.uploadsService.cleanupOrphanedFiles();
   }
-} 
+}

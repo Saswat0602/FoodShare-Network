@@ -1,17 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
-import { BroadcastNotificationDto, SystemStatsDto } from '../dto/notifications.dto';
+import {
+  BroadcastNotificationDto,
+  SystemStatsDto,
+} from '../dto/notifications.dto';
 import { NotificationPriority, NotificationType } from '@prisma/client';
 
 @Injectable()
 export class AdminNotificationsService {
   constructor(private prisma: PrismaService) {}
 
-  async broadcastNotification(broadcastDto: BroadcastNotificationDto, adminId: string): Promise<{ sent: number; failed: number }> {
+  async broadcastNotification(
+    broadcastDto: BroadcastNotificationDto,
+    adminId: string,
+  ): Promise<{ sent: number; failed: number }> {
     const { title, message, type, targetRole, targetUsers } = broadcastDto;
 
     // Determine target users
-    let userWhereClause: any = {};
+    const userWhereClause: any = {};
 
     if (targetRole) {
       userWhereClause.role = targetRole;
@@ -24,9 +30,9 @@ export class AdminNotificationsService {
     const users = await this.prisma.user.findMany({
       where: {
         ...userWhereClause,
-        isActive: true
+        isActive: true,
       },
-      select: { id: true, email: true }
+      select: { id: true, email: true },
     });
 
     let sent = 0;
@@ -50,9 +56,9 @@ export class AdminNotificationsService {
             data: {
               source: 'admin_broadcast',
               adminId,
-              broadcastType: type
-            }
-          }
+              broadcastType: type,
+            },
+          },
         });
 
         // Optional: Send email notification for important announcements
@@ -83,9 +89,9 @@ export class AdminNotificationsService {
           targetRole,
           targetUsers: targetUsers?.length || 0,
           sent,
-          failed
-        }
-      }
+          failed,
+        },
+      },
     });
 
     return { sent, failed };
@@ -97,18 +103,18 @@ export class AdminNotificationsService {
       donationCount,
       claimCount,
       activeSessionCount,
-      todayActivityCount
+      todayActivityCount,
     ] = await Promise.all([
       this.prisma.user.count(),
       this.prisma.donation.count(),
       this.prisma.claim.count(),
       this.getActiveSessionCount(),
-      this.getTodayActivityCount()
+      this.getTodayActivityCount(),
     ]);
 
     // Calculate database size (this would be database-specific)
     const dbSize = await this.calculateDatabaseSize();
-    
+
     // Calculate storage usage (this would be file system specific)
     const storageUsage = await this.calculateStorageUsage();
 
@@ -120,32 +126,36 @@ export class AdminNotificationsService {
       storageUsed: storageUsage,
       apiCallsToday: todayActivityCount,
       activeSessions: activeSessionCount,
-      serverUptime: uptimeString
+      serverUptime: uptimeString,
     };
   }
 
-  async sendMaintenanceNotification(message: string, scheduledTime: Date, adminId: string): Promise<void> {
+  async sendMaintenanceNotification(
+    message: string,
+    scheduledTime: Date,
+    adminId: string,
+  ): Promise<void> {
     const allUsers = await this.prisma.user.findMany({
       where: { isActive: true },
-      select: { id: true }
+      select: { id: true },
     });
 
-    const notifications = allUsers.map(user => ({
+    const notifications = allUsers.map((user) => ({
       userId: user.id,
       type: NotificationType.SYSTEM_ANNOUNCEMENT,
       priority: NotificationPriority.HIGH,
       title: 'Scheduled Maintenance',
       message,
       isRead: false,
-                data: {
-            source: 'admin_maintenance',
-            adminId,
-            scheduledTime: scheduledTime.toISOString()
-          }
+      data: {
+        source: 'admin_maintenance',
+        adminId,
+        scheduledTime: scheduledTime.toISOString(),
+      },
     }));
 
     await this.prisma.notification.createMany({
-      data: notifications
+      data: notifications,
     });
 
     // Log the maintenance notification
@@ -158,9 +168,9 @@ export class AdminNotificationsService {
         metadata: {
           message,
           scheduledTime: scheduledTime.toISOString(),
-          recipientCount: allUsers.length
-        }
-      }
+          recipientCount: allUsers.length,
+        },
+      },
     });
   }
 
@@ -203,8 +213,8 @@ export class AdminNotificationsService {
 
     return this.prisma.activityLog.count({
       where: {
-        createdAt: { gte: today }
-      }
+        createdAt: { gte: today },
+      },
     });
   }
 

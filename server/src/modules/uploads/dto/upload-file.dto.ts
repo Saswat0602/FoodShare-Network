@@ -14,10 +14,10 @@ export class UploadFileDto {
   @IsString()
   entityId: string;
 
-  @ApiProperty({ 
+  @ApiProperty({
     description: 'Type of file',
     enum: ['image', 'document', 'video', 'audio'],
-    example: 'image'
+    example: 'image',
   })
   @IsString()
   @IsIn(['image', 'document', 'video', 'audio'])
@@ -27,4 +27,4 @@ export class UploadFileDto {
   @IsOptional()
   @IsString()
   metadata?: string;
-} 
+}

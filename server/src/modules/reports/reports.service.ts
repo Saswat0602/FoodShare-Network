@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CreateReportDto } from './dto/create-report.dto';
 import { UpdateReportDto } from './dto/update-report.dto';
@@ -70,20 +74,22 @@ export class ReportsService {
               },
             },
           },
-          reportedUser: reportedUserId ? {
-            select: {
-              id: true,
-              email: true,
-              profile: {
+          reportedUser: reportedUserId
+            ? {
                 select: {
-                  firstName: true,
-                  lastName: true,
-                  displayName: true,
-                  avatar: true,
+                  id: true,
+                  email: true,
+                  profile: {
+                    select: {
+                      firstName: true,
+                      lastName: true,
+                      displayName: true,
+                      avatar: true,
+                    },
+                  },
                 },
-              },
-            },
-          } : undefined,
+              }
+            : undefined,
         },
       });
 
@@ -93,15 +99,24 @@ export class ReportsService {
     return report;
   }
 
-  async getReports(filters: {
-    page?: number;
-    limit?: number;
-    status?: ReportStatus;
-    type?: ReportType;
-    reporterId?: string;
-    reportedUserId?: string;
-  } = {}) {
-    const { page = 1, limit = 20, status, type, reporterId, reportedUserId } = filters;
+  async getReports(
+    filters: {
+      page?: number;
+      limit?: number;
+      status?: ReportStatus;
+      type?: ReportType;
+      reporterId?: string;
+      reportedUserId?: string;
+    } = {},
+  ) {
+    const {
+      page = 1,
+      limit = 20,
+      status,
+      type,
+      reporterId,
+      reportedUserId,
+    } = filters;
     const offset = (page - 1) * limit;
 
     const whereClause: any = {};
@@ -216,7 +231,11 @@ export class ReportsService {
     return report;
   }
 
-  async updateReportStatus(reportId: string, adminId: string, updateReportDto: UpdateReportDto) {
+  async updateReportStatus(
+    reportId: string,
+    adminId: string,
+    updateReportDto: UpdateReportDto,
+  ) {
     const { status, resolution } = updateReportDto;
 
     // Use transaction for atomic operation
@@ -236,7 +255,9 @@ export class ReportsService {
       }
 
       if (report.status === 'RESOLVED' || report.status === 'DISMISSED') {
-        throw new BadRequestException('Cannot update resolved or dismissed report');
+        throw new BadRequestException(
+          'Cannot update resolved or dismissed report',
+        );
       }
 
       const updated = await tx.report.update({
@@ -281,7 +302,11 @@ export class ReportsService {
 
       // If report is resolved and involves a user, update user status
       if (status === 'RESOLVED' && report.reportedUserId) {
-        await this.handleReportResolution(tx, report.reportedUserId, report.type);
+        await this.handleReportResolution(
+          tx,
+          report.reportedUserId,
+          report.type,
+        );
       }
 
       return updated;
@@ -290,20 +315,20 @@ export class ReportsService {
     return updatedReport;
   }
 
-  async getUserReports(userId: string, filters: {
-    page?: number;
-    limit?: number;
-    status?: ReportStatus;
-    type?: ReportType;
-  } = {}) {
+  async getUserReports(
+    userId: string,
+    filters: {
+      page?: number;
+      limit?: number;
+      status?: ReportStatus;
+      type?: ReportType;
+    } = {},
+  ) {
     const { page = 1, limit = 20, status, type } = filters;
     const offset = (page - 1) * limit;
 
     const whereClause: any = {
-      OR: [
-        { reporterId: userId },
-        { reportedUserId: userId },
-      ],
+      OR: [{ reporterId: userId }, { reportedUserId: userId }],
     };
 
     if (status) {
@@ -394,21 +419,27 @@ export class ReportsService {
       underReviewReports,
       resolvedReports,
       dismissedReports,
-      byType: stats.reduce((acc, stat) => {
-        if (!acc[stat.type]) {
-          acc[stat.type] = {};
-        }
-        acc[stat.type][stat.status] = stat._count.status;
-        return acc;
-      }, {} as Record<string, Record<string, number>>),
+      byType: stats.reduce(
+        (acc, stat) => {
+          if (!acc[stat.type]) {
+            acc[stat.type] = {};
+          }
+          acc[stat.type][stat.status] = stat._count.status;
+          return acc;
+        },
+        {} as Record<string, Record<string, number>>,
+      ),
     };
   }
 
-  async getReportsByType(type: ReportType, filters: {
-    page?: number;
-    limit?: number;
-    status?: ReportStatus;
-  } = {}) {
+  async getReportsByType(
+    type: ReportType,
+    filters: {
+      page?: number;
+      limit?: number;
+      status?: ReportStatus;
+    } = {},
+  ) {
     const { page = 1, limit = 20, status } = filters;
     const offset = (page - 1) * limit;
 
@@ -469,7 +500,11 @@ export class ReportsService {
     };
   }
 
-  private async handleReportResolution(tx: any, userId: string, reportType: ReportType) {
+  private async handleReportResolution(
+    tx: any,
+    userId: string,
+    reportType: ReportType,
+  ) {
     // Get user's report count
     const reportCount = await tx.report.count({
       where: {
@@ -497,7 +532,12 @@ export class ReportsService {
     }
   }
 
-  async bulkUpdateReports(reportIds: string[], adminId: string, status: ReportStatus, resolution?: string) {
+  async bulkUpdateReports(
+    reportIds: string[],
+    adminId: string,
+    status: ReportStatus,
+    resolution?: string,
+  ) {
     return this.prisma.report.updateMany({
       where: {
         id: { in: reportIds },
@@ -524,9 +564,9 @@ export class ReportsService {
       _count: { createdAt: true },
     });
 
-    return trends.map(trend => ({
+    return trends.map((trend) => ({
       date: trend.createdAt,
       count: trend._count.createdAt,
     }));
   }
-} 
+}

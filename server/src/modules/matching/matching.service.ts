@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CreateAvailabilityAlertDto } from './dto/create-availability-alert.dto';
 import { UpdateAvailabilityAlertDto } from './dto/update-availability-alert.dto';
@@ -121,14 +125,14 @@ export class MatchingService {
     // Apply distance filtering if location is provided
     let filteredDonations = donations;
     if (filters.latitude && filters.longitude && filters.radius) {
-      filteredDonations = donations.filter(donation => {
+      filteredDonations = donations.filter((donation) => {
         if (!donation.donor?.addresses?.[0]) return false;
-        
+
         const distance = this.calculateDistance(
           { latitude: filters.latitude, longitude: filters.longitude },
-          donation.donor.addresses[0]
+          donation.donor.addresses[0],
         );
-        
+
         return distance <= (filters.radius || 10);
       });
     }
@@ -199,13 +203,19 @@ export class MatchingService {
 
     const stats = {
       totalClaims: user.claims.length,
-      successfulClaims: user.claims.filter(claim => claim.status === 'COMPLETED').length,
+      successfulClaims: user.claims.filter(
+        (claim) => claim.status === 'COMPLETED',
+      ).length,
       totalInteractions: 0, // matchInteractions doesn't exist in the schema
       totalLikes: 0, // matchLikes doesn't exist in the schema
       totalSaved: 0, // savedMatches doesn't exist in the schema
-      claimSuccessRate: user.claims.length > 0 
-        ? (user.claims.filter(claim => claim.status === 'COMPLETED').length / user.claims.length) * 100 
-        : 0,
+      claimSuccessRate:
+        user.claims.length > 0
+          ? (user.claims.filter((claim) => claim.status === 'COMPLETED')
+              .length /
+              user.claims.length) *
+            100
+          : 0,
       averageInteractionsPerDay: 0, // matchInteractions doesn't exist in the schema
     };
 
@@ -224,16 +234,33 @@ export class MatchingService {
     return this.availabilityAlertsService.getAvailabilityAlerts(userId);
   }
 
-  async createAvailabilityAlert(userId: string, alertDto: CreateAvailabilityAlertDto) {
-    return this.availabilityAlertsService.createAvailabilityAlert(userId, alertDto);
+  async createAvailabilityAlert(
+    userId: string,
+    alertDto: CreateAvailabilityAlertDto,
+  ) {
+    return this.availabilityAlertsService.createAvailabilityAlert(
+      userId,
+      alertDto,
+    );
   }
 
-  async updateAvailabilityAlert(userId: string, alertId: string, updateDto: UpdateAvailabilityAlertDto) {
-    return this.availabilityAlertsService.updateAvailabilityAlert(userId, alertId, updateDto);
+  async updateAvailabilityAlert(
+    userId: string,
+    alertId: string,
+    updateDto: UpdateAvailabilityAlertDto,
+  ) {
+    return this.availabilityAlertsService.updateAvailabilityAlert(
+      userId,
+      alertId,
+      updateDto,
+    );
   }
 
   async deleteAvailabilityAlert(userId: string, alertId: string) {
-    return this.availabilityAlertsService.deleteAvailabilityAlert(userId, alertId);
+    return this.availabilityAlertsService.deleteAvailabilityAlert(
+      userId,
+      alertId,
+    );
   }
 
   // Matching Preferences
@@ -241,8 +268,14 @@ export class MatchingService {
     return this.matchingPreferencesService.getMatchingPreferences(userId);
   }
 
-  async updateMatchingPreferences(userId: string, preferencesDto: MatchingPreferencesDto) {
-    return this.matchingPreferencesService.updateMatchingPreferences(userId, preferencesDto);
+  async updateMatchingPreferences(
+    userId: string,
+    preferencesDto: MatchingPreferencesDto,
+  ) {
+    return this.matchingPreferencesService.updateMatchingPreferences(
+      userId,
+      preferencesDto,
+    );
   }
 
   async resetMatchingPreferences(userId: string) {
@@ -255,11 +288,17 @@ export class MatchingService {
   }
 
   async updateMatchingSettings(userId: string, settings: any) {
-    return this.matchingPreferencesService.updateMatchingSettings(userId, settings);
+    return this.matchingPreferencesService.updateMatchingSettings(
+      userId,
+      settings,
+    );
   }
 
   // Reports
-  async generateMatchingReport(userId: string, period: { startDate: string; endDate: string }) {
+  async generateMatchingReport(
+    userId: string,
+    period: { startDate: string; endDate: string },
+  ) {
     const startDate = new Date(period.startDate);
     const endDate = new Date(period.endDate);
 
@@ -307,7 +346,7 @@ export class MatchingService {
   async getLiveMatches(userId: string) {
     // Get recent donations (last 24 hours)
     const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    
+
     const liveMatches = await this.prisma.donation.findMany({
       where: {
         status: 'ACTIVE',
@@ -357,8 +396,16 @@ export class MatchingService {
     return this.matchingActionsService.getSavedMatches(userId);
   }
 
-  async provideMatchFeedback(userId: string, donationId: string, feedbackDto: MatchFeedbackDto) {
-    return this.matchingActionsService.provideMatchFeedback(userId, donationId, feedbackDto);
+  async provideMatchFeedback(
+    userId: string,
+    donationId: string,
+    feedbackDto: MatchFeedbackDto,
+  ) {
+    return this.matchingActionsService.provideMatchFeedback(
+      userId,
+      donationId,
+      feedbackDto,
+    );
   }
 
   // Learning and Improvement
@@ -405,46 +452,60 @@ export class MatchingService {
 
   // Helper methods
   private analyzeClaimHistory(claims: any[]): string[] {
-    const categoryCount = claims.reduce((acc, claim) => {
-      const category = claim.donation.category;
-      acc[category] = (acc[category] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const categoryCount = claims.reduce(
+      (acc, claim) => {
+        const category = claim.donation.category;
+        acc[category] = (acc[category] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return Object.entries(categoryCount)
-      .sort(([,a], [,b]) => (b as number) - (a as number))
+      .sort(([, a], [, b]) => (b as number) - (a as number))
       .slice(0, 5)
       .map(([category]) => category);
   }
 
   private calculateAverageRating(claims: any[]): number {
     if (!claims.length) return 0;
-    const totalRating = claims.reduce((sum, claim) => sum + (claim.rating || 0), 0);
+    const totalRating = claims.reduce(
+      (sum, claim) => sum + (claim.rating || 0),
+      0,
+    );
     return totalRating / claims.length;
   }
 
   private getMostActiveDonors(claims: any[]): string[] {
-    const donorCount = claims.reduce((acc, claim) => {
-      const donorId = claim.donation.donorId;
-      acc[donorId] = (acc[donorId] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const donorCount = claims.reduce(
+      (acc, claim) => {
+        const donorId = claim.donation.donorId;
+        acc[donorId] = (acc[donorId] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return Object.entries(donorCount)
-      .sort(([,a], [,b]) => (b as number) - (a as number))
+      .sort(([, a], [, b]) => (b as number) - (a as number))
       .slice(0, 5)
       .map(([donorId]) => donorId);
   }
 
   private calculateAverageQuantity(claims: any[]): number {
     if (!claims.length) return 0;
-    const totalQuantity = claims.reduce((sum, claim) => sum + (claim.quantity || 0), 0);
+    const totalQuantity = claims.reduce(
+      (sum, claim) => sum + (claim.quantity || 0),
+      0,
+    );
     return totalQuantity / claims.length;
   }
 
   private calculateClaimSuccessRate(claims: any[]): number {
     if (!claims.length) return 0;
-    const successfulClaims = claims.filter(claim => claim.status === 'COMPLETED').length;
+    const successfulClaims = claims.filter(
+      (claim) => claim.status === 'COMPLETED',
+    ).length;
     return (successfulClaims / claims.length) * 100;
   }
 
@@ -458,20 +519,22 @@ export class MatchingService {
 
     // Analyze categories
     const categoryCount = {} as Record<string, number>;
-    interactions.forEach(interaction => {
+    interactions.forEach((interaction) => {
       const category = interaction.donation.category;
       categoryCount[category] = (categoryCount[category] || 0) + 1;
     });
 
     patterns.mostInteractedCategories = Object.entries(categoryCount)
-      .sort(([,a], [,b]) => (b as number) - (a as number))
+      .sort(([, a], [, b]) => b - a)
       .slice(0, 3)
       .map(([category]) => category);
 
     // Calculate interaction frequency
     const firstInteraction = interactions[interactions.length - 1];
     const lastInteraction = interactions[0];
-    const daysDiff = (lastInteraction.createdAt - firstInteraction.createdAt) / (1000 * 60 * 60 * 24);
+    const daysDiff =
+      (lastInteraction.createdAt - firstInteraction.createdAt) /
+      (1000 * 60 * 60 * 24);
     patterns.interactionFrequency = interactions.length / Math.max(1, daysDiff);
 
     return patterns;
@@ -479,11 +542,13 @@ export class MatchingService {
 
   private calculateAverageInteractionsPerDay(interactions: any[]): number {
     if (!interactions.length) return 0;
-    
+
     const firstInteraction = interactions[interactions.length - 1];
     const lastInteraction = interactions[0];
-    const daysDiff = (lastInteraction.createdAt - firstInteraction.createdAt) / (1000 * 60 * 60 * 24);
-    
+    const daysDiff =
+      (lastInteraction.createdAt - firstInteraction.createdAt) /
+      (1000 * 60 * 60 * 24);
+
     return interactions.length / Math.max(1, daysDiff);
   }
 
@@ -494,18 +559,21 @@ export class MatchingService {
     const lon2 = point2.longitude;
 
     const R = 6371; // Earth's radius in km
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const dLat = ((lat2 - lat1) * Math.PI) / 180;
+    const dLon = ((lon2 - lon1) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((lat1 * Math.PI) / 180) *
+        Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
   }
 
   private getSortOrder(sortBy?: string, sortOrder?: string) {
     const order = sortOrder === 'desc' ? 'desc' : 'asc';
-    
+
     switch (sortBy) {
       case 'urgency':
         return { urgency: order as any };
@@ -524,7 +592,9 @@ export class MatchingService {
     const suggestions: string[] = [];
 
     if (user.claims.length < 5) {
-      suggestions.push('Try claiming more donations to improve matching accuracy');
+      suggestions.push(
+        'Try claiming more donations to improve matching accuracy',
+      );
     }
 
     if (!user.preferences?.preferredCategories?.length) {
@@ -538,15 +608,23 @@ export class MatchingService {
     const suggestions: string[] = [];
 
     if (user.userType === 'CHARITY_ORGANIZATION') {
-      suggestions.push('Consider setting up availability alerts for bulk donations');
-      suggestions.push('Update your dietary preferences to include all acceptable food types');
+      suggestions.push(
+        'Consider setting up availability alerts for bulk donations',
+      );
+      suggestions.push(
+        'Update your dietary preferences to include all acceptable food types',
+      );
     }
 
     if (user.userType === 'INDIVIDUAL') {
-      suggestions.push('Set your preferred pickup times for better coordination');
-      suggestions.push('Consider expanding your acceptable categories for more options');
+      suggestions.push(
+        'Set your preferred pickup times for better coordination',
+      );
+      suggestions.push(
+        'Consider expanding your acceptable categories for more options',
+      );
     }
 
     return suggestions;
   }
-} 
+}

@@ -24,6 +24,9 @@ export class SearchService {
       sortOrder = 'asc',
     } = filters;
 
+    // Ensure limit is a number
+    const numericLimit = parseInt(String(limit), 10);
+
     // Build comprehensive where conditions
     const where = this.buildWhereConditions(filters);
 
@@ -59,7 +62,7 @@ export class SearchService {
         { publishedAt: 'desc' },
         { id: 'desc' },
       ],
-      take: limit + 1, // Take one extra to check if there are more results
+      take: numericLimit + 1, // Take one extra to check if there are more results
     });
 
     // Filter by distance and calculate relevance scores
@@ -101,7 +104,7 @@ export class SearchService {
     }
 
     // Check if there are more results
-    const hasNextPage = nearbyDonations.length > limit;
+    const hasNextPage = nearbyDonations.length > numericLimit;
     if (hasNextPage) {
       nearbyDonations.pop(); // Remove the extra item
     }
@@ -114,19 +117,20 @@ export class SearchService {
     let totalPages = 0;
     if (page && !cursor) {
       total = await this.prisma.donation.count({ where });
-      totalPages = Math.ceil(total / limit);
+      totalPages = Math.ceil(total / numericLimit);
     }
 
     return {
-      donations: nearbyDonations,
+      success: true,
+      donations: nearbyDonations.map(donation => DonationHelper.formatDonationForPublic(donation)),
       pagination: {
         ...(cursor ? {
           cursor: nextCursor,
           hasNextPage,
-          limit,
+          limit: numericLimit,
         } : {
           page,
-          limit,
+          limit: numericLimit,
           total,
           totalPages,
         }),
@@ -163,6 +167,9 @@ export class SearchService {
       sortBy = 'publishedAt',
       sortOrder = 'desc',
     } = filters;
+
+    // Ensure limit is a number
+    const numericLimit = parseInt(String(limit), 10);
 
     // Build comprehensive where conditions
     const where = this.buildWhereConditions({
@@ -212,19 +219,19 @@ export class SearchService {
         },
       },
       orderBy,
-      take: limit + 1, // Take one extra to check if there are more results
+      take: numericLimit + 1, // Take one extra to check if there are more results
     };
 
     // Add skip for legacy pagination
     if (page && !cursor) {
-      queryOptions.skip = (page - 1) * limit;
-      queryOptions.take = limit; // Don't take extra for offset pagination
+      queryOptions.skip = (page - 1) * numericLimit;
+      queryOptions.take = numericLimit; // Don't take extra for offset pagination
     }
 
     const donations = await this.prisma.donation.findMany(queryOptions);
 
     // Check if there are more results
-    const hasNextPage = donations.length > limit;
+    const hasNextPage = donations.length > numericLimit;
     if (hasNextPage) {
       donations.pop(); // Remove the extra item
     }
@@ -237,19 +244,20 @@ export class SearchService {
     let totalPages = 0;
     if (page && !cursor) {
       total = await this.prisma.donation.count({ where });
-      totalPages = Math.ceil(total / limit);
+      totalPages = Math.ceil(total / numericLimit);
     }
 
     return {
-      donations,
+      success: true,
+      donations: donations.map(donation => DonationHelper.formatDonationForPublic(donation)),
       pagination: {
         ...(cursor ? {
           cursor: nextCursor,
           hasNextPage,
-          limit,
+          limit: numericLimit,
         } : {
           page,
-          limit,
+          limit: numericLimit,
           total,
           totalPages,
         }),
@@ -329,7 +337,8 @@ export class SearchService {
           where.expiryDate = { gte: now };
           break;
         case 'expiring_soon':
-          const expiryThreshold = new Date(now.getTime() + filters.expiryHours * 60 * 60 * 1000);
+          const expiryHours = filters.expiryHours || 24; // Default to 24 hours
+          const expiryThreshold = new Date(now.getTime() + expiryHours * 60 * 60 * 1000);
           where.expiryDate = { gte: now, lte: expiryThreshold };
           break;
       }
@@ -444,7 +453,9 @@ export class SearchService {
     page: number = 1,
     limit: number = 20
   ) {
-    const skip = (page - 1) * limit;
+    // Ensure limit is a number
+    const numericLimit = parseInt(String(limit), 10);
+    const skip = (page - 1) * numericLimit;
     const searchTerms = query.toLowerCase().split(' ').filter(term => term.length > 0);
 
     const where: any = {
@@ -497,7 +508,7 @@ export class SearchService {
           { publishedAt: 'desc' },
         ],
         skip,
-        take: limit,
+        take: numericLimit,
       }),
       this.prisma.donation.count({ where }),
     ]);
@@ -506,9 +517,9 @@ export class SearchService {
       donations,
       pagination: {
         page,
-        limit,
+        limit: numericLimit,
         total,
-        totalPages: Math.ceil(total / limit),
+        totalPages: Math.ceil(total / numericLimit),
       },
       searchQuery: query,
     };
