@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Alert, TextInput, Modal } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../hooks/useAuth';
 import { useClaims } from '../../hooks/useClaims';
+import { useRoute } from '@react-navigation/native';
 import Header from '../../components/common/Header';
 import ActionButton from '../../components/common/ActionButton';
 import Card from '../../components/common/Card';
@@ -12,7 +13,8 @@ import { Claim } from '../../types/claims';
 const DonorClaimManagementScreen: React.FC<any> = ({ navigation }) => {
   const { theme } = useTheme();
   const { user } = useAuth();
-  const { getUserClaims, confirmClaim, rejectClaim } = useClaims();
+  const { getUserClaims, confirmClaim, rejectClaim, getClaimById } = useClaims();
+  const route = useRoute();
   
   const [claims, setClaims] = useState<Claim[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -22,9 +24,24 @@ const DonorClaimManagementScreen: React.FC<any> = ({ navigation }) => {
   const [scheduledPickupTime, setScheduledPickupTime] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
 
+  // Get claimId from route params
+  const getClaimId = (): string => {
+    const params = route.params;
+    if (!params || typeof params !== 'object' || !('claimId' in params)) {
+      return '';
+    }
+    return (params as any).claimId || '';
+  };
+
+  const claimId = getClaimId();
+
   useEffect(() => {
-    loadClaims();
-  }, []);
+    if (claimId) {
+      loadSpecificClaim();
+    } else {
+      loadClaims();
+    }
+  }, [claimId]);
 
   const loadClaims = useCallback(async () => {
     try {
@@ -38,6 +55,26 @@ const DonorClaimManagementScreen: React.FC<any> = ({ navigation }) => {
       setIsLoading(false);
     }
   }, [getUserClaims]);
+
+  const loadSpecificClaim = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const claim = await getClaimById(claimId);
+      if (claim) {
+        setClaims([claim]);
+        setSelectedClaim(claim);
+      } else {
+        Alert.alert('Error', 'Claim not found');
+        navigation.goBack();
+      }
+    } catch (error) {
+      console.error('Error loading claim:', error);
+      Alert.alert('Error', 'Failed to load claim');
+      navigation.goBack();
+    } finally {
+      setIsLoading(false);
+    }
+  }, [claimId, getClaimById, navigation]);
 
   const handleAcceptClaim = useCallback(async () => {
     if (!selectedClaim || !scheduledPickupTime) {

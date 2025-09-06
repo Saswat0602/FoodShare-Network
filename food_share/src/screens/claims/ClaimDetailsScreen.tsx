@@ -281,7 +281,37 @@ const ClaimDetailsScreen: React.FC = () => {
           </View>
         );
       
-      case 'CONFIRMED':
+      case 'SCHEDULED':
+        return (
+          <View style={styles.actionButtons}>
+            <ActionButton
+              title="Mark as In Transit"
+              onPress={() => {/* Handle in transit */}}
+              icon="truck"
+              variant="primary"
+            />
+            <ActionButton
+              title="Cancel Claim"
+              onPress={() => setShowCancelModal(true)}
+              icon="close"
+              variant="secondary"
+            />
+          </View>
+        );
+      
+      case 'IN_TRANSIT':
+        return (
+          <View style={styles.actionButtons}>
+            <ActionButton
+              title="Mark as Delivered"
+              onPress={() => {/* Handle delivered */}}
+              icon="truck-delivery"
+              variant="primary"
+            />
+          </View>
+        );
+      
+      case 'DELIVERED':
         return (
           <View style={styles.actionButtons}>
             <ActionButton
@@ -291,6 +321,17 @@ const ClaimDetailsScreen: React.FC = () => {
               variant="primary"
               loading={actionLoading}
             />
+          </View>
+        );
+      
+      case 'COMPLETED':
+      case 'CANCELLED':
+      case 'EXPIRED':
+        return (
+          <View style={styles.actionButtons}>
+            <Text style={[styles.statusMessageText, { color: theme.colors.textSecondary }]}>
+              This claim is {claim.status.toLowerCase()}
+            </Text>
           </View>
         );
       
@@ -600,6 +641,12 @@ const styles = StyleSheet.create({
   actionButton: {
     flex: 1,
     marginHorizontal: 8,
+  },
+  statusMessageText: {
+    fontSize: 16,
+    fontWeight: '600',
+    textAlign: 'center',
+    paddingVertical: 12,
   },
   actionItem: {
     marginBottom: 12,

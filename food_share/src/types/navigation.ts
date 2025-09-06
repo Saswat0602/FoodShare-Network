@@ -45,6 +45,7 @@ export type ClaimsStackParamList = {
   CreateClaim: { donationId: string };
   ClaimDetails: { claimId: string };
   EditClaim: { claimId: string };
+  DonorClaimManagement: { claimId: string };
 };
 
 export type ScheduleStackParamList = {
