@@ -526,6 +526,22 @@ export class AdminService {
     }));
   }
 
+  async getClaimTrends(days: number = 30) {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
+    const trends = await this.prisma.claim.groupBy({
+      by: ['createdAt'],
+      where: { createdAt: { gte: startDate } },
+      _count: { createdAt: true },
+    });
+
+    return trends.map((trend) => ({
+      date: trend.createdAt,
+      count: trend._count.createdAt,
+    }));
+  }
+
   async getSystemHealth() {
     const [
       databaseConnection,

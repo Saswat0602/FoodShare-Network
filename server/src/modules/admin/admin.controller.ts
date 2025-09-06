@@ -233,6 +233,174 @@ export class AdminController {
     return this.adminService.getRatingAnalytics(startDate);
   }
 
+  // ===== PERSONAL ANALYTICS =====
+
+  @Get('analytics/personal')
+  @ApiOperation({ summary: 'Get personal analytics overview' })
+  @ApiResponse({
+    status: 200,
+    description: 'Personal analytics retrieved successfully',
+  })
+  async getPersonalAnalytics(@Query('userId') userId?: string) {
+    return this.analyticsService.getPersonalAnalytics(userId);
+  }
+
+  @Get('analytics/personal/impact')
+  @ApiOperation({ summary: 'Get personal impact metrics' })
+  @ApiResponse({
+    status: 200,
+    description: 'Personal impact metrics retrieved successfully',
+  })
+  async getPersonalImpact(@Query('userId') userId?: string) {
+    return this.analyticsService.getPersonalImpact(userId);
+  }
+
+  @Get('analytics/personal/trends')
+  @ApiOperation({ summary: 'Get personal trends data' })
+  @ApiResponse({
+    status: 200,
+    description: 'Personal trends retrieved successfully',
+  })
+  async getPersonalTrends(@Query('userId') userId?: string, @Query('days') days?: number) {
+    return this.analyticsService.getPersonalTrends(userId, days);
+  }
+
+  @Get('analytics/personal/achievements')
+  @ApiOperation({ summary: 'Get personal achievements' })
+  @ApiResponse({
+    status: 200,
+    description: 'Personal achievements retrieved successfully',
+  })
+  async getPersonalAchievements(@Query('userId') userId?: string) {
+    return this.analyticsService.getPersonalAchievements(userId);
+  }
+
+  @Get('analytics/personal/stats')
+  @ApiOperation({ summary: 'Get personal statistics' })
+  @ApiResponse({
+    status: 200,
+    description: 'Personal statistics retrieved successfully',
+  })
+  async getPersonalStats(@Query('userId') userId?: string) {
+    return this.analyticsService.getPersonalStats(userId);
+  }
+
+  @Get('analytics/personal/activity-history')
+  @ApiOperation({ summary: 'Get personal activity history' })
+  @ApiResponse({
+    status: 200,
+    description: 'Personal activity history retrieved successfully',
+  })
+  async getPersonalActivityHistory(@Query('userId') userId?: string, @Query('days') days?: number) {
+    return this.analyticsService.getPersonalActivityHistory(userId, days);
+  }
+
+  @Get('analytics/personal/monthly-reports')
+  @ApiOperation({ summary: 'Get personal monthly reports' })
+  @ApiResponse({
+    status: 200,
+    description: 'Personal monthly reports retrieved successfully',
+  })
+  async getPersonalMonthlyReports(@Query('userId') userId?: string) {
+    return this.analyticsService.getPersonalMonthlyReports(userId);
+  }
+
+  // ===== COMMUNITY ANALYTICS =====
+
+  @Get('analytics/community')
+  @ApiOperation({ summary: 'Get community analytics overview' })
+  @ApiResponse({
+    status: 200,
+    description: 'Community analytics retrieved successfully',
+  })
+  async getCommunityAnalytics() {
+    return this.analyticsService.getCommunityAnalytics();
+  }
+
+  @Get('analytics/community/overview')
+  @ApiOperation({ summary: 'Get community overview' })
+  @ApiResponse({
+    status: 200,
+    description: 'Community overview retrieved successfully',
+  })
+  async getCommunityOverview() {
+    return this.analyticsService.getCommunityOverview();
+  }
+
+  @Get('analytics/community/trends')
+  @ApiOperation({ summary: 'Get community trends' })
+  @ApiResponse({
+    status: 200,
+    description: 'Community trends retrieved successfully',
+  })
+  async getCommunityTrends(@Query('days') days?: number) {
+    return this.analyticsService.getCommunityTrends(days);
+  }
+
+  @Get('analytics/community/top-contributors')
+  @ApiOperation({ summary: 'Get top contributors' })
+  @ApiResponse({
+    status: 200,
+    description: 'Top contributors retrieved successfully',
+  })
+  async getTopContributors(@Query('limit') limit?: number) {
+    return this.analyticsService.getTopContributors(limit);
+  }
+
+  @Get('analytics/community/events')
+  @ApiOperation({ summary: 'Get community events' })
+  @ApiResponse({
+    status: 200,
+    description: 'Community events retrieved successfully',
+  })
+  async getCommunityEvents(@Query('days') days?: number) {
+    return this.analyticsService.getCommunityEvents(days);
+  }
+
+  // ===== PERFORMANCE ANALYTICS =====
+
+  @Get('analytics/performance')
+  @ApiOperation({ summary: 'Get performance metrics' })
+  @ApiResponse({
+    status: 200,
+    description: 'Performance metrics retrieved successfully',
+  })
+  async getPerformanceAnalytics(@Query('days') days?: number) {
+    return this.analyticsService.getPerformanceAnalytics(days);
+  }
+
+  // ===== ANALYTICS SETTINGS & EXPORT =====
+
+  @Get('analytics/settings')
+  @ApiOperation({ summary: 'Get analytics settings' })
+  @ApiResponse({
+    status: 200,
+    description: 'Analytics settings retrieved successfully',
+  })
+  async getAnalyticsSettings() {
+    return this.analyticsService.getAnalyticsSettings();
+  }
+
+  @Post('analytics/settings')
+  @ApiOperation({ summary: 'Update analytics settings' })
+  @ApiResponse({
+    status: 200,
+    description: 'Analytics settings updated successfully',
+  })
+  async updateAnalyticsSettings(@Body() settings: any) {
+    return this.analyticsService.updateAnalyticsSettings(settings);
+  }
+
+  @Post('analytics/export')
+  @ApiOperation({ summary: 'Export analytics data' })
+  @ApiResponse({
+    status: 200,
+    description: 'Analytics data exported successfully',
+  })
+  async exportAnalyticsData(@Body() exportOptions: any) {
+    return this.analyticsService.exportAnalyticsData(exportOptions);
+  }
+
   @Get('trends/users')
   @ApiOperation({ summary: 'Get user growth trends' })
   @ApiResponse({
@@ -251,6 +419,16 @@ export class AdminController {
   })
   async getDonationTrends(@Query('days') days?: number) {
     return this.adminService.getDonationTrends(days);
+  }
+
+  @Get('trends/claims')
+  @ApiOperation({ summary: 'Get claim trends' })
+  @ApiResponse({
+    status: 200,
+    description: 'Claim trends retrieved successfully',
+  })
+  async getClaimTrends(@Query('days') days?: number) {
+    return this.adminService.getClaimTrends(days);
   }
 
   @Get('health')
@@ -289,6 +467,26 @@ export class AdminController {
     @Request() req,
   ) {
     return this.reportsService.updateReportStatus(id, updateDto, req.user.id);
+  }
+
+  @Get('reports/history')
+  @ApiOperation({ summary: 'Get reports history' })
+  @ApiResponse({
+    status: 200,
+    description: 'Reports history retrieved successfully',
+  })
+  async getReportsHistory(@Query('days') days?: number) {
+    return this.reportsService.getReportsHistory(days);
+  }
+
+  @Get('reports/download/:reportId')
+  @ApiOperation({ summary: 'Download report' })
+  @ApiResponse({
+    status: 200,
+    description: 'Report downloaded successfully',
+  })
+  async downloadReport(@Param('reportId') reportId: string) {
+    return this.reportsService.downloadReport(reportId);
   }
 
   @Post('notifications/broadcast')

@@ -299,6 +299,114 @@ export class AdminReportsService {
     };
   }
 
+  async getReportsHistory(days: number = 30) {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
+    const reports = await this.prisma.report.findMany({
+      where: { createdAt: { gte: startDate } },
+      include: {
+        reporter: {
+          select: {
+            id: true,
+            email: true,
+            profile: {
+              select: {
+                firstName: true,
+                lastName: true,
+                displayName: true,
+              },
+            },
+          },
+        },
+        reportedUser: {
+          select: {
+            id: true,
+            email: true,
+            profile: {
+              select: {
+                firstName: true,
+                lastName: true,
+                displayName: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return reports.map((report) => ({
+      id: report.id,
+      type: report.type,
+      status: report.status,
+      title: report.title,
+      description: report.description,
+      reporterName: this.getUserDisplayName(report.reporter),
+      reportedUserName: this.getUserDisplayName(report.reportedUser),
+      createdAt: report.createdAt,
+      resolvedAt: report.resolvedAt,
+      resolution: report.resolution,
+    }));
+  }
+
+  async downloadReport(reportId: string) {
+    const report = await this.prisma.report.findUnique({
+      where: { id: reportId },
+      include: {
+        reporter: {
+          select: {
+            id: true,
+            email: true,
+            profile: {
+              select: {
+                firstName: true,
+                lastName: true,
+                displayName: true,
+              },
+            },
+          },
+        },
+        reportedUser: {
+          select: {
+            id: true,
+            email: true,
+            profile: {
+              select: {
+                firstName: true,
+                lastName: true,
+                displayName: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!report) {
+      throw new NotFoundException('Report not found');
+    }
+
+    return {
+      success: true,
+      report: {
+        id: report.id,
+        type: report.type,
+        status: report.status,
+        title: report.title,
+        description: report.description,
+        evidence: report.evidence,
+        reporterName: this.getUserDisplayName(report.reporter),
+        reportedUserName: this.getUserDisplayName(report.reportedUser),
+        createdAt: report.createdAt,
+        resolvedAt: report.resolvedAt,
+        resolution: report.resolution,
+      },
+      downloadUrl: `/api/v1/admin/reports/download/${reportId}/file`,
+      format: 'json',
+    };
+  }
+
   private getUserDisplayName(user: any): string {
     if (!user) return 'Unknown User';
 
