@@ -46,7 +46,7 @@ export function appendArrayParams(
 /**
  * Build query parameters from an object with type safety
  */
-export function buildParamsFromObject<T extends Record<string, any>>(
+export function buildParamsFromObject<T extends Record<string, unknown>>(
   obj: T,
   mappings: Partial<Record<keyof T, string>>
 ): URLSearchParams {
@@ -65,8 +65,8 @@ export function buildParamsFromObject<T extends Record<string, any>>(
 /**
  * Clean and validate query parameters
  */
-export function cleanQueryParams(params: Record<string, any>): Record<string, any> {
-  const cleaned: Record<string, any> = {};
+export function cleanQueryParams(params: Record<string, unknown>): Record<string, unknown> {
+  const cleaned: Record<string, unknown> = {};
   
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') {

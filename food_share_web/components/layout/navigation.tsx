@@ -23,13 +23,15 @@ import {
   Settings,
   Shield,
   Menu,
-  X
+  X,
+  Target
 } from "lucide-react"
 
 const navigation = [
   { name: "Home", href: "/dashboard", icon: Home },
   { name: "Donations", href: "/donations", icon: Package },
   { name: "Claims", href: "/claims", icon: Heart },
+  { name: "Matching", href: "/matching", icon: Target },
   { name: "Pickups", href: "/pickups", icon: Search },
   { name: "Ratings", href: "/ratings", icon: Users },
   { name: "Analytics", href: "/analytics", icon: BarChart3 },

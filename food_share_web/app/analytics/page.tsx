@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import UserAnalyticsDashboard from '../../components/analytics/UserAnalyticsDashboard';
 import AnalyticsDashboard from '../../components/analytics/AnalyticsDashboard';
 import ActionButton from '../../components/common/ActionButton';
 import { BarChart3, User, Users, TrendingUp } from 'lucide-react';
 
 export default function AnalyticsPage() {
-  const [activeView, setActiveView] = useState<'overview' | 'personal' | 'community'>('overview');
+  const [activeView, setActiveView] = useState<'overview' | 'personal' | 'community'>('personal');
 
   const views = [
     { id: 'overview' as const, label: 'Overview', icon: BarChart3, description: 'Platform insights' },
@@ -51,7 +52,11 @@ export default function AnalyticsPage() {
 
       {/* Analytics Dashboard */}
       <div>
-        <AnalyticsDashboard view={activeView} />
+        {activeView === 'personal' ? (
+          <UserAnalyticsDashboard />
+        ) : (
+          <AnalyticsDashboard view={activeView} />
+        )}
       </div>
     </div>
   );

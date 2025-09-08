@@ -193,7 +193,7 @@ export const ERROR_TYPE_MAP = {
   },
 } as const;
 
-export const mapErrorType = (error: any) => {
+export const mapErrorType = (error: { response?: { status: number }; code?: string; name?: string }) => {
   if (error.response?.status === 401) return ERROR_TYPE_MAP.AUTH_ERROR;
   if (error.response?.status === 403) return ERROR_TYPE_MAP.PERMISSION_DENIED;
   if (error.response?.status === 404) return ERROR_TYPE_MAP.NOT_FOUND;
@@ -202,4 +202,110 @@ export const mapErrorType = (error: any) => {
   if (error.name === 'ValidationError') return ERROR_TYPE_MAP.VALIDATION_ERROR;
   
   return ERROR_TYPE_MAP.SERVER_ERROR;
+};
+
+// ===== URGENCY LEVEL MAPPING =====
+export const URGENCY_LEVEL_MAP = {
+  LOW: { 
+    level: 'low', 
+    color: '#4CAF50', 
+    icon: 'clock-outline',
+    label: 'Low',
+    priority: 1
+  },
+  MEDIUM: { 
+    level: 'medium', 
+    color: '#FF9800', 
+    icon: 'clock-alert-outline',
+    label: 'Medium',
+    priority: 2
+  },
+  HIGH: { 
+    level: 'high', 
+    color: '#FF5722', 
+    icon: 'clock-fast',
+    label: 'High',
+    priority: 3
+  },
+  CRITICAL: { 
+    level: 'critical', 
+    color: '#F44336', 
+    icon: 'clock-alert',
+    label: 'Critical',
+    priority: 4
+  },
+} as const;
+
+export const mapUrgencyLevel = (urgency: string) => {
+  return URGENCY_LEVEL_MAP[urgency as keyof typeof URGENCY_LEVEL_MAP] || 
+         URGENCY_LEVEL_MAP.MEDIUM;
+};
+
+// ===== FOOD CATEGORY MAPPING =====
+export const FOOD_CATEGORY_MAP = {
+  FRESH_PRODUCE: { 
+    category: 'fresh_produce', 
+    color: '#4CAF50', 
+    icon: 'leaf',
+    label: 'Fresh Produce'
+  },
+  DAIRY: { 
+    category: 'dairy', 
+    color: '#2196F3', 
+    icon: 'cup',
+    label: 'Dairy'
+  },
+  MEAT_POULTRY: { 
+    category: 'meat_poultry', 
+    color: '#FF5722', 
+    icon: 'food-drumstick',
+    label: 'Meat & Poultry'
+  },
+  BAKERY: { 
+    category: 'bakery', 
+    color: '#FF9800', 
+    icon: 'bread-slice',
+    label: 'Bakery'
+  },
+  PREPARED_FOODS: { 
+    category: 'prepared_foods', 
+    color: '#9C27B0', 
+    icon: 'food',
+    label: 'Prepared Foods'
+  },
+  PACKAGED_GOODS: { 
+    category: 'packaged_goods', 
+    color: '#607D8B', 
+    icon: 'package-variant',
+    label: 'Packaged Goods'
+  },
+  BEVERAGES: { 
+    category: 'beverages', 
+    color: '#00BCD4', 
+    icon: 'cup-water',
+    label: 'Beverages'
+  },
+  FROZEN_FOODS: { 
+    category: 'frozen_foods', 
+    color: '#03A9F4', 
+    icon: 'snowflake',
+    label: 'Frozen Foods'
+  },
+  CANNED_GOODS: { 
+    category: 'canned_goods', 
+    color: '#795548', 
+    icon: 'can',
+    label: 'Canned Goods'
+  },
+  OTHER: { 
+    category: 'other', 
+    color: '#757575', 
+    icon: 'food-fork-drink',
+    label: 'Other'
+  },
+} as const;
+
+export const mapCategory = (category: string) => {
+  return FOOD_CATEGORY_MAP[category as keyof typeof FOOD_CATEGORY_MAP] || 
+         FOOD_CATEGORY_MAP.OTHER;
 };

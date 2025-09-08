@@ -1,324 +1,117 @@
-import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
-import { 
-  AnalyticsOverview,
+import { axiosInstance } from './axiosInstance';
+import {
+  PersonalAnalytics,
+  PlatformAnalytics,
   UserAnalytics,
   DonationAnalytics,
   ClaimAnalytics,
   RatingAnalytics,
-  GeographicAnalytics,
-  PerformanceMetrics,
-  PersonalAnalytics,
-  CommunityAnalytics,
   AnalyticsFilters,
-  AnalyticsReport,
-  RealTimeStats,
-  LiveActivity,
-  AnalyticsSettings
-} from '../types';
+  AnalyticsResponse,
+} from '../types/analytics';
 
 class AnalyticsService {
-  // Platform Analytics
-  async getPlatformOverview(days?: number): Promise<AnalyticsOverview> {
+  private async makeRequest<T>(
+    endpoint: string,
+    options: RequestInit = {}
+  ): Promise<AnalyticsResponse<T>> {
     try {
-      const params = new URLSearchParams();
-      if (days) params.append('days', days.toString());
+      console.log('Analytics API Request:', {
+        url: endpoint,
+        method: options.method || 'GET',
+      });
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.OVERVIEW}?${params}`);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting platform overview:', error);
-      throw error;
-    }
-  }
+      const response = await axiosInstance({
+        url: endpoint,
+        method: options.method || 'GET',
+        data: options.body ? JSON.parse(options.body as string) : undefined,
+        params: options.params,
+      });
 
-  async getUserAnalytics(days?: number): Promise<UserAnalytics> {
-    try {
-      const params = new URLSearchParams();
-      if (days) params.append('days', days.toString());
+      console.log('Analytics API Response:', {
+        status: response.status,
+        data: response.data,
+      });
 
-      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.OVERVIEW}?${params}`);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting user analytics:', error);
-      throw error;
-    }
-  }
-
-  async getDonationAnalytics(days?: number): Promise<DonationAnalytics> {
-    try {
-      const params = new URLSearchParams();
-      if (days) params.append('days', days.toString());
-
-      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.OVERVIEW}?${params}`);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting donation analytics:', error);
-      throw error;
-    }
-  }
-
-  async getClaimAnalytics(days?: number): Promise<ClaimAnalytics> {
-    try {
-      const params = new URLSearchParams();
-      if (days) params.append('days', days.toString());
-
-      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.OVERVIEW}?${params}`);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting claim analytics:', error);
-      throw error;
-    }
-  }
-
-  async getRatingAnalytics(days?: number): Promise<RatingAnalytics> {
-    try {
-      const params = new URLSearchParams();
-      if (days) params.append('days', days.toString());
-
-      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.OVERVIEW}?${params}`);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting rating analytics:', error);
-      throw error;
-    }
-  }
-
-  async getGeographicAnalytics(): Promise<GeographicAnalytics> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.GEOGRAPHIC);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting geographic analytics:', error);
-      throw error;
-    }
-  }
-
-  async getPerformanceMetrics(days?: number): Promise<PerformanceMetrics> {
-    try {
-      const params = new URLSearchParams();
-      if (days) params.append('days', days.toString());
-
-      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.PERFORMANCE}?${params}`);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting performance metrics:', error);
-      throw error;
+      return {
+        success: true,
+        data: response.data,
+      };
+    } catch (error: any) {
+      console.error('Analytics Service Error:', error);
+      return {
+        success: false,
+        data: null as T,
+        error: error.response?.data?.message || error.message || 'Unknown error occurred',
+      };
     }
   }
 
   // Personal Analytics
-  async getPersonalAnalytics(): Promise<PersonalAnalytics> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting personal analytics:', error);
-      throw error;
-    }
+  async getPersonalAnalytics(): Promise<AnalyticsResponse<PersonalAnalytics>> {
+    return this.makeRequest<PersonalAnalytics>('/analytics/personal');
   }
 
-  async getPersonalImpact(): Promise<PersonalAnalytics['personalImpact']> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting personal impact:', error);
-      throw error;
-    }
+  async getPersonalImpact(): Promise<AnalyticsResponse<any>> {
+    return this.makeRequest<any>('/analytics/personal/impact');
   }
 
-  async getPersonalTrends(): Promise<PersonalAnalytics['personalTrends']> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting personal trends:', error);
-      throw error;
-    }
+  // Platform Analytics
+  async getPlatformOverview(filters?: AnalyticsFilters): Promise<AnalyticsResponse<PlatformAnalytics>> {
+    const params: any = {};
+    if (filters?.days) params.days = filters.days;
+    if (filters?.startDate) params.startDate = filters.startDate;
+    if (filters?.endDate) params.endDate = filters.endDate;
+
+    return this.makeRequest<PlatformAnalytics>('/analytics/overview', { params });
   }
 
-  async getPersonalAchievements(): Promise<PersonalAnalytics['achievements']> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting personal achievements:', error);
-      throw error;
-    }
+  async getUserAnalytics(filters?: AnalyticsFilters): Promise<AnalyticsResponse<UserAnalytics>> {
+    const params: any = {};
+    if (filters?.days) params.days = filters.days;
+    if (filters?.startDate) params.startDate = filters.startDate;
+    if (filters?.endDate) params.endDate = filters.endDate;
+
+    return this.makeRequest<UserAnalytics>('/analytics/users', { params });
   }
 
-  async getPersonalStats(): Promise<PersonalAnalytics['personalStats']> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting personal stats:', error);
-      throw error;
-    }
+  async getDonationAnalytics(filters?: AnalyticsFilters): Promise<AnalyticsResponse<DonationAnalytics>> {
+    const params: any = {};
+    if (filters?.days) params.days = filters.days;
+    if (filters?.startDate) params.startDate = filters.startDate;
+    if (filters?.endDate) params.endDate = filters.endDate;
+    if (filters?.category) params.category = filters.category;
+
+    return this.makeRequest<DonationAnalytics>('/analytics/donations', { params });
   }
 
-  async getActivityHistory(): Promise<PersonalAnalytics['activityHistory']> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting activity history:', error);
-      throw error;
-    }
+  async getClaimAnalytics(filters?: AnalyticsFilters): Promise<AnalyticsResponse<ClaimAnalytics>> {
+    const params: any = {};
+    if (filters?.days) params.days = filters.days;
+    if (filters?.startDate) params.startDate = filters.startDate;
+    if (filters?.endDate) params.endDate = filters.endDate;
+    if (filters?.status) params.status = filters.status;
+
+    return this.makeRequest<ClaimAnalytics>('/analytics/claims', { params });
   }
 
-  async getMonthlyReports(): Promise<PersonalAnalytics['monthlyReports']> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.PERSONAL);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting monthly reports:', error);
-      throw error;
-    }
+  async getRatingAnalytics(filters?: AnalyticsFilters): Promise<AnalyticsResponse<RatingAnalytics>> {
+    const params: any = {};
+    if (filters?.days) params.days = filters.days;
+    if (filters?.startDate) params.startDate = filters.startDate;
+    if (filters?.endDate) params.endDate = filters.endDate;
+
+    return this.makeRequest<RatingAnalytics>('/analytics/ratings', { params });
   }
 
-  // Community Analytics
-  async getCommunityAnalytics(): Promise<CommunityAnalytics> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.COMMUNITY);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting community analytics:', error);
-      throw error;
-    }
-  }
-
-  async getCommunityOverview(): Promise<CommunityAnalytics['communityOverview']> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.COMMUNITY);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting community overview:', error);
-      throw error;
-    }
-  }
-
-  async getCommunityTrends(): Promise<CommunityAnalytics['communityTrends']> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.COMMUNITY);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting community trends:', error);
-      throw error;
-    }
-  }
-
-  async getTopContributors(): Promise<CommunityAnalytics['topContributors']> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.COMMUNITY);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting top contributors:', error);
-      throw error;
-    }
-  }
-
-  async getCommunityEvents(): Promise<CommunityAnalytics['communityEvents']> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.COMMUNITY);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting community events:', error);
-      throw error;
-    }
-  }
-
-  // Custom Reports
-  async generateReport(reportType: string, filters?: AnalyticsFilters): Promise<AnalyticsReport> {
-    try {
-      const response = await axiosInstance.post(API_ENDPOINTS.ANALYTICS.EXPORT, {
-        reportType,
-        filters,
-      });
-      return response.data;
-    } catch (error) {
-      console.error('Error generating report:', error);
-      throw error;
-    }
-  }
-
-  async getReportHistory(): Promise<AnalyticsReport[]> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.EXPORT);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting report history:', error);
-      throw error;
-    }
-  }
-
-  async downloadReport(reportId: string): Promise<Blob> {
-    try {
-      const response = await axiosInstance.get(`${API_ENDPOINTS.ANALYTICS.EXPORT}/${reportId}`, {
-        responseType: 'blob',
-      });
-      return response.data;
-    } catch (error) {
-      console.error('Error downloading report:', error);
-      throw error;
-    }
-  }
-
-  // Real-time Analytics
-  async getRealTimeStats(): Promise<RealTimeStats> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.REAL_TIME);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting real-time stats:', error);
-      throw error;
-    }
-  }
-
-  async getLiveActivity(): Promise<LiveActivity[]> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.REAL_TIME);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting live activity:', error);
-      throw error;
-    }
-  }
-
-  // Analytics Settings
-  async getAnalyticsSettings(): Promise<AnalyticsSettings> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ANALYTICS.INSIGHTS);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting analytics settings:', error);
-      throw error;
-    }
-  }
-
-  async updateAnalyticsSettings(settings: AnalyticsSettings): Promise<AnalyticsSettings> {
-    try {
-      const response = await axiosInstance.put(API_ENDPOINTS.ANALYTICS.INSIGHTS, settings);
-      return response.data;
-    } catch (error) {
-      console.error('Error updating analytics settings:', error);
-      throw error;
-    }
-  }
-
-  // Data Export
-  async exportAnalyticsData(filters?: AnalyticsFilters): Promise<Blob> {
-    try {
-      const response = await axiosInstance.post(API_ENDPOINTS.ANALYTICS.EXPORT, filters, {
-        responseType: 'blob',
-      });
-      return response.data;
-    } catch (error) {
-      console.error('Error exporting analytics data:', error);
-      throw error;
-    }
+  // Reports
+  async generateReport(reportType: string, filters?: AnalyticsFilters): Promise<AnalyticsResponse<any>> {
+    return this.makeRequest<any>('/analytics/reports', {
+      method: 'POST',
+      body: JSON.stringify({ reportType, filters }),
+    });
   }
 }
 
 export const analyticsService = new AnalyticsService();
-export default analyticsService; 
+export default analyticsService;

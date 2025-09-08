@@ -232,4 +232,5 @@ export const enhancedAxios = {
 // Re-export API endpoints from config
 export { API_ENDPOINTS };
 
+export { axiosInstance };
 export default axiosInstance;

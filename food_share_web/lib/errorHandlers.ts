@@ -65,34 +65,48 @@ export const ERROR_RESPONSE_MAP = {
   504: 'NETWORK_ERROR',
 } as const;
 
+// ===== ERROR TYPES =====
+interface ApiError {
+  response?: {
+    status: number;
+    data?: {
+      message?: string;
+      error?: string;
+    };
+  };
+  code?: string;
+  name?: string;
+  message?: string;
+}
+
 // ===== ERROR HANDLER FUNCTIONS =====
-export const getErrorStrategy = (error: any) => {
+export const getErrorStrategy = (error: ApiError) => {
   const errorType = mapErrorType(error);
   return ERROR_HANDLING_STRATEGIES[errorType] || ERROR_HANDLING_STRATEGIES.SERVER_ERROR;
 };
 
-export const shouldRetryRequest = (error: any, retryCount: number = 0): boolean => {
+export const shouldRetryRequest = (error: ApiError, retryCount: number = 0): boolean => {
   const strategy = getErrorStrategy(error);
   return strategy.shouldRetry && retryCount < strategy.maxRetries;
 };
 
-export const getRetryDelay = (error: any, retryCount: number = 0): number => {
+export const getRetryDelay = (error: ApiError, retryCount: number = 0): number => {
   const strategy = getErrorStrategy(error);
   return strategy.retryDelay * Math.pow(2, retryCount); // Exponential backoff
 };
 
-export const getUserFriendlyMessage = (error: any): string => {
+export const getUserFriendlyMessage = (error: ApiError): string => {
   const strategy = getErrorStrategy(error);
   return strategy.userMessage;
 };
 
-export const getErrorAction = (error: any): string => {
+export const getErrorAction = (error: ApiError): string => {
   const strategy = getErrorStrategy(error);
   return strategy.action;
 };
 
 // ===== ERROR LOGGING =====
-export const logError = (error: any, context?: string) => {
+export const logError = (error: ApiError, context?: string) => {
   const errorType = mapErrorType(error);
   const strategy = getErrorStrategy(error);
   
@@ -109,7 +123,7 @@ export const logError = (error: any, context?: string) => {
 
 // ===== ERROR RECOVERY ACTIONS =====
 export const ERROR_RECOVERY_ACTIONS = {
-  retry: (retryFn: () => Promise<any>, delay: number) => {
+  retry: (retryFn: () => Promise<unknown>, delay: number) => {
     return new Promise((resolve) => {
       setTimeout(() => {
         resolve(retryFn());
@@ -124,7 +138,7 @@ export const ERROR_RECOVERY_ACTIONS = {
     window.location.href = '/auth/login';
   },
   
-  show_validation_errors: (errors: any) => {
+  show_validation_errors: (errors: Record<string, string[]>) => {
     // Return validation errors for form display
     return errors;
   },
@@ -145,7 +159,7 @@ export const isAuthEndpoint = (url: string): boolean => {
   return url.startsWith('/auth/');
 };
 
-export const isRetryableRequest = (config: any): boolean => {
+export const isRetryableRequest = (config: { method?: string }): boolean => {
   return config.method === 'get' || config.method === 'post';
 };
 
@@ -155,36 +169,37 @@ export const shouldSkipAuth = (url: string): boolean => {
 };
 
 // ===== RESPONSE INTERCEPTOR HELPERS =====
-export const isTokenRefreshError = (error: any): boolean => {
+export const isTokenRefreshError = (error: ApiError): boolean => {
   return error.response?.status === 401 && 
-         error.config?.url?.includes('/auth/refresh');
+         (error as any).config?.url?.includes('/auth/refresh');
 };
 
-export const isNetworkError = (error: any): boolean => {
+export const isNetworkError = (error: ApiError): boolean => {
   return !error.response && error.code === 'NETWORK_ERROR';
 };
 
-export const isServerError = (error: any): boolean => {
-  return error.response?.status >= 500;
+export const isServerError = (error: ApiError): boolean => {
+  return (error.response?.status ?? 0) >= 500;
 };
 
-export const isClientError = (error: any): boolean => {
-  return error.response?.status >= 400 && error.response?.status < 500;
+export const isClientError = (error: ApiError): boolean => {
+  const status = error.response?.status ?? 0;
+  return status >= 400 && status < 500;
 };
 
 // ===== CACHE HELPERS =====
-export const shouldCacheResponse = (config: any, response: any): boolean => {
+export const shouldCacheResponse = (config: { method?: string; cache?: boolean }, response: { status: number }): boolean => {
   return config.method === 'get' && 
          response.status === 200 && 
          config.cache !== false;
 };
 
-export const getCacheKey = (url: string, params?: any): string => {
+export const getCacheKey = (url: string, params?: Record<string, unknown>): string => {
   const paramString = params ? JSON.stringify(params) : '';
   return `${url}${paramString}`;
 };
 
-export const isCacheExpired = (cachedData: any, ttl: number): boolean => {
+export const isCacheExpired = (cachedData: { timestamp?: number }, ttl: number): boolean => {
   if (!cachedData || !cachedData.timestamp) return true;
   return Date.now() - cachedData.timestamp > ttl;
 };

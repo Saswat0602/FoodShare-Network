@@ -1,245 +1,226 @@
-// Smart Matching Types
-import { Donation, User, FoodCategory } from './index';
-
 export interface MatchingPreferences {
-  // Dietary Preferences
-  dietaryRestrictions: string[];
-  allergens: string[];
-  dietaryInfo: string[];
-  
-  // Category Preferences
-  preferredCategories: FoodCategory[];
-  acceptableCategories: FoodCategory[];
-  excludedCategories: FoodCategory[];
-  
-  // Location Preferences
-  maxDistance: number; // in kilometers
-  preferredLocations: string[];
-  
-  // Time Preferences
-  preferredPickupTimes: string[];
-  maxPickupDelay: number; // in hours
-  
-  // Quantity Preferences
-  minQuantity: number;
-  maxQuantity: number;
-  preferredQuantity: number;
-  
-  // Quality Preferences
-  minExpirationHours: number;
-  requireRefrigeration: boolean;
-  requireTransport: boolean;
-  
-  // User Preferences
-  preferredDonors: string[];
-  excludedDonors: string[];
-  minDonorRating: number;
-  
-  // Urgency Preferences
-  preferredUrgency: string[];
-  maxUrgency: string;
-}
+  // Category preferences
+  preferredCategories?: string[];
+  acceptableCategories?: string[];
+  excludedCategories?: string[];
+  dietaryRestrictions?: string[];
+  allergens?: string[];
+  dietaryInfo?: string[];
 
-export interface RelevanceScore {
-  score: number; // 0-100
-  factors: {
-    categoryMatch: number;
-    dietaryMatch: number;
-    locationMatch: number;
-    timeMatch: number;
-    quantityMatch: number;
-    qualityMatch: number;
-    userRating: number;
-    urgency: number;
+  // Location preferences
+  maxDistance?: number;
+  preferredLocations?: string[];
+  preferredPickupTimes?: string[];
+  maxPickupDelay?: number;
+
+  // Quantity preferences
+  minQuantity?: number;
+  maxQuantity?: number;
+  preferredQuantity?: number;
+
+  // Requirements
+  requireRefrigeration?: boolean;
+  requireTransport?: boolean;
+  minExpirationHours?: number;
+
+  // Donor preferences
+  preferredDonors?: string[];
+  excludedDonors?: string[];
+  minDonorRating?: number;
+
+  // Urgency preferences
+  urgencyPreferences?: string[];
+  maxUrgency?: string;
+
+  // Advanced preferences
+  freshnessPreferences?: string[];
+  quantityPreferences?: {
+    min: number;
+    max: number;
+    unit: string;
   };
-  reasons: string[];
-}
-
-export interface SmartMatch {
-  donation: Donation & {
-    donor: User;
-    relevanceScore: RelevanceScore;
-    distance?: number;
-    estimatedPickupTime?: string;
-    matchQuality: 'excellent' | 'good' | 'fair' | 'poor';
+  timePreferences?: {
+    preferredHours: string[];
+    maxPickupDelay: number;
   };
-}
-
-export interface MatchingResult {
-  matches: SmartMatch[];
-  userType: string;
-  targetRecipients: string[];
-  preferences: MatchingPreferences;
-  totalMatches: number;
-  filters: MatchingFilters;
+  notificationSettings?: {
+    email: boolean;
+    push: boolean;
+    sms: boolean;
+    frequency: string;
+  };
+  algorithmSettings?: {
+    prioritizeDistance: boolean;
+    prioritizeUrgency: boolean;
+    prioritizeFreshness: boolean;
+    considerDonorRating: boolean;
+    considerUserRating: boolean;
+  };
 }
 
 export interface MatchingFilters {
-  // Basic Filters
-  category?: FoodCategory[];
+  // Basic filters
+  category?: string[];
   urgency?: string[];
   status?: string[];
-  
-  // Location Filters
+
+  // Location filters
   latitude?: number;
   longitude?: number;
   radius?: number;
-  
-  // Time Filters
+
+  // Time filters
   availableFrom?: string;
   availableUntil?: string;
-  
-  // Quantity Filters
+
+  // Quantity filters
   minQuantity?: number;
   maxQuantity?: number;
-  
-  // Quality Filters
+
+  // Requirements
   requiresRefrigeration?: boolean;
   requiresTransport?: boolean;
   minExpirationHours?: number;
-  
-  // User Filters
+
+  // Donor filters
   minDonorRating?: number;
   verifiedDonorsOnly?: boolean;
-  
+
   // Sorting
   sortBy?: 'relevance' | 'distance' | 'time' | 'quantity' | 'rating' | 'urgency';
   sortOrder?: 'asc' | 'desc';
-  
+
   // Pagination
   page?: number;
   limit?: number;
 }
 
-export interface PersonalizedRecommendation {
-  donation: Donation & {
-    donor: User;
-    relevanceScore: RelevanceScore;
-    personalizationFactors: {
-      historicalPreference: number;
-      categoryPreference: number;
-      donorPreference: number;
-      timePreference: number;
-    };
-  };
-  insights: {
-    whyRecommended: string[];
-    similarToPrevious: string[];
-    newOpportunity: boolean;
-  };
-}
-
-export interface MatchingInsights {
-  // User Behavior Analysis
-  preferredCategories: FoodCategory[];
-  preferredDonors: string[];
-  preferredTimes: string[];
-  averageQuantity: number;
-  averageDistance: number;
-  
-  // Matching Patterns
-  successfulMatches: number;
-  failedMatches: number;
-  averageResponseTime: number;
-  claimRate: number;
-  
-  // Recommendations
-  suggestedPreferences: Partial<MatchingPreferences>;
-  improvementTips: string[];
-}
-
-export interface AvailabilityAlert {
-  id: string;
-  type: 'category' | 'donor' | 'location' | 'time';
-  title: string;
-  description: string;
-  category?: FoodCategory;
-  donorId?: string;
-  location?: string;
-  time?: string;
-  priority: 'high' | 'medium' | 'low';
-  isActive: boolean;
-  createdAt: string;
-}
-
-export interface MatchingStats {
-  // Overall Stats
-  totalMatches: number;
-  successfulMatches: number;
-  averageMatchScore: number;
-  averageResponseTime: number;
-  
-  // Category Stats
-  categoryStats: Array<{
-    category: FoodCategory;
-    matches: number;
-    successRate: number;
-    averageScore: number;
-  }>;
-  
-  // Time-based Stats
-  timeStats: Array<{
-    timeSlot: string;
-    matches: number;
-    successRate: number;
-  }>;
-  
-  // Location Stats
-  locationStats: Array<{
-    location: string;
-    matches: number;
-    successRate: number;
-    averageDistance: number;
-  }>;
-}
-
-export interface MatchingHistory {
+export interface MatchLike {
   id: string;
   userId: string;
   donationId: string;
-  matchScore: number;
-  wasClaimed: boolean;
-  responseTime: number;
-  feedback?: {
-    rating: number;
-    comment?: string;
-  };
   createdAt: string;
 }
 
-export interface MatchingSettings {
-  // Notification Settings
-  enableAlerts: boolean;
-  alertFrequency: 'immediate' | 'hourly' | 'daily';
-  alertTypes: {
-    newMatches: boolean;
-    availabilityAlerts: boolean;
-    preferenceUpdates: boolean;
-  };
-  
-  // Matching Preferences
-  autoMatch: boolean;
-  minMatchScore: number;
-  maxResults: number;
-  
-  // Privacy Settings
-  sharePreferences: boolean;
-  showInRecommendations: boolean;
-  
-  // Advanced Settings
-  enableLearning: boolean;
-  allowPersonalization: boolean;
+export interface SavedMatch {
+  id: string;
+  userId: string;
+  donationId: string;
+  notes?: string;
+  priority: 'low' | 'normal' | 'high';
+  createdAt: string;
+}
+
+export interface MatchFeedback {
+  id: string;
+  userId: string;
+  donationId: string;
+  rating: number;
+  feedback?: string;
+  categories: string[];
+  helpful?: boolean;
+  createdAt: string;
+}
+
+export interface MatchInteraction {
+  id: string;
+  userId: string;
+  donationId: string;
+  interactionType: 'viewed' | 'liked' | 'saved' | 'claimed' | 'shared';
+  metadata?: Record<string, any>;
+  createdAt: string;
 }
 
 export interface MatchingReport {
-  reportId: string;
+  id: string;
   userId: string;
+  reportType: 'daily' | 'weekly' | 'monthly' | 'custom';
   period: {
     startDate: string;
     endDate: string;
   };
-  stats: MatchingStats;
-  insights: MatchingInsights;
-  recommendations: PersonalizedRecommendation[];
-  generatedAt: string;
-} 
+  data: Record<string, any>;
+  format: 'json' | 'csv' | 'pdf';
+  downloadUrl?: string;
+  createdAt: string;
+}
+
+export interface SmartMatch {
+  donation: any; // Donation type
+  relevanceScore: number;
+  matchQuality: 'excellent' | 'good' | 'fair' | 'poor';
+  distance?: number;
+  reasons: string[];
+  factors: {
+    category: number;
+    dietary: number;
+    location: number;
+    urgency: number;
+    quantity: number;
+    timing: number;
+    donor: number;
+  };
+}
+
+export interface MatchingInsights {
+  totalMatches: number;
+  averageMatchScore: number;
+  topCategories: Array<{
+    category: string;
+    count: number;
+    percentage: number;
+  }>;
+  matchQualityDistribution: Array<{
+    quality: string;
+    count: number;
+    percentage: number;
+  }>;
+  timeDistribution: Array<{
+    hour: number;
+    matches: number;
+  }>;
+  distanceDistribution: Array<{
+    range: string;
+    count: number;
+  }>;
+  successRate: number;
+  averageResponseTime: number;
+  topDonors: Array<{
+    name: string;
+    rating: number;
+    matches: number;
+  }>;
+  trends: {
+    weeklyGrowth: number;
+    monthlyGrowth: number;
+    categoryTrends: Array<{
+      category: string;
+      trend: 'up' | 'down' | 'stable';
+      percentage: number;
+    }>;
+  };
+}
+
+export interface AvailabilityAlert {
+  id: string;
+  userId: string;
+  categories: string[];
+  urgency: string[];
+  maxDistance: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MatchingApiResponse<T = any> {
+  success: boolean;
+  data?: T;
+  message?: string;
+  error?: string;
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}

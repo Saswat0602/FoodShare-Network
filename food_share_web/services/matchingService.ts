@@ -1,64 +1,44 @@
-import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
+import { axiosInstance } from './axiosInstance';
 import { 
-  MatchingPreferences,
-  MatchingResult,
-  MatchingFilters,
-  PersonalizedRecommendation,
+  MatchingPreferences, 
+  MatchingFilters, 
+  SmartMatch, 
+  MatchLike, 
+  SavedMatch, 
+  MatchFeedback,
   MatchingInsights,
   AvailabilityAlert,
-  MatchingStats,
-  MatchingHistory,
-  MatchingSettings,
-  MatchingReport
-} from '../types';
+  MatchingApiResponse 
+} from '@/types/matching';
 
 class MatchingService {
+  private baseUrl = '/matching';
+
   // Smart Matching
-  async getSmartMatches(preferences: MatchingPreferences): Promise<MatchingResult> {
+  async getSmartMatches(preferences?: MatchingPreferences): Promise<MatchingApiResponse<SmartMatch[]>> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.SUGGESTIONS, preferences);
+      const response = await axiosInstance.post(`${this.baseUrl}/smart-matches`, preferences);
       return response.data;
     } catch (error) {
-      console.error('Error getting smart matches:', error);
+      console.error('Error fetching smart matches:', error);
       throw error;
     }
   }
 
-  async getPersonalizedRecommendations(): Promise<PersonalizedRecommendation[]> {
+  async getPersonalizedRecommendations(): Promise<MatchingApiResponse<SmartMatch[]>> {
     try {
-      const response = await axiosInstance.get('/matching/personalized-recommendations');
+      const response = await axiosInstance.get(`${this.baseUrl}/recommendations`);
       return response.data;
     } catch (error) {
-      console.error('Error getting personalized recommendations:', error);
+      console.error('Error fetching personalized recommendations:', error);
       throw error;
     }
   }
 
-  async searchMatches(filters: MatchingFilters): Promise<MatchingResult> {
+  // Search and Filter
+  async searchMatches(filters: MatchingFilters): Promise<MatchingApiResponse<SmartMatch[]>> {
     try {
-      const params = new URLSearchParams();
-      
-      if (filters.category) filters.category.forEach(cat => params.append('category', cat));
-      if (filters.urgency) filters.urgency.forEach(urg => params.append('urgency', urg));
-      if (filters.status) filters.status.forEach(status => params.append('status', status));
-      if (filters.latitude) params.append('latitude', filters.latitude.toString());
-      if (filters.longitude) params.append('longitude', filters.longitude.toString());
-      if (filters.radius) params.append('radius', filters.radius.toString());
-      if (filters.availableFrom) params.append('availableFrom', filters.availableFrom);
-      if (filters.availableUntil) params.append('availableUntil', filters.availableUntil);
-      if (filters.minQuantity) params.append('minQuantity', filters.minQuantity.toString());
-      if (filters.maxQuantity) params.append('maxQuantity', filters.maxQuantity.toString());
-      if (filters.requiresRefrigeration !== undefined) params.append('requiresRefrigeration', filters.requiresRefrigeration.toString());
-      if (filters.requiresTransport !== undefined) params.append('requiresTransport', filters.requiresTransport.toString());
-      if (filters.minExpirationHours) params.append('minExpirationHours', filters.minExpirationHours.toString());
-      if (filters.minDonorRating) params.append('minDonorRating', filters.minDonorRating.toString());
-      if (filters.verifiedDonorsOnly !== undefined) params.append('verifiedDonorsOnly', filters.verifiedDonorsOnly.toString());
-      if (filters.sortBy) params.append('sortBy', filters.sortBy);
-      if (filters.sortOrder) params.append('sortOrder', filters.sortOrder);
-      if (filters.page) params.append('page', filters.page.toString());
-      if (filters.limit) params.append('limit', filters.limit.toString());
-
-      const response = await axiosInstance.get(`${API_ENDPOINTS.MATCHING.LIST}?${params}`);
+      const response = await axiosInstance.get(`${this.baseUrl}/search`, { params: filters });
       return response.data;
     } catch (error) {
       console.error('Error searching matches:', error);
@@ -66,92 +46,20 @@ class MatchingService {
     }
   }
 
-  // Matching Insights
-  async getMatchingInsights(): Promise<MatchingInsights> {
+  // Preferences Management
+  async getMatchingPreferences(): Promise<MatchingApiResponse<MatchingPreferences>> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.STATS);
+      const response = await axiosInstance.get(`${this.baseUrl}/preferences`);
       return response.data;
     } catch (error) {
-      console.error('Error getting matching insights:', error);
+      console.error('Error fetching matching preferences:', error);
       throw error;
     }
   }
 
-  async getMatchingStats(): Promise<MatchingStats> {
+  async updateMatchingPreferences(preferences: MatchingPreferences): Promise<MatchingApiResponse<MatchingPreferences>> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.STATS);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting matching stats:', error);
-      throw error;
-    }
-  }
-
-  async getMatchingHistory(): Promise<MatchingHistory[]> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.LIST);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting matching history:', error);
-      throw error;
-    }
-  }
-
-  // Availability Alerts
-  async getAvailabilityAlerts(): Promise<AvailabilityAlert[]> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.LIST);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting availability alerts:', error);
-      throw error;
-    }
-  }
-
-  async createAvailabilityAlert(alert: Partial<AvailabilityAlert>): Promise<AvailabilityAlert> {
-    try {
-      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.CREATE, alert);
-      return response.data;
-    } catch (error) {
-      console.error('Error creating availability alert:', error);
-      throw error;
-    }
-  }
-
-  async updateAvailabilityAlert(alertId: string, updates: Partial<AvailabilityAlert>): Promise<AvailabilityAlert> {
-    try {
-      const response = await axiosInstance.put(API_ENDPOINTS.MATCHING.UPDATE(alertId), updates);
-      return response.data;
-    } catch (error) {
-      console.error('Error updating availability alert:', error);
-      throw error;
-    }
-  }
-
-  async deleteAvailabilityAlert(alertId: string): Promise<{ message: string }> {
-    try {
-      const response = await axiosInstance.delete(API_ENDPOINTS.MATCHING.DELETE(alertId));
-      return response.data;
-    } catch (error) {
-      console.error('Error deleting availability alert:', error);
-      throw error;
-    }
-  }
-
-  // Matching Preferences
-  async getMatchingPreferences(): Promise<MatchingPreferences> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.PREFERENCES);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting matching preferences:', error);
-      throw error;
-    }
-  }
-
-  async updateMatchingPreferences(preferences: Partial<MatchingPreferences>): Promise<MatchingPreferences> {
-    try {
-      const response = await axiosInstance.put(API_ENDPOINTS.MATCHING.PREFERENCES, preferences);
+      const response = await axiosInstance.put(`${this.baseUrl}/preferences`, preferences);
       return response.data;
     } catch (error) {
       console.error('Error updating matching preferences:', error);
@@ -159,106 +67,10 @@ class MatchingService {
     }
   }
 
-  async resetMatchingPreferences(): Promise<MatchingPreferences> {
-    try {
-      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.PREFERENCES);
-      return response.data;
-    } catch (error) {
-      console.error('Error resetting matching preferences:', error);
-      throw error;
-    }
-  }
-
-  // Matching Settings
-  async getMatchingSettings(): Promise<MatchingSettings> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.PREFERENCES);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting matching settings:', error);
-      throw error;
-    }
-  }
-
-  async updateMatchingSettings(settings: Partial<MatchingSettings>): Promise<MatchingSettings> {
-    try {
-      const response = await axiosInstance.put(API_ENDPOINTS.MATCHING.UPDATE_PREFERENCES, settings);
-      return response.data;
-    } catch (error) {
-      console.error('Error updating matching settings:', error);
-      throw error;
-    }
-  }
-
-  // Matching Reports
-  async generateMatchingReport(period: { startDate: string; endDate: string }): Promise<MatchingReport> {
-    try {
-      const response = await axiosInstance.post('/matching/reports/generate', period);
-      return response.data;
-    } catch (error) {
-      console.error('Error generating matching report:', error);
-      throw error;
-    }
-  }
-
-  async getMatchingReports(): Promise<MatchingReport[]> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.STATS);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting matching reports:', error);
-      throw error;
-    }
-  }
-
-  async downloadMatchingReport(reportId: string): Promise<Blob> {
-    try {
-      const response = await axiosInstance.get(`${API_ENDPOINTS.MATCHING.STATS}/${reportId}`, {
-        responseType: 'blob',
-      });
-      return response.data;
-    } catch (error) {
-      console.error('Error downloading matching report:', error);
-      throw error;
-    }
-  }
-
-  // Real-time Matching
-  async getLiveMatches(): Promise<MatchingResult> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.LIST);
-      return response.data;
-    } catch (error) {
-      console.error('Error getting live matches:', error);
-      throw error;
-    }
-  }
-
-  async subscribeToMatches(callback: (matches: MatchingResult) => void): Promise<void> {
-    try {
-      // This would typically use WebSocket or Server-Sent Events
-      // For now, we'll use polling
-      const pollMatches = async () => {
-        try {
-          const matches = await this.getLiveMatches();
-          callback(matches);
-        } catch (error) {
-          console.error('Error polling matches:', error);
-        }
-      };
-
-      // Poll every 30 seconds
-      setInterval(pollMatches, 30000);
-    } catch (error) {
-      console.error('Error subscribing to matches:', error);
-      throw error;
-    }
-  }
-
   // Match Actions
-  async likeMatch(donationId: string): Promise<{ message: string }> {
+  async likeMatch(donationId: string): Promise<MatchingApiResponse<MatchLike>> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.ACCEPT(donationId));
+      const response = await axiosInstance.post(`${this.baseUrl}/likes`, { donationId });
       return response.data;
     } catch (error) {
       console.error('Error liking match:', error);
@@ -266,9 +78,9 @@ class MatchingService {
     }
   }
 
-  async unlikeMatch(donationId: string): Promise<{ message: string }> {
+  async unlikeMatch(donationId: string): Promise<MatchingApiResponse<void>> {
     try {
-      const response = await axiosInstance.delete(API_ENDPOINTS.MATCHING.DELETE(donationId));
+      const response = await axiosInstance.delete(`${this.baseUrl}/likes/${donationId}`);
       return response.data;
     } catch (error) {
       console.error('Error unliking match:', error);
@@ -276,9 +88,13 @@ class MatchingService {
     }
   }
 
-  async saveMatch(donationId: string): Promise<{ message: string }> {
+  async saveMatch(donationId: string, notes?: string, priority: 'low' | 'normal' | 'high' = 'normal'): Promise<MatchingApiResponse<SavedMatch>> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.ACCEPT(donationId));
+      const response = await axiosInstance.post(`${this.baseUrl}/saved`, { 
+        donationId, 
+        notes, 
+        priority 
+      });
       return response.data;
     } catch (error) {
       console.error('Error saving match:', error);
@@ -286,9 +102,9 @@ class MatchingService {
     }
   }
 
-  async unsaveMatch(donationId: string): Promise<{ message: string }> {
+  async unsaveMatch(donationId: string): Promise<MatchingApiResponse<void>> {
     try {
-      const response = await axiosInstance.delete(API_ENDPOINTS.MATCHING.DELETE(donationId));
+      const response = await axiosInstance.delete(`${this.baseUrl}/saved/${donationId}`);
       return response.data;
     } catch (error) {
       console.error('Error unsaving match:', error);
@@ -296,52 +112,165 @@ class MatchingService {
     }
   }
 
-  async getSavedMatches(): Promise<MatchingResult> {
+  async getSavedMatches(): Promise<MatchingApiResponse<SavedMatch[]>> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.LIST);
+      const response = await axiosInstance.get(`${this.baseUrl}/saved`);
       return response.data;
     } catch (error) {
-      console.error('Error getting saved matches:', error);
+      console.error('Error fetching saved matches:', error);
       throw error;
     }
   }
 
-  // Match Feedback
-  async provideMatchFeedback(donationId: string, feedback: {
-    rating: number;
-    comment?: string;
-    wasHelpful: boolean;
-  }): Promise<{ message: string }> {
+  async getLikedMatches(): Promise<MatchingApiResponse<MatchLike[]>> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.CREATE, feedback);
+      const response = await axiosInstance.get(`${this.baseUrl}/likes`);
       return response.data;
     } catch (error) {
-      console.error('Error providing match feedback:', error);
+      console.error('Error fetching liked matches:', error);
       throw error;
     }
   }
 
-  // Match Learning
-  async improveMatching(): Promise<{ message: string }> {
+  // Feedback
+  async submitMatchFeedback(
+    donationId: string, 
+    rating: number, 
+    feedback?: string, 
+    categories: string[] = [],
+    helpful?: boolean
+  ): Promise<MatchingApiResponse<MatchFeedback>> {
     try {
-      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.CREATE);
+      const response = await axiosInstance.post(`${this.baseUrl}/feedback`, {
+        donationId,
+        rating,
+        feedback,
+        categories,
+        helpful
+      });
       return response.data;
     } catch (error) {
-      console.error('Error improving matching:', error);
+      console.error('Error submitting match feedback:', error);
       throw error;
     }
   }
 
-  async getMatchingSuggestions(): Promise<string[]> {
+  async getMatchFeedback(donationId: string): Promise<MatchingApiResponse<MatchFeedback[]>> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.SUGGESTIONS);
+      const response = await axiosInstance.get(`${this.baseUrl}/feedback/${donationId}`);
       return response.data;
     } catch (error) {
-      console.error('Error getting matching suggestions:', error);
+      console.error('Error fetching match feedback:', error);
+      throw error;
+    }
+  }
+
+  // Analytics and Insights
+  async getMatchingInsights(): Promise<MatchingApiResponse<MatchingInsights>> {
+    try {
+      const response = await axiosInstance.get(`${this.baseUrl}/insights`);
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching matching insights:', error);
+      throw error;
+    }
+  }
+
+  async getMatchingStats(): Promise<MatchingApiResponse<{
+    totalMatches: number;
+    averageScore: number;
+    successRate: number;
+    topCategories: Array<{ category: string; count: number }>;
+  }>> {
+    try {
+      const response = await axiosInstance.get(`${this.baseUrl}/stats`);
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching matching stats:', error);
+      throw error;
+    }
+  }
+
+  // Availability Alerts
+  async getAvailabilityAlerts(): Promise<MatchingApiResponse<AvailabilityAlert[]>> {
+    try {
+      const response = await axiosInstance.get(`${this.baseUrl}/alerts`);
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching availability alerts:', error);
+      throw error;
+    }
+  }
+
+  async createAvailabilityAlert(alert: Partial<AvailabilityAlert>): Promise<MatchingApiResponse<AvailabilityAlert>> {
+    try {
+      const response = await axiosInstance.post(`${this.baseUrl}/alerts`, alert);
+      return response.data;
+    } catch (error) {
+      console.error('Error creating availability alert:', error);
+      throw error;
+    }
+  }
+
+  async updateAvailabilityAlert(alertId: string, alert: Partial<AvailabilityAlert>): Promise<MatchingApiResponse<AvailabilityAlert>> {
+    try {
+      const response = await axiosInstance.put(`${this.baseUrl}/alerts/${alertId}`, alert);
+      return response.data;
+    } catch (error) {
+      console.error('Error updating availability alert:', error);
+      throw error;
+    }
+  }
+
+  async deleteAvailabilityAlert(alertId: string): Promise<MatchingApiResponse<void>> {
+    try {
+      const response = await axiosInstance.delete(`${this.baseUrl}/alerts/${alertId}`);
+      return response.data;
+    } catch (error) {
+      console.error('Error deleting availability alert:', error);
+      throw error;
+    }
+  }
+
+  // Interaction Tracking
+  async trackInteraction(
+    donationId: string, 
+    interactionType: 'viewed' | 'liked' | 'saved' | 'claimed' | 'shared',
+    metadata?: Record<string, any>
+  ): Promise<MatchingApiResponse<void>> {
+    try {
+      const response = await axiosInstance.post(`${this.baseUrl}/interactions`, {
+        donationId,
+        interactionType,
+        metadata
+      });
+      return response.data;
+    } catch (error) {
+      console.error('Error tracking interaction:', error);
+      throw error;
+    }
+  }
+
+  // Utility Methods
+  async refreshMatches(): Promise<MatchingApiResponse<SmartMatch[]>> {
+    try {
+      const response = await axiosInstance.post(`${this.baseUrl}/refresh`);
+      return response.data;
+    } catch (error) {
+      console.error('Error refreshing matches:', error);
+      throw error;
+    }
+  }
+
+  async clearMatchingHistory(): Promise<MatchingApiResponse<void>> {
+    try {
+      const response = await axiosInstance.delete(`${this.baseUrl}/history`);
+      return response.data;
+    } catch (error) {
+      console.error('Error clearing matching history:', error);
       throw error;
     }
   }
 }
 
 export const matchingService = new MatchingService();
-export default matchingService; 

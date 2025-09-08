@@ -3,14 +3,12 @@
  * Following best practices with object-based mapping and strategy pattern
  */
 
-import { useCallback, useMemo } from 'react';
-
 // ===== CONDITIONAL LOGIC UTILITIES =====
-export const createConditionalHandler = <T extends Record<string, any>>(
+export const createConditionalHandler = <T extends Record<string, (...args: unknown[]) => unknown>>(
   conditions: T,
-  defaultHandler?: () => void
+  defaultHandler?: (...args: unknown[]) => unknown
 ) => {
-  return useCallback((key: keyof T, ...args: any[]) => {
+  return (key: keyof T, ...args: unknown[]) => {
     const handler = conditions[key];
     if (handler && typeof handler === 'function') {
       return handler(...args);
@@ -18,15 +16,15 @@ export const createConditionalHandler = <T extends Record<string, any>>(
     if (defaultHandler) {
       return defaultHandler(...args);
     }
-  }, [conditions, defaultHandler]);
+  };
 };
 
 // ===== STATUS-BASED HANDLERS =====
 export const createStatusHandler = <T extends string>(
-  statusHandlers: Record<T, () => void>,
-  defaultHandler?: () => void
+  statusHandlers: Record<T, () => unknown>,
+  defaultHandler?: () => unknown
 ) => {
-  return useCallback((status: T) => {
+  return (status: T) => {
     const handler = statusHandlers[status];
     if (handler) {
       return handler();
@@ -34,251 +32,253 @@ export const createStatusHandler = <T extends string>(
     if (defaultHandler) {
       return defaultHandler();
     }
-  }, [statusHandlers, defaultHandler]);
+  };
 };
 
 // ===== ERROR HANDLING STRATEGIES =====
 export const createErrorHandler = (
-  errorStrategies: Record<string, (error: any) => void>,
-  defaultStrategy?: (error: any) => void
+  errorStrategies: Record<string, (error: { response?: { status: number }; code?: string }) => unknown>,
+  defaultStrategy?: (error: { response?: { status: number }; code?: string }) => unknown
 ) => {
-  return useCallback((error: any) => {
+  return (error: { response?: { status: number }; code?: string }) => {
     const errorType = error.response?.status || error.code || 'UNKNOWN';
     const strategy = errorStrategies[errorType];
     
     if (strategy) {
       return strategy(error);
     }
-    
     if (defaultStrategy) {
       return defaultStrategy(error);
     }
-    
-    console.error('Unhandled error:', error);
-  }, [errorStrategies, defaultStrategy]);
+  };
 };
 
 // ===== LOADING STATE MANAGEMENT =====
-export const createLoadingManager = () => {
-  return useMemo(() => ({
-    setLoading: (setter: (loading: boolean) => void) => (loading: boolean) => {
-      setter(loading);
+export const createLoadingManager = (
+  loadingStates: Record<string, boolean>,
+  defaultState: boolean = false
+) => {
+  return {
+    isLoading: (key: string) => loadingStates[key] ?? defaultState,
+    setLoading: (key: string, loading: boolean) => {
+      loadingStates[key] = loading;
     },
-    
-    withLoading: async <T>(
-      setter: (loading: boolean) => void,
-      asyncFn: () => Promise<T>
-    ): Promise<T> => {
-      try {
-        setter(true);
-        return await asyncFn();
-      } finally {
-        setter(false);
-      }
-    },
-    
-    withErrorHandling: async <T>(
-      setter: (loading: boolean) => void,
-      errorSetter: (error: string | null) => void,
-      asyncFn: () => Promise<T>
-    ): Promise<T | null> => {
-      try {
-        setter(true);
-        errorSetter(null);
-        return await asyncFn();
-      } catch (error: any) {
-        errorSetter(error.message || 'An error occurred');
-        return null;
-      } finally {
-        setter(false);
-      }
-    }
-  }), []);
+    isAnyLoading: () => Object.values(loadingStates).some(Boolean),
+    getAllLoadingStates: () => loadingStates
+  };
 };
 
 // ===== DATA TRANSFORMATION UTILITIES =====
 export const createDataTransformer = <T, R>(
-  transformers: Record<string, (data: T) => R>
+  transformers: Record<string, (data: T) => R>,
+  defaultTransformer?: (data: T) => R
 ) => {
-  return useCallback((type: string, data: T): R | T => {
+  return (type: string, data: T): R => {
     const transformer = transformers[type];
-    return transformer ? transformer(data) : data;
-  }, [transformers]);
-};
-
-// ===== FILTER UTILITIES =====
-export const createFilterManager = <T>(
-  filters: Record<string, (item: T) => boolean>
-) => {
-  return useCallback((data: T[], activeFilters: string[]): T[] => {
-    return data.filter(item => {
-      return activeFilters.every(filterKey => {
-        const filter = filters[filterKey];
-        return filter ? filter(item) : true;
-      });
-    });
-  }, [filters]);
-};
-
-// ===== SORT UTILITIES =====
-export const createSortManager = <T>(
-  sorters: Record<string, (a: T, b: T) => number>
-) => {
-  return useCallback((data: T[], sortKey: string, order: 'asc' | 'desc' = 'asc'): T[] => {
-    const sorter = sorters[sortKey];
-    if (!sorter) return data;
-    
-    const sorted = [...data].sort(sorter);
-    return order === 'desc' ? sorted.reverse() : sorted;
-  }, [sorters]);
-};
-
-// ===== PAGINATION UTILITIES =====
-export const createPaginationManager = <T>() => {
-  return useMemo(() => ({
-    paginate: (data: T[], page: number, limit: number) => {
-      const startIndex = (page - 1) * limit;
-      const endIndex = startIndex + limit;
-      return {
-        data: data.slice(startIndex, endIndex),
-        totalPages: Math.ceil(data.length / limit),
-        currentPage: page,
-        hasNextPage: endIndex < data.length,
-        hasPrevPage: page > 1
-      };
-    },
-    
-    getPageInfo: (total: number, page: number, limit: number) => ({
-      totalPages: Math.ceil(total / limit),
-      currentPage: page,
-      hasNextPage: page < Math.ceil(total / limit),
-      hasPrevPage: page > 1,
-      startIndex: (page - 1) * limit + 1,
-      endIndex: Math.min(page * limit, total)
-    })
-  }), []);
-};
-
-// ===== DEBOUNCE UTILITIES =====
-export const createDebounceManager = () => {
-  return useMemo(() => ({
-    debounce: <T extends (...args: any[]) => any>(
-      func: T,
-      delay: number
-    ): T => {
-      let timeoutId: NodeJS.Timeout;
-      return ((...args: any[]) => {
-        clearTimeout(timeoutId);
-        timeoutId = setTimeout(() => func(...args), delay);
-      }) as T;
-    },
-    
-    debounceAsync: <T extends (...args: any[]) => Promise<any>>(
-      func: T,
-      delay: number
-    ): T => {
-      let timeoutId: NodeJS.Timeout;
-      return ((...args: any[]) => {
-        return new Promise((resolve, reject) => {
-          clearTimeout(timeoutId);
-          timeoutId = setTimeout(async () => {
-            try {
-              const result = await func(...args);
-              resolve(result);
-            } catch (error) {
-              reject(error);
-            }
-          }, delay);
-        });
-      }) as T;
+    if (transformer) {
+      return transformer(data);
     }
-  }), []);
+    if (defaultTransformer) {
+      return defaultTransformer(data);
+    }
+    return data as unknown as R;
+  };
 };
 
-// ===== CACHE UTILITIES =====
-export const createCacheManager = <T>() => {
-  return useMemo(() => ({
-    cache: new Map<string, { data: T; timestamp: number }>(),
-    
-    set: (key: string, data: T, ttl: number = 300000) => {
-      this.cache.set(key, {
-        data,
-        timestamp: Date.now() + ttl
+// ===== FILTER MANAGEMENT =====
+export const createFilterManager = <T extends Record<string, unknown>>(
+  filters: T,
+  defaultFilters: Partial<T> = {}
+) => {
+  return {
+    updateFilter: (key: keyof T, value: T[keyof T]) => {
+      filters[key] = value;
+    },
+    resetFilters: () => {
+      Object.assign(filters, defaultFilters);
+    },
+    clearFilters: () => {
+      Object.keys(filters).forEach(key => {
+        delete filters[key];
       });
     },
-    
-    get: (key: string): T | null => {
-      const cached = this.cache.get(key);
-      if (!cached) return null;
+    getActiveFilters: () => {
+      return Object.entries(filters).filter(([, value]) => 
+        value !== undefined && value !== null && value !== ''
+      );
+    }
+  };
+};
+
+// ===== SORT MANAGEMENT =====
+export const createSortManager = <T>(
+  sortOptions: Record<string, (a: T, b: T) => number>,
+  defaultSort?: string
+) => {
+  return {
+    sort: (data: T[], sortKey: string) => {
+      const sorter = sortOptions[sortKey];
+      if (sorter) {
+        return [...data].sort(sorter);
+      }
+      if (defaultSort && sortOptions[defaultSort]) {
+        return [...data].sort(sortOptions[defaultSort]);
+      }
+      return data;
+    },
+    getSortOptions: () => Object.keys(sortOptions)
+  };
+};
+
+// ===== PAGINATION MANAGEMENT =====
+export const createPaginationManager = (
+  page: number = 1,
+  limit: number = 10,
+  total: number = 0
+) => {
+  return {
+    currentPage: page,
+    pageSize: limit,
+    totalItems: total,
+    totalPages: Math.ceil(total / limit),
+    hasNextPage: page < Math.ceil(total / limit),
+    hasPreviousPage: page > 1,
+    nextPage: () => Math.min(page + 1, Math.ceil(total / limit)),
+    previousPage: () => Math.max(page - 1, 1),
+    goToPage: (newPage: number) => Math.max(1, Math.min(newPage, Math.ceil(total / limit))),
+    getOffset: () => (page - 1) * limit,
+    getPageData: <T>(data: T[]) => {
+      const start = (page - 1) * limit;
+      const end = start + limit;
+      return data.slice(start, end);
+    }
+  };
+};
+
+// ===== DEBOUNCE MANAGEMENT =====
+export const createDebounceManager = <T extends (...args: unknown[]) => unknown>(
+  delay: number = 300
+) => {
+  let timeoutId: NodeJS.Timeout | null = null;
+  
+  return {
+    debounce: (func: T, ...args: Parameters<T>) => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
       
-      if (Date.now() > cached.timestamp) {
-        this.cache.delete(key);
+      timeoutId = setTimeout(() => {
+        func(...args);
+        timeoutId = null;
+      }, delay);
+    },
+    cancel: () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+        timeoutId = null;
+      }
+    }
+  };
+};
+
+// ===== CACHE MANAGEMENT =====
+export const createCacheManager = <K extends string, V>(
+  ttl: number = 5 * 60 * 1000 // 5 minutes default
+) => {
+  const cache = new Map<K, { value: V; timestamp: number; ttl: number }>();
+  
+  return {
+    get: (key: K): V | null => {
+      const item = cache.get(key);
+      if (!item) return null;
+      
+      if (Date.now() - item.timestamp > item.ttl) {
+        cache.delete(key);
         return null;
       }
       
-      return cached.data;
+      return item.value;
     },
-    
-    clear: (key?: string) => {
-      if (key) {
-        this.cache.delete(key);
-      } else {
-        this.cache.clear();
+    set: (key: K, value: V, customTtl?: number) => {
+      cache.set(key, {
+        value,
+        timestamp: Date.now(),
+        ttl: customTtl ?? ttl
+      });
+    },
+    delete: (key: K) => {
+      cache.delete(key);
+    },
+    clear: () => {
+      cache.clear();
+    },
+    has: (key: K): boolean => {
+      const item = cache.get(key);
+      if (!item) return false;
+      
+      if (Date.now() - item.timestamp > item.ttl) {
+        cache.delete(key);
+        return false;
       }
-    }
-  }), []);
+      
+      return true;
+    },
+    size: () => cache.size,
+    keys: () => Array.from(cache.keys())
+  };
 };
 
-// ===== VALIDATION UTILITIES =====
-export const createValidationManager = <T>(
-  validators: Record<string, (value: any) => string | null>
+// ===== VALIDATION MANAGEMENT =====
+export const createValidationManager = <T extends Record<string, unknown>>(
+  rules: Record<keyof T, (value: unknown) => string | null>
 ) => {
-  return useCallback((data: T, fields: string[]): Record<string, string> => {
-    const errors: Record<string, string> = {};
-    
-    fields.forEach(field => {
-      const validator = validators[field];
-      if (validator) {
-        const error = validator((data as any)[field]);
-        if (error) {
-          errors[field] = error;
-        }
-      }
-    });
-    
-    return errors;
-  }, [validators]);
-};
-
-// ===== FORM UTILITIES =====
-export const createFormManager = <T extends Record<string, any>>(
-  initialValues: T,
-  validators?: Record<keyof T, (value: any) => string | null>
-) => {
-  return useMemo(() => ({
-    initialValues,
-    
-    validate: (values: T): Record<keyof T, string> => {
+  return {
+    validate: (data: T): Record<keyof T, string> => {
       const errors: Record<keyof T, string> = {} as Record<keyof T, string>;
       
-      if (validators) {
-        Object.keys(validators).forEach(key => {
-          const validator = validators[key as keyof T];
-          if (validator) {
-            const error = validator(values[key as keyof T]);
-            if (error) {
-              errors[key as keyof T] = error;
-            }
-          }
-        });
-      }
+      Object.entries(rules).forEach(([key, rule]) => {
+        const error = rule(data[key as keyof T]);
+        if (error) {
+          errors[key as keyof T] = error;
+        }
+      });
       
       return errors;
     },
-    
-    isFormValid: (values: T): boolean => {
-      const errors = this.validate(values);
-      return Object.keys(errors).length === 0;
+    validateField: (key: keyof T, value: unknown): string | null => {
+      const rule = rules[key];
+      return rule ? rule(value) : null;
+    },
+    isValid: (data: T): boolean => {
+      return Object.values(this.validate(data)).length === 0;
     }
-  }), [initialValues, validators]);
+  };
+};
+
+// ===== FORM MANAGEMENT =====
+export const createFormManager = <T extends Record<string, unknown>>(
+  initialData: T,
+  validationRules?: Record<keyof T, (value: unknown) => string | null>
+) => {
+  let data = { ...initialData };
+  const validationManager = validationRules ? createValidationManager(validationRules) : null;
+  
+  return {
+    getData: () => data,
+    setField: (key: keyof T, value: T[keyof T]) => {
+      data[key] = value;
+    },
+    setData: (newData: Partial<T>) => {
+      data = { ...data, ...newData };
+    },
+    reset: () => {
+      data = { ...initialData };
+    },
+    validate: () => {
+      return validationManager ? validationManager.validate(data) : {};
+    },
+    isValid: () => {
+      return validationManager ? validationManager.isValid(data) : true;
+    }
+  };
 };
