@@ -1,0 +1,178 @@
+{
+  "testUsers": {
+    "admin": {
+      "email": "admin@foodshare.com",
+      "password": "admin123",
+      "role": "ADMIN",
+      "userType": "INDIVIDUAL",
+      "firstName": "Admin",
+      "lastName": "User",
+      "phone": "+1234567890",
+      "profile": {
+        "organizationName": "FoodShare Network",
+        "bio": "System administrator for FoodShare Network"
+      }
+    },
+    "donor_individual": {
+      "email": "donor@example.com",
+      "password": "donor123",
+      "role": "DONOR",
+      "userType": "INDIVIDUAL",
+      "firstName": "John",
+      "lastName": "Donor",
+      "phone": "+1234567891",
+      "profile": {
+        "bio": "Individual food donor helping the community"
+      }
+    },
+    "donor_restaurant": {
+      "email": "restaurant@example.com",
+      "password": "restaurant123",
+      "role": "DONOR",
+      "userType": "RESTAURANT",
+      "firstName": "Maria",
+      "lastName": "Garcia",
+      "phone": "+1234567892",
+      "profile": {
+        "organizationName": "Garcia's Restaurant",
+        "organizationLicense": "REST-12345",
+        "bio": "Local restaurant committed to reducing food waste"
+      }
+    },
+    "recipient_individual": {
+      "email": "recipient@example.com",
+      "password": "recipient123",
+      "role": "RECIPIENT",
+      "userType": "INDIVIDUAL",
+      "firstName": "Sarah",
+      "lastName": "Johnson",
+      "phone": "+1234567893",
+      "profile": {
+        "bio": "Individual in need of food assistance"
+      }
+    },
+    "recipient_ngo": {
+      "email": "ngo@example.com",
+      "password": "ngo123",
+      "role": "RECIPIENT",
+      "userType": "NGO",
+      "firstName": "Michael",
+      "lastName": "Brown",
+      "phone": "+1234567894",
+      "profile": {
+        "organizationName": "Community Food Bank",
+        "organizationLicense": "NGO-67890",
+        "bio": "Non-profit organization serving the community"
+      }
+    },
+    "volunteer": {
+      "email": "volunteer@example.com",
+      "password": "volunteer123",
+      "role": "VOLUNTEER",
+      "userType": "INDIVIDUAL",
+      "firstName": "David",
+      "lastName": "Wilson",
+      "phone": "+1234567895",
+      "profile": {
+        "bio": "Volunteer helping with food pickups and deliveries",
+        "vehicleType": "car",
+        "maxPickupDistance": 25
+      }
+    },
+    "both_user": {
+      "email": "both@example.com",
+      "password": "both123",
+      "role": "BOTH",
+      "userType": "INDIVIDUAL",
+      "firstName": "Lisa",
+      "lastName": "Davis",
+      "phone": "+1234567896",
+      "profile": {
+        "bio": "User who both donates and receives food"
+      }
+    },
+    "charity_organization": {
+      "email": "charity@example.com",
+      "password": "charity123",
+      "role": "RECIPIENT",
+      "userType": "CHARITY_ORGANIZATION",
+      "firstName": "Robert",
+      "lastName": "Taylor",
+      "phone": "+1234567897",
+      "profile": {
+        "organizationName": "Hope Foundation",
+        "organizationLicense": "CHARITY-11111",
+        "bio": "Charity organization helping families in need"
+      }
+    },
+    "grocery_store": {
+      "email": "grocery@example.com",
+      "password": "grocery123",
+      "role": "DONOR",
+      "userType": "GROCERY_STORE",
+      "firstName": "Jennifer",
+      "lastName": "Martinez",
+      "phone": "+1234567898",
+      "profile": {
+        "organizationName": "Fresh Market",
+        "organizationLicense": "GROCERY-22222",
+        "bio": "Local grocery store reducing food waste"
+      }
+    },
+    "hospital": {
+      "email": "hospital@example.com",
+      "password": "hospital123",
+      "role": "DONOR",
+      "userType": "HOSPITAL_CLINIC",
+      "firstName": "Dr. James",
+      "lastName": "Anderson",
+      "phone": "+1234567899",
+      "profile": {
+        "organizationName": "City General Hospital",
+        "organizationLicense": "HOSPITAL-33333",
+        "bio": "Hospital cafeteria donating surplus food"
+      }
+    }
+  },
+  "addresses": {
+    "primary_address": {
+      "type": "primary",
+      "label": "Home",
+      "street": "123 Main Street",
+      "city": "New York",
+      "state": "NY",
+      "country": "USA",
+      "postalCode": "10001",
+      "latitude": 40.7589,
+      "longitude": -73.9851,
+      "landmark": "Near Central Park",
+      "instructions": "Ring doorbell twice"
+    },
+    "restaurant_address": {
+      "type": "primary",
+      "label": "Restaurant",
+      "street": "456 Broadway",
+      "city": "New York",
+      "state": "NY",
+      "country": "USA",
+      "postalCode": "10013",
+      "latitude": 40.7614,
+      "longitude": -73.9776,
+      "landmark": "Near SoHo",
+      "instructions": "Use back entrance for pickups"
+    },
+    "ngo_address": {
+      "type": "primary",
+      "label": "Office",
+      "street": "789 5th Avenue",
+      "city": "New York",
+      "state": "NY",
+      "country": "USA",
+      "postalCode": "10022",
+      "latitude": 40.7505,
+      "longitude": -73.9934,
+      "landmark": "Near Central Park",
+      "instructions": "Call when arriving"
+    }
+  }
+}

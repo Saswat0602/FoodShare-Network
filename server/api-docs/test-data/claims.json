@@ -1,0 +1,61 @@
+{
+  "testClaims": {
+    "full_claim": {
+      "donationId": "{{donation_id}}",
+      "requestedQuantity": 5,
+      "preferredPickupTime": "2024-01-16T14:00:00.000Z",
+      "requirements": "Need assistance with transport",
+      "notes": "Family of 4, very grateful for this donation"
+    },
+    "partial_claim": {
+      "donationId": "{{donation_id}}",
+      "requestedQuantity": 2,
+      "preferredPickupTime": "2024-01-16T10:00:00.000Z",
+      "requirements": "Can pick up myself",
+      "notes": "Just need a small amount for myself"
+    },
+    "urgent_claim": {
+      "donationId": "{{donation_id}}",
+      "requestedQuantity": 10,
+      "preferredPickupTime": "2024-01-15T16:00:00.000Z",
+      "requirements": "Urgent need, can pick up immediately",
+      "notes": "Emergency situation, need food for tonight"
+    },
+    "ngo_claim": {
+      "donationId": "{{donation_id}}",
+      "requestedQuantity": 20,
+      "preferredPickupTime": "2024-01-16T09:00:00.000Z",
+      "requirements": "Will send volunteer with van",
+      "notes": "For distribution to 20 families in need"
+    }
+  },
+  "claimUpdates": {
+    "confirm_claim": {
+      "confirmedQuantity": 5,
+      "scheduledPickupTime": "2024-01-16T14:00:00.000Z",
+      "notes": "Confirmed for pickup at scheduled time"
+    },
+    "cancel_claim": {
+      "reason": "No longer needed, found alternative source"
+    },
+    "complete_claim": {
+      "actualPickupTime": "2024-01-16T14:30:00.000Z",
+      "notes": "Successfully picked up, thank you!"
+    }
+  },
+  "pickupLogs": {
+    "verification_log": {
+      "verificationPhotos": [
+        "https://example.com/pickup_photos/photo1.jpg",
+        "https://example.com/pickup_photos/photo2.jpg"
+      ],
+      "actualQuantity": 5,
+      "qualityRating": 5,
+      "condition": "excellent",
+      "latitude": 40.7589,
+      "longitude": -73.9851,
+      "notes": "Food in excellent condition, donor was very helpful",
+      "issues": "None"
+    }
+  }
+}
