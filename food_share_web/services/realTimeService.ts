@@ -13,6 +13,12 @@ import {
   Claim,
   PickupAssignment
 } from '../types';
+import { 
+  mapDonationStatus, 
+  mapClaimStatus, 
+  mapPickupStatus, 
+  formatTimeAgo 
+} from '../lib/statusMappers';
 
 class RealTimeService {
   /**
@@ -30,12 +36,13 @@ class RealTimeService {
 
       // Process donations
       donationsResponse.data.donations?.forEach((donation: Donation) => {
+        const statusInfo = mapDonationStatus(donation.status);
         activities.push({
           id: donation.id,
           title: donation.title,
-          status: this.mapDonationStatus(donation.status),
-          time: this.formatTimeAgo(donation.createdAt),
-          icon: 'gift',
+          status: statusInfo.status,
+          time: formatTimeAgo(donation.createdAt),
+          icon: statusInfo.icon,
           type: 'donation',
           description: donation.description,
           donationId: donation.id,
@@ -46,12 +53,13 @@ class RealTimeService {
 
       // Process claims
       claimsResponse.data.claims?.forEach((claim: Claim) => {
+        const statusInfo = mapClaimStatus(claim.status);
         activities.push({
           id: claim.id,
           title: `Claim: ${claim.donation?.title || 'Food Item'}`,
-          status: this.mapClaimStatus(claim.status),
-          time: this.formatTimeAgo(claim.createdAt),
-          icon: 'check-circle',
+          status: statusInfo.status,
+          time: formatTimeAgo(claim.createdAt),
+          icon: statusInfo.icon,
           type: 'claim',
           description: `Claimed by ${claim.claimant?.profile?.firstName || 'User'}`,
           donationId: claim.donationId,
@@ -62,12 +70,13 @@ class RealTimeService {
 
       // Process pickups
       pickupsResponse.data.pickups?.forEach((pickup: PickupAssignment) => {
+        const statusInfo = mapPickupStatus(pickup.status);
         activities.push({
           id: pickup.id,
           title: `Pickup: ${pickup.claim?.donation?.title || 'Food Item'}`,
-          status: this.mapPickupStatus(pickup.status),
-          time: this.formatTimeAgo(pickup.assignedAt),
-          icon: 'truck',
+          status: statusInfo.status,
+          time: formatTimeAgo(pickup.assignedAt),
+          icon: statusInfo.icon,
           type: 'pickup',
           description: `Assigned to ${pickup.volunteer?.profile?.firstName || 'Volunteer'}`,
           pickupId: pickup.id,
@@ -151,79 +160,6 @@ class RealTimeService {
     }
   }
 
-  /**
-   * Map donation status to activity status
-   */
-  private mapDonationStatus(status: string): RealTimeActivity['status'] {
-    switch (status) {
-      case 'ACTIVE': return 'available';
-      case 'CLAIMED': return 'scheduled';
-      case 'PICKED_UP': return 'in_progress';
-      case 'COMPLETED': return 'completed';
-      case 'EXPIRED': return 'expired';
-      case 'CANCELLED': return 'cancelled';
-      default: return 'available';
-    }
-  }
-
-  /**
-   * Map claim status to activity status
-   */
-  private mapClaimStatus(status: string): RealTimeActivity['status'] {
-    switch (status) {
-      case 'PENDING': return 'scheduled';
-      case 'CONFIRMED': return 'scheduled';
-      case 'SCHEDULED': return 'scheduled';
-      case 'IN_TRANSIT': return 'in_progress';
-      case 'DELIVERED': return 'completed';
-      case 'COMPLETED': return 'completed';
-      case 'CANCELLED': return 'cancelled';
-      case 'EXPIRED': return 'expired';
-      default: return 'scheduled';
-    }
-  }
-
-  /**
-   * Map pickup status to activity status
-   */
-  private mapPickupStatus(status: string): RealTimeActivity['status'] {
-    switch (status) {
-      case 'ASSIGNED': return 'scheduled';
-      case 'ACCEPTED': return 'scheduled';
-      case 'EN_ROUTE': return 'in_progress';
-      case 'ARRIVED': return 'in_progress';
-      case 'PICKED_UP': return 'completed';
-      case 'DELIVERED': return 'completed';
-      case 'COMPLETED': return 'completed';
-      case 'CANCELLED': return 'cancelled';
-      default: return 'scheduled';
-    }
-  }
-
-  /**
-   * Format time ago
-   */
-  private formatTimeAgo(dateString: string): string {
-    const now = new Date();
-    const date = new Date(dateString);
-    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-
-    if (diffInSeconds < 60) {
-      return 'Just now';
-    } else if (diffInSeconds < 3600) {
-      const minutes = Math.floor(diffInSeconds / 60);
-      return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
-    } else if (diffInSeconds < 86400) {
-      const hours = Math.floor(diffInSeconds / 3600);
-      return `${hours} hour${hours > 1 ? 's' : ''} ago`;
-    } else if (diffInSeconds < 604800) {
-      const days = Math.floor(diffInSeconds / 86400);
-      return `${days} day${days > 1 ? 's' : ''} ago`;
-    } else {
-      const weeks = Math.floor(diffInSeconds / 604800);
-      return `${weeks} week${weeks > 1 ? 's' : ''} ago`;
-    }
-  }
 }
 
 export const realTimeService = new RealTimeService();

@@ -3,6 +3,21 @@ import { API_CONFIG } from '../config';
 import { retryManager } from '../lib/retry';
 import { cacheManager, createApiCacheKey } from '../lib/cache';
 import { API_ENDPOINTS } from '../config/endpoints';
+import { 
+  isAuthEndpoint, 
+  shouldSkipAuth, 
+  isRetryableRequest,
+  isTokenRefreshError,
+  isNetworkError,
+  isServerError,
+  isClientError,
+  shouldRetryRequest,
+  getRetryDelay,
+  getUserFriendlyMessage,
+  getErrorAction,
+  logError,
+  ERROR_RECOVERY_ACTIONS
+} from '../lib/errorHandlers';
 
 // Extend axios config to include cache options
 interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
@@ -34,10 +49,10 @@ axiosInstance.interceptors.request.use(
   async (config: InternalAxiosRequestConfig) => {
     try {
       // Do NOT attach Authorization for auth endpoints
-      const isAuthEndpoint = (config.url || '').startsWith('/auth/');
+      const shouldSkipAuthForEndpoint = isAuthEndpoint(config.url || '');
 
       // Get token from Redux store
-      if (!isAuthEndpoint && getTokenFromStore) {
+      if (!shouldSkipAuthForEndpoint && getTokenFromStore) {
         const token = getTokenFromStore();
         if (token && config.headers) {
           config.headers.Authorization = `Bearer ${token}`;
@@ -61,11 +76,12 @@ axiosInstance.interceptors.request.use(
       //   }
       // }
     } catch (error) {
-      console.error('Error in request interceptor:', error);
+      logError(error, 'Request Interceptor');
     }
     return config;
   },
   (error) => {
+    logError(error, 'Request Interceptor Error');
     return Promise.reject(error);
   }
 );
@@ -107,6 +123,7 @@ axiosInstance.interceptors.response.use(
 
     const originalRequest = error.config || {};
 
+    // Handle token refresh for 401 errors
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
@@ -144,13 +161,10 @@ axiosInstance.interceptors.response.use(
       } catch (refreshError) {
         processQueue(refreshError, null);
         
-        // Clear tokens and redirect to login
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
-        
-        // Redirect to login page
-        if (typeof window !== 'undefined') {
-          window.location.href = '/login';
+        // Use error recovery action for auth errors
+        const action = getErrorAction(refreshError);
+        if (action === 'redirect_to_login') {
+          ERROR_RECOVERY_ACTIONS.redirect_to_login();
         }
         
         return Promise.reject(refreshError);
@@ -158,6 +172,9 @@ axiosInstance.interceptors.response.use(
         isRefreshing = false;
       }
     }
+
+    // Log error for debugging
+    logError(error, 'Response Interceptor');
     
     return Promise.reject(error);
   }

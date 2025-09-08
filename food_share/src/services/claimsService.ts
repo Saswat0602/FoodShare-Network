@@ -8,8 +8,10 @@ import {
   ClaimAcceptanceData,
   ClaimRejectionData
 } from '../types/claims';
+import { API_CONFIG } from '../config';
+import { API_ENDPOINTS } from '../config/endpoints';
 
-const API_BASE_URL = 'http://localhost:3000/api'; // Update with your server URL
+const API_BASE_URL = API_CONFIG.BASE_URL;
 
 class ClaimsService {
   private async makeRequest<T>(
@@ -17,6 +19,15 @@ class ClaimsService {
     options: RequestInit = {}
   ): Promise<T> {
     const url = `${API_BASE_URL}${endpoint}`;
+    
+    console.log('🔗 ClaimsService Request:', {
+      method: options.method || 'GET',
+      url,
+      endpoint,
+      baseURL: API_BASE_URL,
+      headers: options.headers,
+      body: options.body
+    });
     
     const defaultHeaders = {
       'Content-Type': 'application/json',
@@ -31,23 +42,44 @@ class ClaimsService {
     };
 
     try {
+      console.log('📤 Making claims request to:', url);
       const response = await fetch(url, config);
+      
+      console.log('📥 Claims response:', {
+        status: response.status,
+        statusText: response.statusText,
+        ok: response.ok,
+        url: response.url
+      });
       
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
+        console.error('❌ Claims API error:', {
+          status: response.status,
+          statusText: response.statusText,
+          errorData,
+          url
+        });
         throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
       }
 
-      return await response.json();
+      const data = await response.json();
+      console.log('✅ Claims API success:', { endpoint, dataLength: JSON.stringify(data).length });
+      return data;
     } catch (error) {
-      console.error('API request failed:', error);
+      console.error('❌ Claims API request failed:', {
+        error: error.message,
+        url,
+        endpoint,
+        method: options.method || 'GET'
+      });
       throw error;
     }
   }
 
   // Create a new claim
   async createClaim(claimData: CreateClaimData): Promise<ClaimResponse> {
-    return this.makeRequest<ClaimResponse>('/claims', {
+    return this.makeRequest<ClaimResponse>(API_ENDPOINTS.CLAIMS.CREATE, {
       method: 'POST',
       body: JSON.stringify(claimData),
     });
@@ -65,7 +97,7 @@ class ClaimsService {
     if (filters.limit) queryParams.append('limit', filters.limit.toString());
     queryParams.append('role', role);
 
-    return this.makeRequest<ClaimsListResponse>(`/claims?${queryParams.toString()}`);
+    return this.makeRequest<ClaimsListResponse>(`${API_ENDPOINTS.CLAIMS.LIST}?${queryParams.toString()}`);
   }
 
   // Get claim by ID
