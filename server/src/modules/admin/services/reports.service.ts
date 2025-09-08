@@ -423,21 +423,21 @@ export class AdminReportsService {
         where: { createdAt: { gte: startDate } },
       }),
       this.prisma.report.count({
-        where: { 
+        where: {
           createdAt: { gte: startDate },
-          status: 'PENDING' 
+          status: 'PENDING',
         },
       }),
       this.prisma.report.count({
-        where: { 
+        where: {
           createdAt: { gte: startDate },
-          status: 'RESOLVED' 
+          status: 'RESOLVED',
         },
       }),
       this.prisma.report.count({
-        where: { 
+        where: {
           createdAt: { gte: startDate },
-          status: 'DISMISSED' 
+          status: 'DISMISSED',
         },
       }),
       this.prisma.report.groupBy({
@@ -457,11 +457,11 @@ export class AdminReportsService {
       pendingReports,
       resolvedReports,
       dismissedReports,
-      reportsByType: reportsByType.map(item => ({
+      reportsByType: reportsByType.map((item) => ({
         type: item.type,
         count: item._count.id,
       })),
-      reportsByStatus: reportsByStatus.map(item => ({
+      reportsByStatus: reportsByStatus.map((item) => ({
         status: item.status,
         count: item._count.id,
       })),
@@ -481,7 +481,7 @@ export class AdminReportsService {
     });
 
     return {
-      trends: trends.map(item => ({
+      trends: trends.map((item) => ({
         date: item.createdAt.toISOString().split('T')[0],
         type: item.type,
         count: item._count.id,

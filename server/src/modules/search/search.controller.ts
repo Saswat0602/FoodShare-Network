@@ -1,5 +1,20 @@
-import { Controller, Get, Post, Delete, Body, Param, UseGuards, Request, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Post,
+  Delete,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+  Query,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { SearchService } from './search.service';
 import { SearchFiltersDto } from './dto/search-filters.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -109,4 +124,4 @@ export class SearchController {
   async getSearchAnalytics(@Query('days') days?: number) {
     return this.searchService.getSearchAnalytics(days);
   }
-} 
+}

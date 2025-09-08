@@ -1,10 +1,4 @@
-import {
-  IsOptional,
-  IsObject,
-  IsString,
-  IsNumber,
-  IsArray,
-} from 'class-validator';
+import { IsOptional, IsObject, IsArray } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UpdateProfileDto {

@@ -396,14 +396,14 @@ class CompleteAdminService {
   // ===== TREND ANALYTICS =====
   
   async getUserTrends(days: number = 30): Promise<unknown> {
-    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS.USERS, {
+    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_USERS, {
       params: { days }
     });
     return response.data;
   }
 
   async getDonationTrends(days: number = 30): Promise<unknown> {
-    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS.DONATIONS, {
+    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_DONATIONS, {
       params: { days }
     });
     return response.data;
@@ -412,7 +412,7 @@ class CompleteAdminService {
   // ===== SPECIFIC ANALYTICS =====
   
   async getClaimAnalytics(period: string = '30d'): Promise<unknown> {
-    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS.DONATIONS, {
+    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_DONATIONS, {
       params: { period }
     });
     return response.data;

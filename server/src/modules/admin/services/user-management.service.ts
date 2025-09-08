@@ -439,7 +439,8 @@ export class AdminUserManagementService {
         type: 'SYSTEM_ANNOUNCEMENT',
         priority: 'HIGH',
         title: 'Account Created',
-        message: 'Your account has been created by an administrator. Welcome to FoodShare Network!',
+        message:
+          'Your account has been created by an administrator. Welcome to FoodShare Network!',
         isRead: false,
         data: {
           source: 'admin_action',
@@ -461,7 +462,6 @@ export class AdminUserManagementService {
       },
     };
   }
-
 
   async updateUser(id: string, updateUserDto: any, adminId: string) {
     const user = await this.prisma.user.findUnique({

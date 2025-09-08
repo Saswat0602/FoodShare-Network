@@ -3,15 +3,30 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { UploadFileDto } from './dto/upload-file.dto';
 // import * as AWS from 'aws-sdk';
-import * as multer from 'multer';
+// import * as multer from 'multer'; // Unused import
 import * as path from 'path';
 import * as fs from 'fs';
 import * as crypto from 'crypto';
 
+// Temporary interface for S3 until AWS SDK is properly configured
+interface S3Instance {
+  upload: (params: any) => { promise: () => Promise<any> };
+  deleteObject: (params: any) => { promise: () => Promise<any> };
+  getSignedUrlPromise: (operation: string, params: any) => Promise<string>;
+}
+
+// Interface for uploaded file object
+interface UploadedFile {
+  originalname: string;
+  mimetype: string;
+  size: number;
+  buffer: Buffer;
+}
+
 @Injectable()
 export class UploadsService {
   // private s3: AWS.S3;
-  private s3: any = null; // Temporary fix for S3 property
+  private s3: S3Instance | null = null; // Properly typed S3 property
   private uploadDir: string;
 
   constructor(
@@ -23,7 +38,7 @@ export class UploadsService {
 
   private initializeStorage() {
     const storageType = this.configService.get('STORAGE_TYPE', 'local');
-    
+
     if (storageType === 's3') {
       // this.s3 = new AWS.S3({
       //   accessKeyId: this.configService.get('AWS_ACCESS_KEY_ID'),
@@ -38,7 +53,7 @@ export class UploadsService {
     }
   }
 
-  async uploadFile(file: any, uploadFileDto: UploadFileDto) {
+  async uploadFile(file: UploadedFile, uploadFileDto: UploadFileDto) {
     const { userId, entityType, entityId, fileType } = uploadFileDto;
 
     // Validate file type
@@ -57,21 +72,23 @@ export class UploadsService {
         if (!bucket) {
           throw new BadRequestException('AWS S3 bucket not configured');
         }
-        
-        const uploadResult = await this.s3.upload({
-          Bucket: bucket,
-          Key: filePath,
-          Body: file.buffer,
-          ContentType: file.mimetype,
-          ACL: 'public-read',
-        }).promise();
+
+        const uploadResult = await this.s3
+          .upload({
+            Bucket: bucket,
+            Key: filePath,
+            Body: file.buffer,
+            ContentType: file.mimetype,
+            ACL: 'public-read',
+          })
+          .promise();
 
         fileUrl = uploadResult.Location;
       } else {
         // Upload to local storage
         const fullPath = path.join(this.uploadDir, filePath);
         const dir = path.dirname(fullPath);
-        
+
         if (!fs.existsSync(dir)) {
           fs.mkdirSync(dir, { recursive: true });
         }
@@ -99,7 +116,9 @@ export class UploadsService {
   }
 
   async uploadMultipleFiles(files: any[], uploadFileDto: UploadFileDto) {
-    const uploadPromises = files.map(file => this.uploadFile(file, uploadFileDto));
+    const uploadPromises = files.map((file) =>
+      this.uploadFile(file, uploadFileDto),
+    );
     return Promise.all(uploadPromises);
   }
 
@@ -146,11 +165,13 @@ export class UploadsService {
         if (!bucket) {
           throw new BadRequestException('AWS S3 bucket not configured');
         }
-        
-        await this.s3.deleteObject({
-          Bucket: bucket,
-          Key: file.filename, // Using filename instead of filePath
-        }).promise();
+
+        await this.s3
+          .deleteObject({
+            Bucket: bucket,
+            Key: file.filename, // Using filename instead of filePath
+          })
+          .promise();
       } else {
         const fullPath = path.join(this.uploadDir, file.filename);
         if (fs.existsSync(fullPath)) {
@@ -169,7 +190,11 @@ export class UploadsService {
     }
   }
 
-  async generatePresignedUrl(fileId: string, userId: string, expiresIn: number = 3600) {
+  async generatePresignedUrl(
+    fileId: string,
+    userId: string,
+    expiresIn: number = 3600,
+  ) {
     const file = await this.getFileById(fileId);
 
     if (file.userId !== userId) {
@@ -177,14 +202,16 @@ export class UploadsService {
     }
 
     if (!this.s3) {
-      throw new BadRequestException('Presigned URLs are only available with S3 storage');
+      throw new BadRequestException(
+        'Presigned URLs are only available with S3 storage',
+      );
     }
 
     const bucket = this.configService.get('AWS_S3_BUCKET');
     if (!bucket) {
       throw new BadRequestException('AWS S3 bucket not configured');
     }
-    
+
     const presignedUrl = await this.s3.getSignedUrlPromise('getObject', {
       Bucket: bucket,
       Key: file.filename, // Using filename instead of filePath
@@ -194,12 +221,12 @@ export class UploadsService {
     return { presignedUrl };
   }
 
-  async uploadImage(file: any, uploadFileDto: UploadFileDto) {
+  async uploadImage(file: UploadedFile, uploadFileDto: UploadFileDto) {
     // Validate image file
     this.validateImageFile(file);
 
     // Process image (resize, compress, etc.)
-    const processedBuffer = await this.processImage(file.buffer);
+    const processedBuffer = this.processImage(file.buffer);
 
     // Create a new file object with processed buffer
     const processedFile = {
@@ -211,31 +238,40 @@ export class UploadsService {
     return this.uploadFile(processedFile, uploadFileDto);
   }
 
-  async uploadDocument(file: any, uploadFileDto: UploadFileDto) {
+  async uploadDocument(file: UploadedFile, uploadFileDto: UploadFileDto) {
     // Validate document file
     this.validateDocumentFile(file);
 
     return this.uploadFile(file, uploadFileDto);
   }
 
-  private validateFileType(file: any, fileType: string) {
+  private validateFileType(file: UploadedFile, fileType: string) {
     const allowedTypes = {
       image: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
-      document: ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+      document: [
+        'application/pdf',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      ],
       video: ['video/mp4', 'video/avi', 'video/mov'],
       audio: ['audio/mpeg', 'audio/wav', 'audio/ogg'],
     };
 
     const allowedMimeTypes = allowedTypes[fileType] || [];
-    
+
     if (!allowedMimeTypes.includes(file.mimetype)) {
       throw new BadRequestException(`Invalid file type for ${fileType}`);
     }
   }
 
-  private validateImageFile(file: any) {
-    const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-    
+  private validateImageFile(file: UploadedFile) {
+    const allowedMimeTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/gif',
+      'image/webp',
+    ];
+
     if (!allowedMimeTypes.includes(file.mimetype)) {
       throw new BadRequestException('Invalid image file type');
     }
@@ -246,7 +282,7 @@ export class UploadsService {
     }
   }
 
-  private validateDocumentFile(file: any) {
+  private validateDocumentFile(file: UploadedFile) {
     const allowedMimeTypes = [
       'application/pdf',
       'application/msword',
@@ -254,7 +290,7 @@ export class UploadsService {
       'application/vnd.ms-excel',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     ];
-    
+
     if (!allowedMimeTypes.includes(file.mimetype)) {
       throw new BadRequestException('Invalid document file type');
     }
@@ -270,11 +306,11 @@ export class UploadsService {
     const randomString = crypto.randomBytes(8).toString('hex');
     const extension = path.extname(originalName);
     const nameWithoutExt = path.basename(originalName, extension);
-    
+
     return `${nameWithoutExt}_${timestamp}_${randomString}${extension}`;
   }
 
-  private async processImage(buffer: Buffer): Promise<Buffer> {
+  private processImage(buffer: Buffer): Buffer {
     // This would typically use a library like sharp to resize and compress images
     // For now, returning the original buffer
     return buffer;
@@ -300,13 +336,16 @@ export class UploadsService {
     return {
       totalFiles,
       totalSize: totalSize._sum.size || 0,
-      byType: stats.reduce((acc, stat) => {
-        acc[stat.mimeType] = {
-          count: stat._count.mimeType || 0,
-          size: stat._sum.size || 0,
-        };
-        return acc;
-      }, {} as Record<string, { count: number; size: number }>),
+      byType: stats.reduce(
+        (acc, stat) => {
+          acc[stat.mimeType] = {
+            count: stat._count.mimeType || 0,
+            size: stat._sum.size || 0,
+          };
+          return acc;
+        },
+        {} as Record<string, { count: number; size: number }>,
+      ),
     };
   }
 
@@ -328,4 +367,4 @@ export class UploadsService {
 
     return { deletedCount: orphanedFiles.length };
   }
-} 
+}

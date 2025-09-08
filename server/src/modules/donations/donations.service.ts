@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CreateDonationDto } from './dto/create-donation.dto';
 import { UpdateDonationDto } from './dto/update-donation.dto';
@@ -23,7 +27,7 @@ export class DonationsService {
   async createDonation(userId: string, createDonationDto: CreateDonationDto) {
     console.log('🚀 Creating donation for user:', userId);
     console.log('📝 Donation data:', createDonationDto);
-    
+
     const {
       title,
       description,
@@ -63,7 +67,7 @@ export class DonationsService {
       // Use transaction for atomic operation
       const donation = await this.prisma.$transaction(async (tx) => {
         console.log('🔧 Starting database transaction...');
-        
+
         // Handle address - create default if not provided
         let finalAddressId = addressId;
         if (!finalAddressId) {
@@ -85,108 +89,108 @@ export class DonationsService {
           finalAddressId = defaultAddress.id;
           console.log('✅ Default address created:', finalAddressId);
         }
-        
+
         // Create donation with optimized includes
         const newDonation = await tx.donation.create({
-        data: {
-          donorId: userId,
-          title,
-          description,
-          category,
-          subcategory,
-          quantity,
-          unit,
-          estimatedServings,
-          expiryDate,
-          bestBefore,
-          harvestDate,
-          freshness,
-          allergens,
-          dietaryInfo,
-          ingredients,
-          nutritionalInfo,
-          addressId: finalAddressId,
-          pickupInstructions,
-          availableFrom,
-          availableUntil,
-          urgency,
-          requiresTransport,
-          requiresRefrigeration,
-          specialRequirements,
-          // Pricing and targeting
-          isFree: isFree ?? true,
-          price,
-          currency: currency ?? 'USD',
-          paymentMethod,
-          negotiable: negotiable ?? false,
-          targetRecipients: targetRecipients ?? [],
-          priorityRecipients: priorityRecipients ?? [],
-          // Explicitly set status and publishedAt
-          status: 'ACTIVE',
-          publishedAt: new Date(),
-          images: {
-            create: images?.map((url, index) => ({
-              imageUrl: url,
-              order: index,
-            })),
+          data: {
+            donorId: userId,
+            title,
+            description,
+            category,
+            subcategory,
+            quantity,
+            unit,
+            estimatedServings,
+            expiryDate,
+            bestBefore,
+            harvestDate,
+            freshness,
+            allergens,
+            dietaryInfo,
+            ingredients,
+            nutritionalInfo,
+            addressId: finalAddressId,
+            pickupInstructions,
+            availableFrom,
+            availableUntil,
+            urgency,
+            requiresTransport,
+            requiresRefrigeration,
+            specialRequirements,
+            // Pricing and targeting
+            isFree: isFree ?? true,
+            price,
+            currency: currency ?? 'USD',
+            paymentMethod,
+            negotiable: negotiable ?? false,
+            targetRecipients: targetRecipients ?? [],
+            priorityRecipients: priorityRecipients ?? [],
+            // Explicitly set status and publishedAt
+            status: 'ACTIVE',
+            publishedAt: new Date(),
+            images: {
+              create: images?.map((url, index) => ({
+                imageUrl: url,
+                order: index,
+              })),
+            },
           },
-        },
-        include: {
-          donor: {
-            select: {
-              id: true,
-              email: true,
-              profile: {
-                select: {
-                  firstName: true,
-                  lastName: true,
-                  displayName: true,
-                  avatar: true,
-                  organizationName: true,
+          include: {
+            donor: {
+              select: {
+                id: true,
+                email: true,
+                profile: {
+                  select: {
+                    firstName: true,
+                    lastName: true,
+                    displayName: true,
+                    avatar: true,
+                    organizationName: true,
+                  },
                 },
               },
             },
-          },
-          address: {
-            select: {
-              id: true,
-              street: true,
-              city: true,
-              state: true,
-              country: true,
-              postalCode: true,
-              latitude: true,
-              longitude: true,
-              landmark: true,
-              instructions: true,
+            address: {
+              select: {
+                id: true,
+                street: true,
+                city: true,
+                state: true,
+                country: true,
+                postalCode: true,
+                latitude: true,
+                longitude: true,
+                landmark: true,
+                instructions: true,
+              },
+            },
+            images: {
+              select: {
+                id: true,
+                imageUrl: true,
+                thumbnailUrl: true,
+                altText: true,
+                order: true,
+              },
+              orderBy: { order: 'asc' },
+            },
+            _count: {
+              select: {
+                claims: true,
+                ratings: true,
+              },
             },
           },
-          images: {
-            select: {
-              id: true,
-              imageUrl: true,
-              thumbnailUrl: true,
-              altText: true,
-              order: true,
-            },
-            orderBy: { order: 'asc' },
-          },
-          _count: {
-            select: {
-              claims: true,
-              ratings: true,
-            },
-          },
-        },
-      });
+        });
 
-      // Update donor statistics
-      await tx.userProfile.update({
-        where: { userId },
-        data: {
-          totalDonations: { increment: 1 },
-        },
-      });
+        // Update donor statistics
+        await tx.userProfile.update({
+          where: { userId },
+          data: {
+            totalDonations: { increment: 1 },
+          },
+        });
 
         console.log('✅ Donation created successfully:', newDonation.id);
         return newDonation;
@@ -195,7 +199,9 @@ export class DonationsService {
       // Update analytics (outside transaction to avoid blocking)
       try {
         await this.donationAnalyticsUpdater.updateOnDonationCreated();
-        await this.donationAnalyticsUpdater.updateUserAnalyticsOnDonation(userId);
+        await this.donationAnalyticsUpdater.updateUserAnalyticsOnDonation(
+          userId,
+        );
       } catch (error) {
         console.error('⚠️ Failed to update analytics:', error);
         // Don't fail the donation creation if analytics update fails
@@ -218,9 +224,14 @@ export class DonationsService {
     latitude: number,
     longitude: number,
     radius: number = 10,
-    filters: DonationFiltersDto = {}
+    filters: DonationFiltersDto = {},
   ) {
-    return this.searchService.findNearbyDonations(latitude, longitude, radius, filters);
+    return this.searchService.findNearbyDonations(
+      latitude,
+      longitude,
+      radius,
+      filters,
+    );
   }
 
   async getAllDonations(filters: DonationFiltersDto = {}) {
@@ -231,20 +242,27 @@ export class DonationsService {
     return this.analyticsService.getDonationById(id, userId);
   }
 
-  async getUserDonations(userId: string, filters: {
-    page?: number;
-    limit?: number;
-    status?: DonationStatus;
-  }) {
+  async getUserDonations(
+    userId: string,
+    filters: {
+      page?: number;
+      limit?: number;
+      status?: DonationStatus;
+    },
+  ) {
     // Convert DonationStatus enum to string for analytics service
     const analyticsFilters = {
       ...filters,
-      status: filters.status ? filters.status.toString() : undefined
+      status: filters.status ? filters.status.toString() : undefined,
     };
     return this.analyticsService.getUserDonations(userId, analyticsFilters);
   }
 
-  async updateDonation(id: string, userId: string, updateDonationDto: UpdateDonationDto) {
+  async updateDonation(
+    id: string,
+    userId: string,
+    updateDonationDto: UpdateDonationDto,
+  ) {
     const donation = await this.prisma.donation.findUnique({
       where: { id },
       select: { donorId: true, status: true },
@@ -258,7 +276,10 @@ export class DonationsService {
       throw new BadRequestException('You can only update your own donations');
     }
 
-    if (donation.status !== DonationStatus.ACTIVE && donation.status !== DonationStatus.DRAFT) {
+    if (
+      donation.status !== DonationStatus.ACTIVE &&
+      donation.status !== DonationStatus.DRAFT
+    ) {
       throw new BadRequestException('Cannot update donation in current status');
     }
 
@@ -298,37 +319,50 @@ export class DonationsService {
 
     // Prepare update data with proper type handling
     const updateData: any = {};
-    
+
     if (title !== undefined) updateData.title = title;
     if (description !== undefined) updateData.description = description;
     if (category !== undefined) updateData.category = category;
     if (subcategory !== undefined) updateData.subcategory = subcategory;
     if (quantity !== undefined) updateData.quantity = quantity;
     if (unit !== undefined) updateData.unit = unit;
-    if (estimatedServings !== undefined) updateData.estimatedServings = estimatedServings;
-    if (expiryDate !== undefined) updateData.expiryDate = expiryDate ? new Date(expiryDate) : null;
-    if (bestBefore !== undefined) updateData.bestBefore = bestBefore ? new Date(bestBefore) : null;
-    if (harvestDate !== undefined) updateData.harvestDate = harvestDate ? new Date(harvestDate) : null;
+    if (estimatedServings !== undefined)
+      updateData.estimatedServings = estimatedServings;
+    if (expiryDate !== undefined)
+      updateData.expiryDate = expiryDate ? new Date(expiryDate) : null;
+    if (bestBefore !== undefined)
+      updateData.bestBefore = bestBefore ? new Date(bestBefore) : null;
+    if (harvestDate !== undefined)
+      updateData.harvestDate = harvestDate ? new Date(harvestDate) : null;
     if (freshness !== undefined) updateData.freshness = freshness;
     if (allergens !== undefined) updateData.allergens = allergens;
     if (dietaryInfo !== undefined) updateData.dietaryInfo = dietaryInfo;
     if (ingredients !== undefined) updateData.ingredients = ingredients;
-    if (nutritionalInfo !== undefined) updateData.nutritionalInfo = nutritionalInfo;
-    if (pickupInstructions !== undefined) updateData.pickupInstructions = pickupInstructions;
-    if (availableFrom !== undefined) updateData.availableFrom = new Date(availableFrom);
-    if (availableUntil !== undefined) updateData.availableUntil = new Date(availableUntil);
+    if (nutritionalInfo !== undefined)
+      updateData.nutritionalInfo = nutritionalInfo;
+    if (pickupInstructions !== undefined)
+      updateData.pickupInstructions = pickupInstructions;
+    if (availableFrom !== undefined)
+      updateData.availableFrom = new Date(availableFrom);
+    if (availableUntil !== undefined)
+      updateData.availableUntil = new Date(availableUntil);
     if (urgency !== undefined) updateData.urgency = urgency;
     if (isPublic !== undefined) updateData.isPublic = isPublic;
-    if (requiresTransport !== undefined) updateData.requiresTransport = requiresTransport;
-    if (requiresRefrigeration !== undefined) updateData.requiresRefrigeration = requiresRefrigeration;
-    if (specialRequirements !== undefined) updateData.specialRequirements = specialRequirements;
+    if (requiresTransport !== undefined)
+      updateData.requiresTransport = requiresTransport;
+    if (requiresRefrigeration !== undefined)
+      updateData.requiresRefrigeration = requiresRefrigeration;
+    if (specialRequirements !== undefined)
+      updateData.specialRequirements = specialRequirements;
     if (isFree !== undefined) updateData.isFree = isFree;
     if (price !== undefined) updateData.price = price;
     if (currency !== undefined) updateData.currency = currency;
     if (paymentMethod !== undefined) updateData.paymentMethod = paymentMethod;
     if (negotiable !== undefined) updateData.negotiable = negotiable;
-    if (targetRecipients !== undefined) updateData.targetRecipients = targetRecipients;
-    if (priorityRecipients !== undefined) updateData.priorityRecipients = priorityRecipients;
+    if (targetRecipients !== undefined)
+      updateData.targetRecipients = targetRecipients;
+    if (priorityRecipients !== undefined)
+      updateData.priorityRecipients = priorityRecipients;
 
     return this.prisma.donation.update({
       where: { id },
@@ -380,7 +414,11 @@ export class DonationsService {
   async deleteDonation(id: string, userId: string) {
     const donation = await this.prisma.donation.findUnique({
       where: { id },
-      select: { donorId: true, status: true, _count: { select: { claims: true } } },
+      select: {
+        donorId: true,
+        status: true,
+        _count: { select: { claims: true } },
+      },
     });
 
     if (!donation) {
@@ -392,7 +430,9 @@ export class DonationsService {
     }
 
     if (donation._count.claims > 0) {
-      throw new BadRequestException('Cannot delete donation with existing claims');
+      throw new BadRequestException(
+        'Cannot delete donation with existing claims',
+      );
     }
 
     await this.prisma.$transaction(async (tx) => {
@@ -449,7 +489,7 @@ export class DonationsService {
 
     return {
       timeframe,
-      data: trends.map(trend => ({
+      data: trends.map((trend) => ({
         date: trend.createdAt.toISOString().split('T')[0],
         count: trend._count.id,
       })),
@@ -458,11 +498,12 @@ export class DonationsService {
 
   // NEW: Get donation statistics (without userId parameter)
   async getStats() {
-    const [totalDonations, activeDonations, completedDonations] = await Promise.all([
-      this.prisma.donation.count(),
-      this.prisma.donation.count({ where: { status: 'ACTIVE' } }),
-      this.prisma.donation.count({ where: { status: 'COMPLETED' } }),
-    ]);
+    const [totalDonations, activeDonations, completedDonations] =
+      await Promise.all([
+        this.prisma.donation.count(),
+        this.prisma.donation.count({ where: { status: 'ACTIVE' } }),
+        this.prisma.donation.count({ where: { status: 'COMPLETED' } }),
+      ]);
 
     return {
       totalDonations,
@@ -475,20 +516,20 @@ export class DonationsService {
   // NEW: Search donations
   async searchDonations(searchFilters: any) {
     const { q, category, status, page = 1, limit = 20 } = searchFilters;
-    
+
     const where: any = {};
-    
+
     if (q) {
       where.OR = [
         { title: { contains: q, mode: 'insensitive' } },
         { description: { contains: q, mode: 'insensitive' } },
       ];
     }
-    
+
     if (category) {
       where.category = category;
     }
-    
+
     if (status) {
       where.status = status;
     }
@@ -556,7 +597,9 @@ export class DonationsService {
     }
 
     if (donation.donorId !== userId) {
-      throw new BadRequestException('You can only upload images to your own donations');
+      throw new BadRequestException(
+        'You can only upload images to your own donations',
+      );
     }
 
     // Process and upload images (this is a simplified version)
@@ -569,16 +612,15 @@ export class DonationsService {
 
     // Save image records to database
     const savedImages = await this.prisma.donationImage.createMany({
-      data: imageUrls.map(img => ({
+      data: imageUrls.map((img) => ({
         donationId,
         ...img,
       })),
     });
 
     return {
-      images: imageUrls.map(img => img.imageUrl),
+      images: imageUrls.map((img) => img.imageUrl),
       message: `${files.length} images uploaded successfully`,
     };
   }
-
-} 
+}

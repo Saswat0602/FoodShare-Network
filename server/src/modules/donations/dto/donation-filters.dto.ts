@@ -1,16 +1,31 @@
-import { IsOptional, IsEnum, IsNumber, IsString, IsIn, IsBoolean, IsArray } from 'class-validator';
+import {
+  IsOptional,
+  IsEnum,
+  IsNumber,
+  IsString,
+  IsIn,
+  IsBoolean,
+  IsArray,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { FoodCategory, DonationUrgency, DonationStatus } from '@prisma/client';
 
 export class DonationFiltersDto {
   // Cursor-based pagination
-  @ApiProperty({ required: false, description: 'Cursor for pagination (donation ID)' })
+  @ApiProperty({
+    required: false,
+    description: 'Cursor for pagination (donation ID)',
+  })
   @IsOptional()
   @IsString()
   cursor?: string;
 
-  @ApiProperty({ required: false, default: 10, description: 'Number of items per page (max 50)' })
+  @ApiProperty({
+    required: false,
+    default: 10,
+    description: 'Number of items per page (max 50)',
+  })
   @IsOptional()
   @Transform(({ value }) => Math.min(parseInt(value) || 10, 50))
   @IsNumber()
@@ -72,7 +87,10 @@ export class DonationFiltersDto {
   sortOrder?: 'asc' | 'desc';
 
   // New filtering options
-  @ApiProperty({ required: false, description: 'Filter by free vs paid donations' })
+  @ApiProperty({
+    required: false,
+    description: 'Filter by free vs paid donations',
+  })
   @IsOptional()
   @IsIn(['free', 'paid', 'both'])
   pricingType?: 'free' | 'paid' | 'both';
@@ -89,10 +107,10 @@ export class DonationFiltersDto {
   @IsNumber()
   minPrice?: number;
 
-  @ApiProperty({ 
-    required: false, 
+  @ApiProperty({
+    required: false,
     description: 'Filter by target recipients',
-    example: ['individuals', 'ngos', 'charities', 'social_workers']
+    example: ['individuals', 'ngos', 'charities', 'social_workers'],
   })
   @IsOptional()
   @IsString({ each: true })
@@ -104,7 +122,10 @@ export class DonationFiltersDto {
   donorType?: string;
 
   // Additional enterprise filters
-  @ApiProperty({ required: false, description: 'Filter by free donations only' })
+  @ApiProperty({
+    required: false,
+    description: 'Filter by free donations only',
+  })
   @IsOptional()
   @Transform(({ value }) => value === 'true' || value === true)
   @IsBoolean()
@@ -116,7 +137,10 @@ export class DonationFiltersDto {
   @IsIn(['expired', 'not_expired', 'expiring_soon'])
   expiryStatus?: 'expired' | 'not_expired' | 'expiring_soon';
 
-  @ApiProperty({ required: false, description: 'Hours until expiry for expiring_soon filter' })
+  @ApiProperty({
+    required: false,
+    description: 'Hours until expiry for expiring_soon filter',
+  })
   @IsOptional()
   @Transform(({ value }) => parseInt(value))
   @IsNumber()
@@ -128,16 +152,18 @@ export class DonationFiltersDto {
   @IsArray()
   @IsString({ each: true })
   @Type(() => String)
-  @Transform(({ value }) => Array.isArray(value) ? value : value.split(','))
+  @Transform(({ value }) => (Array.isArray(value) ? value : value.split(',')))
   dietaryInfo?: string[];
 
   // Allergen filters
-  @ApiProperty({ required: false, description: 'Filter by allergens (exclude donations with these allergens)' })
+  @ApiProperty({
+    required: false,
+    description: 'Filter by allergens (exclude donations with these allergens)',
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   @Type(() => String)
-  @Transform(({ value }) => Array.isArray(value) ? value : value.split(','))
+  @Transform(({ value }) => (Array.isArray(value) ? value : value.split(',')))
   excludeAllergens?: string[];
-
-} 
+}

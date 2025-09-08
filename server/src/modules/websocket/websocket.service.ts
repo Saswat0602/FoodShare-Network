@@ -94,7 +94,7 @@ export class WebSocketService {
   }
 
   // System announcements
-  async broadcastSystemAnnouncement(announcement: any) {
+  broadcastSystemAnnouncement(announcement: any) {
     if (!this.server) return;
 
     // Broadcast to all connected users
@@ -102,7 +102,7 @@ export class WebSocketService {
   }
 
   // Role-specific notifications
-  async broadcastToRole(role: string, event: string, data: any) {
+  broadcastToRole(role: string, event: string, data: any) {
     if (!this.server) return;
 
     this.server.to(`role_${role.toLowerCase()}`).emit(event, data);
@@ -122,13 +122,13 @@ export class WebSocketService {
   }
 
   // Private methods
-  private async getUserSocketIds(userId: string): Promise<string[]> {
+  private async getUserSocketIds(_userId: string): Promise<string[]> {
     // This would typically query a Redis store or in-memory map
     // For now, we'll return an empty array as a placeholder
     return [];
   }
 
-  private async getUsersSocketIds(userIds: string[]): Promise<string[]> {
+  private async getUsersSocketIds(_userIds: string[]): Promise<string[]> {
     // This would typically query a Redis store or in-memory map
     // For now, we'll return an empty array as a placeholder
     return [];

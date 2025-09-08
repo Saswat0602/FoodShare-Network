@@ -13,6 +13,15 @@ import { PrismaService } from '../../shared/database/prisma.service';
 import { UseGuards } from '@nestjs/common';
 import { WsJwtGuard } from './ws-jwt.guard';
 
+// Interface for JWT payload
+interface JwtPayload {
+  sub: string;
+  email: string;
+  role: string;
+  iat?: number;
+  exp?: number;
+}
+
 @WebSocketGateway({
   cors: {
     origin: process.env.CORS_ORIGIN
@@ -136,15 +145,15 @@ export class CustomWebSocketGateway
   }
 
   // Utility methods for broadcasting
-  async notifyUser(userId: string, event: string, data: any) {
+  notifyUser(userId: string, event: string, data: any) {
     this.server.to(`user_${userId}`).emit(event, data);
   }
 
-  async notifyRole(role: string, event: string, data: any) {
+  notifyRole(role: string, event: string, data: any) {
     this.server.to(`role_${role.toLowerCase()}`).emit(event, data);
   }
 
-  async notifyLocation(
+  notifyLocation(
     latitude: number,
     longitude: number,
     event: string,
@@ -154,11 +163,11 @@ export class CustomWebSocketGateway
     this.server.to(locationRoom).emit(event, data);
   }
 
-  async notifyDonation(donationId: string, event: string, data: any) {
+  notifyDonation(donationId: string, event: string, data: any) {
     this.server.to(`donation_${donationId}`).emit(event, data);
   }
 
-  async notifyPickup(pickupId: string, event: string, data: any) {
+  notifyPickup(pickupId: string, event: string, data: any) {
     this.server.to(`pickup_${pickupId}`).emit(event, data);
   }
 

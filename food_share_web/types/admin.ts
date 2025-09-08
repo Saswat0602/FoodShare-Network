@@ -536,15 +536,7 @@ export interface AdvancedAnalyticsQuery {
 }
 
 // Advanced Dashboard Types
-export interface AdvancedDashboard {
-  jumboStats: JumboStats;
-  donations: DonationData;
-  users: UserData;
-  platformHealth: PlatformHealth;
-  timeSeriesData: TimeSeriesData;
-  comparison: ComparisonData;
-  systemHealth: SystemHealthMetrics;
-}
+// AdvancedDashboard interface is already defined above
 
 export interface JumboStats {
   totalUsers: number;
@@ -620,12 +612,7 @@ export interface SystemHealthMetrics {
   queue: HealthMetric;
 }
 
-export interface HealthMetric {
-  status: 'healthy' | 'warning' | 'critical';
-  responseTime: number;
-  lastChecked: string;
-  details?: string;
-}
+// HealthMetric interface is already defined above
 
 export interface CategoryStats {
   category: string;
@@ -668,12 +655,7 @@ export interface RecentUser {
 }
 
 // Advanced Analytics Query
-export interface AdvancedAnalyticsQuery {
-  period?: string;
-  startDate?: string;
-  endDate?: string;
-  includeComparison?: boolean;
-}
+// AdvancedAnalyticsQuery interface is already defined above
 
 // Admin Stats Overview
 export interface AdminStatsOverview {
@@ -762,19 +744,7 @@ export interface GrowthMetric {
 }
 
 // Content Management Types
-export interface AdminDonation {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  status: string;
-  donorId: string;
-  donorName: string;
-  createdAt: string;
-  updatedAt: string;
-  pickupDeadline?: string;
-  location?: string;
-}
+// AdminDonation interface is already defined above
 
 export interface AdminClaim {
   id: string;
@@ -789,30 +759,10 @@ export interface AdminClaim {
   notes?: string;
 }
 
-export interface AdminRating {
-  id: string;
-  donorId: string;
-  donorName: string;
-  recipientId: string;
-  recipientName: string;
-  rating: number;
-  comment?: string;
-  createdAt: string;
-  donationId?: string;
-  claimId?: string;
-}
+// AdminRating interface is already defined above
 
 // Query Types
-export interface AdminDonationQuery {
-  page?: number;
-  limit?: number;
-  status?: string;
-  category?: string;
-  donorId?: string;
-  startDate?: string;
-  endDate?: string;
-  search?: string;
-}
+// AdminDonationQuery interface is already defined above
 
 export interface AdminClaimQuery {
   page?: number;
@@ -825,58 +775,19 @@ export interface AdminClaimQuery {
   search?: string;
 }
 
-export interface AdminRatingQuery {
-  page?: number;
-  limit?: number;
-  minRating?: number;
-  maxRating?: number;
-  donorId?: string;
-  recipientId?: string;
-  startDate?: string;
-  endDate?: string;
-  search?: string;
-}
+// AdminRatingQuery interface is already defined above
 
 // User Management Types
-export interface SoftDeleteUser {
-  reason: string;
-  notifyUser?: boolean;
-  deleteData?: boolean;
-}
+// SoftDeleteUser interface is already defined above
 
-export interface RecoverUser {
-  reason: string;
-  notifyUser?: boolean;
-  restoreData?: boolean;
-}
+// RecoverUser interface is already defined above
 
-export interface BulkAction {
-  action: 'activate' | 'deactivate' | 'delete' | 'softDelete' | 'recover';
-  userIds: string[];
-  reason?: string;
-  notifyUsers?: boolean;
-}
+// BulkAction interface is already defined above
 
-export interface BulkActionResult {
-  success: boolean;
-  processed: number;
-  failed: number;
-  results: Array<{
-    userId: string;
-    success: boolean;
-    error?: string;
-  }>;
-}
+// BulkActionResult interface is already defined above
 
 // System Types
-export interface SystemHealth {
-  status: 'healthy' | 'warning' | 'critical';
-  uptime: string;
-  responseTime: number;
-  errorRate: number;
-  lastChecked: string;
-  services: ServiceHealth[];
-}
+// SystemHealth interface is already defined above
 
 export interface ServiceHealth {
   name: string;

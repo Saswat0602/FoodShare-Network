@@ -7,14 +7,7 @@ import { PrismaService } from '../../shared/database/prisma.service';
 import { CreateAddressDto } from './dto/create-address.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ChangeRoleDto } from './dto/change-role.dto';
-import {
-  AchievementType,
-  BadgeType,
-  UserRole,
-  UserType,
-  Prisma,
-  VerificationStatus,
-} from '@prisma/client';
+import { AchievementType, BadgeType, UserRole, Prisma } from '@prisma/client';
 import { AnalyticsService } from './services/analytics.service';
 import { GamificationService } from './services/gamification.service';
 import { SocialService } from './services/social.service';
@@ -450,6 +443,7 @@ export class UsersService {
    */
   async changeRole(userId: string, changeRoleDto: ChangeRoleDto) {
     const { newRole, reason, updateCapabilities = true } = changeRoleDto;
+    // TODO: Use reason for audit logging
 
     // Get current user
     const user = await this.prisma.user.findUnique({

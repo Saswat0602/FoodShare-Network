@@ -796,12 +796,12 @@ const AdminUsersPage: React.FC = () => {
             <div className="space-y-4 mb-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Recovery reason (optional)
+                  Recovery recoveryReason (optional)
                 </label>
                 <textarea
                   value={recoverData.recoveryReason}
                   onChange={(e) => setRecoverData(prev => ({ ...prev, recoveryReason: e.target.value }))}
-                  placeholder="Enter reason for recovery..."
+                  placeholder="Enter recoveryReason for recovery..."
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                   rows={3}
                 />
@@ -862,7 +862,7 @@ const AdminUsersPage: React.FC = () => {
               <textarea
                 value={bulkReason}
                 onChange={(e) => setBulkReason(e.target.value)}
-                placeholder="Enter reason for bulk action..."
+                placeholder="Enter recoveryReason for bulk action..."
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                 rows={3}
               />

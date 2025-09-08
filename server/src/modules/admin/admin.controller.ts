@@ -274,7 +274,10 @@ export class AdminController {
     status: 200,
     description: 'Personal trends retrieved successfully',
   })
-  async getPersonalTrends(@Query('userId') userId?: string, @Query('days') days?: number) {
+  async getPersonalTrends(
+    @Query('userId') userId?: string,
+    @Query('days') days?: number,
+  ) {
     return this.analyticsService.getPersonalTrends(userId, days);
   }
 
@@ -304,7 +307,10 @@ export class AdminController {
     status: 200,
     description: 'Personal activity history retrieved successfully',
   })
-  async getPersonalActivityHistory(@Query('userId') userId?: string, @Query('days') days?: number) {
+  async getPersonalActivityHistory(
+    @Query('userId') userId?: string,
+    @Query('days') days?: number,
+  ) {
     return this.analyticsService.getPersonalActivityHistory(userId, days);
   }
 
@@ -778,7 +784,15 @@ export class AdminController {
     description: 'User updated successfully',
   })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async updateUser(@Param('id') id: string, @Body() updateUserDto: any, @Request() req) {
-    return this.userManagementService.updateUser(id, updateUserDto, req.user.id);
+  async updateUser(
+    @Param('id') id: string,
+    @Body() updateUserDto: any,
+    @Request() req,
+  ) {
+    return this.userManagementService.updateUser(
+      id,
+      updateUserDto,
+      req.user.id,
+    );
   }
 }

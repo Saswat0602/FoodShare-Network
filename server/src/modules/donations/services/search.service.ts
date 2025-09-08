@@ -14,7 +14,7 @@ export class SearchService {
     latitude: number,
     longitude: number,
     radius: number = 10,
-    filters: DonationFiltersDto = {}
+    filters: DonationFiltersDto = {},
   ) {
     const {
       cursor,
@@ -58,10 +58,7 @@ export class SearchService {
           },
         },
       },
-      orderBy: [
-        { publishedAt: 'desc' },
-        { id: 'desc' },
-      ],
+      orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
       take: numericLimit + 1, // Take one extra to check if there are more results
     });
 
@@ -74,7 +71,7 @@ export class SearchService {
           latitude,
           longitude,
           donation.donor.addresses[0].latitude,
-          donation.donor.addresses[0].longitude
+          donation.donor.addresses[0].longitude,
         );
 
         return distance <= radius;
@@ -83,8 +80,8 @@ export class SearchService {
         const distance = DonationHelper.calculateDistance(
           latitude,
           longitude,
-          donation.donor!.addresses[0].latitude,
-          donation.donor!.addresses[0].longitude
+          donation.donor.addresses[0].latitude,
+          donation.donor.addresses[0].longitude,
         );
 
         return {
@@ -95,8 +92,8 @@ export class SearchService {
 
     // Sort by distance or other criteria
     if (sortBy === 'distance') {
-      nearbyDonations.sort((a, b) => 
-        sortOrder === 'asc' ? a.distance - b.distance : b.distance - a.distance
+      nearbyDonations.sort((a, b) =>
+        sortOrder === 'asc' ? a.distance - b.distance : b.distance - a.distance,
       );
     } else {
       // Apply other sorting logic
@@ -110,7 +107,9 @@ export class SearchService {
     }
 
     // Get next cursor
-    const nextCursor = hasNextPage ? nearbyDonations[nearbyDonations.length - 1]?.id : null;
+    const nextCursor = hasNextPage
+      ? nearbyDonations[nearbyDonations.length - 1]?.id
+      : null;
 
     // Get total count for legacy pagination
     let total = 0;
@@ -122,18 +121,22 @@ export class SearchService {
 
     return {
       success: true,
-      donations: nearbyDonations.map(donation => DonationHelper.formatDonationForPublic(donation)),
+      donations: nearbyDonations.map((donation) =>
+        DonationHelper.formatDonationForPublic(donation),
+      ),
       pagination: {
-        ...(cursor ? {
-          cursor: nextCursor,
-          hasNextPage,
-          limit: numericLimit,
-        } : {
-          page,
-          limit: numericLimit,
-          total,
-          totalPages,
-        }),
+        ...(cursor
+          ? {
+              cursor: nextCursor,
+              hasNextPage,
+              limit: numericLimit,
+            }
+          : {
+              page,
+              limit: numericLimit,
+              total,
+              totalPages,
+            }),
       },
       filters: {
         latitude,
@@ -249,18 +252,22 @@ export class SearchService {
 
     return {
       success: true,
-      donations: donations.map(donation => DonationHelper.formatDonationForPublic(donation)),
+      donations: donations.map((donation) =>
+        DonationHelper.formatDonationForPublic(donation),
+      ),
       pagination: {
-        ...(cursor ? {
-          cursor: nextCursor,
-          hasNextPage,
-          limit: numericLimit,
-        } : {
-          page,
-          limit: numericLimit,
-          total,
-          totalPages,
-        }),
+        ...(cursor
+          ? {
+              cursor: nextCursor,
+              hasNextPage,
+              limit: numericLimit,
+            }
+          : {
+              page,
+              limit: numericLimit,
+              total,
+              totalPages,
+            }),
       },
       filters,
     };
@@ -338,7 +345,9 @@ export class SearchService {
           break;
         case 'expiring_soon':
           const expiryHours = filters.expiryHours || 24; // Default to 24 hours
-          const expiryThreshold = new Date(now.getTime() + expiryHours * 60 * 60 * 1000);
+          const expiryThreshold = new Date(
+            now.getTime() + expiryHours * 60 * 60 * 1000,
+          );
           where.expiryDate = { gte: now, lte: expiryThreshold };
           break;
       }
@@ -408,7 +417,11 @@ export class SearchService {
   /**
    * Apply sorting to donations array
    */
-  private applySorting(donations: any[], sortBy: string, sortOrder: 'asc' | 'desc') {
+  private applySorting(
+    donations: any[],
+    sortBy: string,
+    sortOrder: 'asc' | 'desc',
+  ) {
     donations.sort((a, b) => {
       let aValue: any;
       let bValue: any;
@@ -451,12 +464,15 @@ export class SearchService {
     query: string,
     filters: DonationFiltersDto = {},
     page: number = 1,
-    limit: number = 20
+    limit: number = 20,
   ) {
     // Ensure limit is a number
     const numericLimit = parseInt(String(limit), 10);
     const skip = (page - 1) * numericLimit;
-    const searchTerms = query.toLowerCase().split(' ').filter(term => term.length > 0);
+    const searchTerms = query
+      .toLowerCase()
+      .split(' ')
+      .filter((term) => term.length > 0);
 
     const where: any = {
       status: 'ACTIVE',
@@ -477,8 +493,6 @@ export class SearchService {
     if (filters.urgency) {
       where.urgency = filters.urgency;
     }
-
-
 
     const [donations, total] = await Promise.all([
       this.prisma.donation.findMany({
@@ -503,10 +517,7 @@ export class SearchService {
             },
           },
         },
-        orderBy: [
-          { urgency: 'desc' },
-          { publishedAt: 'desc' },
-        ],
+        orderBy: [{ urgency: 'desc' }, { publishedAt: 'desc' }],
         skip,
         take: numericLimit,
       }),
@@ -524,4 +535,4 @@ export class SearchService {
       searchQuery: query,
     };
   }
-} 
+}
