@@ -1,0 +1,178 @@
+{
+  "availabilityAlerts": [
+    {
+      "categories": ["VEGETABLES", "FRUITS"],
+      "maxDistance": 5,
+      "isActive": true,
+      "notifications": {
+        "email": true,
+        "push": true,
+        "sms": false
+      }
+    },
+    {
+      "categories": ["DAIRY", "BAKERY"],
+      "maxDistance": 10,
+      "isActive": true,
+      "notifications": {
+        "email": true,
+        "push": false,
+        "sms": true
+      }
+    }
+  ],
+  "matchingPreferences": [
+    {
+      "categories": ["VEGETABLES", "FRUITS", "DAIRY"],
+      "maxDistance": 15,
+      "dietaryRestrictions": ["vegetarian", "vegan"],
+      "timePreferences": {
+        "morning": true,
+        "afternoon": true,
+        "evening": false
+      },
+      "locationPreferences": {
+        "includeNearbyAreas": true,
+        "maxTravelTime": 30
+      }
+    },
+    {
+      "categories": ["BAKERY", "PREPARED_FOODS"],
+      "maxDistance": 8,
+      "dietaryRestrictions": ["gluten-free"],
+      "timePreferences": {
+        "morning": false,
+        "afternoon": true,
+        "evening": true
+      },
+      "locationPreferences": {
+        "includeNearbyAreas": false,
+        "maxTravelTime": 20
+      }
+    }
+  ],
+  "matchingSettings": [
+    {
+      "notifications": {
+        "email": true,
+        "push": true,
+        "sms": false
+      },
+      "privacy": {
+        "showProfile": true,
+        "showLocation": false,
+        "showContactInfo": false
+      },
+      "matching": {
+        "autoMatch": true,
+        "matchFrequency": "daily",
+        "maxMatchesPerDay": 10
+      }
+    },
+    {
+      "notifications": {
+        "email": false,
+        "push": true,
+        "sms": true
+      },
+      "privacy": {
+        "showProfile": false,
+        "showLocation": true,
+        "showContactInfo": true
+      },
+      "matching": {
+        "autoMatch": false,
+        "matchFrequency": "weekly",
+        "maxMatchesPerDay": 5
+      }
+    }
+  ],
+  "matchFeedback": [
+    {
+      "rating": 5,
+      "feedback": "Perfect match! The donation was exactly what I needed.",
+      "helpful": true,
+      "categories": ["quality", "timing", "location"]
+    },
+    {
+      "rating": 4,
+      "feedback": "Good match, but the location was a bit far.",
+      "helpful": true,
+      "categories": ["quality", "timing"]
+    },
+    {
+      "rating": 3,
+      "feedback": "Average match. Could be better.",
+      "helpful": false,
+      "categories": ["quality"]
+    }
+  ],
+  "matchingReports": [
+    {
+      "startDate": "2024-01-01T00:00:00Z",
+      "endDate": "2024-01-31T23:59:59Z",
+      "reportType": "monthly",
+      "includeCharts": true,
+      "includeDetails": true
+    },
+    {
+      "startDate": "2024-01-01T00:00:00Z",
+      "endDate": "2024-12-31T23:59:59Z",
+      "reportType": "yearly",
+      "includeCharts": true,
+      "includeDetails": false
+    }
+  ],
+  "smartMatchPreferences": [
+    {
+      "categories": ["VEGETABLES", "FRUITS"],
+      "maxDistance": 10,
+      "dietaryRestrictions": ["vegetarian"],
+      "timePreferences": {
+        "morning": true,
+        "afternoon": true,
+        "evening": false
+      },
+      "qualityPreferences": {
+        "minRating": 4.0,
+        "preferVerified": true
+      }
+    },
+    {
+      "categories": ["DAIRY", "BAKERY", "PREPARED_FOODS"],
+      "maxDistance": 5,
+      "dietaryRestrictions": ["gluten-free", "dairy-free"],
+      "timePreferences": {
+        "morning": false,
+        "afternoon": true,
+        "evening": true
+      },
+      "qualityPreferences": {
+        "minRating": 3.5,
+        "preferVerified": false
+      }
+    }
+  ],
+  "matchActions": [
+    {
+      "action": "like",
+      "donationId": "donation123",
+      "timestamp": "2024-01-15T10:30:00Z"
+    },
+    {
+      "action": "save",
+      "donationId": "donation456",
+      "timestamp": "2024-01-15T11:00:00Z"
+    },
+    {
+      "action": "feedback",
+      "donationId": "donation789",
+      "feedback": {
+        "rating": 5,
+        "comment": "Excellent match!",
+        "helpful": true
+      },
+      "timestamp": "2024-01-15T12:00:00Z"
+    }
+  ]
+}
