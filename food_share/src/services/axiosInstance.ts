@@ -7,7 +7,7 @@ import { handleError, logError, AppError } from '../utils/errorHandler';
 import { handleLogout } from '../utils/logoutHandler';
 
 // Debug flag - set to false to disable debug logging
-const DEBUG_MODE = false;
+const DEBUG_MODE = true;
 
 // API Configuration
 const API_BASE_URL = API_CONFIG.BASE_URL;

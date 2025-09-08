@@ -166,4 +166,14 @@ export class DonationFiltersDto {
   @Type(() => String)
   @Transform(({ value }) => (Array.isArray(value) ? value : value.split(',')))
   excludeAllergens?: string[];
+
+  // Claim filters
+  @ApiProperty({
+    required: false,
+    description: 'Exclude donations already claimed by the current user',
+  })
+  @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true)
+  @IsBoolean()
+  excludeClaimed?: boolean;
 }

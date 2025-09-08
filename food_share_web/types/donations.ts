@@ -174,6 +174,7 @@ export interface DonationFilters {
   targetRecipients?: string[];
   dietaryInfo?: string[];
   excludeAllergens?: string[];
+  excludeClaimed?: boolean; // Exclude donations already claimed by current user
   
   // Sorting
   sortBy?: 'createdAt' | 'publishedAt' | 'expiryDate' | 'urgency' | 'distance';

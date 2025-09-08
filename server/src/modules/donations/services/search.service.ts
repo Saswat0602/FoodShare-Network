@@ -15,6 +15,7 @@ export class SearchService {
     longitude: number,
     radius: number = 10,
     filters: DonationFiltersDto = {},
+    userId?: string,
   ) {
     const {
       cursor,
@@ -29,6 +30,18 @@ export class SearchService {
 
     // Build comprehensive where conditions
     const where = this.buildWhereConditions(filters);
+
+    // Add excludeClaimed filter if specified and user is authenticated
+    if (filters.excludeClaimed && userId) {
+      where.claims = {
+        none: {
+          claimantId: userId,
+          status: {
+            in: ['PENDING', 'CONFIRMED', 'SCHEDULED']
+          }
+        }
+      };
+    }
 
     // Add cursor condition for pagination
     if (cursor) {
@@ -150,7 +163,7 @@ export class SearchService {
   /**
    * Get all donations with cursor-based pagination and comprehensive filtering
    */
-  async getAllDonations(filters: DonationFiltersDto = {}) {
+  async getAllDonations(filters: DonationFiltersDto = {}, userId?: string) {
     const {
       cursor,
       limit = 10,
@@ -166,6 +179,7 @@ export class SearchService {
       targetRecipients,
       dietaryInfo,
       excludeAllergens,
+      excludeClaimed,
       search,
       sortBy = 'publishedAt',
       sortOrder = 'desc',
@@ -189,6 +203,18 @@ export class SearchService {
       excludeAllergens,
       search,
     });
+
+    // Add excludeClaimed filter if specified and user is authenticated
+    if (excludeClaimed && userId) {
+      where.claims = {
+        none: {
+          claimantId: userId,
+          status: {
+            in: ['PENDING', 'CONFIRMED', 'SCHEDULED']
+          }
+        }
+      };
+    }
 
     // Add cursor condition for pagination
     if (cursor) {

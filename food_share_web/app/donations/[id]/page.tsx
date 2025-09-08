@@ -65,6 +65,8 @@ export default function DonationDetailsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isClaiming, setIsClaiming] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [claimNotes, setClaimNotes] = useState('');
+  const [requestedQuantity, setRequestedQuantity] = useState<number>(1);
 
   useEffect(() => {
     const loadDonation = async () => {
@@ -148,12 +150,24 @@ export default function DonationDetailsPage() {
   const handleClaim = async () => {
     if (!donation?.id) return;
 
+    // Validation
+    if (!claimNotes.trim()) {
+      showError('Please enter notes for your claim');
+      return;
+    }
+
+    if (requestedQuantity <= 0 || requestedQuantity > donation.quantity) {
+      showError(`Please enter a valid quantity between 1 and ${donation.quantity}`);
+      return;
+    }
+
     try {
       setIsClaiming(true);
       
       const claim = await claimsService.createClaim({
         donationId: donation.id,
-        notes: `Claim for ${donation.title}`,
+        requestedQuantity: requestedQuantity,
+        notes: claimNotes.trim(),
       });
 
       if (claim.success) {
@@ -424,16 +438,56 @@ export default function DonationDetailsPage() {
                   Claim This Donation
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
+                {/* Quantity Input */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Requested Quantity
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min="1"
+                      max={donation.quantity}
+                      value={requestedQuantity}
+                      onChange={(e) => setRequestedQuantity(parseInt(e.target.value) || 1)}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      placeholder="Enter quantity"
+                    />
+                    <span className="text-sm text-gray-500 whitespace-nowrap">
+                      of {donation.quantity} {donation.unit}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Notes Input */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Notes for Donor <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    value={claimNotes}
+                    onChange={(e) => setClaimNotes(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+                    rows={3}
+                    placeholder="Tell the donor why you need this donation and any special requirements..."
+                    maxLength={500}
+                  />
+                  <div className="flex justify-between text-xs text-gray-500 mt-1">
+                    <span>Required field</span>
+                    <span>{claimNotes.length}/500</span>
+                  </div>
+                </div>
+
                 <ActionButton
                   onClick={handleClaim}
                   className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors"
                   size="lg"
-                  disabled={isClaiming}
+                  disabled={isClaiming || !claimNotes.trim()}
                 >
                   {isClaiming ? 'Submitting Claim...' : 'Claim This Donation'}
                 </ActionButton>
-                <p className="text-sm text-gray-500 text-center mt-3">
+                <p className="text-sm text-gray-500 text-center">
                   The donor will be notified and can accept or reject your claim.
                 </p>
               </CardContent>
