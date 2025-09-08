@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
 import { DonationFiltersDto } from '../dto/donation-filters.dto';
 import { DonationHelper } from '../helpers/donation.helper';
+import { FilterBuilderFactory, OrderByBuilder, PaginationBuilder } from '../../../shared/utils/filter-utils';
 
 @Injectable()
 export class SearchService {
@@ -28,8 +29,8 @@ export class SearchService {
     // Ensure limit is a number
     const numericLimit = parseInt(String(limit), 10);
 
-    // Build comprehensive where conditions
-    const where = this.buildWhereConditions(filters);
+    // Build comprehensive where conditions using filter utilities
+    const where = FilterBuilderFactory.buildDonationFilters(filters);
 
     // Add excludeClaimed filter if specified and user is authenticated
     if (filters.excludeClaimed && userId) {

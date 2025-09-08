@@ -1,4 +1,6 @@
 import { Claim, ClaimStatus, User, Donation } from '@prisma/client';
+import { ValidationManager, COMMON_VALIDATION_RULES, CLAIM_VALIDATION_RULES } from '../../../shared/utils/validation-utils';
+import { mapClaimStatus } from '../../../shared/utils/status-mappers';
 
 export interface ClaimStats {
   totalClaims: number;
@@ -22,43 +24,7 @@ export class ClaimHelper {
    * Validate claim data before creation
    */
   static validateClaimData(data: any): ClaimValidationResult {
-    const errors: string[] = [];
-    const warnings: string[] = [];
-
-    if (!data.donationId) {
-      errors.push('Donation ID is required');
-    }
-
-    if (!data.requestedQuantity || data.requestedQuantity <= 0) {
-      errors.push('Requested quantity must be greater than 0');
-    }
-
-    if (data.preferredPickupTime) {
-      const pickupTime = new Date(data.preferredPickupTime);
-      const now = new Date();
-
-      if (pickupTime <= now) {
-        errors.push('Preferred pickup time must be in the future');
-      }
-
-      // Check if pickup time is within reasonable range (e.g., 30 days)
-      const thirtyDaysFromNow = new Date();
-      thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
-
-      if (pickupTime > thirtyDaysFromNow) {
-        warnings.push('Pickup time is more than 30 days in the future');
-      }
-    }
-
-    if (data.notes && data.notes.length > 500) {
-      errors.push('Notes cannot exceed 500 characters');
-    }
-
-    return {
-      isValid: errors.length === 0,
-      errors,
-      warnings,
-    };
+    return ValidationManager.validate(data, CLAIM_VALIDATION_RULES);
   }
 
   /**

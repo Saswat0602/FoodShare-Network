@@ -1,4 +1,6 @@
 import { Donation, User, DonationStatus, FoodCategory } from '@prisma/client';
+import { mapDonationStatus, mapUrgencyLevel, mapCategory } from '../../../shared/utils/status-mappers';
+import { ImpactCalculator } from '../../../shared/utils/analytics-utils';
 
 export interface RelevanceScore {
   score: number;
@@ -86,14 +88,9 @@ export class DonationHelper {
       factors.category = 10;
     }
 
-    // Urgency factor (0-20 points)
-    if (donation.urgency === 'HIGH') {
-      factors.urgency = 20;
-    } else if (donation.urgency === 'MEDIUM') {
-      factors.urgency = 15;
-    } else {
-      factors.urgency = 10;
-    }
+    // Urgency factor (0-20 points) - using status mapper
+    const urgencyInfo = mapUrgencyLevel(donation.urgency);
+    factors.urgency = urgencyInfo.priority * 5; // Convert priority to 0-20 scale
 
     // Dietary compatibility (0-20 points)
     if (preferences?.dietaryRestrictions) {
