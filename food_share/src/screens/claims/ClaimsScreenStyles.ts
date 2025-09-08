@@ -4,14 +4,49 @@ const ClaimsScreenStyles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  tabContainer: {
+    flex: 1,
+  },
   tabContentContainer: {
     flex: 1,
   },
-  headerButton: {
-    padding: 8,
-    borderRadius: 20,
-    backgroundColor: 'rgba(0, 0, 0, 0.05)',
+  // Custom Tab Bar Styles (matching donations screen)
+  tabBarContainer: {
+    flexDirection: 'row',
+    height: 56,
+    elevation: 0,
+    shadowOpacity: 0,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(0, 0, 0, 0.1)',
+    position: 'relative',
   },
+  indicator: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    height: 3,
+    width: '50%', // 2 tabs
+    borderRadius: 1.5,
+  },
+  tabButton: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  tabContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tabIcon: {
+    marginRight: 6,
+  },
+  tabLabel: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  // Content Styles
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',

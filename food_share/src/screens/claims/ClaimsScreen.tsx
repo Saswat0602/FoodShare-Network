@@ -1,5 +1,5 @@
-import React, { useState, useCallback, useEffect } from 'react';
-import { View, Text, RefreshControl, ActivityIndicator, Dimensions, TouchableOpacity, StatusBar } from 'react-native';
+import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react';
+import { View, Text, RefreshControl, ActivityIndicator, Dimensions, Animated, TouchableOpacity, StatusBar } from 'react-native';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -67,19 +67,6 @@ const MyClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
 
   return (
     <View style={[ClaimsScreenStyles.tabContentContainer, { backgroundColor: theme.colors.background }]}>
-      <Header
-        title={`My Claims (${claims.length})`}
-        showBackButton={false}
-        rightComponent={
-          <TouchableOpacity
-            style={ClaimsScreenStyles.headerButton}
-            onPress={() => navigation.navigate('CreateClaim')}
-          >
-            <MaterialCommunityIcons name="plus" size={24} color={theme.colors.primary} />
-          </TouchableOpacity>
-        }
-      />
-      
       {isLoading || initialLoad ? (
         <View style={ClaimsScreenStyles.loadingContainer}>
           <ActivityIndicator size="large" color={theme.colors.primary} />
@@ -200,11 +187,6 @@ const DonorClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
 
   return (
     <View style={[ClaimsScreenStyles.tabContentContainer, { backgroundColor: theme.colors.background }]}>
-      <Header
-        title={`Donation Claims (${claims.length})`}
-        showBackButton={false}
-      />
-      
       {isLoading || initialLoad ? (
         <View style={ClaimsScreenStyles.loadingContainer}>
           <ActivityIndicator size="large" color={theme.colors.primary} />
@@ -274,80 +256,180 @@ const DonorClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
   );
 };
 
-// Main Claims Screen Component
-const ClaimsScreen: React.FC = () => {
+// Custom Tab Bar Component (exactly like donations screen)
+const CustomTabBar = ({ state, descriptors, navigation, position }: any) => {
   const { theme } = useTheme();
-  const insets = useSafeAreaInsets();
-  const navigation = useNavigation();
+  const indicatorPosition = useRef(new Animated.Value(0)).current;
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    setCurrentIndex(state.index);
+    
+    if (position) {
+      const listener = position.addListener(({ value }: { value: number }) => {
+        indicatorPosition.setValue(value * TAB_WIDTH);
+      });
+      
+      indicatorPosition.setValue(state.index * TAB_WIDTH);
+      
+      return () => position.removeListener(listener);
+    } else {
+      indicatorPosition.setValue(state.index * TAB_WIDTH);
+    }
+  }, [state.index, position]);
 
   return (
-    <View style={[ClaimsScreenStyles.container, { backgroundColor: theme.colors.background, paddingTop: insets.top }]}>
-      <StatusBar barStyle={theme.dark ? 'light-content' : 'dark-content'} backgroundColor={theme.colors.background} />
+    <View style={[ClaimsScreenStyles.tabBarContainer, { backgroundColor: theme.colors.surface }]}>
+      <Animated.View 
+        style={[
+          ClaimsScreenStyles.indicator, 
+          {
+            transform: [{ translateX: indicatorPosition }],
+            backgroundColor: theme.colors.primary,
+          }
+        ]} 
+      />
       
-      <Header
-        title="Claims"
-        showBackButton={false}
-        rightComponent={
+      {state.routes.map((route: any, index: number) => {
+        const { options } = descriptors[route.key];
+        const isFocused = state.index === index;
+        
+        const onPress = () => {
+          const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          });
+
+          if (!isFocused && !event.defaultPrevented) {
+            navigation.navigate(route.name);
+          }
+        };
+
+        const getTabIcon = () => {
+          if (route.name === 'MyClaims') {
+            return (
+              <MaterialCommunityIcons 
+                name={isFocused ? "hand-heart" : "hand-heart-outline"} 
+                size={20} 
+                color={isFocused ? theme.colors.primary : theme.colors.textSecondary} 
+                style={ClaimsScreenStyles.tabIcon}
+              />
+            );
+          } else if (route.name === 'DonorClaims') {
+            return (
+              <MaterialCommunityIcons 
+                name={isFocused ? "gift" : "gift-outline"} 
+                size={20} 
+                color={isFocused ? theme.colors.primary : theme.colors.textSecondary} 
+                style={ClaimsScreenStyles.tabIcon}
+              />
+            );
+          }
+          return null;
+        };
+
+        return (
           <TouchableOpacity
-            style={ClaimsScreenStyles.headerButton}
-            onPress={() => navigation.navigate('CreateClaim')}
+            key={route.key}
+            style={ClaimsScreenStyles.tabButton}
+            onPress={onPress}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityState={isFocused ? { selected: true } : {}}
+            accessibilityLabel={options.tabBarAccessibilityLabel}
           >
-            <MaterialCommunityIcons name="plus" size={24} color={theme.colors.primary} />
+            <View style={ClaimsScreenStyles.tabContent}>
+              {getTabIcon()}
+              <Text 
+                style={[
+                  ClaimsScreenStyles.tabLabel,
+                  {
+                    color: isFocused ? theme.colors.primary : theme.colors.textSecondary,
+                    fontWeight: isFocused ? '600' : '500',
+                  }
+                ]}
+              >
+                {options.tabBarLabel || route.name}
+              </Text>
+            </View>
           </TouchableOpacity>
-        }
+        );
+      })}
+    </View>
+  );
+};
+
+// Wrapper components for tabs
+const MyClaimsTabWrapper = () => {
+  const navigation = useNavigation();
+  return <MyClaimsTab navigation={navigation} />;
+};
+
+const DonorClaimsTabWrapper = () => {
+  const navigation = useNavigation();
+  return <DonorClaimsTab navigation={navigation} />;
+};
+
+// Main Claims Screen with Custom Top Tab Navigator
+const ClaimsScreen: React.FC<any> = ({ navigation }) => {
+  const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+
+  const screenOptions = useMemo(() => ({
+    swipeEnabled: true,
+    animationEnabled: true,
+    lazy: false,
+    lazyPreloadDistance: 1,
+    optimizationsEnabled: true,
+    swipeVelocityThreshold: 400,
+    swipeDistanceThreshold: 80,
+  }), []);
+
+  const MyClaimsTabComponent = useCallback(() => (
+    <MyClaimsTabWrapper />
+  ), []);
+
+  const DonorClaimsTabComponent = useCallback(() => (
+    <DonorClaimsTabWrapper />
+  ), []);
+
+  return (
+    <View style={[ClaimsScreenStyles.container, { backgroundColor: theme.colors.background }]}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      
+      {/* Header */}
+      <Header 
+        title="Claims"
       />
 
-      <Tab.Navigator
-        screenOptions={{
-          tabBarStyle: {
-            backgroundColor: theme.colors.surface,
-            elevation: 0,
-            shadowOpacity: 0,
-            borderBottomWidth: 1,
-            borderBottomColor: theme.colors.border,
-          },
-          tabBarLabelStyle: {
-            fontSize: 14,
-            fontWeight: '600',
-            textTransform: 'none',
-          },
-          tabBarActiveTintColor: theme.colors.primary,
-          tabBarInactiveTintColor: theme.colors.textSecondary,
-          tabBarIndicatorStyle: {
-            backgroundColor: theme.colors.primary,
-            height: 3,
-          },
-        }}
-      >
-        <Tab.Screen 
-          name="MyClaims" 
-          component={MyClaimsTab}
-          options={{
-            title: 'My Claims',
-            tabBarIcon: ({ color, focused }) => (
-              <MaterialCommunityIcons 
-                name={focused ? "hand-heart" : "hand-heart-outline"} 
-                size={20} 
-                color={color} 
-              />
-            ),
-          }}
-        />
-        <Tab.Screen 
-          name="DonorClaims" 
-          component={DonorClaimsTab}
-          options={{
-            title: 'Donation Claims',
-            tabBarIcon: ({ color, focused }) => (
-              <MaterialCommunityIcons 
-                name={focused ? "gift" : "gift-outline"} 
-                size={20} 
-                color={color} 
-              />
-            ),
-          }}
-        />
-      </Tab.Navigator>
+      {/* Custom Tab Navigator */}
+      <View style={ClaimsScreenStyles.tabContainer}>
+        <Tab.Navigator
+          initialRouteName="MyClaims"
+          screenOptions={screenOptions}
+          backBehavior="none"
+          tabBar={(props) => <CustomTabBar {...props} />}
+        >
+          <Tab.Screen
+            name="MyClaims"
+            component={MyClaimsTabComponent}
+            options={{ 
+              tabBarLabel: 'My Claims',
+              tabBarAccessibilityLabel: 'My Claims Tab',
+            }}
+          />
+
+          <Tab.Screen
+            name="DonorClaims"
+            component={DonorClaimsTabComponent}
+            options={{ 
+              tabBarLabel: 'Donation Claims',
+              tabBarAccessibilityLabel: 'Donation Claims Tab',
+            }}
+          />
+        </Tab.Navigator>
+      </View>
     </View>
   );
 };
