@@ -254,12 +254,6 @@ const ClaimsListScreen: React.FC = () => {
           <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
             Claims Management
           </Text>
-          <TouchableOpacity
-            style={styles.headerButton}
-            onPress={() => navigation.navigate('CreateClaim' as never)}
-          >
-            <Icon name="plus" size={24} color={theme.colors.primary} />
-          </TouchableOpacity>
         </View>
 
         {/* Role-based Tabs */}
@@ -381,13 +375,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 28,
     fontWeight: 'bold',
-  },
-  headerButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   tabContainer: {
     flexDirection: 'row',

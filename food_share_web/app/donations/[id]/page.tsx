@@ -158,8 +158,13 @@ export default function DonationDetailsPage() {
 
       if (claim.success) {
         success('Your claim has been submitted successfully! The donor will be notified and can accept or reject your claim.');
-        // Optionally redirect to claims page
-        // router.push('/claims');
+        // Redirect to the newly created claim details page
+        if (claim.claim?.id) {
+          router.push(`/claims/${claim.claim.id}`);
+        } else {
+          // Fallback to claims list if claim ID is not available
+          router.push('/claims');
+        }
       } else {
         showError(claim.message || 'Failed to submit claim. Please try again.');
       }

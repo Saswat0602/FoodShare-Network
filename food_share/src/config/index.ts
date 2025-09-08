@@ -33,7 +33,7 @@ if (DEBUG_MODE) {
 
 // API URL from environment variable
 export const getApiUrl = () => {
-  return Config.API_BASE_URL || 'http://172.16.6.5:5500/api/v1';
+  return Config.API_BASE_URL || 'http://localhost:5500/api/v1';
 };
 
 if (DEBUG_MODE) {
