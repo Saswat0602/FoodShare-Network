@@ -1,122 +1,300 @@
-import { useCallback } from 'react';
-import { useSelector } from 'react-redux';
+import { useState, useEffect, useCallback } from 'react';
+import { analyticsService } from '../services/analyticsService';
 import {
-  useGetAnalyticsOverviewQuery,
-  useGetUserAnalyticsQuery,
-  useGetDonationAnalyticsQuery,
-  useGetClaimAnalyticsQuery,
-  useGetGeographicAnalyticsQuery,
-  useGetPerformanceAnalyticsQuery,
-} from '../redux/services/api';
-import { RootState } from '../redux/store';
+  PersonalAnalytics,
+  PlatformAnalytics,
+  UserAnalytics,
+  DonationAnalytics,
+  ClaimAnalytics,
+  RatingAnalytics,
+  AnalyticsFilters,
+} from '../types/analytics';
 
-export const useAnalytics = () => {
-  const user = useSelector((state: RootState) => state.auth.user);
+interface UseAnalyticsState<T> {
+  data: T | null;
+  loading: boolean;
+  error: string | null;
+  refetch: () => Promise<void>;
+}
 
-  // RTK Query hooks
-  const { data: overview, isLoading: isOverviewLoading, error: overviewError, refetch: refetchOverview } = useGetAnalyticsOverviewQuery(undefined, {
-  skip: true, // Don't auto-fetch
-});
-  const { data: userAnalytics, isLoading: isUserAnalyticsLoading, error: userAnalyticsError, refetch: refetchUserAnalytics } = useGetUserAnalyticsQuery();
-  const { data: donationAnalytics, isLoading: isDonationAnalyticsLoading, error: donationAnalyticsError, refetch: refetchDonationAnalytics } = useGetDonationAnalyticsQuery(undefined, {
-  skip: true, // Don't auto-fetch
-});
-  const { data: claimAnalytics, isLoading: isClaimAnalyticsLoading, error: claimAnalyticsError, refetch: refetchClaimAnalytics } = useGetClaimAnalyticsQuery(undefined, {
-  skip: true, // Don't auto-fetch
-});
-  const { data: geographicAnalytics, isLoading: isGeographicAnalyticsLoading, error: geographicAnalyticsError, refetch: refetchGeographicAnalytics } = useGetGeographicAnalyticsQuery();
-  const { data: performanceAnalytics, isLoading: isPerformanceAnalyticsLoading, error: performanceAnalyticsError, refetch: refetchPerformanceAnalytics } = useGetPerformanceAnalyticsQuery();
+export const usePersonalAnalytics = (): UseAnalyticsState<PersonalAnalytics> => {
+  const [data, setData] = useState<PersonalAnalytics | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const isLoading = isOverviewLoading || isUserAnalyticsLoading || isDonationAnalyticsLoading || isClaimAnalyticsLoading || isGeographicAnalyticsLoading || isPerformanceAnalyticsLoading;
-  const error = overviewError || userAnalyticsError || donationAnalyticsError || claimAnalyticsError || geographicAnalyticsError || performanceAnalyticsError;
-
-  // Wrapper functions for backward compatibility
-  const getOverview = useCallback(async () => {
-    await refetchOverview();
-    return overview;
-  }, [overview, refetchOverview]);
-
-  const getUserAnalytics = useCallback(async () => {
-    await refetchUserAnalytics();
-    return userAnalytics;
-  }, [userAnalytics, refetchUserAnalytics]);
-
-  const getDonationAnalytics = useCallback(async () => {
-    await refetchDonationAnalytics();
-    return donationAnalytics;
-  }, [donationAnalytics, refetchDonationAnalytics]);
-
-  const getClaimAnalytics = useCallback(async () => {
-    await refetchClaimAnalytics();
-    return claimAnalytics;
-  }, [claimAnalytics, refetchClaimAnalytics]);
-
-  const getGeographicAnalytics = useCallback(async () => {
-    await refetchGeographicAnalytics();
-    return geographicAnalytics;
-  }, [geographicAnalytics, refetchGeographicAnalytics]);
-
-  const getPerformanceAnalytics = useCallback(async () => {
-    await refetchPerformanceAnalytics();
-    return performanceAnalytics;
-  }, [performanceAnalytics, refetchPerformanceAnalytics]);
-
-  // Stub functions for methods not yet implemented in RTK Query
-  const getRatingAnalytics = useCallback(async () => {
-    return null;
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      console.log('Fetching personal analytics...');
+      const response = await analyticsService.getPersonalAnalytics();
+      
+      if (response.success && response.data) {
+        console.log('Personal analytics fetched successfully:', response.data);
+        setData(response.data);
+      } else {
+        console.error('Failed to fetch personal analytics:', response.error);
+        setError(response.error || 'Failed to fetch personal analytics');
+      }
+    } catch (err) {
+      console.error('Personal analytics fetch error:', err);
+      setError(err instanceof Error ? err.message : 'Unknown error occurred');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const getPersonalAnalytics = useCallback(async () => {
-    return null;
-  }, []);
-
-  const getPersonalImpact = useCallback(async () => {
-    return null;
-  }, []);
-
-  const getPersonalTrends = useCallback(async () => {
-    return null;
-  }, []);
-
-  const getPersonalAchievements = useCallback(async () => {
-    return null;
-  }, []);
-
-  const generateAnalyticsReport = useCallback(async (timeRange: string, metrics: string[]) => {
-    return { report: 'Analytics report generation not yet implemented in RTK Query' };
-  }, []);
-
-  const exportAnalyticsData = useCallback(async (format: string, timeRange: string) => {
-    return { data: 'Analytics data export not yet implemented in RTK Query' };
-  }, []);
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   return {
-    // Data
-    overview,
-    userAnalytics,
-    donationAnalytics,
-    claimAnalytics,
-    geographicAnalytics,
-    performanceAnalytics,
-    
-    // Actions
-    getOverview,
-    getUserAnalytics,
-    getDonationAnalytics,
-    getClaimAnalytics,
-    getGeographicAnalytics,
-    getPerformanceAnalytics,
-    getRatingAnalytics,
-    getPersonalAnalytics,
-    getPersonalImpact,
-    getPersonalTrends,
-    getPersonalAchievements,
-    generateAnalyticsReport,
-    exportAnalyticsData,
-    
-    // State
-    loading: isLoading,
-    error: error ? (error as any)?.data?.message || 'An error occurred' : null,
-    clearError: () => {}, // RTK Query handles error clearing automatically
+    data,
+    loading,
+    error,
+    refetch: fetchData,
   };
-}; 
+};
+
+export const usePlatformAnalytics = (filters?: AnalyticsFilters): UseAnalyticsState<PlatformAnalytics> => {
+  const [data, setData] = useState<PlatformAnalytics | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      console.log('Fetching platform analytics with filters:', filters);
+      const response = await analyticsService.getPlatformOverview(filters);
+      
+      if (response.success && response.data) {
+        console.log('Platform analytics fetched successfully:', response.data);
+        setData(response.data);
+      } else {
+        console.error('Failed to fetch platform analytics:', response.error);
+        setError(response.error || 'Failed to fetch platform analytics');
+      }
+    } catch (err) {
+      console.error('Platform analytics fetch error:', err);
+      setError(err instanceof Error ? err.message : 'Unknown error occurred');
+    } finally {
+      setLoading(false);
+    }
+  }, [filters]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return {
+    data,
+    loading,
+    error,
+    refetch: fetchData,
+  };
+};
+
+export const useUserAnalytics = (filters?: AnalyticsFilters): UseAnalyticsState<UserAnalytics> => {
+  const [data, setData] = useState<UserAnalytics | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      console.log('Fetching user analytics with filters:', filters);
+      const response = await analyticsService.getUserAnalytics(filters);
+      
+      if (response.success && response.data) {
+        console.log('User analytics fetched successfully:', response.data);
+        setData(response.data);
+      } else {
+        console.error('Failed to fetch user analytics:', response.error);
+        setError(response.error || 'Failed to fetch user analytics');
+      }
+    } catch (err) {
+      console.error('User analytics fetch error:', err);
+      setError(err instanceof Error ? err.message : 'Unknown error occurred');
+    } finally {
+      setLoading(false);
+    }
+  }, [filters]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return {
+    data,
+    loading,
+    error,
+    refetch: fetchData,
+  };
+};
+
+export const useDonationAnalytics = (filters?: AnalyticsFilters): UseAnalyticsState<DonationAnalytics> => {
+  const [data, setData] = useState<DonationAnalytics | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      console.log('Fetching donation analytics with filters:', filters);
+      const response = await analyticsService.getDonationAnalytics(filters);
+      
+      if (response.success && response.data) {
+        console.log('Donation analytics fetched successfully:', response.data);
+        setData(response.data);
+      } else {
+        console.error('Failed to fetch donation analytics:', response.error);
+        setError(response.error || 'Failed to fetch donation analytics');
+      }
+    } catch (err) {
+      console.error('Donation analytics fetch error:', err);
+      setError(err instanceof Error ? err.message : 'Unknown error occurred');
+    } finally {
+      setLoading(false);
+    }
+  }, [filters]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return {
+    data,
+    loading,
+    error,
+    refetch: fetchData,
+  };
+};
+
+export const useClaimAnalytics = (filters?: AnalyticsFilters): UseAnalyticsState<ClaimAnalytics> => {
+  const [data, setData] = useState<ClaimAnalytics | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      console.log('Fetching claim analytics with filters:', filters);
+      const response = await analyticsService.getClaimAnalytics(filters);
+      
+      if (response.success && response.data) {
+        console.log('Claim analytics fetched successfully:', response.data);
+        setData(response.data);
+      } else {
+        console.error('Failed to fetch claim analytics:', response.error);
+        setError(response.error || 'Failed to fetch claim analytics');
+      }
+    } catch (err) {
+      console.error('Claim analytics fetch error:', err);
+      setError(err instanceof Error ? err.message : 'Unknown error occurred');
+    } finally {
+      setLoading(false);
+    }
+  }, [filters]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return {
+    data,
+    loading,
+    error,
+    refetch: fetchData,
+  };
+};
+
+export const useRatingAnalytics = (filters?: AnalyticsFilters): UseAnalyticsState<RatingAnalytics> => {
+  const [data, setData] = useState<RatingAnalytics | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      console.log('Fetching rating analytics with filters:', filters);
+      const response = await analyticsService.getRatingAnalytics(filters);
+      
+      if (response.success && response.data) {
+        console.log('Rating analytics fetched successfully:', response.data);
+        setData(response.data);
+      } else {
+        console.error('Failed to fetch rating analytics:', response.error);
+        setError(response.error || 'Failed to fetch rating analytics');
+      }
+    } catch (err) {
+      console.error('Rating analytics fetch error:', err);
+      setError(err instanceof Error ? err.message : 'Unknown error occurred');
+    } finally {
+      setLoading(false);
+    }
+  }, [filters]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return {
+    data,
+    loading,
+    error,
+    refetch: fetchData,
+  };
+};
+
+// Combined hook for all analytics
+export const useAllAnalytics = (filters?: AnalyticsFilters) => {
+  const personalAnalytics = usePersonalAnalytics();
+  const platformAnalytics = usePlatformAnalytics(filters);
+  const userAnalytics = useUserAnalytics(filters);
+  const donationAnalytics = useDonationAnalytics(filters);
+  const claimAnalytics = useClaimAnalytics(filters);
+  const ratingAnalytics = useRatingAnalytics(filters);
+
+  const refetchAll = useCallback(async () => {
+    await Promise.all([
+      personalAnalytics.refetch(),
+      platformAnalytics.refetch(),
+      userAnalytics.refetch(),
+      donationAnalytics.refetch(),
+      claimAnalytics.refetch(),
+      ratingAnalytics.refetch(),
+    ]);
+  }, [
+    personalAnalytics.refetch,
+    platformAnalytics.refetch,
+    userAnalytics.refetch,
+    donationAnalytics.refetch,
+    claimAnalytics.refetch,
+    ratingAnalytics.refetch,
+  ]);
+
+  return {
+    personal: personalAnalytics,
+    platform: platformAnalytics,
+    users: userAnalytics,
+    donations: donationAnalytics,
+    claims: claimAnalytics,
+    ratings: ratingAnalytics,
+    refetchAll,
+    loading: personalAnalytics.loading || platformAnalytics.loading || userAnalytics.loading || 
+             donationAnalytics.loading || claimAnalytics.loading || ratingAnalytics.loading,
+    error: personalAnalytics.error || platformAnalytics.error || userAnalytics.error || 
+           donationAnalytics.error || claimAnalytics.error || ratingAnalytics.error,
+  };
+};
