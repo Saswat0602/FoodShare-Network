@@ -534,3 +534,367 @@ export interface AdvancedAnalyticsQuery {
   sortOrder?: 'asc' | 'desc';
   limit?: number;
 }
+
+// Advanced Dashboard Types
+export interface AdvancedDashboard {
+  jumboStats: JumboStats;
+  donations: DonationData;
+  users: UserData;
+  platformHealth: PlatformHealth;
+  timeSeriesData: TimeSeriesData;
+  comparison: ComparisonData;
+  systemHealth: SystemHealthMetrics;
+}
+
+export interface JumboStats {
+  totalUsers: number;
+  totalDonations: number;
+  totalClaims: number;
+  totalReports: number;
+  activeUsers: number;
+  pendingReports: number;
+  systemUptime: string;
+  responseTime: number;
+}
+
+export interface DonationData {
+  total: number;
+  completed: number;
+  pending: number;
+  cancelled: number;
+  byCategory: CategoryStats[];
+  byStatus: StatusStats[];
+  recent: RecentDonation[];
+}
+
+export interface UserData {
+  total: number;
+  active: number;
+  inactive: number;
+  byRole: RoleStats[];
+  byType: TypeStats[];
+  recent: RecentUser[];
+}
+
+export interface PlatformHealth {
+  status: 'healthy' | 'warning' | 'critical';
+  uptime: string;
+  responseTime: number;
+  errorRate: number;
+  lastChecked: string;
+}
+
+export interface TimeSeriesData {
+  users: TimeSeriesPoint[];
+  donations: TimeSeriesPoint[];
+  claims: TimeSeriesPoint[];
+  reports: TimeSeriesPoint[];
+}
+
+export interface TimeSeriesPoint {
+  date: string;
+  value: number;
+  label?: string;
+}
+
+export interface ComparisonData {
+  period: string;
+  users: ComparisonMetric;
+  donations: ComparisonMetric;
+  claims: ComparisonMetric;
+  reports: ComparisonMetric;
+}
+
+export interface ComparisonMetric {
+  current: number;
+  previous: number;
+  change: number;
+  changePercent: number;
+}
+
+export interface SystemHealthMetrics {
+  database: HealthMetric;
+  api: HealthMetric;
+  storage: HealthMetric;
+  cache: HealthMetric;
+  queue: HealthMetric;
+}
+
+export interface HealthMetric {
+  status: 'healthy' | 'warning' | 'critical';
+  responseTime: number;
+  lastChecked: string;
+  details?: string;
+}
+
+export interface CategoryStats {
+  category: string;
+  count: number;
+  percentage: number;
+}
+
+export interface StatusStats {
+  status: string;
+  count: number;
+  percentage: number;
+}
+
+export interface RoleStats {
+  role: string;
+  count: number;
+  percentage: number;
+}
+
+export interface TypeStats {
+  type: string;
+  count: number;
+  percentage: number;
+}
+
+export interface RecentDonation {
+  id: string;
+  title: string;
+  status: string;
+  createdAt: string;
+  donorName: string;
+}
+
+export interface RecentUser {
+  id: string;
+  email: string;
+  role: string;
+  createdAt: string;
+  lastLoginAt?: string;
+}
+
+// Advanced Analytics Query
+export interface AdvancedAnalyticsQuery {
+  period?: string;
+  startDate?: string;
+  endDate?: string;
+  includeComparison?: boolean;
+}
+
+// Admin Stats Overview
+export interface AdminStatsOverview {
+  platform: PlatformOverview;
+  users: UserOverview;
+  donations: DonationOverview;
+  claims: ClaimOverview;
+  reports: ReportOverview;
+  system: SystemOverview;
+}
+
+export interface PlatformOverview {
+  totalUsers: number;
+  totalDonations: number;
+  totalClaims: number;
+  totalReports: number;
+  activeUsers: number;
+  systemUptime: string;
+}
+
+export interface UserOverview {
+  total: number;
+  active: number;
+  inactive: number;
+  byRole: RoleDistribution[];
+  growth: GrowthMetric;
+}
+
+export interface DonationOverview {
+  total: number;
+  completed: number;
+  pending: number;
+  cancelled: number;
+  byCategory: CategoryDistribution[];
+  growth: GrowthMetric;
+}
+
+export interface ClaimOverview {
+  total: number;
+  completed: number;
+  pending: number;
+  cancelled: number;
+  growth: GrowthMetric;
+}
+
+export interface ReportOverview {
+  total: number;
+  pending: number;
+  resolved: number;
+  dismissed: number;
+  byType: TypeDistribution[];
+  growth: GrowthMetric;
+}
+
+export interface SystemOverview {
+  uptime: string;
+  responseTime: number;
+  errorRate: number;
+  lastBackup: string;
+  storageUsed: string;
+}
+
+export interface RoleDistribution {
+  role: string;
+  count: number;
+  percentage: number;
+}
+
+export interface CategoryDistribution {
+  category: string;
+  count: number;
+  percentage: number;
+}
+
+export interface TypeDistribution {
+  type: string;
+  count: number;
+  percentage: number;
+}
+
+export interface GrowthMetric {
+  current: number;
+  previous: number;
+  change: number;
+  changePercent: number;
+}
+
+// Content Management Types
+export interface AdminDonation {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  status: string;
+  donorId: string;
+  donorName: string;
+  createdAt: string;
+  updatedAt: string;
+  pickupDeadline?: string;
+  location?: string;
+}
+
+export interface AdminClaim {
+  id: string;
+  donationId: string;
+  donationTitle: string;
+  recipientId: string;
+  recipientName: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  pickupDate?: string;
+  notes?: string;
+}
+
+export interface AdminRating {
+  id: string;
+  donorId: string;
+  donorName: string;
+  recipientId: string;
+  recipientName: string;
+  rating: number;
+  comment?: string;
+  createdAt: string;
+  donationId?: string;
+  claimId?: string;
+}
+
+// Query Types
+export interface AdminDonationQuery {
+  page?: number;
+  limit?: number;
+  status?: string;
+  category?: string;
+  donorId?: string;
+  startDate?: string;
+  endDate?: string;
+  search?: string;
+}
+
+export interface AdminClaimQuery {
+  page?: number;
+  limit?: number;
+  status?: string;
+  recipientId?: string;
+  donorId?: string;
+  startDate?: string;
+  endDate?: string;
+  search?: string;
+}
+
+export interface AdminRatingQuery {
+  page?: number;
+  limit?: number;
+  minRating?: number;
+  maxRating?: number;
+  donorId?: string;
+  recipientId?: string;
+  startDate?: string;
+  endDate?: string;
+  search?: string;
+}
+
+// User Management Types
+export interface SoftDeleteUser {
+  reason: string;
+  notifyUser?: boolean;
+  deleteData?: boolean;
+}
+
+export interface RecoverUser {
+  reason: string;
+  notifyUser?: boolean;
+  restoreData?: boolean;
+}
+
+export interface BulkAction {
+  action: 'activate' | 'deactivate' | 'delete' | 'softDelete' | 'recover';
+  userIds: string[];
+  reason?: string;
+  notifyUsers?: boolean;
+}
+
+export interface BulkActionResult {
+  success: boolean;
+  processed: number;
+  failed: number;
+  results: Array<{
+    userId: string;
+    success: boolean;
+    error?: string;
+  }>;
+}
+
+// System Types
+export interface SystemHealth {
+  status: 'healthy' | 'warning' | 'critical';
+  uptime: string;
+  responseTime: number;
+  errorRate: number;
+  lastChecked: string;
+  services: ServiceHealth[];
+}
+
+export interface ServiceHealth {
+  name: string;
+  status: 'healthy' | 'warning' | 'critical';
+  responseTime: number;
+  lastChecked: string;
+  details?: string;
+}
+
+export interface SystemStats {
+  totalUsers: number;
+  totalDonations: number;
+  totalClaims: number;
+  totalReports: number;
+  systemUptime: string;
+  responseTime: number;
+  errorRate: number;
+  lastBackup: string;
+  storageUsed: string;
+  activeConnections: number;
+}

@@ -13,16 +13,97 @@ import {
   UserFilters,
   ReportFilters,
   PaginatedResponse,
+  AdminClaim,
+  AdminDonation,
+  AdminRating,
+  AdminClaimQuery,
+  AdminDonationQuery,
+  AdminRatingQuery,
+  SoftDeleteUser,
+  RecoverUser,
+  BulkAction,
+  BulkActionResult,
+  AdminStatsOverview,
+  AdvancedDashboard,
+  AdvancedAnalyticsQuery,
+  SystemHealth,
+  SystemStats,
 } from '../types/admin';
 
 class AdminService {
+  // Security validation helper
+  private validateAdminAccess(): void {
+    // This should be handled by the axios interceptor, but adding extra validation
+    const token = localStorage.getItem('accessToken');
+    if (!token) {
+      throw new Error('Authentication required');
+    }
+  }
+
+  // Error handling wrapper
+  private handleError(error: any, operation: string): never {
+    console.error(`Error in ${operation}:`, error);
+    
+    if (error.response?.status === 401) {
+      throw new Error('Unauthorized access. Please login again.');
+    } else if (error.response?.status === 403) {
+      throw new Error('Access denied. Admin privileges required.');
+    } else if (error.response?.status === 404) {
+      throw new Error('Resource not found.');
+    } else if (error.response?.status === 422) {
+      throw new Error('Invalid data provided.');
+    } else if (error.response?.status >= 500) {
+      throw new Error('Server error. Please try again later.');
+    } else if (error.code === 'NETWORK_ERROR') {
+      throw new Error('Network error. Please check your connection.');
+    }
+    
+    throw error;
+  }
+
   // Dashboard
   async getDashboardStats(): Promise<AdminDashboardStats> {
     try {
+      this.validateAdminAccess();
       const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.DASHBOARD);
+      
+      if (!response.data) {
+        throw new Error('Invalid response from server');
+      }
+      
       return response.data;
     } catch (error: any) {
-      console.error('Error getting dashboard stats:', error);
+      this.handleError(error, 'getDashboardStats');
+    }
+  }
+
+  // Advanced Dashboard & Analytics
+  async getAdvancedDashboard(query: AdvancedAnalyticsQuery = { period: '30d' }): Promise<AdvancedDashboard> {
+    try {
+      const params = new URLSearchParams();
+      if (query.period) params.append('period', query.period);
+      if (query.startDate) params.append('startDate', query.startDate);
+      if (query.endDate) params.append('endDate', query.endDate);
+      if (query.includeComparison !== undefined) {
+        params.append('includeComparison', query.includeComparison.toString());
+      }
+
+      const response = await axiosInstance.get(
+        `${API_ENDPOINTS.ADMIN.DASHBOARD_ADVANCED}?${params.toString()}`
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting advanced dashboard:', error);
+      throw error;
+    }
+  }
+
+  async getStatsOverview(): Promise<AdminStatsOverview> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.STATS_OVERVIEW);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting stats overview:', error);
       throw error;
     }
   }
@@ -30,7 +111,7 @@ class AdminService {
   // Analytics
   async getUserAnalytics(period: string = '30d'): Promise<AdminUserAnalytics> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS.USERS, {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_USERS, {
         params: { period }
       });
       return response.data;
@@ -42,7 +123,7 @@ class AdminService {
 
   async getDonationAnalytics(period: string = '30d'): Promise<AdminDonationAnalytics> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS.DONATIONS, {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_DONATIONS, {
         params: { period }
       });
       return response.data;
@@ -54,10 +135,68 @@ class AdminService {
 
   async getGeographicAnalytics(): Promise<AdminGeographicAnalytics> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS.GEOGRAPHIC);
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_GEOGRAPHIC);
       return response.data;
     } catch (error: any) {
       console.error('Error getting geographic analytics:', error);
+      throw error;
+    }
+  }
+
+  async getClaimAnalytics(days: number = 30): Promise<any> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_CLAIMS, {
+        params: { days }
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting claim analytics:', error);
+      throw error;
+    }
+  }
+
+  async getReportAnalytics(days: number = 30): Promise<any> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_REPORTS, {
+        params: { days }
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting report analytics:', error);
+      throw error;
+    }
+  }
+
+  async getRatingAnalytics(days: number = 30): Promise<any> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_RATINGS, {
+        params: { days }
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting rating analytics:', error);
+      throw error;
+    }
+  }
+
+  async getRealtimeAnalytics(): Promise<any> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_REALTIME);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting realtime analytics:', error);
+      throw error;
+    }
+  }
+
+  async getPerformanceAnalytics(days: number = 30): Promise<any> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_PERFORMANCE, {
+        params: { days }
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting performance analytics:', error);
       throw error;
     }
   }
@@ -79,6 +218,36 @@ class AdminService {
     }
   }
 
+  async getUserById(userId: string): Promise<AdminUser> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.USER_BY_ID(userId));
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting user by ID:', error);
+      throw error;
+    }
+  }
+
+  async createUser(userData: any): Promise<AdminUser> {
+    try {
+      const response = await axiosInstance.post(API_ENDPOINTS.ADMIN.USERS, userData);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error creating user:', error);
+      throw error;
+    }
+  }
+
+  async updateUser(userId: string, userData: any): Promise<AdminUser> {
+    try {
+      const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.USER_BY_ID(userId), userData);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error updating user:', error);
+      throw error;
+    }
+  }
+
   async updateUserStatus(userId: string, status: UserStatusUpdate): Promise<AdminUser> {
     try {
       const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.USER_STATUS(userId), status);
@@ -94,6 +263,50 @@ class AdminService {
       await axiosInstance.delete(API_ENDPOINTS.ADMIN.DELETE_USER(userId));
     } catch (error: any) {
       console.error('Error deleting user:', error);
+      throw error;
+    }
+  }
+
+  async softDeleteUser(userId: string, deleteData: SoftDeleteUser): Promise<any> {
+    try {
+      const response = await axiosInstance.delete(API_ENDPOINTS.ADMIN.SOFT_DELETE_USER(userId), {
+        data: deleteData
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error soft deleting user:', error);
+      throw error;
+    }
+  }
+
+  async recoverUser(userId: string, recoverData: RecoverUser): Promise<any> {
+    try {
+      const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.RECOVER_USER(userId), recoverData);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error recovering user:', error);
+      throw error;
+    }
+  }
+
+  async getDeletedUsers(page: number = 1, limit: number = 10): Promise<PaginatedResponse<any>> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.DELETED_USERS, {
+        params: { page, limit }
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting deleted users:', error);
+      throw error;
+    }
+  }
+
+  async performBulkAction(bulkAction: BulkAction): Promise<BulkActionResult> {
+    try {
+      const response = await axiosInstance.post(API_ENDPOINTS.ADMIN.BULK_USERS, bulkAction);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error performing bulk action:', error);
       throw error;
     }
   }
@@ -133,13 +346,171 @@ class AdminService {
     }
   }
 
+  // Content Management - Donations
+  async getDonations(query: AdminDonationQuery = {}): Promise<PaginatedResponse<AdminDonation>> {
+    try {
+      const params = new URLSearchParams();
+      Object.entries(query).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          params.append(key, value.toString());
+        }
+      });
+
+      const response = await axiosInstance.get(
+        `${API_ENDPOINTS.ADMIN.DONATIONS}?${params.toString()}`
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting donations:', error);
+      throw error;
+    }
+  }
+
+  async deleteDonation(donationId: string, reason: string): Promise<{ success: boolean; message: string }> {
+    try {
+      const response = await axiosInstance.delete(API_ENDPOINTS.ADMIN.DELETE_DONATION(donationId), {
+        data: { reason }
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error deleting donation:', error);
+      throw error;
+    }
+  }
+
+  // Content Management - Claims
+  async getClaims(query: AdminClaimQuery = {}): Promise<PaginatedResponse<AdminClaim>> {
+    try {
+      const params = new URLSearchParams();
+      Object.entries(query).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          params.append(key, value.toString());
+        }
+      });
+
+      const response = await axiosInstance.get(
+        `${API_ENDPOINTS.ADMIN.CLAIMS}?${params.toString()}`
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting claims:', error);
+      throw error;
+    }
+  }
+
+  async deleteClaim(claimId: string, reason: string): Promise<{ success: boolean; message: string }> {
+    try {
+      const response = await axiosInstance.delete(API_ENDPOINTS.ADMIN.DELETE_CLAIM(claimId), {
+        data: { reason }
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error deleting claim:', error);
+      throw error;
+    }
+  }
+
+  // Content Management - Ratings
+  async getRatings(query: AdminRatingQuery = {}): Promise<PaginatedResponse<AdminRating>> {
+    try {
+      const params = new URLSearchParams();
+      Object.entries(query).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          params.append(key, value.toString());
+        }
+      });
+
+      const response = await axiosInstance.get(
+        `${API_ENDPOINTS.ADMIN.RATINGS}?${params.toString()}`
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting ratings:', error);
+      throw error;
+    }
+  }
+
+  async deleteRating(ratingId: string, reason: string): Promise<{ success: boolean; message: string }> {
+    try {
+      const response = await axiosInstance.delete(API_ENDPOINTS.ADMIN.DELETE_RATING(ratingId), {
+        data: { reason }
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error deleting rating:', error);
+      throw error;
+    }
+  }
+
+  async flagRating(ratingId: string, flagReason: string): Promise<{ success: boolean }> {
+    try {
+      const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.FLAG_RATING(ratingId), {
+        flagReason
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error flagging rating:', error);
+      throw error;
+    }
+  }
+
   // System Management
-  async getSystemStats(): Promise<Record<string, unknown>> {
+  async getSystemStats(): Promise<SystemStats> {
     try {
       const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.SYSTEM_STATS);
       return response.data;
     } catch (error: any) {
       console.error('Error getting system stats:', error);
+      throw error;
+    }
+  }
+
+  async getSystemHealth(): Promise<SystemHealth> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.HEALTH);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting system health:', error);
+      throw error;
+    }
+  }
+
+  async getSystemSettings(): Promise<Record<string, unknown>> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.SETTINGS);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting system settings:', error);
+      throw error;
+    }
+  }
+
+  async updateSystemSettings(settings: Array<{ key: string; value: string }>): Promise<Record<string, unknown>> {
+    try {
+      const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.SETTINGS, { settings });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error updating system settings:', error);
+      throw error;
+    }
+  }
+
+  async updateSystemSetting(key: string, value: string): Promise<Record<string, unknown>> {
+    try {
+      const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.SETTING_BY_KEY(key), { value });
+      return response.data;
+    } catch (error: any) {
+      console.error('Error updating system setting:', error);
+      throw error;
+    }
+  }
+
+  async getModerationQueue(): Promise<any> {
+    try {
+      const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.MODERATION);
+      return response.data;
+    } catch (error: any) {
+      console.error('Error getting moderation queue:', error);
       throw error;
     }
   }

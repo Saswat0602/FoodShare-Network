@@ -177,21 +177,90 @@ export const API_ENDPOINTS = {
 
   // Admin endpoints
   ADMIN: {
+    // Dashboard & Analytics
     DASHBOARD: '/admin/dashboard',
+    DASHBOARD_ADVANCED: '/admin/dashboard/advanced',
+    STATS_OVERVIEW: '/admin/stats/overview',
+    
+    // User Management
     USERS: '/admin/users',
+    USER_BY_ID: (userId: string) => `/admin/users/${userId}`,
     USER_STATUS: (userId: string) => `/admin/users/${userId}/status`,
     DELETE_USER: (userId: string) => `/admin/users/${userId}`,
+    SOFT_DELETE_USER: (userId: string) => `/admin/users/${userId}/soft`,
+    RECOVER_USER: (userId: string) => `/admin/users/${userId}/recover`,
+    DELETED_USERS: '/admin/users/deleted',
+    BULK_USERS: '/admin/users/bulk',
+    
+    // Content Management
+    DONATIONS: '/admin/donations',
+    DELETE_DONATION: (donationId: string) => `/admin/donations/${donationId}`,
+    CLAIMS: '/admin/claims',
+    DELETE_CLAIM: (claimId: string) => `/admin/claims/${claimId}`,
+    RATINGS: '/admin/ratings',
+    DELETE_RATING: (ratingId: string) => `/admin/ratings/${ratingId}`,
+    FLAG_RATING: (ratingId: string) => `/admin/ratings/${ratingId}/flag`,
+    
+    // Reports Management
     REPORTS: '/admin/reports',
     REPORT_STATUS: (reportId: string) => `/admin/reports/${reportId}`,
+    REPORTS_HISTORY: '/admin/reports/history',
+    REPORTS_STATS: '/admin/reports/stats',
+    REPORTS_TRENDS: '/admin/reports/trends',
+    DOWNLOAD_REPORT: (reportId: string) => `/admin/reports/download/${reportId}`,
+    
+    // System Management
+    SETTINGS: '/admin/settings',
+    SETTING_BY_KEY: (key: string) => `/admin/settings/${key}`,
+    MODERATION: '/admin/moderation',
+    HEALTH: '/admin/health',
     SYSTEM_STATS: '/admin/system/stats',
+    
+    // Notifications
     BROADCAST_NOTIFICATION: '/admin/notifications/broadcast',
+    
+    // Export
     EXPORT_USERS: '/admin/export/users',
     EXPORT_DONATIONS: '/admin/export/donations',
-    ANALYTICS: {
-      USERS: '/admin/analytics/users',
-      DONATIONS: '/admin/analytics/donations',
-      GEOGRAPHIC: '/admin/analytics/geographic',
-    },
+    
+    // Analytics - Basic
+    ANALYTICS: '/admin/analytics',
+    ANALYTICS_USERS: '/admin/analytics/users',
+    ANALYTICS_DONATIONS: '/admin/analytics/donations',
+    ANALYTICS_GEOGRAPHIC: '/admin/analytics/geographic',
+    ANALYTICS_CLAIMS: '/admin/analytics/claims',
+    ANALYTICS_REPORTS: '/admin/analytics/reports',
+    ANALYTICS_RATINGS: '/admin/analytics/ratings',
+    ANALYTICS_REALTIME: '/admin/analytics/realtime',
+    ANALYTICS_PERFORMANCE: '/admin/analytics/performance',
+    
+    // Analytics - Personal
+    ANALYTICS_PERSONAL: '/admin/analytics/personal',
+    ANALYTICS_PERSONAL_IMPACT: '/admin/analytics/personal/impact',
+    ANALYTICS_PERSONAL_TRENDS: '/admin/analytics/personal/trends',
+    ANALYTICS_PERSONAL_ACHIEVEMENTS: '/admin/analytics/personal/achievements',
+    ANALYTICS_PERSONAL_STATS: '/admin/analytics/personal/stats',
+    ANALYTICS_PERSONAL_ACTIVITY: '/admin/analytics/personal/activity-history',
+    ANALYTICS_PERSONAL_MONTHLY: '/admin/analytics/personal/monthly-reports',
+    
+    // Analytics - Community
+    ANALYTICS_COMMUNITY: '/admin/analytics/community',
+    ANALYTICS_COMMUNITY_OVERVIEW: '/admin/analytics/community/overview',
+    ANALYTICS_COMMUNITY_TRENDS: '/admin/analytics/community/trends',
+    ANALYTICS_COMMUNITY_CONTRIBUTORS: '/admin/analytics/community/top-contributors',
+    ANALYTICS_COMMUNITY_EVENTS: '/admin/analytics/community/events',
+    
+    // Analytics - Settings & Export
+    ANALYTICS_SETTINGS: '/admin/analytics/settings',
+    ANALYTICS_EXPORT: '/admin/analytics/export',
+    
+    // Trends
+    TRENDS_USERS: '/admin/trends/users',
+    TRENDS_DONATIONS: '/admin/trends/donations',
+    TRENDS_CLAIMS: '/admin/trends/claims',
+    
+    // Bulk Actions
+    BULK_ACTION: '/admin/bulk-action',
   },
 
   // Social endpoints

@@ -139,32 +139,32 @@ class CompleteAdminService {
     }
 
     const response = await axiosInstance.get(
-      `${API_ENDPOINTS.ADMIN.DASHBOARD}?${params.toString()}`
+      `${API_ENDPOINTS.ADMIN.DASHBOARD_ADVANCED}?${params.toString()}`
     );
     return response.data;
   }
 
   async getStatsOverview(): Promise<AdminStatsOverview> {
-    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.SYSTEM_STATS);
+    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.STATS_OVERVIEW);
     return response.data;
   }
 
   async getUserAnalytics(period: string = '30d'): Promise<UserAnalytics> {
-    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS.USERS, {
+    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_USERS, {
       params: { period }
     });
     return response.data;
   }
 
   async getDonationAnalytics(period: string = '30d'): Promise<DonationAnalytics> {
-    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS.DONATIONS, {
+    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_DONATIONS, {
       params: { period }
     });
     return response.data;
   }
 
   async getGeographicAnalytics(): Promise<GeographicAnalytics> {
-    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS.GEOGRAPHIC);
+    const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_GEOGRAPHIC);
     return response.data;
   }
 
@@ -255,13 +255,13 @@ class CompleteAdminService {
     });
 
     const response = await axiosInstance.get(
-      `${API_ENDPOINTS.ADMIN.EXPORT_DONATIONS}?${params.toString()}`
+      `${API_ENDPOINTS.ADMIN.DONATIONS}?${params.toString()}`
     );
     return response.data;
   }
 
   async deleteDonation(donationId: string, reason: string): Promise<{ success: boolean; message: string }> {
-    const response = await axiosInstance.delete(`${API_ENDPOINTS.ADMIN.EXPORT_DONATIONS}/${donationId}`, {
+    const response = await axiosInstance.delete(API_ENDPOINTS.ADMIN.DELETE_DONATION(donationId), {
       data: { reason }
     });
     return response.data;
@@ -278,13 +278,13 @@ class CompleteAdminService {
     });
 
     const response = await axiosInstance.get(
-      `${API_ENDPOINTS.ADMIN.REPORTS}?${params.toString()}`
+      `${API_ENDPOINTS.ADMIN.CLAIMS}?${params.toString()}`
     );
     return response.data;
   }
 
   async deleteClaim(claimId: string, reason: string): Promise<{ success: boolean; message: string }> {
-    const response = await axiosInstance.delete(`${API_ENDPOINTS.ADMIN.REPORTS}/${claimId}`, {
+    const response = await axiosInstance.delete(API_ENDPOINTS.ADMIN.DELETE_CLAIM(claimId), {
       data: { reason }
     });
     return response.data;
@@ -301,20 +301,20 @@ class CompleteAdminService {
     });
 
     const response = await axiosInstance.get(
-      `${API_ENDPOINTS.ADMIN.REPORTS}?${params.toString()}`
+      `${API_ENDPOINTS.ADMIN.RATINGS}?${params.toString()}`
     );
     return response.data;
   }
 
   async deleteRating(ratingId: string, reason: string): Promise<{ success: boolean; message: string }> {
-    const response = await axiosInstance.delete(`${API_ENDPOINTS.ADMIN.REPORTS}/${ratingId}`, {
+    const response = await axiosInstance.delete(API_ENDPOINTS.ADMIN.DELETE_RATING(ratingId), {
       data: { reason }
     });
     return response.data;
   }
 
   async flagRating(ratingId: string, flagReason: string): Promise<{ success: boolean }> {
-    const response = await axiosInstance.put(`${API_ENDPOINTS.ADMIN.REPORTS}/${ratingId}/flag`, {
+    const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.FLAG_RATING(ratingId), {
       flagReason
     });
     return response.data;
