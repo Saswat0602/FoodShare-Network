@@ -102,9 +102,9 @@ export class ProfileHelper {
    */
   static calculateUserAnalytics(user: any) {
     return {
-      // Basic stats
-      totalDonations: user.profile?.totalDonations || 0,
-      totalClaims: user.profile?.totalClaims || 0,
+      // Basic stats - Use REAL data from database, not profile dummy data
+      totalDonations: user.donations?.length || 0, // Real count from donations table
+      totalClaims: user.claims?.length || 0, // Real count from claims table
       totalVolunteerHours: user.profile?.totalVolunteerHours || 0,
       averageRating: user.profile?.averageRating || 0,
       totalRatings: user.profile?.totalRatings || 0,

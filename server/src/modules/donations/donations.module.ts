@@ -5,6 +5,7 @@ import { SearchService } from './services/search.service';
 import { MatchingService } from './services/matching.service';
 import { AnalyticsService } from './services/analytics.service';
 import { DatabaseModule } from '../../shared/database/database.module';
+import { DonationAnalyticsUpdaterService } from '../analytics/services/donation-analytics-updater.service';
 
 @Module({
   imports: [DatabaseModule],
@@ -14,6 +15,7 @@ import { DatabaseModule } from '../../shared/database/database.module';
     SearchService,
     MatchingService,
     AnalyticsService,
+    DonationAnalyticsUpdaterService,
   ],
   exports: [DonationsService],
 })

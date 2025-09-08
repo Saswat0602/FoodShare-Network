@@ -24,6 +24,7 @@ interface DonationListProps {
   headerText?: string;
   hasNextPage?: boolean;
   isLoadingMore?: boolean;
+  currentUserId?: string; // Add current user ID for ownership check
 }
 
 const DonationList: React.FC<DonationListProps> = memo(({
@@ -38,19 +39,25 @@ const DonationList: React.FC<DonationListProps> = memo(({
   headerText,
   hasNextPage = false,
   isLoadingMore = false,
+  currentUserId,
 }) => {
   const { theme } = useTheme();
 
-  const renderDonationItem = useCallback(({ item }: { item: Donation }) => (
-    <View style={DonationsScreenStyles.donationItem}>
-      <DonationItem
-        donation={item}
-        variant="card"
-        onPress={() => onDonationPress(item)}
-        showActions={false}
-      />
-    </View>
-  ), [onDonationPress]);
+  const renderDonationItem = useCallback(({ item }: { item: Donation }) => {
+    const isOwner = currentUserId && (item.donorId === currentUserId || item.donor?.id === currentUserId);
+    
+    return (
+      <View style={DonationsScreenStyles.donationItem}>
+        <DonationItem
+          donation={item}
+          variant="card"
+          onPress={() => onDonationPress(item)}
+          showActions={false}
+          isOwner={isOwner}
+        />
+      </View>
+    );
+  }, [onDonationPress, currentUserId]);
 
   const renderEmptyComponent = useCallback(() => {
     if (!emptyStateConfig) return null;

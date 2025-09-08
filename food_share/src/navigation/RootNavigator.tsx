@@ -15,12 +15,9 @@ const RootNavigator: React.FC = () => {
   useEffect(() => {
     const initializeApp = async () => {
       try {
-        console.log('🚀 Initializing app...');
         await dispatch(restoreAuthState());
         setIsAppReady(true);
-        console.log('✅ App initialization completed');
       } catch (error) {
-        console.error('❌ App initialization error:', error);
         setIsAppReady(true);
       }
     };

@@ -75,7 +75,6 @@ export const logoutUser = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       await authService.logout();
-      console.log('🔐 Redux logoutUser - server and local logout');
       return true;
     } catch (error: any) {
       return rejectWithValue('Logout failed');
@@ -132,10 +131,8 @@ export const restoreAuthState = createAsyncThunk(
       
       // If we have tokens but no user data, try to fetch user from server
       if (authData.token && authData.refreshToken && !authData.user) {
-        console.log('🔄 Tokens found but user data missing, fetching user from server...');
         try {
           const user = await userService.getCurrentUser();
-          console.log('✅ User data fetched from server successfully');
           
           // Update stored user data
           await updateStoredUserData(user);
@@ -146,7 +143,6 @@ export const restoreAuthState = createAsyncThunk(
             refreshToken: authData.refreshToken,
           };
         } catch (userFetchError) {
-          console.error('❌ Failed to fetch user data from server:', userFetchError);
           // If we can't fetch user data, clear everything
           await clearAuthData();
           return rejectWithValue('Failed to fetch user data');
@@ -156,9 +152,7 @@ export const restoreAuthState = createAsyncThunk(
       // Validate token with server (optional but recommended)
       try {
         await userService.getCurrentUser();
-        console.log('✅ Stored token validated with server');
       } catch (error) {
-        console.log('⚠️ Stored token is invalid, clearing auth state');
         await clearAuthData();
         return rejectWithValue('Stored token is invalid');
       }

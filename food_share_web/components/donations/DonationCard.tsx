@@ -66,8 +66,13 @@ const DonationCard = ({
 
   // Get donor name properly
   const getDonorName = (): string => {
+    // If this is the owner's donation, show "Donated by you"
+    if (isOwner) {
+      return 'Donated by you';
+    }
+    
     const donor = donation.donor;
-    if (!donor) return 'Unknown Donor';
+    if (!donor) return 'Anonymous Donor';
     
     if (donor.profile?.displayName) {
       return donor.profile.displayName;
@@ -88,7 +93,6 @@ const DonationCard = ({
     if (donor.email) {
       return donor.email.split('@')[0]; // Use part before @
     }
-    
     
     return 'Anonymous Donor';
   };
@@ -237,13 +241,24 @@ const DonationCard = ({
               <div className="flex items-center justify-between pt-3 border-t border-border mt-auto">
                 {/* Donor Info */}
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 w-7 h-7">
-                    <span className="font-bold text-primary text-sm">
-                      {getDonorName().charAt(0).toUpperCase()}
+                  <div className={cn(
+                    "rounded-full flex items-center justify-center flex-shrink-0 w-7 h-7",
+                    isOwner 
+                      ? "bg-green-100 border-2 border-green-300" 
+                      : "bg-primary/20"
+                  )}>
+                    <span className={cn(
+                      "font-bold text-sm",
+                      isOwner ? "text-green-600" : "text-primary"
+                    )}>
+                      {isOwner ? "✓" : getDonorName().charAt(0).toUpperCase()}
                     </span>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-foreground truncate text-sm">
+                    <p className={cn(
+                      "font-semibold truncate text-sm",
+                      isOwner ? "text-green-600" : "text-foreground"
+                    )}>
                       {getDonorName()}
                     </p>
                     <p className="text-xs text-muted-foreground">

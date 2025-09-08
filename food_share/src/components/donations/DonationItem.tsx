@@ -33,10 +33,12 @@ interface DonationItemProps {
       };
     };
     location?: string;
+    donorId?: string; // Add donorId to check ownership
   };
   variant?: 'compact' | 'detailed' | 'card';
   onPress?: () => void;
   showActions?: boolean;
+  isOwner?: boolean; // Add isOwner prop
 }
 
 const DonationItem: React.FC<DonationItemProps> = ({
@@ -44,6 +46,7 @@ const DonationItem: React.FC<DonationItemProps> = ({
   variant = 'detailed',
   onPress,
   showActions = false,
+  isOwner = false,
 }) => {
   const { theme } = useTheme();
   const styles = createDonationItemStyles(theme);
@@ -81,7 +84,12 @@ const DonationItem: React.FC<DonationItemProps> = ({
   };
 
   const getDonorName = (donor: any): string => {
-    if (!donor) return 'Unknown';
+    // If this is the owner's donation, show "Donated by you"
+    if (isOwner) {
+      return 'Donated by you';
+    }
+    
+    if (!donor) return 'Anonymous Donor';
     if (typeof donor === 'string') return donor;
     
     if (donor.profile) {
@@ -97,7 +105,7 @@ const DonationItem: React.FC<DonationItemProps> = ({
     if (donor.firstName && donor.lastName) return `${donor.firstName} ${donor.lastName}`;
     if (donor.firstName) return donor.firstName;
     
-    return 'Unknown';
+    return 'Anonymous Donor';
   };
 
   const formatExpiryDate = (date: string) => {

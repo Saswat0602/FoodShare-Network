@@ -46,7 +46,7 @@ const DashboardScreen: React.FC = () => {
     error: statsError,
     refetch: refetchStats
   } = useUserStats();
-  
+
   // Add loading timeout state
   const [showFallback, setShowFallback] = useState(false);
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -174,10 +174,10 @@ const DashboardScreen: React.FC = () => {
                 {getUserDisplayName(user)}
               </Text>
             </View>
-                          <TouchableOpacity
-                style={[DashboardScreenStyles.profileButton, { backgroundColor: theme.colors.primary }]}
-                onPress={() => console.log('Navigate to Profile')}
-              >
+            <TouchableOpacity
+              style={[DashboardScreenStyles.profileButton, { backgroundColor: theme.colors.primary }]}
+              onPress={() => console.log('Navigate to Profile')}
+            >
               <MaterialCommunityIcons name="account" size={18} color={theme.colors.onPrimary} />
             </TouchableOpacity>
           </View>
@@ -232,11 +232,27 @@ const DashboardScreen: React.FC = () => {
           </View>
         </View>
 
-        {/* Recent Activity */}
+
+        {/* View All Activity Section */}
         <View style={DashboardScreenStyles.recentActivityContainer}>
-          <Text style={[DashboardScreenStyles.recentActivityTitle, { color: theme.colors.textPrimary }]}>
-            Recent Activity
-          </Text>
+          <View style={DashboardScreenStyles.sectionHeader}>
+            <Text style={[DashboardScreenStyles.recentActivityTitle, { color: theme.colors.textPrimary }]}>
+              Recent Activity
+            </Text>
+            <TouchableOpacity
+              style={DashboardScreenStyles.viewAllButton}
+              onPress={() => {
+                // Navigate to RecentActivityScreen
+                navigation.navigate('RecentActivity' as never);
+              }}
+            >
+              <Text style={[DashboardScreenStyles.viewAllText, { color: theme.colors.primary }]}>
+                View All
+              </Text>
+              <MaterialIcons name="arrow-forward-ios" size={14} color={theme.colors.primary} />
+            </TouchableOpacity>
+          </View>
+          
           {showFallback ? (
             <View style={DashboardScreenStyles.activityItem}>
               <View style={[DashboardScreenStyles.activityIcon, { backgroundColor: theme.colors.warning + '20' }]}>
@@ -256,7 +272,7 @@ const DashboardScreen: React.FC = () => {
               </View>
             </View>
           ) : recentActivity.length > 0 ? (
-            recentActivity.map((item) => (
+            recentActivity.slice(0, 3).map((item) => (
               <View key={item.id} style={DashboardScreenStyles.activityItem}>
                 <View style={[DashboardScreenStyles.activityIcon, { backgroundColor: (item.type === 'donation' ? '#4CAF50' : '#2196F3') + '20' }]}>
                   <MaterialCommunityIcons 
@@ -282,9 +298,18 @@ const DashboardScreen: React.FC = () => {
             ))
           ) : (
             <View style={DashboardScreenStyles.activityItem}>
-              <Text style={[DashboardScreenStyles.activityTitle, { color: theme.colors.textSecondary, textAlign: 'center' }]}>
-                No recent activity
-              </Text>
+              <View style={[DashboardScreenStyles.activityIcon, { backgroundColor: theme.colors.textSecondary + '20' }]}>
+                <MaterialCommunityIcons 
+                  name="history" 
+                  size={20} 
+                  color={theme.colors.textSecondary} 
+                />
+              </View>
+              <View style={DashboardScreenStyles.activityContent}>
+                <Text style={[DashboardScreenStyles.activityTitle, { color: theme.colors.textSecondary, textAlign: 'center' }]}>
+                  No recent activity
+                </Text>
+              </View>
             </View>
           )}
         </View>

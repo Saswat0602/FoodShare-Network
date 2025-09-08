@@ -81,6 +81,7 @@ export const createDonationItemStyles = (theme: any) => StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 8,
+    gap: 8,
   },
 
   quantityContainer: {
@@ -90,8 +91,9 @@ export const createDonationItemStyles = (theme: any) => StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 12,
     backgroundColor: theme.colors.primary + '10',
-    flex: 1,
+    flexShrink: 1,
     marginRight: 6,
+    maxWidth: '60%',
   },
 
   quantityText: {
@@ -99,6 +101,8 @@ export const createDonationItemStyles = (theme: any) => StyleSheet.create({
     fontWeight: '600',
     color: theme.colors.primary,
     marginLeft: 4,
+    flexShrink: 1,
+    flexWrap: 'wrap',
   },
 
   expiryContainer: {
@@ -110,6 +114,8 @@ export const createDonationItemStyles = (theme: any) => StyleSheet.create({
     borderWidth: 1,
     backgroundColor: '#FFC107' + '15',
     borderColor: '#FFC107' + '30',
+    flexShrink: 1,
+    maxWidth: '40%',
   },
 
   expiryText: {
@@ -117,6 +123,8 @@ export const createDonationItemStyles = (theme: any) => StyleSheet.create({
     fontWeight: '600',
     marginLeft: 4,
     color: '#FFC107',
+    flexShrink: 1,
+    flexWrap: 'wrap',
   },
 
   // Donor section - more compact

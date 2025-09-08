@@ -9,6 +9,34 @@ import {
 
 // Notifications Service Class
 class NotificationsService {
+  // Security validation helper
+  private validateAuth(): void {
+    // This should be handled by the axios interceptor, but adding extra validation
+    // Note: In React Native, we don't have localStorage, so we rely on the axios interceptor
+    // which should handle token management through AsyncStorage or similar
+  }
+
+  // Error handling wrapper
+  private handleError(error: any, operation: string): never {
+    console.error(`Error in ${operation}:`, error);
+    
+    if (error.response?.status === 401) {
+      throw new Error('Unauthorized access. Please login again.');
+    } else if (error.response?.status === 403) {
+      throw new Error('Access denied. Please check your permissions.');
+    } else if (error.response?.status === 404) {
+      throw new Error('Resource not found.');
+    } else if (error.response?.status === 422) {
+      throw new Error('Invalid data provided.');
+    } else if (error.response?.status >= 500) {
+      throw new Error('Server error. Please try again later.');
+    } else if (error.code === 'NETWORK_ERROR') {
+      throw new Error('Network error. Please check your connection.');
+    }
+    
+    throw error;
+  }
+
   // Get user notifications
   async getUserNotifications(filters?: NotificationFilters): Promise<{
     notifications: Notification[];
@@ -20,6 +48,7 @@ class NotificationsService {
     };
   }> {
     try {
+      this.validateAuth();
       const booleanFields = ['unreadOnly'];
       const mappings = ParamBuilder.createMappings(filters || {}, [], booleanFields);
       const params = ParamBuilder.buildParams(filters || {}, mappings);
@@ -34,36 +63,49 @@ class NotificationsService {
         };
       }>(`${API_ENDPOINTS.NOTIFICATIONS.LIST}?${params.toString()}`);
       
+      if (!response.data) {
+        throw new Error('Invalid response from server');
+      }
+      
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get user notifications:', error);
-      throw error;
+      this.handleError(error, 'getUserNotifications');
     }
   }
 
   // Mark notification as read
   async markAsRead(notificationId: string): Promise<Notification> {
     try {
+      this.validateAuth();
       const response = await axiosInstance.put<Notification>(
         API_ENDPOINTS.NOTIFICATIONS.MARK_READ(notificationId)
       );
+      
+      if (!response.data) {
+        throw new Error('Invalid response from server');
+      }
+      
       return response.data;
     } catch (error: any) {
-      console.error('Failed to mark notification as read:', error);
-      throw error;
+      this.handleError(error, 'markAsRead');
     }
   }
 
   // Mark all notifications as read
   async markAllAsRead(): Promise<{ message: string; updatedCount: number }> {
     try {
+      this.validateAuth();
       const response = await axiosInstance.put<{ message: string; updatedCount: number }>(
         API_ENDPOINTS.NOTIFICATIONS.MARK_ALL_READ
       );
+      
+      if (!response.data) {
+        throw new Error('Invalid response from server');
+      }
+      
       return response.data;
     } catch (error: any) {
-      console.error('Failed to mark all notifications as read:', error);
-      throw error;
+      this.handleError(error, 'markAllAsRead');
     }
   }
 

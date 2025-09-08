@@ -208,7 +208,7 @@ export const api = createApi({
         date: string;
       }>;
     }, void>({
-      query: () => '/api/v1/users/me/stats',
+      query: () => '/users/me/stats',
       providesTags: ['UserStats'],
       // Disable auto-fetching to prevent infinite loops
       keepUnusedDataFor: 300, // Keep for 5 minutes

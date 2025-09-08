@@ -1,7 +1,7 @@
 import Config from 'react-native-config';
 
 // Debug flag - set to false to disable debug logging
-const DEBUG_MODE = true;
+const DEBUG_MODE = false;
 
 // Debug logging for configuration
 if (DEBUG_MODE) {

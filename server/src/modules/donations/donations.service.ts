@@ -8,6 +8,7 @@ import { SearchService } from './services/search.service';
 import { MatchingService } from './services/matching.service';
 import { AnalyticsService } from './services/analytics.service';
 import { DonationHelper } from './helpers/donation.helper';
+import { DonationAnalyticsUpdaterService } from '../analytics/services/donation-analytics-updater.service';
 
 @Injectable()
 export class DonationsService {
@@ -16,6 +17,7 @@ export class DonationsService {
     private searchService: SearchService,
     private matchingService: MatchingService,
     private analyticsService: AnalyticsService,
+    private donationAnalyticsUpdater: DonationAnalyticsUpdaterService,
   ) {}
 
   async createDonation(userId: string, createDonationDto: CreateDonationDto) {
@@ -189,6 +191,15 @@ export class DonationsService {
         console.log('✅ Donation created successfully:', newDonation.id);
         return newDonation;
       });
+
+      // Update analytics (outside transaction to avoid blocking)
+      try {
+        await this.donationAnalyticsUpdater.updateOnDonationCreated();
+        await this.donationAnalyticsUpdater.updateUserAnalyticsOnDonation(userId);
+      } catch (error) {
+        console.error('⚠️ Failed to update analytics:', error);
+        // Don't fail the donation creation if analytics update fails
+      }
 
       console.log('🎉 Transaction completed successfully');
       return {
