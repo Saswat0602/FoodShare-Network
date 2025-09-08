@@ -269,6 +269,16 @@ export class AdminService {
     });
   }
 
+  async updateSystemSettings(settings: Array<{ key: string; value: string }>, adminId: string) {
+    const updatePromises = settings.map(setting =>
+      this.prisma.systemSetting.update({
+        where: { key: setting.key },
+        data: { value: setting.value, updatedAt: new Date() },
+      })
+    );
+    return Promise.all(updatePromises);
+  }
+
   async getModerationQueue() {
     const [pendingReports, pendingVerifications, flaggedRatings] =
       await Promise.all([

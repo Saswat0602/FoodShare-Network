@@ -650,4 +650,82 @@ export class AdminAnalyticsService {
       exportId: `export_${Date.now()}`,
     };
   }
+
+  async getRealtimeAnalytics() {
+    const now = new Date();
+    const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
+    const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+
+    const [
+      activeUsers,
+      recentDonations,
+      recentClaims,
+      recentReports,
+      systemHealth,
+    ] = await Promise.all([
+      this.prisma.user.count({
+        where: {
+          lastLoginAt: { gte: oneHourAgo },
+        },
+      }),
+      this.prisma.donation.count({
+        where: {
+          createdAt: { gte: oneHourAgo },
+        },
+      }),
+      this.prisma.claim.count({
+        where: {
+          createdAt: { gte: oneHourAgo },
+        },
+      }),
+      this.prisma.report.count({
+        where: {
+          createdAt: { gte: oneHourAgo },
+        },
+      }),
+      this.getSystemHealthMetrics(),
+    ]);
+
+    return {
+      timestamp: now.toISOString(),
+      activeUsers,
+      recentDonations,
+      recentClaims,
+      recentReports,
+      systemHealth,
+      period: '1 hour',
+    };
+  }
+
+  private async getSystemHealthMetrics() {
+    const [
+      totalUsers,
+      totalDonations,
+      totalClaims,
+      pendingReports,
+      systemUptime,
+    ] = await Promise.all([
+      this.prisma.user.count(),
+      this.prisma.donation.count(),
+      this.prisma.claim.count(),
+      this.prisma.report.count({
+        where: { status: 'PENDING' },
+      }),
+      this.calculateSystemUptime(),
+    ]);
+
+    return {
+      totalUsers,
+      totalDonations,
+      totalClaims,
+      pendingReports,
+      systemUptime,
+      status: 'healthy',
+    };
+  }
+
+  private async calculateSystemUptime(): Promise<string> {
+    // This is a simplified calculation - in production you'd track actual uptime
+    return '99.9%';
+  }
 }

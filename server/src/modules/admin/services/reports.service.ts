@@ -407,6 +407,89 @@ export class AdminReportsService {
     };
   }
 
+  async getReportStats(days?: number) {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - (days || 30));
+
+    const [
+      totalReports,
+      pendingReports,
+      resolvedReports,
+      dismissedReports,
+      reportsByType,
+      reportsByStatus,
+    ] = await Promise.all([
+      this.prisma.report.count({
+        where: { createdAt: { gte: startDate } },
+      }),
+      this.prisma.report.count({
+        where: { 
+          createdAt: { gte: startDate },
+          status: 'PENDING' 
+        },
+      }),
+      this.prisma.report.count({
+        where: { 
+          createdAt: { gte: startDate },
+          status: 'RESOLVED' 
+        },
+      }),
+      this.prisma.report.count({
+        where: { 
+          createdAt: { gte: startDate },
+          status: 'DISMISSED' 
+        },
+      }),
+      this.prisma.report.groupBy({
+        by: ['type'],
+        where: { createdAt: { gte: startDate } },
+        _count: { id: true },
+      }),
+      this.prisma.report.groupBy({
+        by: ['status'],
+        where: { createdAt: { gte: startDate } },
+        _count: { id: true },
+      }),
+    ]);
+
+    return {
+      totalReports,
+      pendingReports,
+      resolvedReports,
+      dismissedReports,
+      reportsByType: reportsByType.map(item => ({
+        type: item.type,
+        count: item._count.id,
+      })),
+      reportsByStatus: reportsByStatus.map(item => ({
+        status: item.status,
+        count: item._count.id,
+      })),
+      period: `${days || 30} days`,
+    };
+  }
+
+  async getReportTrends(days?: number) {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - (days || 30));
+
+    const trends = await this.prisma.report.groupBy({
+      by: ['createdAt', 'type'],
+      where: { createdAt: { gte: startDate } },
+      _count: { id: true },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    return {
+      trends: trends.map(item => ({
+        date: item.createdAt.toISOString().split('T')[0],
+        type: item.type,
+        count: item._count.id,
+      })),
+      period: `${days || 30} days`,
+    };
+  }
+
   private getUserDisplayName(user: any): string {
     if (!user) return 'Unknown User';
 

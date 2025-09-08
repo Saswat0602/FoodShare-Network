@@ -128,6 +128,19 @@ export class AdminController {
     return this.adminService.getSystemSettings();
   }
 
+  @Put('settings')
+  @ApiOperation({ summary: 'Update multiple system settings' })
+  @ApiResponse({
+    status: 200,
+    description: 'System settings updated successfully',
+  })
+  async updateSystemSettings(
+    @Request() req,
+    @Body() body: { settings: Array<{ key: string; value: string }> },
+  ) {
+    return this.adminService.updateSystemSettings(body.settings, req.user.id);
+  }
+
   @Put('settings/:key')
   @ApiOperation({ summary: 'Update system setting' })
   @ApiResponse({
@@ -369,6 +382,16 @@ export class AdminController {
     return this.analyticsService.getPerformanceAnalytics(days);
   }
 
+  @Get('analytics/realtime')
+  @ApiOperation({ summary: 'Get real-time analytics' })
+  @ApiResponse({
+    status: 200,
+    description: 'Real-time analytics retrieved successfully',
+  })
+  async getRealtimeAnalytics() {
+    return this.analyticsService.getRealtimeAnalytics();
+  }
+
   // ===== ANALYTICS SETTINGS & EXPORT =====
 
   @Get('analytics/settings')
@@ -477,6 +500,26 @@ export class AdminController {
   })
   async getReportsHistory(@Query('days') days?: number) {
     return this.reportsService.getReportsHistory(days);
+  }
+
+  @Get('reports/stats')
+  @ApiOperation({ summary: 'Get report statistics' })
+  @ApiResponse({
+    status: 200,
+    description: 'Report statistics retrieved successfully',
+  })
+  async getReportStats(@Query('days') days?: number) {
+    return this.reportsService.getReportStats(days);
+  }
+
+  @Get('reports/trends')
+  @ApiOperation({ summary: 'Get report trends' })
+  @ApiResponse({
+    status: 200,
+    description: 'Report trends retrieved successfully',
+  })
+  async getReportTrends(@Query('days') days?: number) {
+    return this.reportsService.getReportTrends(days);
   }
 
   @Get('reports/download/:reportId')
@@ -694,5 +737,48 @@ export class AdminController {
   })
   async performBulkAction(@Body() bulkAction: BulkActionDto, @Request() req) {
     return this.managementService.performBulkAction(bulkAction, req.user.id);
+  }
+
+  @Post('users/bulk')
+  @ApiOperation({ summary: 'Perform bulk user operations' })
+  @ApiResponse({
+    status: 200,
+    description: 'Bulk user operations completed successfully',
+  })
+  async bulkUserOperations(@Body() bulkAction: BulkActionDto, @Request() req) {
+    return this.managementService.performBulkAction(bulkAction, req.user.id);
+  }
+
+  @Post('users')
+  @ApiOperation({ summary: 'Create a new user' })
+  @ApiResponse({
+    status: 201,
+    description: 'User created successfully',
+  })
+  @ApiResponse({ status: 400, description: 'Invalid user data' })
+  async createUser(@Body() createUserDto: any, @Request() req) {
+    return this.userManagementService.createUser(createUserDto, req.user.id);
+  }
+
+  @Get('users/:id')
+  @ApiOperation({ summary: 'Get user by ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'User retrieved successfully',
+  })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async getUserById(@Param('id') id: string) {
+    return this.userManagementService.getUserById(id);
+  }
+
+  @Put('users/:id')
+  @ApiOperation({ summary: 'Update user by ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'User updated successfully',
+  })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async updateUser(@Param('id') id: string, @Body() updateUserDto: any, @Request() req) {
+    return this.userManagementService.updateUser(id, updateUserDto, req.user.id);
   }
 }

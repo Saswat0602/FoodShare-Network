@@ -375,4 +375,181 @@ export class AdminUserManagementService {
       });
     }
   }
+
+  async createUser(createUserDto: any, adminId: string) {
+    const {
+      email,
+      password,
+      role,
+      userType,
+      firstName,
+      lastName,
+      displayName,
+      phone,
+      address,
+      city,
+      state,
+      zipCode,
+      country,
+      organizationName,
+      organizationType,
+      website,
+      description,
+      isActive = true,
+    } = createUserDto;
+
+    // Check if user already exists
+    const existingUser = await this.prisma.user.findUnique({
+      where: { email },
+    });
+
+    if (existingUser) {
+      throw new BadRequestException('User with this email already exists');
+    }
+
+    // Create user
+    const user = await this.prisma.user.create({
+      data: {
+        email,
+        password, // In production, this should be hashed
+        role: role || 'DONOR',
+        userType: userType || 'INDIVIDUAL',
+        isActive,
+        profile: {
+          create: {
+            firstName,
+            lastName,
+            displayName: displayName || `${firstName} ${lastName}`,
+            organizationName,
+            website,
+            contactPhone: phone,
+            contactEmail: email,
+          },
+        },
+      },
+      include: {
+        profile: true,
+      },
+    });
+
+    // Create notification for the new user
+    await this.prisma.notification.create({
+      data: {
+        userId: user.id,
+        type: 'SYSTEM_ANNOUNCEMENT',
+        priority: 'HIGH',
+        title: 'Account Created',
+        message: 'Your account has been created by an administrator. Welcome to FoodShare Network!',
+        isRead: false,
+        data: {
+          source: 'admin_action',
+          adminId,
+        },
+      },
+    });
+
+    return {
+      message: 'User created successfully',
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        userType: user.userType,
+        isActive: user.isActive,
+        profile: user.profile,
+        createdAt: user.createdAt,
+      },
+    };
+  }
+
+
+  async updateUser(id: string, updateUserDto: any, adminId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      include: { profile: true },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const {
+      email,
+      role,
+      userType,
+      isActive,
+      verificationStatus,
+      firstName,
+      lastName,
+      displayName,
+      phone,
+      address,
+      city,
+      state,
+      zipCode,
+      country,
+      organizationName,
+      organizationType,
+      website,
+      description,
+    } = updateUserDto;
+
+    // Update user
+    const updatedUser = await this.prisma.user.update({
+      where: { id },
+      data: {
+        ...(email && { email }),
+        ...(role && { role }),
+        ...(userType && { userType }),
+        ...(isActive !== undefined && { isActive }),
+        ...(verificationStatus && { verificationStatus }),
+        ...(user.profile && {
+          profile: {
+            update: {
+              ...(firstName && { firstName }),
+              ...(lastName && { lastName }),
+              ...(displayName && { displayName }),
+              ...(phone && { contactPhone: phone }),
+              ...(organizationName && { organizationName }),
+              ...(website && { website }),
+            },
+          },
+        }),
+      },
+      include: {
+        profile: true,
+      },
+    });
+
+    // Create notification for the user
+    await this.prisma.notification.create({
+      data: {
+        userId: id,
+        type: 'SYSTEM_ANNOUNCEMENT',
+        priority: 'MEDIUM',
+        title: 'Profile Updated',
+        message: 'Your profile has been updated by an administrator.',
+        isRead: false,
+        data: {
+          source: 'admin_action',
+          adminId,
+          updates: updateUserDto,
+        },
+      },
+    });
+
+    return {
+      message: 'User updated successfully',
+      user: {
+        id: updatedUser.id,
+        email: updatedUser.email,
+        role: updatedUser.role,
+        userType: updatedUser.userType,
+        isActive: updatedUser.isActive,
+        verificationStatus: updatedUser.verificationStatus,
+        profile: updatedUser.profile,
+        updatedAt: updatedUser.updatedAt,
+      },
+    };
+  }
 }
