@@ -7,8 +7,12 @@ export const useUserStats = () => {
     error, 
     refetch 
   } = useGetUserStatsQuery(undefined, { 
-    // Remove skip: true to allow the query to start properly
-    // This will auto-fetch on component mount
+    // Ensure the query runs properly without conditions that might abort it
+    skip: false,
+    // Add error handling to prevent aborts
+    refetchOnMountOrArgChange: true,
+    // Keep data for a reasonable time
+    keepUnusedDataFor: 300,
   });
 
   return {

@@ -147,7 +147,7 @@ const DashboardScreen: React.FC = () => {
       )}
 
       <ScrollView 
-        style={DashboardScreenStyles.container}
+        style={{ flex: 1 }}
         refreshControl={
           <RefreshControl
             refreshing={statsLoading && !showFallback}
@@ -277,7 +277,7 @@ const DashboardScreen: React.FC = () => {
                 <View style={[DashboardScreenStyles.activityIcon, { backgroundColor: (item.type === 'donation' ? '#4CAF50' : '#2196F3') + '20' }]}>
                   <MaterialCommunityIcons 
                     name={item.type === 'donation' ? 'gift' : 'check-circle'} 
-                    size={20} 
+                    size={18} 
                     color={item.type === 'donation' ? '#4CAF50' : '#2196F3'} 
                   />
                 </View>
@@ -290,7 +290,7 @@ const DashboardScreen: React.FC = () => {
                   </Text>
                 </View>
                 <View style={[DashboardScreenStyles.activityStatus, { backgroundColor: (item.type === 'donation' ? '#4CAF50' : '#2196F3') + '20' }]}>
-                  <Text style={{ color: item.type === 'donation' ? '#4CAF50' : '#2196F3', fontSize: 10, fontWeight: '500' }}>
+                  <Text style={{ color: item.type === 'donation' ? '#4CAF50' : '#2196F3', fontSize: 9, fontWeight: '500' }}>
                     {item.type}
                   </Text>
                 </View>
