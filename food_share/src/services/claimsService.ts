@@ -10,6 +10,7 @@ import {
 } from '../types/claims';
 import { API_CONFIG } from '../config';
 import { API_ENDPOINTS } from '../config/endpoints';
+import { getStoredAccessToken } from '../utils/authPersistence';
 
 const API_BASE_URL = API_CONFIG.BASE_URL;
 
@@ -29,9 +30,23 @@ class ClaimsService {
       body: options.body
     });
     
-    const defaultHeaders = {
+    // Get authentication token
+    let authToken = null;
+    try {
+      authToken = await getStoredAccessToken();
+      console.log('🔑 Claims auth token:', authToken ? `${authToken.substring(0, 20)}...` : 'No token');
+    } catch (error) {
+      console.error('❌ Error getting auth token for claims:', error);
+    }
+
+    const defaultHeaders: Record<string, string> = {
       'Content-Type': 'application/json',
     };
+
+    // Add authorization header if token exists
+    if (authToken) {
+      defaultHeaders['Authorization'] = `Bearer ${authToken}`;
+    }
 
     const config: RequestInit = {
       ...options,
@@ -43,6 +58,7 @@ class ClaimsService {
 
     try {
       console.log('📤 Making claims request to:', url);
+      console.log('📤 Request headers:', config.headers);
       const response = await fetch(url, config);
       
       console.log('📥 Claims response:', {

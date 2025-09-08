@@ -31,10 +31,11 @@ export const useClaims = () => {
       
       const response = await claimsService.createClaim(claimData);
       
-      if (response.success) {
-        return response.claim;
+      // Server returns the claim directly or wrapped in a claim property
+      if (response && (response.claim || response.id)) {
+        return response.claim || response;
       } else {
-        throw new Error(response.message || 'Failed to create claim');
+        throw new Error('Failed to create claim');
       }
     } catch (err) {
       handleError(err as Error);
@@ -53,14 +54,21 @@ export const useClaims = () => {
       setIsLoading(true);
       setError(null);
       
+      console.log('🔍 useClaims: Fetching claims for role:', role, 'filters:', filters);
       const response = await claimsService.getUserClaims(role, filters);
       
-      if (response.success) {
+      console.log('🔍 useClaims: Server response:', response);
+      
+      // Server returns { claims: [], pagination: {...} } directly
+      if (response && Array.isArray(response.claims)) {
+        console.log('✅ useClaims: Successfully fetched', response.claims.length, 'claims');
         return response.claims;
       } else {
-        throw new Error('Failed to fetch claims');
+        console.error('❌ useClaims: Invalid response format:', response);
+        throw new Error('Invalid response format from server');
       }
     } catch (err) {
+      console.error('❌ useClaims: Error fetching claims:', err);
       handleError(err as Error);
       return [];
     } finally {
