@@ -3,6 +3,7 @@ import { View, Text, RefreshControl, ActivityIndicator, Dimensions, Animated, To
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useAuth } from '../../hooks/useAuth';
 import { useDonationsInfinite } from '../../hooks/useDonationsInfinite';
 import { useDonations } from '../../hooks/useDonations';
 import DonationList from '../../components/donations/DonationList';
@@ -22,6 +23,7 @@ const TAB_WIDTH = SCREEN_WIDTH / 2; // 2 tabs
 // My Donations Tab Component
 const MyDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
   const { theme } = useTheme();
+  const { user } = useAuth();
   const { myDonations, loading, error, getMyDonations } = useDonations();
   const [refreshing, setRefreshing] = useState(false);
   const [initialLoad, setInitialLoad] = useState(true);
@@ -71,6 +73,7 @@ const MyDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
         emptyStateConfig={emptyStateConfig}
         showHeader={true}
         headerText={`${myDonations.length} donation${myDonations.length !== 1 ? 's' : ''}`}
+        currentUserId={user?.id}
       />
     </View>
   );
@@ -79,6 +82,7 @@ const MyDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
 // Available Donations Tab Component
 const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
   const { theme } = useTheme();
+  const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilterModal, setShowFilterModal] = useState(false);
   
@@ -364,6 +368,7 @@ const AvailableDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) =>
         headerText={totalCount > 0 ? `${donations.length} of ${totalCount}` : donations.length.toString()}
         hasNextPage={hasNextPage}
         isLoadingMore={isLoadingMore}
+        currentUserId={user?.id}
       />
 
       {/* Filter Modal */}

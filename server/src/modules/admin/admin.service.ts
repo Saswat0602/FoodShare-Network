@@ -269,6 +269,16 @@ export class AdminService {
     });
   }
 
+  async updateSystemSettings(settings: Array<{ key: string; value: string }>, adminId: string) {
+    const updatePromises = settings.map(setting =>
+      this.prisma.systemSetting.update({
+        where: { key: setting.key },
+        data: { value: setting.value, updatedAt: new Date() },
+      })
+    );
+    return Promise.all(updatePromises);
+  }
+
   async getModerationQueue() {
     const [pendingReports, pendingVerifications, flaggedRatings] =
       await Promise.all([
@@ -515,6 +525,22 @@ export class AdminService {
     startDate.setDate(startDate.getDate() - days);
 
     const trends = await this.prisma.donation.groupBy({
+      by: ['createdAt'],
+      where: { createdAt: { gte: startDate } },
+      _count: { createdAt: true },
+    });
+
+    return trends.map((trend) => ({
+      date: trend.createdAt,
+      count: trend._count.createdAt,
+    }));
+  }
+
+  async getClaimTrends(days: number = 30) {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
+    const trends = await this.prisma.claim.groupBy({
       by: ['createdAt'],
       where: { createdAt: { gte: startDate } },
       _count: { createdAt: true },

@@ -10,8 +10,10 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useUserStats } from '../../hooks/useUserStats';
 import { getStatusColor, getStatusIcon } from '../../data/activities';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const { height } = Dimensions.get('window');
 
@@ -21,48 +23,38 @@ const RecentActivityScreen: React.FC = () => {
   const [activities, setActivities] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // Mock activities data
-  const mockActivities = [
-    {
-      id: '1',
-      title: 'Donation created successfully',
-      description: 'You created a donation for 5 meals',
-      time: '2 hours ago',
-      status: 'completed',
-      type: 'donation',
-      icon: 'gift'
-    },
-    {
-      id: '2',
-      title: 'Pickup scheduled',
-      description: 'Pickup scheduled for tomorrow at 2 PM',
-      time: '4 hours ago',
-      status: 'scheduled',
-      type: 'pickup',
-      icon: 'calendar'
-    },
-    {
-      id: '3',
-      title: 'Claim approved',
-      description: 'Your claim for 3 meals was approved',
-      time: '1 day ago',
-      status: 'completed',
-      type: 'claim',
-      icon: 'check-circle'
-    }
-  ];
+  // Get real user stats data
+  const { 
+    recentActivity,
+    isLoading: statsLoading, 
+    error: statsError,
+    refetch: refetchStats
+  } = useUserStats();
 
   useEffect(() => {
-    setActivities(mockActivities);
-  }, []);
+    if (recentActivity && recentActivity.length > 0) {
+      // Transform the real data to match the expected format
+      const transformedActivities = recentActivity.map((item) => ({
+        id: item.id,
+        title: item.title,
+        description: `You ${item.type === 'donation' ? 'created a donation' : 'made a claim'}`,
+        time: new Date(item.date).toLocaleDateString(),
+        status: 'completed',
+        type: item.type,
+        icon: item.type === 'donation' ? 'gift' : 'check-circle',
+        date: item.date
+      }));
+      setActivities(transformedActivities);
+    } else {
+      setActivities([]);
+    }
+  }, [recentActivity]);
 
   const refreshData = () => {
     setLoading(true);
-    // Simulate refresh
-    setTimeout(() => {
-      setActivities(mockActivities);
+    refetchStats().finally(() => {
       setLoading(false);
-    }, 1000);
+    });
   };
 
   const renderActivityItem = ({ item, index }: { item: any; index: number }) => (
@@ -71,20 +63,36 @@ const RecentActivityScreen: React.FC = () => {
       { backgroundColor: theme.colors.surface },
       index < activities.length - 1 && { borderBottomWidth: 1, borderBottomColor: '#F0F0F0' }
     ]}>
-      <View style={[styles.activityIcon, { backgroundColor: getStatusColor(item.status) + '15' }]}>
-        <MaterialIcons name={getStatusIcon(item.status)} size={22} color={getStatusColor(item.status)} />
+      <View style={[
+        styles.activityIcon, 
+        { backgroundColor: (item.type === 'donation' ? '#4CAF50' : '#2196F3') + '20' }
+      ]}>
+        <MaterialCommunityIcons 
+          name={item.type === 'donation' ? 'gift' : 'check-circle'} 
+          size={22} 
+          color={item.type === 'donation' ? '#4CAF50' : '#2196F3'} 
+        />
       </View>
       <View style={styles.activityContent}>
         <Text style={[styles.activityTitle, { color: theme.colors.textPrimary }]}>
           {item.title}
         </Text>
+        <Text style={[styles.activityDescription, { color: theme.colors.textSecondary }]}>
+          {item.description}
+        </Text>
         <Text style={[styles.activityTime, { color: theme.colors.textSecondary }]}>
           {item.time}
         </Text>
       </View>
-      <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '15' }]}>
-        <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>
-          {item.status.replace('_', ' ')}
+      <View style={[
+        styles.statusBadge, 
+        { backgroundColor: (item.type === 'donation' ? '#4CAF50' : '#2196F3') + '20' }
+      ]}>
+        <Text style={[
+          styles.statusText, 
+          { color: item.type === 'donation' ? '#4CAF50' : '#2196F3' }
+        ]}>
+          {item.type}
         </Text>
       </View>
     </View>
@@ -128,10 +136,34 @@ const RecentActivityScreen: React.FC = () => {
           }
           contentContainerStyle={styles.listContent}
         >
-          {activities.length === 0 ? (
+          {statsError ? (
             <View style={styles.emptyContainer}>
-              <MaterialIcons name="inbox" size={48} color={theme.colors.textSecondary} />
-              <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>No activities found</Text>
+              <MaterialCommunityIcons name="alert-circle" size={48} color={theme.colors.error} />
+              <Text style={[styles.emptyText, { color: theme.colors.error }]}>
+                Failed to load activities
+              </Text>
+              <TouchableOpacity
+                style={[styles.retryButton, { backgroundColor: theme.colors.primary }]}
+                onPress={refreshData}
+              >
+                <Text style={[styles.retryButtonText, { color: theme.colors.onPrimary }]}>
+                  Retry
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : statsLoading ? (
+            <View style={styles.emptyContainer}>
+              <MaterialCommunityIcons name="loading" size={48} color={theme.colors.primary} />
+              <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
+                Loading activities...
+              </Text>
+            </View>
+          ) : activities.length === 0 ? (
+            <View style={styles.emptyContainer}>
+              <MaterialCommunityIcons name="history" size={48} color={theme.colors.textSecondary} />
+              <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
+                No activities found
+              </Text>
             </View>
           ) : (
             activities.map((item, index) => renderActivityItem({ item, index }))
@@ -208,11 +240,6 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 14,
     marginBottom: 8,
-    elevation: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
   },
   activityIcon: {
     width: 44,
@@ -229,6 +256,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
     marginBottom: 2,
+  },
+  activityDescription: {
+    fontSize: 14,
+    marginBottom: 4,
   },
   activityTime: {
     fontSize: 15,
@@ -253,6 +284,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
     marginTop: 16,
+    textAlign: 'center',
+  },
+  retryButton: {
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 8,
+    marginTop: 16,
+  },
+  retryButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
   },
 });
 

@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,10 +7,11 @@ import {
   TouchableOpacity,
   RefreshControl,
   StatusBar,
+  Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
-import { useGetClaimsQuery } from '../../redux/services/api';
+import { useClaims } from '../../hooks/useClaims';
 import { useNavigation } from '@react-navigation/native';
 import { Claim, ClaimStatus } from '../../types';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -20,14 +21,26 @@ const ClaimsListScreen: React.FC = () => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const { data: claims = [], isLoading: loading, error, refetch } = useGetClaimsQuery(undefined, { skip: true });
+  const { getUserClaims, isLoading, error } = useClaims();
+  const [claims, setClaims] = useState<Claim[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [activeTab, setActiveTab] = useState<'my-claims' | 'donor-claims'>('my-claims');
+
+  const loadClaims = useCallback(async () => {
+    const role = activeTab === 'my-claims' ? 'claimant' : 'donor';
+    const fetchedClaims = await getUserClaims(role);
+    setClaims(fetchedClaims);
+  }, [activeTab, getUserClaims]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await refetch();
+    await loadClaims();
     setRefreshing(false);
-  }, [refetch]);
+  }, [loadClaims]);
+
+  useEffect(() => {
+    loadClaims();
+  }, [loadClaims]);
 
   const getStatusColor = (status: ClaimStatus) => {
     switch (status) {
@@ -35,15 +48,17 @@ const ClaimsListScreen: React.FC = () => {
         return '#FF9800';
       case 'CONFIRMED':
         return '#2196F3';
-      case 'CONFIRMED':
+      case 'SCHEDULED':
         return '#9C27B0';
+      case 'IN_TRANSIT':
+        return '#673AB7';
       case 'DELIVERED':
         return '#FF5722';
       case 'COMPLETED':
         return '#4CAF50';
       case 'CANCELLED':
         return '#F44336';
-      case 'CANCELLED':
+      case 'EXPIRED':
         return '#757575';
       default:
         return theme.colors.textSecondary;
@@ -56,15 +71,17 @@ const ClaimsListScreen: React.FC = () => {
         return 'clock-outline';
       case 'CONFIRMED':
         return 'check-circle-outline';
-      case 'CONFIRMED':
+      case 'SCHEDULED':
         return 'calendar-clock';
+      case 'IN_TRANSIT':
+        return 'truck-delivery';
       case 'DELIVERED':
         return 'truck-delivery';
       case 'COMPLETED':
         return 'check-circle';
       case 'CANCELLED':
         return 'close-circle';
-      case 'CANCELLED':
+      case 'EXPIRED':
         return 'alert-circle';
       default:
         return 'help-circle';
@@ -107,10 +124,29 @@ const ClaimsListScreen: React.FC = () => {
       </View>
 
       <View style={styles.claimDetails}>
+        {/* Role-specific information */}
+        {activeTab === 'my-claims' && (
+          <View style={styles.detailRow}>
+            <Icon name="account" size={16} color={theme.colors.textSecondary} />
+            <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
+              Donor: {item.donation.donor?.profile?.displayName || 'Unknown'}
+            </Text>
+          </View>
+        )}
+        
+        {activeTab === 'donor-claims' && (
+          <View style={styles.detailRow}>
+            <Icon name="account" size={16} color={theme.colors.textSecondary} />
+            <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
+              Claimant: {item.claimant?.profile?.displayName || 'Unknown'}
+            </Text>
+          </View>
+        )}
+
         <View style={styles.detailRow}>
           <Icon name="map-marker" size={16} color={theme.colors.textSecondary} />
           <Text style={[styles.detailText, { color: theme.colors.textSecondary }]}>
-                        {item.donation.address ?
+            {item.donation.address ?
               `${item.donation.address.street}, ${item.donation.address.city}` :
               'Location not specified'
             }
@@ -132,17 +168,38 @@ const ClaimsListScreen: React.FC = () => {
             </Text>
           </View>
         )}
+
+        {/* Show notes if available */}
+        {item.notes && (
+          <View style={styles.detailRow}>
+            <Icon name="note-text" size={16} color={theme.colors.textSecondary} />
+            <Text style={[styles.detailText, { color: theme.colors.textSecondary }]} numberOfLines={2}>
+              {item.notes}
+            </Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.claimActions}>
-        <TouchableOpacity
-          style={[styles.actionButton, { backgroundColor: theme.colors.primary }]}
-          onPress={() => navigation.navigate('ClaimDetails' as never, { claimId: item.id } as never)}
-        >
-          <Text style={[styles.actionButtonText, { color: '#FFFFFF' }]}>
-            View Details
-          </Text>
-        </TouchableOpacity>
+        {activeTab === 'donor-claims' && item.status === 'PENDING' ? (
+          <TouchableOpacity
+            style={[styles.actionButton, { backgroundColor: theme.colors.primary }]}
+            onPress={() => navigation.navigate('DonorClaimManagement' as never, { claimId: item.id } as never)}
+          >
+            <Text style={[styles.actionButtonText, { color: '#FFFFFF' }]}>
+              Manage Claim
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            style={[styles.actionButton, { backgroundColor: theme.colors.primary }]}
+            onPress={() => navigation.navigate('ClaimDetails' as never, { claimId: item.id } as never)}
+          >
+            <Text style={[styles.actionButtonText, { color: '#FFFFFF' }]}>
+              View Details
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
     </TouchableOpacity>
   );
@@ -195,13 +252,58 @@ const ClaimsListScreen: React.FC = () => {
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         <View style={styles.headerContent}>
           <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
-            My Claims
+            Claims Management
           </Text>
           <TouchableOpacity
             style={styles.headerButton}
             onPress={() => navigation.navigate('CreateClaim' as never)}
           >
             <Icon name="plus" size={24} color={theme.colors.primary} />
+          </TouchableOpacity>
+        </View>
+
+        {/* Role-based Tabs */}
+        <View style={styles.tabContainer}>
+          <TouchableOpacity
+            style={[
+              styles.tab,
+              activeTab === 'my-claims' && styles.activeTab,
+              { backgroundColor: activeTab === 'my-claims' ? theme.colors.primary : theme.colors.surface }
+            ]}
+            onPress={() => setActiveTab('my-claims')}
+          >
+            <Icon 
+              name="account" 
+              size={20} 
+              color={activeTab === 'my-claims' ? '#FFFFFF' : theme.colors.textSecondary} 
+            />
+            <Text style={[
+              styles.tabText,
+              { color: activeTab === 'my-claims' ? '#FFFFFF' : theme.colors.textSecondary }
+            ]}>
+              My Claims
+            </Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity
+            style={[
+              styles.tab,
+              activeTab === 'donor-claims' && styles.activeTab,
+              { backgroundColor: activeTab === 'donor-claims' ? theme.colors.primary : theme.colors.surface }
+            ]}
+            onPress={() => setActiveTab('donor-claims')}
+          >
+            <Icon 
+              name="heart" 
+              size={20} 
+              color={activeTab === 'donor-claims' ? '#FFFFFF' : theme.colors.textSecondary} 
+            />
+            <Text style={[
+              styles.tabText,
+              { color: activeTab === 'donor-claims' ? '#FFFFFF' : theme.colors.textSecondary }
+            ]}>
+              Donor Requests
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -286,6 +388,38 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  tabContainer: {
+    flexDirection: 'row',
+    marginTop: 10,
+    backgroundColor: 'rgba(0, 0, 0, 0.05)',
+    borderRadius: 12,
+    padding: 4,
+  },
+  tab: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    marginHorizontal: 2,
+  },
+  activeTab: {
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  tabText: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginLeft: 6,
   },
   statsContainer: {
     flexDirection: 'row',
@@ -372,6 +506,16 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   actionButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  manageButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+    marginTop: 8,
+  },
+  manageButtonText: {
     fontSize: 14,
     fontWeight: '600',
   },

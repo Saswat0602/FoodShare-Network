@@ -1,0 +1,274 @@
+{
+  "achievements": [
+    {
+      "id": "first_donation",
+      "name": "First Donation",
+      "description": "Made your first donation",
+      "points": 100,
+      "category": "donation",
+      "icon": "🎁",
+      "rarity": "common"
+    },
+    {
+      "id": "helpful_volunteer",
+      "name": "Helpful Volunteer",
+      "description": "Helped 10 people in need",
+      "points": 500,
+      "category": "volunteer",
+      "icon": "🤝",
+      "rarity": "rare"
+    },
+    {
+      "id": "food_hero",
+      "name": "Food Hero",
+      "description": "Prevented 100kg of food waste",
+      "points": 1000,
+      "category": "impact",
+      "icon": "🦸",
+      "rarity": "epic"
+    },
+    {
+      "id": "community_champion",
+      "name": "Community Champion",
+      "description": "Top contributor in your community",
+      "points": 2000,
+      "category": "community",
+      "icon": "🏆",
+      "rarity": "legendary"
+    }
+  ],
+  "badges": [
+    {
+      "id": "early_bird",
+      "name": "Early Bird",
+      "description": "Active in the morning hours",
+      "icon": "🌅",
+      "category": "time",
+      "rarity": "common"
+    },
+    {
+      "id": "night_owl",
+      "name": "Night Owl",
+      "description": "Active in the evening hours",
+      "icon": "🦉",
+      "category": "time",
+      "rarity": "common"
+    },
+    {
+      "id": "reliable_donor",
+      "name": "Reliable Donor",
+      "description": "Consistent weekly donations",
+      "icon": "⭐",
+      "category": "consistency",
+      "rarity": "rare"
+    },
+    {
+      "id": "quick_responder",
+      "name": "Quick Responder",
+      "description": "Fast response to donation requests",
+      "icon": "⚡",
+      "category": "speed",
+      "rarity": "rare"
+    }
+  ],
+  "streaks": [
+    {
+      "type": "donation",
+      "currentStreak": 7,
+      "longestStreak": 30,
+      "lastActivity": "2024-01-15T10:00:00Z",
+      "streakStartDate": "2024-01-09T10:00:00Z"
+    },
+    {
+      "type": "volunteer",
+      "currentStreak": 3,
+      "longestStreak": 15,
+      "lastActivity": "2024-01-14T15:00:00Z",
+      "streakStartDate": "2024-01-12T15:00:00Z"
+    },
+    {
+      "type": "claim",
+      "currentStreak": 5,
+      "longestStreak": 12,
+      "lastActivity": "2024-01-15T09:00:00Z",
+      "streakStartDate": "2024-01-11T09:00:00Z"
+    }
+  ],
+  "points": [
+    {
+      "action": "add",
+      "points": 100,
+      "reason": "Completed donation",
+      "category": "donation"
+    },
+    {
+      "action": "add",
+      "points": 50,
+      "reason": "Helped community",
+      "category": "volunteer"
+    },
+    {
+      "action": "add",
+      "points": 25,
+      "reason": "Quick response",
+      "category": "speed"
+    },
+    {
+      "action": "subtract",
+      "points": 10,
+      "reason": "Late pickup",
+      "category": "penalty"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "weekly_donor",
+      "name": "Weekly Donor Challenge",
+      "description": "Make 3 donations this week",
+      "points": 300,
+      "category": "donation",
+      "duration": "weekly",
+      "target": 3,
+      "current": 2,
+      "isActive": true
+    },
+    {
+      "id": "community_helper",
+      "name": "Community Helper Challenge",
+      "description": "Help 5 people this month",
+      "points": 500,
+      "category": "volunteer",
+      "duration": "monthly",
+      "target": 5,
+      "current": 3,
+      "isActive": true
+    },
+    {
+      "id": "food_saver",
+      "name": "Food Saver Challenge",
+      "description": "Prevent 50kg of food waste",
+      "points": 1000,
+      "category": "impact",
+      "duration": "monthly",
+      "target": 50,
+      "current": 35,
+      "isActive": true
+    }
+  ],
+  "rewards": [
+    {
+      "id": "discount_coupon",
+      "name": "10% Discount Coupon",
+      "description": "Get 10% off at partner restaurants",
+      "type": "discount",
+      "value": 10,
+      "currency": "percentage",
+      "expiryDate": "2024-02-15T23:59:59Z",
+      "isRedeemed": false
+    },
+    {
+      "id": "free_delivery",
+      "name": "Free Delivery Pass",
+      "description": "Free delivery for your next 3 orders",
+      "type": "service",
+      "value": 3,
+      "currency": "count",
+      "expiryDate": "2024-03-01T23:59:59Z",
+      "isRedeemed": false
+    },
+    {
+      "id": "premium_badge",
+      "name": "Premium Member Badge",
+      "description": "Exclusive premium member badge",
+      "type": "badge",
+      "value": 1,
+      "currency": "count",
+      "expiryDate": null,
+      "isRedeemed": true
+    }
+  ],
+  "leaderboard": [
+    {
+      "rank": 1,
+      "userId": "user123",
+      "username": "FoodHero",
+      "points": 5000,
+      "badges": 15,
+      "achievements": 8,
+      "streaks": 3
+    },
+    {
+      "rank": 2,
+      "userId": "user456",
+      "username": "CommunityHelper",
+      "points": 4500,
+      "badges": 12,
+      "achievements": 7,
+      "streaks": 2
+    },
+    {
+      "rank": 3,
+      "userId": "user789",
+      "username": "DonationMaster",
+      "points": 4000,
+      "badges": 10,
+      "achievements": 6,
+      "streaks": 4
+    }
+  ],
+  "unlockAchievement": [
+    {
+      "achievementId": "first_donation",
+      "unlockedAt": "2024-01-15T10:00:00Z",
+      "userId": "user123"
+    },
+    {
+      "achievementId": "helpful_volunteer",
+      "unlockedAt": "2024-01-14T15:00:00Z",
+      "userId": "user123"
+    }
+  ],
+  "awardBadge": [
+    {
+      "badgeId": "early_bird",
+      "awardedAt": "2024-01-15T08:00:00Z",
+      "userId": "user123"
+    },
+    {
+      "badgeId": "reliable_donor",
+      "awardedAt": "2024-01-14T10:00:00Z",
+      "userId": "user123"
+    }
+  ],
+  "updateStreak": [
+    {
+      "type": "donation",
+      "currentStreak": 8,
+      "longestStreak": 30,
+      "lastActivity": "2024-01-15T10:00:00Z"
+    },
+    {
+      "type": "volunteer",
+      "currentStreak": 4,
+      "longestStreak": 15,
+      "lastActivity": "2024-01-15T15:00:00Z"
+    }
+  ],
+  "updatePoints": [
+    {
+      "action": "add",
+      "points": 100,
+      "reason": "Completed donation"
+    },
+    {
+      "action": "add",
+      "points": 50,
+      "reason": "Helped community"
+    },
+    {
+      "action": "subtract",
+      "points": 10,
+      "reason": "Late pickup"
+    }
+  ]
+}

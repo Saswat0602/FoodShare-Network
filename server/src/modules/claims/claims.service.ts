@@ -5,6 +5,7 @@ import { ClaimStatus } from '@prisma/client';
 import { AnalyticsService } from './services/analytics.service';
 import { ManagementService } from './services/management.service';
 import { ClaimHelper } from './helpers/claim.helper';
+import { DonationAnalyticsUpdaterService } from '../analytics/services/donation-analytics-updater.service';
 
 interface UpdateClaimDto {
   confirmedQuantity?: number;
@@ -18,6 +19,7 @@ export class ClaimsService {
     private prisma: PrismaService,
     private analyticsService: AnalyticsService,
     private managementService: ManagementService,
+    private donationAnalyticsUpdater: DonationAnalyticsUpdaterService,
   ) {}
 
   async createClaim(userId: string, createClaimDto: CreateClaimDto) {
@@ -132,6 +134,15 @@ export class ClaimsService {
 
       return newClaim;
     });
+
+    // Update analytics (outside transaction to avoid blocking)
+    try {
+      await this.donationAnalyticsUpdater.updateOnClaimCreated();
+      await this.donationAnalyticsUpdater.updateUserAnalyticsOnClaim(userId);
+    } catch (error) {
+      console.error('⚠️ Failed to update analytics:', error);
+      // Don't fail the claim creation if analytics update fails
+    }
 
     return claim;
   }

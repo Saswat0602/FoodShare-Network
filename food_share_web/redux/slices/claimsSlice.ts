@@ -39,9 +39,10 @@ const initialState: ClaimsState = {
 // Async thunks
 export const fetchClaims = createAsyncThunk(
   'claims/fetchClaims',
-  async (filters: ClaimFilters = {}, { rejectWithValue }) => {
+  async (params: { role?: 'claimant' | 'donor'; filters?: ClaimFilters } = {}, { rejectWithValue }) => {
     try {
-      const response = await claimsService.getUserClaims('claimant', filters);
+      const { role = 'claimant', filters = {} } = params;
+      const response = await claimsService.getUserClaims(role, filters);
       return response.claims;
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to fetch claims';

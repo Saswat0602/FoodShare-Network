@@ -152,13 +152,15 @@ const DonationDetailsScreen: React.FC<any> = memo(({ route, navigation }) => {
             expiryDate: donation.expiryDate,
             photos: donation.photos || [],
             category: donation.category,
-            donor: donation.donor?.fullName || 'Unknown',
+            donor: donation.donor, // Pass full donor object
+            donorId: donation.donorId, // Pass donorId for ownership check
             location: donation.pickupAddress ? 
               `${donation.pickupAddress.street}, ${donation.pickupAddress.city}` : 
               'Location not specified',
           }}
           variant="detailed"
           showActions={true}
+          isOwner={isMyDonation}
         />
         
         {/* Action Buttons */}

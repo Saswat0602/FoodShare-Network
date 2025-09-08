@@ -106,7 +106,14 @@ export default function DonationDetailsPage() {
   };
 
   const getDonorName = (): string => {
-    if (!donation?.donor) return 'Unknown Donor';
+    // Check if this is the current user's donation
+    const isOwner = user?.id && (donation?.donorId === user.id || donation?.donor?.id === user.id);
+    
+    if (isOwner) {
+      return 'Donated by you';
+    }
+    
+    if (!donation?.donor) return 'Anonymous Donor';
     
     const donor = donation.donor;
     if (donor.profile?.displayName) {
@@ -378,13 +385,23 @@ export default function DonationDetailsPage() {
             </CardHeader>
             <CardContent>
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-lg">
+                <div className={cn(
+                  "w-16 h-16 rounded-full flex items-center justify-center shadow-lg",
+                  isOwner 
+                    ? "bg-gradient-to-br from-green-400 to-green-600 border-4 border-green-300" 
+                    : "bg-gradient-to-br from-purple-400 to-purple-600"
+                )}>
                   <span className="text-xl font-bold text-white">
-                    {getDonorName().charAt(0).toUpperCase()}
+                    {isOwner ? "✓" : getDonorName().charAt(0).toUpperCase()}
                   </span>
                 </div>
                 <div>
-                  <p className="font-semibold text-lg text-gray-900">{getDonorName()}</p>
+                  <p className={cn(
+                    "font-semibold text-lg",
+                    isOwner ? "text-green-600" : "text-gray-900"
+                  )}>
+                    {getDonorName()}
+                  </p>
                   <p className="text-sm text-gray-500">
                     Posted {safeFormatDate(donation.createdAt, 'PPP')}
                   </p>

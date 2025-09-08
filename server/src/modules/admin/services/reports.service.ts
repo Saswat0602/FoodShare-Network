@@ -299,6 +299,197 @@ export class AdminReportsService {
     };
   }
 
+  async getReportsHistory(days: number = 30) {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
+    const reports = await this.prisma.report.findMany({
+      where: { createdAt: { gte: startDate } },
+      include: {
+        reporter: {
+          select: {
+            id: true,
+            email: true,
+            profile: {
+              select: {
+                firstName: true,
+                lastName: true,
+                displayName: true,
+              },
+            },
+          },
+        },
+        reportedUser: {
+          select: {
+            id: true,
+            email: true,
+            profile: {
+              select: {
+                firstName: true,
+                lastName: true,
+                displayName: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return reports.map((report) => ({
+      id: report.id,
+      type: report.type,
+      status: report.status,
+      title: report.title,
+      description: report.description,
+      reporterName: this.getUserDisplayName(report.reporter),
+      reportedUserName: this.getUserDisplayName(report.reportedUser),
+      createdAt: report.createdAt,
+      resolvedAt: report.resolvedAt,
+      resolution: report.resolution,
+    }));
+  }
+
+  async downloadReport(reportId: string) {
+    const report = await this.prisma.report.findUnique({
+      where: { id: reportId },
+      include: {
+        reporter: {
+          select: {
+            id: true,
+            email: true,
+            profile: {
+              select: {
+                firstName: true,
+                lastName: true,
+                displayName: true,
+              },
+            },
+          },
+        },
+        reportedUser: {
+          select: {
+            id: true,
+            email: true,
+            profile: {
+              select: {
+                firstName: true,
+                lastName: true,
+                displayName: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!report) {
+      throw new NotFoundException('Report not found');
+    }
+
+    return {
+      success: true,
+      report: {
+        id: report.id,
+        type: report.type,
+        status: report.status,
+        title: report.title,
+        description: report.description,
+        evidence: report.evidence,
+        reporterName: this.getUserDisplayName(report.reporter),
+        reportedUserName: this.getUserDisplayName(report.reportedUser),
+        createdAt: report.createdAt,
+        resolvedAt: report.resolvedAt,
+        resolution: report.resolution,
+      },
+      downloadUrl: `/api/v1/admin/reports/download/${reportId}/file`,
+      format: 'json',
+    };
+  }
+
+  async getReportStats(days?: number) {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - (days || 30));
+
+    const [
+      totalReports,
+      pendingReports,
+      resolvedReports,
+      dismissedReports,
+      reportsByType,
+      reportsByStatus,
+    ] = await Promise.all([
+      this.prisma.report.count({
+        where: { createdAt: { gte: startDate } },
+      }),
+      this.prisma.report.count({
+        where: { 
+          createdAt: { gte: startDate },
+          status: 'PENDING' 
+        },
+      }),
+      this.prisma.report.count({
+        where: { 
+          createdAt: { gte: startDate },
+          status: 'RESOLVED' 
+        },
+      }),
+      this.prisma.report.count({
+        where: { 
+          createdAt: { gte: startDate },
+          status: 'DISMISSED' 
+        },
+      }),
+      this.prisma.report.groupBy({
+        by: ['type'],
+        where: { createdAt: { gte: startDate } },
+        _count: { id: true },
+      }),
+      this.prisma.report.groupBy({
+        by: ['status'],
+        where: { createdAt: { gte: startDate } },
+        _count: { id: true },
+      }),
+    ]);
+
+    return {
+      totalReports,
+      pendingReports,
+      resolvedReports,
+      dismissedReports,
+      reportsByType: reportsByType.map(item => ({
+        type: item.type,
+        count: item._count.id,
+      })),
+      reportsByStatus: reportsByStatus.map(item => ({
+        status: item.status,
+        count: item._count.id,
+      })),
+      period: `${days || 30} days`,
+    };
+  }
+
+  async getReportTrends(days?: number) {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - (days || 30));
+
+    const trends = await this.prisma.report.groupBy({
+      by: ['createdAt', 'type'],
+      where: { createdAt: { gte: startDate } },
+      _count: { id: true },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    return {
+      trends: trends.map(item => ({
+        date: item.createdAt.toISOString().split('T')[0],
+        type: item.type,
+        count: item._count.id,
+      })),
+      period: `${days || 30} days`,
+    };
+  }
+
   private getUserDisplayName(user: any): string {
     if (!user) return 'Unknown User';
 

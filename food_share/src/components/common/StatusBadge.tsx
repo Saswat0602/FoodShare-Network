@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, ViewStyle, TextStyle } from 'react-native';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTheme } from '../../contexts/ThemeContext';
 
 interface StatusBadgeProps {
@@ -40,6 +41,30 @@ const StatusBadge: React.FC<StatusBadgeProps> = ({
     }
   };
 
+  const getStatusIcon = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'available':
+        return 'check-circle';
+      case 'scheduled':
+        return 'calendar-clock';
+      case 'delivered':
+        return 'truck-check';
+      case 'in_progress':
+        return 'clock-outline';
+      case 'reserved':
+        return 'bookmark';
+      case 'picked_up':
+      case 'claimed':
+        return 'handshake';
+      case 'expired':
+        return 'clock-alert';
+      case 'cancelled':
+        return 'close-circle';
+      default:
+        return 'help-circle';
+    }
+  };
+
   const getSizeStyles = () => {
     switch (size) {
       case 'small':
@@ -67,7 +92,19 @@ const StatusBadge: React.FC<StatusBadgeProps> = ({
   };
 
   const statusColor = getStatusColor(status);
+  const statusIcon = getStatusIcon(status);
   const sizeStyles = getSizeStyles();
+
+  const getIconSize = () => {
+    switch (size) {
+      case 'small':
+        return 10;
+      case 'large':
+        return 16;
+      default: // medium
+        return 12;
+    }
+  };
 
   return (
     <View
@@ -78,10 +115,18 @@ const StatusBadge: React.FC<StatusBadgeProps> = ({
           borderWidth: variant === 'outlined' ? 1 : 0,
           borderColor: statusColor,
           alignSelf: 'flex-start',
+          flexDirection: 'row',
+          alignItems: 'center',
         },
         containerStyle,
       ]}
     >
+      <MaterialCommunityIcons 
+        name={statusIcon} 
+        size={getIconSize()} 
+        color={statusColor}
+        style={{ marginRight: 4 }}
+      />
       <Text
         style={[
           {

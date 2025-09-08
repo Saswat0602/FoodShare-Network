@@ -21,18 +21,14 @@ const SplashScreen: React.FC = () => {
   const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
 
   useEffect(() => {
-    console.log('🎨 SplashScreen mounted');
     // Simulate app initialization
     const initializeApp = async () => {
       try {
-        console.log('⏳ Starting app initialization...');
         // Simulate loading time
         await new Promise(resolve => setTimeout(resolve, 2000));
         
-        console.log('✅ App initialization completed');
         setIsLoading(false);
       } catch (error) {
-        console.error('❌ App initialization error:', error);
         setIsLoading(false);
       }
     };
@@ -55,7 +51,6 @@ const SplashScreen: React.FC = () => {
     initializeApp();
   }, []);
 
-  console.log('🎨 SplashScreen rendering, isLoading:', isLoading);
 
   if (isLoading) {
     return (

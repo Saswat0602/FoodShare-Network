@@ -4,6 +4,7 @@ import { ClaimsStackParamList } from '../types';
 import ClaimsListScreen from '../screens/claims/ClaimsListScreen';
 import ClaimDetailsScreen from '../screens/claims/ClaimDetailsScreen';
 import CreateClaimScreen from '../screens/claims/CreateClaimScreen';
+import DonorClaimManagementScreen from '../screens/claims/DonorClaimManagementScreen';
 
 const Stack = createNativeStackNavigator<ClaimsStackParamList>();
 
@@ -21,6 +22,10 @@ const ClaimsNavigator: React.FC = () => {
       <Stack.Screen 
         name="CreateClaim" 
         component={CreateClaimScreen}
+      />
+      <Stack.Screen 
+        name="DonorClaimManagement" 
+        component={DonorClaimManagementScreen}
       />
     </Stack.Navigator>
   );
