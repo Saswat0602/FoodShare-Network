@@ -32,8 +32,6 @@ const navigation = [
   { name: "Donations", href: "/donations", icon: Package },
   { name: "Claims", href: "/claims", icon: Heart },
   { name: "Matching", href: "/matching", icon: Target },
-  { name: "Pickups", href: "/pickups", icon: Search },
-  { name: "Ratings", href: "/ratings", icon: Users },
   { name: "Analytics", href: "/analytics", icon: BarChart3 },
   { name: "Schedule", href: "/schedule", icon: Calendar },
   { name: "Social", href: "/social", icon: MessageSquare },

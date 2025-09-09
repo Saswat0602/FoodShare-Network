@@ -61,16 +61,16 @@ const StatCard: React.FC<StatCardProps> = ({
     <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-6">
         <div className="flex items-center space-x-4">
-          <div className={`p-3 rounded-full bg-${color}-100`}>
-            <div className={`text-${color}-600`}>
+          <div className={`p-3 rounded-full bg-${color}-100 dark:bg-${color}-900/20`}>
+            <div className={`text-${color}-600 dark:text-${color}-400`}>
               {icon}
             </div>
           </div>
           <div>
-            <p className="text-2xl font-bold text-gray-900">{value}</p>
-            <p className="text-sm font-medium text-gray-600">{title}</p>
+            <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{value}</p>
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-300">{title}</p>
             {subtitle && (
-              <p className="text-xs text-gray-500">{subtitle}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{subtitle}</p>
             )}
           </div>
         </div>
@@ -109,13 +109,13 @@ const ImpactCard: React.FC<ImpactCardProps> = ({
   return (
     <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-6 text-center">
-        <div className={`inline-flex p-2 rounded-full bg-${color}-100 mb-3`}>
-          <div className={`text-${color}-600`}>
+        <div className={`inline-flex p-2 rounded-full bg-${color}-100 dark:bg-${color}-900/20 mb-3`}>
+          <div className={`text-${color}-600 dark:text-${color}-400`}>
             {icon}
           </div>
         </div>
-        <p className="text-lg font-bold text-gray-900 mb-1">{value}</p>
-        <p className="text-sm text-gray-600">{title}</p>
+        <p className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">{value}</p>
+        <p className="text-sm text-gray-600 dark:text-gray-300">{title}</p>
       </CardContent>
     </Card>
   );
@@ -162,8 +162,8 @@ export default function UserAnalyticsDashboard() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Your Analytics</h2>
-          <p className="text-gray-600">Track your impact and achievements</p>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Your Analytics</h2>
+          <p className="text-gray-600 dark:text-gray-300">Track your impact and achievements</p>
         </div>
         <Button 
           onClick={handleRefresh} 
@@ -186,7 +186,7 @@ export default function UserAnalyticsDashboard() {
 
       {/* Overview Stats */}
       <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Impact Overview</h3>
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Impact Overview</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
             icon={<Gift className="h-6 w-6" />}
@@ -225,7 +225,7 @@ export default function UserAnalyticsDashboard() {
 
       {/* Environmental Impact */}
       <div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Environmental Impact</h3>
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Environmental Impact</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <ImpactCard
             title="CO₂ Saved"
@@ -261,20 +261,20 @@ export default function UserAnalyticsDashboard() {
       {/* Achievements */}
       {analytics?.achievements && analytics.achievements.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Achievements</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Recent Achievements</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {analytics.achievements.slice(0, 6).map((achievement: Achievement, index: number) => (
               <Card key={index} className="hover:shadow-md transition-shadow">
                 <CardContent className="p-4">
                   <div className="flex items-start space-x-3">
-                    <div className="p-2 rounded-full bg-purple-100">
-                      <Trophy className="h-4 w-4 text-purple-600" />
+                    <div className="p-2 rounded-full bg-purple-100 dark:bg-purple-900/20">
+                      <Trophy className="h-4 w-4 text-purple-600 dark:text-purple-400" />
                     </div>
                     <div className="flex-1">
-                      <h4 className="font-semibold text-gray-900 text-sm">
+                      <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
                         {achievement.name}
                       </h4>
-                      <p className="text-xs text-gray-600 mt-1">
+                      <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">
                         {achievement.description}
                       </p>
                       <div className="flex items-center mt-2">
@@ -284,7 +284,7 @@ export default function UserAnalyticsDashboard() {
                         >
                           {achievement.rarity}
                         </Badge>
-                        <span className="text-xs text-gray-500 ml-2">
+                        <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">
                           {new Date(achievement.earnedAt).toLocaleDateString()}
                         </span>
                       </div>
@@ -300,30 +300,30 @@ export default function UserAnalyticsDashboard() {
       {/* Recent Activity */}
       {analytics?.recentActivity && analytics.recentActivity.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Recent Activity</h3>
           <Card>
             <CardContent className="p-0">
               <div className="divide-y">
                 {analytics.recentActivity.slice(0, 5).map((activity: ActivityItem, index: number) => (
                   <div key={index} className="p-4 flex items-center space-x-3">
-                    <div className="p-2 rounded-full bg-blue-100">
+                    <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-900/20">
                       {activity.type === 'donation' ? (
-                        <Gift className="h-4 w-4 text-blue-600" />
+                        <Gift className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                       ) : (
-                        <HandHeart className="h-4 w-4 text-blue-600" />
+                        <HandHeart className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                       )}
                     </div>
                     <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900">
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                         {activity.title}
                       </p>
                       {activity.description && (
-                        <p className="text-xs text-gray-600 mt-1">
+                        <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">
                           {activity.description}
                         </p>
                       )}
                     </div>
-                    <div className="flex items-center text-xs text-gray-500">
+                    <div className="flex items-center text-xs text-gray-500 dark:text-gray-400">
                       <Calendar className="h-3 w-3 mr-1" />
                       {new Date(activity.createdAt).toLocaleDateString()}
                     </div>
@@ -339,11 +339,11 @@ export default function UserAnalyticsDashboard() {
       {!loading && (!analytics?.overview.totalDonations && !analytics?.overview.totalClaims) && (
         <Card>
           <CardContent className="p-12 text-center">
-            <TrendingUp className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <TrendingUp className="h-16 w-16 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
               Start Your Impact Journey
             </h3>
-            <p className="text-gray-600 mb-6">
+            <p className="text-gray-600 dark:text-gray-300 mb-6">
               Make your first donation or claim to see your analytics here
             </p>
             <Button>

@@ -1,5 +1,5 @@
-import { API_CONFIG, API_ENDPOINTS } from '../config';
-import { getStoredAccessToken } from '../utils/authPersistence';
+import axiosInstance from './axiosInstance';
+import { API_ENDPOINTS } from '../config/endpoints';
 import {
   PersonalAnalytics,
   PlatformAnalytics,
@@ -17,53 +17,49 @@ import {
 class AnalyticsService {
   private async makeRequest<T>(
     endpoint: string,
-    options: RequestInit = {}
+    options: any = {}
   ): Promise<AnalyticsResponse<T>> {
     try {
-      const authToken = await getStoredAccessToken();
-      
-      const config: RequestInit = {
-        ...options,
-        headers: {
-          'Content-Type': 'application/json',
-          ...(authToken && { Authorization: `Bearer ${authToken}` }),
-          ...options.headers,
-        },
-      };
-
       console.log('Analytics API Request:', {
-        url: `${API_CONFIG.BASE_URL}${endpoint}`,
+        url: endpoint,
         method: options.method || 'GET',
-        headers: config.headers,
       });
 
-      const response = await fetch(`${API_CONFIG.BASE_URL}${endpoint}`, config);
+      const response = await axiosInstance.request({
+        url: endpoint,
+        method: options.method || 'GET',
+        ...options,
+      });
       
       console.log('Analytics API Response:', {
         status: response.status,
         statusText: response.statusText,
-        url: response.url,
+        url: response.config.url,
       });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Analytics API Error:', {
-          status: response.status,
-          statusText: response.statusText,
-          error: errorText,
-        });
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-
-      const data = await response.json();
-      console.log('Analytics API Data:', data);
+      console.log('Analytics API Data:', response.data);
 
       return {
         success: true,
-        data,
+        data: response.data,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Analytics Service Error:', error);
+      
+      // Handle axios error response
+      if (error.response) {
+        console.error('Analytics API Error:', {
+          status: error.response.status,
+          statusText: error.response.statusText,
+          error: error.response.data,
+        });
+        return {
+          success: false,
+          data: null as T,
+          error: `HTTP ${error.response.status}: ${error.response.statusText}`,
+        };
+      }
+      
       return {
         success: false,
         data: null as T,
@@ -74,7 +70,37 @@ class AnalyticsService {
 
   // Personal Analytics
   async getPersonalAnalytics(): Promise<AnalyticsResponse<PersonalAnalytics>> {
-    return this.makeRequest<PersonalAnalytics>(API_ENDPOINTS.ANALYTICS.PERSONAL);
+    console.log('🔍 Fetching personal analytics from endpoint:', API_ENDPOINTS.ANALYTICS.PERSONAL);
+    
+    const response = await this.makeRequest<PersonalAnalytics>(API_ENDPOINTS.ANALYTICS.PERSONAL);
+    
+    // If the API returns empty data, provide default analytics structure
+    if (response.success && (!response.data || Object.keys(response.data).length === 0)) {
+      console.log('📊 API returned empty data, providing default analytics structure');
+      response.data = {
+        overview: {
+          totalDonations: 0,
+          totalClaims: 0,
+          totalRatings: 0,
+          totalAchievements: 0,
+        },
+        recentActivity: [],
+        achievements: [],
+        impact: {
+          carbonSaved: 0,
+          moneySaved: 0,
+          peopleHelped: 0,
+          mealsProvided: 0,
+        },
+        trends: {
+          donationsTrend: [],
+          claimsTrend: [],
+          impactTrend: [],
+        },
+      } as PersonalAnalytics;
+    }
+    
+    return response;
   }
 
   async getPersonalImpact(): Promise<AnalyticsResponse<any>> {
