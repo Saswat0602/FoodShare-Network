@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { AchievementType, BadgeType } from '@prisma/client';
 import { UnlockAchievementDto } from './dto/unlock-achievement.dto';
@@ -19,9 +23,9 @@ export class GamificationService {
       where: { id: userId },
       include: {
         achievements: {
-          orderBy: { unlockedAt: 'desc' }
-        }
-      }
+          orderBy: { unlockedAt: 'desc' },
+        },
+      },
     });
 
     if (!user) {
@@ -31,10 +35,13 @@ export class GamificationService {
     return user.achievements;
   }
 
-  async unlockAchievement(userId: string, achievementData: UnlockAchievementDto) {
+  async unlockAchievement(
+    userId: string,
+    achievementData: UnlockAchievementDto,
+  ) {
     // Check if user exists
     const user = await this.prisma.user.findUnique({
-      where: { id: userId }
+      where: { id: userId },
     });
 
     if (!user) {
@@ -46,8 +53,8 @@ export class GamificationService {
       where: {
         userId,
         type: achievementData.type,
-        title: achievementData.title
-      }
+        title: achievementData.title,
+      },
     });
 
     if (existingAchievement) {
@@ -63,13 +70,17 @@ export class GamificationService {
         description: achievementData.description,
         icon: achievementData.icon,
         points: achievementData.points || 0,
-        metadata: achievementData.metadata
-      }
+        metadata: achievementData.metadata,
+      },
     });
 
     // Add points to user if specified
     if (achievementData.points && achievementData.points > 0) {
-      await this.addPoints(userId, achievementData.points, 'Achievement unlocked: ' + achievementData.title);
+      await this.addPoints(
+        userId,
+        achievementData.points,
+        'Achievement unlocked: ' + achievementData.title,
+      );
     }
 
     return achievement;
@@ -77,22 +88,28 @@ export class GamificationService {
 
   async getAchievementStats(userId: string) {
     const achievements = await this.prisma.achievement.findMany({
-      where: { userId }
+      where: { userId },
     });
 
-    const totalPoints = achievements.reduce((sum, achievement) => sum + achievement.points, 0);
+    const totalPoints = achievements.reduce(
+      (sum, achievement) => sum + achievement.points,
+      0,
+    );
     const achievementCount = achievements.length;
 
-    const typeStats = achievements.reduce((stats, achievement) => {
-      stats[achievement.type] = (stats[achievement.type] || 0) + 1;
-      return stats;
-    }, {} as Record<string, number>);
+    const typeStats = achievements.reduce(
+      (stats, achievement) => {
+        stats[achievement.type] = (stats[achievement.type] || 0) + 1;
+        return stats;
+      },
+      {} as Record<string, number>,
+    );
 
     return {
       totalPoints,
       achievementCount,
       typeStats,
-      recentAchievements: achievements.slice(0, 5)
+      recentAchievements: achievements.slice(0, 5),
     };
   }
 
@@ -105,9 +122,9 @@ export class GamificationService {
       where: { id: userId },
       include: {
         badges: {
-          orderBy: { earnedAt: 'desc' }
-        }
-      }
+          orderBy: { earnedAt: 'desc' },
+        },
+      },
     });
 
     if (!user) {
@@ -120,7 +137,7 @@ export class GamificationService {
   async awardBadge(userId: string, badgeData: AwardBadgeDto) {
     // Check if user exists
     const user = await this.prisma.user.findUnique({
-      where: { id: userId }
+      where: { id: userId },
     });
 
     if (!user) {
@@ -132,8 +149,8 @@ export class GamificationService {
       where: {
         userId,
         type: badgeData.type,
-        title: badgeData.title
-      }
+        title: badgeData.title,
+      },
     });
 
     if (existingBadge) {
@@ -149,8 +166,8 @@ export class GamificationService {
         description: badgeData.description,
         icon: badgeData.icon,
         color: badgeData.color,
-        metadata: badgeData.metadata
-      }
+        metadata: badgeData.metadata,
+      },
     });
 
     return badge;
@@ -158,19 +175,22 @@ export class GamificationService {
 
   async getBadgeStats(userId: string) {
     const badges = await this.prisma.badge.findMany({
-      where: { userId }
+      where: { userId },
     });
 
     const badgeCount = badges.length;
-    const typeStats = badges.reduce((stats, badge) => {
-      stats[badge.type] = (stats[badge.type] || 0) + 1;
-      return stats;
-    }, {} as Record<string, number>);
+    const typeStats = badges.reduce(
+      (stats, badge) => {
+        stats[badge.type] = (stats[badge.type] || 0) + 1;
+        return stats;
+      },
+      {} as Record<string, number>,
+    );
 
     return {
       badgeCount,
       typeStats,
-      recentBadges: badges.slice(0, 5)
+      recentBadges: badges.slice(0, 5),
     };
   }
 
@@ -182,8 +202,8 @@ export class GamificationService {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       include: {
-        streaks: true
-      }
+        streaks: true,
+      },
     });
 
     if (!user) {
@@ -196,7 +216,7 @@ export class GamificationService {
   async updateStreak(userId: string, streakData: UpdateStreakDto) {
     // Check if user exists
     const user = await this.prisma.user.findUnique({
-      where: { id: userId }
+      where: { id: userId },
     });
 
     if (!user) {
@@ -208,9 +228,9 @@ export class GamificationService {
       where: {
         userId_type: {
           userId,
-          type: streakData.type
-        }
-      }
+          type: streakData.type,
+        },
+      },
     });
 
     if (streak) {
@@ -219,10 +239,15 @@ export class GamificationService {
         where: { id: streak.id },
         data: {
           currentStreak: streakData.currentStreak ?? streak.currentStreak,
-          longestStreak: Math.max(streakData.longestStreak ?? streak.longestStreak, streak.currentStreak),
-          lastActivityDate: streakData.lastActivityDate ? new Date(streakData.lastActivityDate) : streak.lastActivityDate,
-          updatedAt: new Date()
-        }
+          longestStreak: Math.max(
+            streakData.longestStreak ?? streak.longestStreak,
+            streak.currentStreak,
+          ),
+          lastActivityDate: streakData.lastActivityDate
+            ? new Date(streakData.lastActivityDate)
+            : streak.lastActivityDate,
+          updatedAt: new Date(),
+        },
       });
     } else {
       // Create new streak
@@ -232,8 +257,10 @@ export class GamificationService {
           type: streakData.type,
           currentStreak: streakData.currentStreak ?? 1,
           longestStreak: streakData.longestStreak ?? 1,
-          lastActivityDate: streakData.lastActivityDate ? new Date(streakData.lastActivityDate) : new Date()
-        }
+          lastActivityDate: streakData.lastActivityDate
+            ? new Date(streakData.lastActivityDate)
+            : new Date(),
+        },
       });
     }
 
@@ -245,9 +272,9 @@ export class GamificationService {
       where: {
         userId_type: {
           userId,
-          type
-        }
-      }
+          type,
+        },
+      },
     });
 
     const today = new Date();
@@ -259,8 +286,10 @@ export class GamificationService {
       const lastActivity = streak.lastActivityDate;
       if (lastActivity) {
         const lastActivityDate = new Date(lastActivity);
-        const isYesterday = lastActivityDate.toDateString() === yesterday.toDateString();
-        const isToday = lastActivityDate.toDateString() === today.toDateString();
+        const isYesterday =
+          lastActivityDate.toDateString() === yesterday.toDateString();
+        const isToday =
+          lastActivityDate.toDateString() === today.toDateString();
 
         if (isToday) {
           // Already counted today
@@ -274,8 +303,8 @@ export class GamificationService {
               currentStreak: newCurrentStreak,
               longestStreak: Math.max(streak.longestStreak, newCurrentStreak),
               lastActivityDate: today,
-              updatedAt: today
-            }
+              updatedAt: today,
+            },
           });
         } else {
           // Break in streak, start over
@@ -284,8 +313,8 @@ export class GamificationService {
             data: {
               currentStreak: 1,
               lastActivityDate: today,
-              updatedAt: today
-            }
+              updatedAt: today,
+            },
           });
         }
       }
@@ -297,8 +326,8 @@ export class GamificationService {
           type,
           currentStreak: 1,
           longestStreak: 1,
-          lastActivityDate: today
-        }
+          lastActivityDate: today,
+        },
       });
     }
   }
@@ -309,20 +338,23 @@ export class GamificationService {
 
   async getUserPoints(userId: string) {
     const achievements = await this.prisma.achievement.findMany({
-      where: { userId }
+      where: { userId },
     });
 
-    const totalPoints = achievements.reduce((sum, achievement) => sum + achievement.points, 0);
+    const totalPoints = achievements.reduce(
+      (sum, achievement) => sum + achievement.points,
+      0,
+    );
 
     return {
       totalPoints,
       achievementCount: achievements.length,
-      pointsBreakdown: achievements.map(a => ({
+      pointsBreakdown: achievements.map((a) => ({
         id: a.id,
         title: a.title,
         points: a.points,
-        unlockedAt: a.unlockedAt
-      }))
+        unlockedAt: a.unlockedAt,
+      })),
     };
   }
 
@@ -336,8 +368,8 @@ export class GamificationService {
         title: 'Points Awarded',
         description: reason || 'Points added to your account',
         points,
-        metadata: { reason, source: 'points_system' }
-      }
+        metadata: { reason, source: 'points_system' },
+      },
     });
   }
 
@@ -368,24 +400,27 @@ export class GamificationService {
         badges: true,
         impactStats: {
           orderBy: { date: 'desc' },
-          take: 1
+          take: 1,
         },
         profile: {
           select: {
             firstName: true,
             lastName: true,
-            avatar: true
-          }
-        }
+            avatar: true,
+          },
+        },
       },
       where: {
         isActive: true,
-        isSuspended: false
-      }
+        isSuspended: false,
+      },
     });
 
-    const leaderboard = users.map(user => {
-      const totalPoints = user.achievements.reduce((sum, achievement) => sum + achievement.points, 0);
+    const leaderboard = users.map((user) => {
+      const totalPoints = user.achievements.reduce(
+        (sum, achievement) => sum + achievement.points,
+        0,
+      );
       const achievementCount = user.achievements.length;
       const badgeCount = user.badges.length;
       const recentImpact = user.impactStats[0];
@@ -400,7 +435,7 @@ export class GamificationService {
         achievementCount,
         badgeCount,
         recentImpact,
-        rank: 0 // Will be set after sorting
+        rank: 0, // Will be set after sorting
       };
     });
 
@@ -425,8 +460,8 @@ export class GamificationService {
       include: {
         donations: true,
         claims: true,
-        achievements: true
-      }
+        achievements: true,
+      },
     });
 
     if (!user) {
@@ -449,7 +484,7 @@ export class GamificationService {
         target: 1,
         current: 0,
         reward: { type: 'achievement', points: 50 },
-        isCompleted: false
+        isCompleted: false,
       });
     }
 
@@ -463,7 +498,7 @@ export class GamificationService {
         target: 5,
         current: donationCount,
         reward: { type: 'badge', points: 100 },
-        isCompleted: donationCount >= 5
+        isCompleted: donationCount >= 5,
       });
     }
 
@@ -477,7 +512,7 @@ export class GamificationService {
         target: 3,
         current: claimCount,
         reward: { type: 'achievement', points: 75 },
-        isCompleted: claimCount >= 3
+        isCompleted: claimCount >= 3,
       });
     }
 
@@ -492,22 +527,25 @@ export class GamificationService {
     const achievements = await this.prisma.achievement.findMany({
       where: { userId },
       orderBy: { unlockedAt: 'desc' },
-      take: 10
+      take: 10,
     });
 
     const badges = await this.prisma.badge.findMany({
       where: { userId },
       orderBy: { earnedAt: 'desc' },
-      take: 10
+      take: 10,
     });
 
-    const totalPoints = achievements.reduce((sum, achievement) => sum + achievement.points, 0);
+    const totalPoints = achievements.reduce(
+      (sum, achievement) => sum + achievement.points,
+      0,
+    );
 
     return {
       totalPoints,
       recentAchievements: achievements,
       recentBadges: badges,
-      totalRewards: achievements.length + badges.length
+      totalRewards: achievements.length + badges.length,
     };
   }
-} 
+}

@@ -101,11 +101,14 @@ export class AnalyticsService {
   /**
    * Get user donations with pagination
    */
-  async getUserDonations(userId: string, filters: {
-    page?: number;
-    limit?: number;
-    status?: string;
-  }) {
+  async getUserDonations(
+    userId: string,
+    filters: {
+      page?: number;
+      limit?: number;
+      status?: string;
+    },
+  ) {
     const page = filters?.page || 1;
     const limit = parseInt(String(filters?.limit || 10), 10);
     const skip = (page - 1) * limit;
@@ -142,7 +145,9 @@ export class AnalyticsService {
 
     return {
       success: true,
-      donations: donations.map(donation => DonationHelper.formatDonationForPublic(donation)),
+      donations: donations.map((donation) =>
+        DonationHelper.formatDonationForPublic(donation),
+      ),
       pagination: {
         page,
         limit,
@@ -233,10 +238,15 @@ export class AnalyticsService {
    * Get daily trends
    */
   private getDailyTrends(donations: any[], startDate: Date, endDate: Date) {
-    const dailyData: { [key: string]: { donations: number; claims: number } } = {};
+    const dailyData: { [key: string]: { donations: number; claims: number } } =
+      {};
 
     // Initialize all days
-    for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+    for (
+      let d = new Date(startDate);
+      d <= endDate;
+      d.setDate(d.getDate() + 1)
+    ) {
       const dateKey = d.toISOString().split('T')[0];
       dailyData[dateKey] = { donations: 0, claims: 0 };
     }
@@ -263,4 +273,4 @@ export class AnalyticsService {
     const totalValue = pricedDonations.reduce((sum, d) => sum + d.price, 0);
     return totalValue / pricedDonations.length;
   }
-} 
+}

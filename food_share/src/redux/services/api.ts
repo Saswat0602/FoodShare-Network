@@ -94,6 +94,11 @@ export const api = createApi({
       providesTags: ['Analytics'],
       keepUnusedDataFor: 0,
     }),
+    getPersonalAnalytics: builder.query<any, void>({
+      query: () => API_ENDPOINTS.ANALYTICS.PERSONAL,
+      providesTags: ['Analytics'],
+      keepUnusedDataFor: 0,
+    }),
 
     // Claims
     getClaims: builder.query<Claim[], Partial<ClaimFilters> | void>({
@@ -253,6 +258,7 @@ export const {
   useGetNotificationSettingsQuery,
   useUpdateNotificationSettingsMutation,
   useGetUserStatsQuery,
+  useGetPersonalAnalyticsQuery,
 } = api;
 
 

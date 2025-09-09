@@ -288,13 +288,12 @@ export class AdminAnalyticsService {
   async getPersonalAnalytics(userId?: string) {
     const donationWhere = userId ? { donorId: userId } : {};
     const claimWhere = userId ? { claimantId: userId } : {};
-    const ratingWhere = userId ? { 
-      OR: [
-        { fromUserId: userId },
-        { toUserId: userId }
-      ]
-    } : {};
-    
+    const ratingWhere = userId
+      ? {
+          OR: [{ fromUserId: userId }, { toUserId: userId }],
+        }
+      : {};
+
     const [donations, claims, ratings] = await Promise.all([
       this.prisma.donation.count({ where: donationWhere }),
       this.prisma.claim.count({ where: claimWhere }),
@@ -305,23 +304,26 @@ export class AdminAnalyticsService {
       totalDonations: donations,
       totalClaims: claims,
       totalRatings: ratings,
-      impactScore: (donations * 2) + (claims * 1) + (ratings * 0.5),
+      impactScore: donations * 2 + claims * 1 + ratings * 0.5,
     };
   }
 
   async getPersonalImpact(userId?: string) {
     const whereClause = userId ? { donorId: userId } : {};
-    
+
     const donations = await this.prisma.donation.findMany({
       where: whereClause,
       select: { quantity: true, unit: true, category: true },
     });
 
     const totalQuantity = donations.reduce((sum, d) => sum + d.quantity, 0);
-    const categories = donations.reduce((acc, d) => {
-      acc[d.category] = (acc[d.category] || 0) + d.quantity;
-      return acc;
-    }, {} as Record<string, number>);
+    const categories = donations.reduce(
+      (acc, d) => {
+        acc[d.category] = (acc[d.category] || 0) + d.quantity;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return {
       totalQuantity,
@@ -334,8 +336,12 @@ export class AdminAnalyticsService {
   async getPersonalTrends(userId?: string, days: number = 30) {
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
-    const donationWhere = userId ? { donorId: userId, createdAt: { gte: startDate } } : { createdAt: { gte: startDate } };
-    const claimWhere = userId ? { claimantId: userId, createdAt: { gte: startDate } } : { createdAt: { gte: startDate } };
+    const donationWhere = userId
+      ? { donorId: userId, createdAt: { gte: startDate } }
+      : { createdAt: { gte: startDate } };
+    const claimWhere = userId
+      ? { claimantId: userId, createdAt: { gte: startDate } }
+      : { createdAt: { gte: startDate } };
 
     const [donationTrends, claimTrends] = await Promise.all([
       this.prisma.donation.groupBy({
@@ -353,11 +359,11 @@ export class AdminAnalyticsService {
     ]);
 
     return {
-      donationTrends: donationTrends.map(t => ({
+      donationTrends: donationTrends.map((t) => ({
         date: t.createdAt.toISOString().split('T')[0],
         count: t._count.id,
       })),
-      claimTrends: claimTrends.map(t => ({
+      claimTrends: claimTrends.map((t) => ({
         date: t.createdAt.toISOString().split('T')[0],
         count: t._count.id,
       })),
@@ -367,18 +373,23 @@ export class AdminAnalyticsService {
   async getPersonalAchievements(userId?: string) {
     const donationWhere = userId ? { donorId: userId } : {};
     const claimWhere = userId ? { claimantId: userId } : {};
-    
+
     const [donationCount, claimCount] = await Promise.all([
       this.prisma.donation.count({ where: donationWhere }),
       this.prisma.claim.count({ where: claimWhere }),
     ]);
 
     const achievements: Array<{ name: string; unlocked: boolean }> = [];
-    if (donationCount >= 1) achievements.push({ name: 'First Donation', unlocked: true });
-    if (donationCount >= 10) achievements.push({ name: 'Generous Donor', unlocked: true });
-    if (donationCount >= 50) achievements.push({ name: 'Community Hero', unlocked: true });
-    if (claimCount >= 1) achievements.push({ name: 'First Claim', unlocked: true });
-    if (claimCount >= 10) achievements.push({ name: 'Active Recipient', unlocked: true });
+    if (donationCount >= 1)
+      achievements.push({ name: 'First Donation', unlocked: true });
+    if (donationCount >= 10)
+      achievements.push({ name: 'Generous Donor', unlocked: true });
+    if (donationCount >= 50)
+      achievements.push({ name: 'Community Hero', unlocked: true });
+    if (claimCount >= 1)
+      achievements.push({ name: 'First Claim', unlocked: true });
+    if (claimCount >= 10)
+      achievements.push({ name: 'Active Recipient', unlocked: true });
 
     return { achievements, totalUnlocked: achievements.length };
   }
@@ -386,13 +397,12 @@ export class AdminAnalyticsService {
   async getPersonalStats(userId?: string) {
     const donationWhere = userId ? { donorId: userId } : {};
     const claimWhere = userId ? { claimantId: userId } : {};
-    const ratingWhere = userId ? { 
-      OR: [
-        { fromUserId: userId },
-        { toUserId: userId }
-      ]
-    } : {};
-    
+    const ratingWhere = userId
+      ? {
+          OR: [{ fromUserId: userId }, { toUserId: userId }],
+        }
+      : {};
+
     const [donations, claims, ratings] = await Promise.all([
       this.prisma.donation.findMany({ where: donationWhere }),
       this.prisma.claim.findMany({ where: claimWhere }),
@@ -400,21 +410,31 @@ export class AdminAnalyticsService {
     ]);
 
     const totalQuantity = donations.reduce((sum, d) => sum + d.quantity, 0);
-    const avgRating = ratings.length > 0 ? ratings.reduce((sum, r) => sum + r.score, 0) / ratings.length : 0;
+    const avgRating =
+      ratings.length > 0
+        ? ratings.reduce((sum, r) => sum + r.score, 0) / ratings.length
+        : 0;
 
     return {
       totalDonations: donations.length,
       totalClaims: claims.length,
       totalQuantity,
       averageRating: avgRating,
-      completionRate: claims.length > 0 ? (claims.filter(c => c.status === 'COMPLETED').length / claims.length) * 100 : 0,
+      completionRate:
+        claims.length > 0
+          ? (claims.filter((c) => c.status === 'COMPLETED').length /
+              claims.length) *
+            100
+          : 0,
     };
   }
 
   async getPersonalActivityHistory(userId?: string, days: number = 30) {
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
-    const whereClause = userId ? { donorId: userId, createdAt: { gte: startDate } } : { createdAt: { gte: startDate } };
+    const whereClause = userId
+      ? { donorId: userId, createdAt: { gte: startDate } }
+      : { createdAt: { gte: startDate } };
 
     const activities = await this.prisma.donation.findMany({
       where: whereClause,
@@ -423,7 +443,7 @@ export class AdminAnalyticsService {
       take: 50,
     });
 
-    return activities.map(activity => ({
+    return activities.map((activity) => ({
       id: activity.id,
       title: activity.title,
       date: activity.createdAt,
@@ -435,8 +455,12 @@ export class AdminAnalyticsService {
   async getPersonalMonthlyReports(userId?: string) {
     const currentMonth = new Date();
     currentMonth.setDate(1);
-    const donationWhere = userId ? { donorId: userId, createdAt: { gte: currentMonth } } : { createdAt: { gte: currentMonth } };
-    const claimWhere = userId ? { claimantId: userId, createdAt: { gte: currentMonth } } : { createdAt: { gte: currentMonth } };
+    const donationWhere = userId
+      ? { donorId: userId, createdAt: { gte: currentMonth } }
+      : { createdAt: { gte: currentMonth } };
+    const claimWhere = userId
+      ? { claimantId: userId, createdAt: { gte: currentMonth } }
+      : { createdAt: { gte: currentMonth } };
 
     const [donations, claims] = await Promise.all([
       this.prisma.donation.count({ where: donationWhere }),
@@ -468,7 +492,14 @@ export class AdminAnalyticsService {
       totalDonations,
       totalClaims,
       activeUsers: await this.prisma.user.count({ where: { isActive: true } }),
-      completionRate: totalClaims > 0 ? (await this.prisma.claim.count({ where: { status: 'COMPLETED' } }) / totalClaims) * 100 : 0,
+      completionRate:
+        totalClaims > 0
+          ? ((await this.prisma.claim.count({
+              where: { status: 'COMPLETED' },
+            })) /
+              totalClaims) *
+            100
+          : 0,
     };
   }
 
@@ -485,8 +516,14 @@ export class AdminAnalyticsService {
     ]);
 
     return {
-      usersByRole: usersByRole.map(u => ({ role: u.role, count: u._count.id })),
-      donationsByCategory: donationsByCategory.map(d => ({ category: d.category, count: d._count.id })),
+      usersByRole: usersByRole.map((u) => ({
+        role: u.role,
+        count: u._count.id,
+      })),
+      donationsByCategory: donationsByCategory.map((d) => ({
+        category: d.category,
+        count: d._count.id,
+      })),
     };
   }
 
@@ -510,8 +547,14 @@ export class AdminAnalyticsService {
     ]);
 
     return {
-      userTrends: userTrends.map(t => ({ date: t.createdAt.toISOString().split('T')[0], count: t._count.id })),
-      donationTrends: donationTrends.map(t => ({ date: t.createdAt.toISOString().split('T')[0], count: t._count.id })),
+      userTrends: userTrends.map((t) => ({
+        date: t.createdAt.toISOString().split('T')[0],
+        count: t._count.id,
+      })),
+      donationTrends: donationTrends.map((t) => ({
+        date: t.createdAt.toISOString().split('T')[0],
+        count: t._count.id,
+      })),
     };
   }
 
@@ -527,12 +570,12 @@ export class AdminAnalyticsService {
       take: limit,
     });
 
-    return contributors.map(user => ({
+    return contributors.map((user) => ({
       id: user.id,
       name: user.profile?.displayName || user.email,
       donations: user._count.donations,
       claims: user._count.claims,
-      impactScore: (user._count.donations * 2) + (user._count.claims * 1),
+      impactScore: user._count.donations * 2 + user._count.claims * 1,
     }));
   }
 
@@ -542,12 +585,17 @@ export class AdminAnalyticsService {
 
     const events = await this.prisma.donation.findMany({
       where: { createdAt: { gte: startDate } },
-      select: { id: true, title: true, createdAt: true, donor: { select: { profile: { select: { displayName: true } } } } },
+      select: {
+        id: true,
+        title: true,
+        createdAt: true,
+        donor: { select: { profile: { select: { displayName: true } } } },
+      },
       orderBy: { createdAt: 'desc' },
       take: 20,
     });
 
-    return events.map(event => ({
+    return events.map((event) => ({
       id: event.id,
       title: event.title,
       date: event.createdAt,
@@ -562,16 +610,22 @@ export class AdminAnalyticsService {
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
 
-    const [totalDonations, completedClaims, avgResponseTime] = await Promise.all([
-      this.prisma.donation.count({ where: { createdAt: { gte: startDate } } }),
-      this.prisma.claim.count({ where: { status: 'COMPLETED', createdAt: { gte: startDate } } }),
-      this.calculateAverageResponseTime(startDate),
-    ]);
+    const [totalDonations, completedClaims, avgResponseTime] =
+      await Promise.all([
+        this.prisma.donation.count({
+          where: { createdAt: { gte: startDate } },
+        }),
+        this.prisma.claim.count({
+          where: { status: 'COMPLETED', createdAt: { gte: startDate } },
+        }),
+        this.calculateAverageResponseTime(startDate),
+      ]);
 
     return {
       totalDonations,
       completedClaims,
-      completionRate: totalDonations > 0 ? (completedClaims / totalDonations) * 100 : 0,
+      completionRate:
+        totalDonations > 0 ? (completedClaims / totalDonations) * 100 : 0,
       averageResponseTime: avgResponseTime,
       systemUptime: '99.9%',
     };
@@ -586,7 +640,8 @@ export class AdminAnalyticsService {
     if (claims.length === 0) return 0;
 
     const totalTime = claims.reduce((sum, claim) => {
-      const responseTime = claim.updatedAt.getTime() - claim.createdAt.getTime();
+      const responseTime =
+        claim.updatedAt.getTime() - claim.createdAt.getTime();
       return sum + responseTime;
     }, 0);
 
@@ -607,34 +662,42 @@ export class AdminAnalyticsService {
 
   async updateAnalyticsSettings(settings: any) {
     // In a real implementation, this would update database settings
-    return { success: true, message: 'Analytics settings updated successfully', settings };
+    return {
+      success: true,
+      message: 'Analytics settings updated successfully',
+      settings,
+    };
   }
 
   async exportAnalyticsData(exportOptions: any) {
     const { dataType, format, dateRange } = exportOptions;
-    
+
     // Mock export data based on type
     let data: any[] = [];
     switch (dataType) {
       case 'donations':
         data = await this.prisma.donation.findMany({
-          where: dateRange ? {
-            createdAt: {
-              gte: new Date(dateRange.start),
-              lte: new Date(dateRange.end),
-            },
-          } : {},
+          where: dateRange
+            ? {
+                createdAt: {
+                  gte: new Date(dateRange.start),
+                  lte: new Date(dateRange.end),
+                },
+              }
+            : {},
           take: 1000,
         });
         break;
       case 'claims':
         data = await this.prisma.claim.findMany({
-          where: dateRange ? {
-            createdAt: {
-              gte: new Date(dateRange.start),
-              lte: new Date(dateRange.end),
-            },
-          } : {},
+          where: dateRange
+            ? {
+                createdAt: {
+                  gte: new Date(dateRange.start),
+                  lte: new Date(dateRange.end),
+                },
+              }
+            : {},
           take: 1000,
         });
         break;

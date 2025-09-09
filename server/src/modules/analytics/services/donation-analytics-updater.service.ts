@@ -173,11 +173,11 @@ export class DonationAnalyticsUpdaterService {
     today.setHours(0, 0, 0, 0);
 
     await this.prisma.userAnalytics.upsert({
-      where: { 
-        userId_date: { 
-          userId, 
-          date: today 
-        } 
+      where: {
+        userId_date: {
+          userId,
+          date: today,
+        },
       },
       update: {
         donationCount: { increment: 1 },
@@ -209,11 +209,11 @@ export class DonationAnalyticsUpdaterService {
     today.setHours(0, 0, 0, 0);
 
     await this.prisma.userAnalytics.upsert({
-      where: { 
-        userId_date: { 
-          userId, 
-          date: today 
-        } 
+      where: {
+        userId_date: {
+          userId,
+          date: today,
+        },
       },
       update: {
         claimCount: { increment: 1 },

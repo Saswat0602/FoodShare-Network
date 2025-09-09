@@ -10,8 +10,55 @@ import {
   DonationResponse,
   DonationStats,
 } from '../types/donations';
+import { buildQueryParams, appendArrayParams, QueryParamMapping } from '../lib/queryParams';
 
 class DonationsService {
+  /**
+   * Build query parameters from filters object
+   */
+  private buildQueryParams(filters: DonationFilters): URLSearchParams {
+    // Define parameter mappings for cleaner code
+    const paramMappings: QueryParamMapping[] = [
+      // Pagination
+      { key: 'cursor', value: filters.cursor },
+      { key: 'limit', value: filters.limit },
+      { key: 'page', value: filters.page },
+      
+      // Basic filters
+      { key: 'status', value: filters.status },
+      { key: 'search', value: filters.search },
+      { key: 'isFree', value: filters.isFree },
+      { key: 'maxPrice', value: filters.maxPrice },
+      { key: 'minPrice', value: filters.minPrice },
+      
+      // Location filters
+      { key: 'latitude', value: filters.latitude },
+      { key: 'longitude', value: filters.longitude },
+      { key: 'radius', value: filters.radius },
+      
+      // Advanced filters
+      { key: 'expiryStatus', value: filters.expiryStatus },
+      { key: 'expiryHours', value: filters.expiryHours },
+      { key: 'excludeClaimed', value: filters.excludeClaimed },
+      
+      // Sorting
+      { key: 'sortBy', value: filters.sortBy },
+      { key: 'sortOrder', value: filters.sortOrder },
+    ];
+
+    const params = buildQueryParams(paramMappings);
+
+    // Handle array parameters
+    appendArrayParams(params, 'category', filters.category);
+    appendArrayParams(params, 'urgency', filters.urgency);
+    appendArrayParams(params, 'targetRecipients', filters.targetRecipients);
+    appendArrayParams(params, 'dietaryInfo', filters.dietaryInfo);
+    appendArrayParams(params, 'excludeAllergens', filters.excludeAllergens);
+
+    return params;
+  }
+
+
   /**
    * Get all donations with filters and cursor-based pagination
    */
@@ -19,68 +66,41 @@ class DonationsService {
     try {
       console.log('Fetching donations with filters:', filters);
       
-      // Build query parameters manually for better control
-      const params = new URLSearchParams();
-      
-      // Cursor-based pagination
-      if (filters.cursor) params.append('cursor', filters.cursor);
-      if (filters.limit) params.append('limit', filters.limit.toString());
-      
-      // Legacy pagination
-      if (filters.page) params.append('page', filters.page.toString());
-      
-      // Basic filters
-      if (filters.status) params.append('status', filters.status);
-      if (filters.search) params.append('search', filters.search);
-      if (filters.isFree !== undefined) params.append('isFree', filters.isFree.toString());
-      if (filters.maxPrice) params.append('maxPrice', filters.maxPrice.toString());
-      if (filters.minPrice) params.append('minPrice', filters.minPrice.toString());
-      
-      // Category filter (support both single and array)
-      if (filters.category) {
-        if (Array.isArray(filters.category)) {
-          filters.category.forEach(cat => params.append('category', cat));
-        } else {
-          params.append('category', filters.category);
-        }
-      }
-      
-      // Urgency filter (support both single and array)
-      if (filters.urgency) {
-        if (Array.isArray(filters.urgency)) {
-          filters.urgency.forEach(urg => params.append('urgency', urg));
-        } else {
-          params.append('urgency', filters.urgency);
-        }
-      }
-      
-      // Location filters
-      if (filters.latitude) params.append('latitude', filters.latitude.toString());
-      if (filters.longitude) params.append('longitude', filters.longitude.toString());
-      if (filters.radius) params.append('radius', filters.radius.toString());
-      
-      // Advanced filters
-      if (filters.expiryStatus) params.append('expiryStatus', filters.expiryStatus);
-      if (filters.expiryHours) params.append('expiryHours', filters.expiryHours.toString());
-      
-      // Array filters
-      if (filters.targetRecipients?.length) {
-        filters.targetRecipients.forEach(recipient => params.append('targetRecipients', recipient));
-      }
-      if (filters.dietaryInfo?.length) {
-        filters.dietaryInfo.forEach(diet => params.append('dietaryInfo', diet));
-      }
-      if (filters.excludeAllergens?.length) {
-        filters.excludeAllergens.forEach(allergen => params.append('excludeAllergens', allergen));
-      }
-      
-      // Sorting
-      if (filters.sortBy) params.append('sortBy', filters.sortBy);
-      if (filters.sortOrder) params.append('sortOrder', filters.sortOrder);
-      
+      const params = this.buildQueryParams(filters);
       const response = await axiosInstance.get(`${API_ENDPOINTS.DONATIONS.LIST}?${params.toString()}`);
-      console.log('Donations fetched successfully:', response.data.donations?.length || 0);
-      return response.data;
+      
+      let donations = response.data.donations || [];
+      
+      // Client-side filtering for excludeClaimed as fallback
+      if (filters.excludeClaimed && donations.length > 0) {
+        // Get current user from auth state or token
+        const token = localStorage.getItem('token');
+        if (token) {
+          try {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            const currentUserId = payload.userId || payload.sub;
+            
+            if (currentUserId) {
+              donations = donations.filter((donation: Donation) => {
+                // Check if current user has any active claims on this donation
+                const hasActiveClaim = donation.claims?.some((claim: any) => 
+                  claim.claimantId === currentUserId && 
+                  ['PENDING', 'CONFIRMED', 'SCHEDULED'].includes(claim.status)
+                );
+                return !hasActiveClaim;
+              });
+            }
+          } catch (error) {
+            console.warn('Could not parse user ID from token for client-side filtering');
+          }
+        }
+      }
+      
+      console.log('Donations fetched successfully:', donations.length);
+      return {
+        ...response.data,
+        donations
+      };
     } catch (error) {
       console.error('Error fetching donations:', error);
       throw error;
@@ -92,9 +112,8 @@ class DonationsService {
    */
   async getUserDonations(filters: DonationFilters = {}): Promise<DonationsResponse> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.MY_DONATIONS, {
-        params: filters,
-      });
+      const params = this.buildQueryParams(filters);
+      const response = await axiosInstance.get(`${API_ENDPOINTS.DONATIONS.MY_DONATIONS}?${params.toString()}`);
       return response.data;
     } catch (error) {
       console.error('Error fetching user donations:', error);
@@ -112,14 +131,13 @@ class DonationsService {
     filters: DonationFilters = {}
   ): Promise<DonationsResponse> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.NEARBY, {
-        params: {
-          latitude,
-          longitude,
-          radius,
-          ...filters,
-        },
+      const params = this.buildQueryParams({
+        ...filters,
+        latitude,
+        longitude,
+        radius,
       });
+      const response = await axiosInstance.get(`${API_ENDPOINTS.DONATIONS.NEARBY}?${params.toString()}`);
       return response.data;
     } catch (error) {
       console.error('Error fetching nearby donations:', error);
@@ -180,22 +198,10 @@ class DonationsService {
   }
 
   /**
-   * Get user's donations
+   * Get user's donations (alias for getUserDonations for backward compatibility)
    */
-  async getMyDonations(filters: {
-    page?: number;
-    limit?: number;
-    status?: string;
-  } = {}): Promise<DonationsResponse> {
-    try {
-      const response = await axiosInstance.get(API_ENDPOINTS.DONATIONS.MY_DONATIONS, {
-        params: filters,
-      });
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching my donations:', error);
-      throw error;
-    }
+  async getMyDonations(filters: DonationFilters = {}): Promise<DonationsResponse> {
+    return this.getUserDonations(filters);
   }
 
   /**
@@ -216,12 +222,11 @@ class DonationsService {
    */
   async searchDonations(query: string, filters: DonationFilters = {}): Promise<DonationsResponse> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.SEARCH.DONATIONS, {
-        params: {
-          q: query,
-          ...filters,
-        },
+      const params = this.buildQueryParams({
+        ...filters,
+        search: query, // Override search with the query parameter
       });
+      const response = await axiosInstance.get(`${API_ENDPOINTS.SEARCH.DONATIONS}?${params.toString()}`);
       return response.data;
     } catch (error) {
       console.error('Error searching donations:', error);
@@ -234,12 +239,17 @@ class DonationsService {
    */
   async getSmartMatches(userType: string, preferences: Partial<DonationMatchingPreferences> = {}): Promise<DonationsResponse> {
     try {
-      const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.SUGGESTIONS, {
-        params: {
-          userType,
-          ...preferences,
-        },
+      // Convert preferences to query params
+      const params = new URLSearchParams();
+      params.append('userType', userType);
+      
+      Object.entries(preferences).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          params.append(key, value.toString());
+        }
       });
+
+      const response = await axiosInstance.get(`${API_ENDPOINTS.MATCHING.SUGGESTIONS}?${params.toString()}`);
       return response.data;
     } catch (error) {
       console.error('Error fetching smart matches:', error);

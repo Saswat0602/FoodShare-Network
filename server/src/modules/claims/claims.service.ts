@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CreateClaimDto } from './dto/create-claim.dto';
 import { ClaimStatus } from '@prisma/client';
@@ -23,7 +27,13 @@ export class ClaimsService {
   ) {}
 
   async createClaim(userId: string, createClaimDto: CreateClaimDto) {
-    const { donationId, requestedQuantity, preferredPickupTime, requirements, notes } = createClaimDto;
+    const {
+      donationId,
+      requestedQuantity,
+      preferredPickupTime,
+      requirements,
+      notes,
+    } = createClaimDto;
 
     // Use transaction for atomic operation with optimized queries
     const claim = await this.prisma.$transaction(async (tx) => {
@@ -56,7 +66,11 @@ export class ClaimsService {
       }
 
       // Use ClaimHelper to validate if user can claim
-      const canClaim = ClaimHelper.canUserClaimDonation(donation, userId, user.role);
+      const canClaim = ClaimHelper.canUserClaimDonation(
+        donation,
+        userId,
+        user.role,
+      );
       if (!canClaim.canClaim) {
         throw new BadRequestException(canClaim.reason);
       }
@@ -147,11 +161,15 @@ export class ClaimsService {
     return claim;
   }
 
-  async getUserClaims(userId: string, role: 'claimant' | 'donor', filters: {
-    page?: number;
-    limit?: number;
-    status?: ClaimStatus;
-  } = {}) {
+  async getUserClaims(
+    userId: string,
+    role: 'claimant' | 'donor',
+    filters: {
+      page?: number;
+      limit?: number;
+      status?: ClaimStatus;
+    } = {},
+  ) {
     return this.analyticsService.getUserClaims(userId, role, filters);
   }
 
@@ -159,8 +177,16 @@ export class ClaimsService {
     return this.analyticsService.getClaimById(claimId);
   }
 
-  async confirmClaim(claimId: string, donorId: string, updateClaimDto: UpdateClaimDto) {
-    return this.managementService.confirmClaim(claimId, donorId, updateClaimDto);
+  async confirmClaim(
+    claimId: string,
+    donorId: string,
+    updateClaimDto: UpdateClaimDto,
+  ) {
+    return this.managementService.confirmClaim(
+      claimId,
+      donorId,
+      updateClaimDto,
+    );
   }
 
   async cancelClaim(claimId: string, userId: string, reason: string) {
@@ -176,7 +202,7 @@ export class ClaimsService {
     if (userId) {
       return this.analyticsService.getClaimStats(userId);
     }
-    
+
     // Get global claim statistics (without userId parameter)
     const [totalClaims, pendingClaims, completedClaims] = await Promise.all([
       this.prisma.claim.count(),
@@ -205,16 +231,16 @@ export class ClaimsService {
         performedBy: 'system',
         notes: 'Claim created',
         timestamp: new Date().toISOString(),
-      }
+      },
     ];
   }
 
   // NEW: Search claims
   async searchClaims(searchFilters: any) {
     const { q, status, page = 1, limit = 20 } = searchFilters;
-    
+
     const where: any = {};
-    
+
     if (q) {
       where.OR = [
         { donation: { title: { contains: q, mode: 'insensitive' } } },
@@ -222,7 +248,7 @@ export class ClaimsService {
         { notes: { contains: q, mode: 'insensitive' } },
       ];
     }
-    
+
     if (status) {
       where.status = status;
     }
@@ -280,4 +306,4 @@ export class ClaimsService {
       },
     };
   }
-} 
+}

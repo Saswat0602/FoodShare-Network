@@ -21,7 +21,6 @@ import ProfileHeader from '../../components/profile/ProfileHeader';
 import ProfileStats from '../../components/profile/ProfileStats';
 import ProfileInfoSection from '../../components/profile/ProfileInfoSection';
 import AchievementsBadges from '../../components/gamification/AchievementsBadges';
-import AnalyticsDashboard from '../../components/analytics/AnalyticsDashboard';
 import styles from './ProfileScreenStyles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -45,7 +44,6 @@ const ProfileScreen: React.FC = () => {
     refetch: refetchStats
   } = useUserStats();
   const [editModalVisible, setEditModalVisible] = useState(false);
-  const [showAnalytics, setShowAnalytics] = useState(false);
 
   // Fetch data when component mounts - DISABLED to prevent infinite loop
   // useEffect(() => {
@@ -142,7 +140,7 @@ const ProfileScreen: React.FC = () => {
     { icon: 'pencil', label: 'Edit Profile', action: () => setEditModalVisible(true), color: theme.colors.primary, iconType: 'community' },
     { icon: 'gift', label: 'My Donations', action: () => console.log('Navigate to Donations tab'), color: '#10b981', iconType: 'community' },
     { icon: 'handshake', label: 'My Claims', action: () => console.log('Navigate to Claims tab'), color: '#f59e0b', iconType: 'community' },
-    { icon: 'chart-line', label: 'Analytics', action: () => setShowAnalytics(!showAnalytics), color: '#6366f1', iconType: 'community' },
+    { icon: 'chart-line', label: 'Analytics', action: () => (navigation as any).navigate('Analytics'), color: '#6366f1', iconType: 'community' },
     { icon: 'trophy', label: 'Achievements', action: () => console.log('Show achievements'), color: '#FFD700', iconType: 'community' },
   ];
 
@@ -309,19 +307,6 @@ const ProfileScreen: React.FC = () => {
         </View>
       </View>
 
-      {/* Analytics Dashboard */}
-      {showAnalytics && (
-        <View style={styles.card}>
-          <View style={styles.sectionHeader}>
-            <MaterialCommunityIcons name="chart-line" size={20} color={theme.colors.primary} />
-            <Text style={styles.sectionTitle}>Analytics Dashboard</Text>
-            <TouchableOpacity onPress={() => setShowAnalytics(false)}>
-              <Ionicons name="close" size={20} color={theme.colors.textSecondary} />
-            </TouchableOpacity>
-          </View>
-          <AnalyticsDashboard analytics={{ totalDonations, totalClaims, recentActivity }} />
-        </View>
-      )}
 
       {/* Contact Information */}
       <View style={styles.card}>

@@ -4,6 +4,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
+import { BUSINESS_VALIDATION_RULES, ValidationManager } from '../../../shared/utils/validation-utils';
 import {
   AdminDonationQueryDto,
   AdminClaimQueryDto,
@@ -38,16 +39,17 @@ export class AdminManagementService {
       throw new NotFoundException('User not found');
     }
 
-    if (user.deletedAt) {
-      throw new BadRequestException('User is already deleted');
-    }
+    // Use business validation rules instead of multiple if-else
+    const validations = [
+      BUSINESS_VALIDATION_RULES.userNotDeleted(user.deletedAt),
+      BUSINESS_VALIDATION_RULES.adminCannotDeleteSelf(userId, adminId),
+      BUSINESS_VALIDATION_RULES.adminCannotDeleteAdmin(user.role)
+    ];
 
-    if (userId === adminId) {
-      throw new BadRequestException('Cannot delete your own account');
-    }
-
-    if (user.role === 'ADMIN') {
-      throw new BadRequestException('Cannot delete admin users');
+    for (const validation of validations) {
+      if (!validation.validate()) {
+        throw new BadRequestException(validation.message);
+      }
     }
 
     // Soft delete the user

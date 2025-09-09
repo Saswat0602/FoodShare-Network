@@ -18,6 +18,15 @@ import { UpdateAddressDto } from './dto/update-address.dto';
 import { ChangeRoleDto } from './dto/change-role.dto';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 
+// Interface for authenticated request
+interface AuthenticatedRequest extends Request {
+  user: {
+    id: string;
+    email: string;
+    role: string;
+  };
+}
+
 @ApiTags('users')
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -25,13 +34,13 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get('profile')
-  async getProfile(@Request() req) {
+  async getProfile(@Request() req: AuthenticatedRequest) {
     return this.usersService.findById(req.user.id);
   }
 
   @Put('profile')
   async updateProfile(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() updateProfileDto: UpdateProfileDto,
   ) {
     return this.usersService.updateProfile(req.user.id, updateProfileDto);
@@ -43,13 +52,13 @@ export class UsersController {
   }
 
   @Get('analytics')
-  async getUserAnalytics(@Request() req) {
+  async getUserAnalytics(@Request() req: AuthenticatedRequest) {
     return this.usersService.getUserAnalytics(req.user.id);
   }
 
   @Get('donations')
   async getUserDonations(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Query('status') status?: string,
     @Query('category') category?: string,
     @Query('page') page?: string,
@@ -66,7 +75,7 @@ export class UsersController {
 
   @Get('claims')
   async getUserClaims(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Query('status') status?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
@@ -80,19 +89,19 @@ export class UsersController {
   }
 
   @Get('addresses')
-  async getUserAddresses(@Request() req) {
+  async getUserAddresses(@Request() req: AuthenticatedRequest) {
     return this.usersService.getUserAddresses(req.user.id);
   }
 
   @Post('addresses')
-  async addAddress(@Request() req, @Body() createAddressDto: CreateAddressDto) {
+  async addAddress(@Request() req: AuthenticatedRequest, @Body() createAddressDto: CreateAddressDto) {
     return this.usersService.addAddress(req.user.id, createAddressDto);
   }
 
   // Update an existing address
   @Put('addresses/:addressId')
   async updateAddress(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Param('addressId') addressId: string,
     @Body() updateAddressDto: UpdateAddressDto,
   ) {
@@ -105,19 +114,19 @@ export class UsersController {
 
   // Delete an address
   @Delete('addresses/:addressId')
-  async deleteAddress(@Request() req, @Param('addressId') addressId: string) {
+  async deleteAddress(@Request() req: AuthenticatedRequest, @Param('addressId') addressId: string) {
     return this.usersService.deleteAddress(req.user.id, addressId);
   }
 
   // NEW: Achievement endpoints
   @Get('achievements')
-  async getUserAchievements(@Request() req) {
+  async getUserAchievements(@Request() req: AuthenticatedRequest) {
     return this.usersService.getUserAchievements(req.user.id);
   }
 
   // NEW: Badge endpoints
   @Get('badges')
-  async getUserBadges(@Request() req) {
+  async getUserBadges(@Request() req: AuthenticatedRequest) {
     return this.usersService.getUserBadges(req.user.id);
   }
 
@@ -128,7 +137,7 @@ export class UsersController {
     description: 'Returns current role and available roles with descriptions',
   })
   @Get('roles/available')
-  async getAvailableRoles(@Request() req) {
+  async getAvailableRoles(@Request() req: AuthenticatedRequest) {
     return this.usersService.getAvailableRoles(req.user.id);
   }
 
@@ -142,34 +151,34 @@ export class UsersController {
     description: 'Invalid role change request',
   })
   @Put('roles/change')
-  async changeRole(@Request() req, @Body() changeRoleDto: ChangeRoleDto) {
+  async changeRole(@Request() req: AuthenticatedRequest, @Body() changeRoleDto: ChangeRoleDto) {
     return this.usersService.changeRole(req.user.id, changeRoleDto);
   }
 
   // NEW: Streak endpoints
   @Get('streaks')
-  async getUserStreaks(@Request() req) {
+  async getUserStreaks(@Request() req: AuthenticatedRequest) {
     return this.usersService.getUserStreaks(req.user.id);
   }
 
   // NEW: Social connection endpoints
   @Post('follow/:userId')
-  async followUser(@Request() req, @Param('userId') userId: string) {
+  async followUser(@Request() req: AuthenticatedRequest, @Param('userId') userId: string) {
     return this.usersService.followUser(req.user.id, userId);
   }
 
   @Delete('follow/:userId')
-  async unfollowUser(@Request() req, @Param('userId') userId: string) {
+  async unfollowUser(@Request() req: AuthenticatedRequest, @Param('userId') userId: string) {
     return this.usersService.unfollowUser(req.user.id, userId);
   }
 
   @Get('followers')
-  async getFollowers(@Request() req) {
+  async getFollowers(@Request() req: AuthenticatedRequest) {
     return this.usersService.getFollowers(req.user.id);
   }
 
   @Get('following')
-  async getFollowing(@Request() req) {
+  async getFollowing(@Request() req: AuthenticatedRequest) {
     return this.usersService.getFollowing(req.user.id);
   }
 
@@ -185,35 +194,35 @@ export class UsersController {
 
   // NEW: Preferences endpoints
   @Get('preferences')
-  async getPreferences(@Request() req) {
+  async getPreferences(@Request() req: AuthenticatedRequest) {
     return this.usersService.getPreferences(req.user.id);
   }
 
   @Put('preferences')
-  async updatePreferences(@Request() req, @Body() preferencesData: any) {
+  async updatePreferences(@Request() req: AuthenticatedRequest, @Body() preferencesData: any) {
     return this.usersService.updatePreferences(req.user.id, preferencesData);
   }
 
   // NEW: Dietary preferences endpoints
   @Get('dietary-preferences')
-  async getDietaryPreferences(@Request() req) {
+  async getDietaryPreferences(@Request() req: AuthenticatedRequest) {
     return this.usersService.getDietaryPreferences(req.user.id);
   }
 
   @Put('dietary-preferences')
-  async updateDietaryPreferences(@Request() req, @Body() dietaryData: any) {
+  async updateDietaryPreferences(@Request() req: AuthenticatedRequest, @Body() dietaryData: any) {
     return this.usersService.updateDietaryPreferences(req.user.id, dietaryData);
   }
 
   // NEW: Impact stats endpoints
   @Get('impact-stats')
-  async getImpactStats(@Request() req, @Query('days') days?: string) {
+  async getImpactStats(@Request() req: AuthenticatedRequest, @Query('days') days?: string) {
     const daysNum = days ? parseInt(days) : 30;
     return this.usersService.getImpactStats(req.user.id, daysNum);
   }
 
   @Post('impact-stats')
-  async addImpactStat(@Request() req, @Body() impactData: any) {
+  async addImpactStat(@Request() req: AuthenticatedRequest, @Body() impactData: any) {
     return this.usersService.addImpactStat(req.user.id, impactData);
   }
 
@@ -221,14 +230,14 @@ export class UsersController {
   @Post('avatar')
   @ApiOperation({ summary: 'Upload user avatar' })
   @ApiResponse({ status: 200, description: 'Avatar uploaded successfully' })
-  async uploadAvatar(@Request() req, @Body() avatarData: { avatar: string }) {
+  async uploadAvatar(@Request() req: AuthenticatedRequest, @Body() avatarData: { avatar: string }) {
     return this.usersService.uploadAvatar(req.user.id, avatarData.avatar);
   }
 
   // NEW: Social Feed endpoints
   @Get('social-feed')
   async getSocialFeed(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
@@ -238,58 +247,58 @@ export class UsersController {
   }
 
   @Get('social-recommendations')
-  async getSocialRecommendations(@Request() req) {
+  async getSocialRecommendations(@Request() req: AuthenticatedRequest) {
     return this.usersService.getSocialRecommendations(req.user.id);
   }
 
   @Get('social-notifications')
-  async getSocialNotifications(@Request() req) {
+  async getSocialNotifications(@Request() req: AuthenticatedRequest) {
     return this.usersService.getSocialNotifications(req.user.id);
   }
 
   @Put('social-settings')
-  async updateSocialSettings(@Request() req, @Body() settings: any) {
+  async updateSocialSettings(@Request() req: AuthenticatedRequest, @Body() settings: any) {
     return this.usersService.updateSocialSettings(req.user.id, settings);
   }
 
   @Get('social-stats')
-  async getSocialStats(@Request() req) {
+  async getSocialStats(@Request() req: AuthenticatedRequest) {
     return this.usersService.getSocialStats(req.user.id);
   }
 
   @Get('social-leaderboard')
-  async getSocialLeaderboard(@Request() req) {
+  async getSocialLeaderboard(@Request() req: AuthenticatedRequest) {
     return this.usersService.getSocialLeaderboard(req.user.id);
   }
 
   @Get('social-challenges')
-  async getSocialChallenges(@Request() req) {
+  async getSocialChallenges(@Request() req: AuthenticatedRequest) {
     return this.usersService.getSocialChallenges(req.user.id);
   }
 
   @Get('social-groups')
-  async getSocialGroups(@Request() req) {
+  async getSocialGroups(@Request() req: AuthenticatedRequest) {
     return this.usersService.getSocialGroups(req.user.id);
   }
 
   @Get('social-events')
-  async getSocialEvents(@Request() req) {
+  async getSocialEvents(@Request() req: AuthenticatedRequest) {
     return this.usersService.getSocialEvents(req.user.id);
   }
 
   @Post('share-activity')
-  async shareActivity(@Request() req, @Body() activityData: any) {
+  async shareActivity(@Request() req: AuthenticatedRequest, @Body() activityData: any) {
     return this.usersService.shareActivity(req.user.id, activityData);
   }
 
   @Get('mutual-followers/:userId')
-  async getMutualFollowers(@Request() req, @Param('userId') userId: string) {
+  async getMutualFollowers(@Request() req: AuthenticatedRequest, @Param('userId') userId: string) {
     return this.usersService.getMutualFollowers(req.user.id, userId);
   }
 
   @Get('me/stats')
   @UseGuards(JwtAuthGuard)
-  async getUserStats(@Request() req: any) {
+  async getUserStats(@Request() req: AuthenticatedRequest) {
     return this.usersService.getUserStats(req.user.id);
   }
 }

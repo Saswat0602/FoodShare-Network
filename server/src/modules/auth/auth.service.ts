@@ -1,4 +1,9 @@
-import { Injectable, UnauthorizedException, ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
@@ -87,7 +92,9 @@ export class AuthService {
 
     // Check if user has password (not OAuth-only user)
     if (!user.password) {
-      throw new UnauthorizedException('This account requires OAuth authentication');
+      throw new UnauthorizedException(
+        'This account requires OAuth authentication',
+      );
     }
 
     // Verify password
@@ -127,7 +134,13 @@ export class AuthService {
         throw new UnauthorizedException('Invalid Google token');
       }
 
-      const { sub: googleId, email, given_name, family_name, picture } = payload;
+      const {
+        sub: googleId,
+        email,
+        given_name,
+        family_name,
+        picture,
+      } = payload;
 
       if (!email) {
         throw new UnauthorizedException('Email not found in Google token');
@@ -228,7 +241,11 @@ export class AuthService {
         where: { token: refreshToken },
       });
 
-      if (!tokenRecord || tokenRecord.isRevoked || tokenRecord.expiresAt < new Date()) {
+      if (
+        !tokenRecord ||
+        tokenRecord.isRevoked ||
+        tokenRecord.expiresAt < new Date()
+      ) {
         throw new UnauthorizedException('Invalid refresh token');
       }
 
@@ -278,7 +295,11 @@ export class AuthService {
         where: { token: refreshToken },
       });
 
-      if (!tokenRecord || tokenRecord.isRevoked || tokenRecord.expiresAt < new Date()) {
+      if (
+        !tokenRecord ||
+        tokenRecord.isRevoked ||
+        tokenRecord.expiresAt < new Date()
+      ) {
         throw new UnauthorizedException('Invalid refresh token');
       }
 
@@ -354,7 +375,9 @@ export class AuthService {
       });
 
       if (existingGoogleUser) {
-        throw new ConflictException('This Google account is already linked to another user');
+        throw new ConflictException(
+          'This Google account is already linked to another user',
+        );
       }
 
       // Link Google account to current user
@@ -391,20 +414,23 @@ export class AuthService {
 
   async forgotPassword(forgotPasswordDto: { email: string }) {
     const { email } = forgotPasswordDto;
-    
+
     const user = await this.prisma.user.findUnique({
       where: { email },
     });
 
     if (!user) {
       // Don't reveal if user exists or not for security
-      return { message: 'If an account with this email exists, a password reset link has been sent.' };
+      return {
+        message:
+          'If an account with this email exists, a password reset link has been sent.',
+      };
     }
 
     // Generate reset token
     const resetToken = this.jwtService.sign(
       { sub: user.id, type: 'password-reset' },
-      { expiresIn: '1h' }
+      { expiresIn: '1h' },
     );
 
     // Store reset token (you might want to create a separate table for this)
@@ -419,16 +445,22 @@ export class AuthService {
     // Send email with reset link (implement your email service here)
     // await this.emailService.sendPasswordResetEmail(email, resetToken);
 
-    return { message: 'If an account with this email exists, a password reset link has been sent.' };
+    return {
+      message:
+        'If an account with this email exists, a password reset link has been sent.',
+    };
   }
 
-  async resetPassword(resetPasswordDto: { token: string; newPassword: string }) {
+  async resetPassword(resetPasswordDto: {
+    token: string;
+    newPassword: string;
+  }) {
     const { token, newPassword } = resetPasswordDto;
 
     try {
       // Verify token
       const payload = this.jwtService.verify(token);
-      
+
       if (payload.type !== 'password-reset') {
         throw new UnauthorizedException('Invalid reset token');
       }
@@ -437,7 +469,12 @@ export class AuthService {
         where: { id: payload.sub },
       });
 
-      if (!user || user.resetToken !== token || !user.resetTokenExpiresAt || user.resetTokenExpiresAt < new Date()) {
+      if (
+        !user ||
+        user.resetToken !== token ||
+        !user.resetTokenExpiresAt ||
+        user.resetTokenExpiresAt < new Date()
+      ) {
         throw new UnauthorizedException('Invalid or expired reset token');
       }
 
@@ -501,7 +538,10 @@ export class AuthService {
   }
 
   private async generateTokens(userId: string, deviceInfo?: any) {
-    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { role: true },
+    });
     const payload = { sub: userId, role: user?.role };
 
     const accessToken = this.jwtService.sign(payload, {
@@ -518,8 +558,16 @@ export class AuthService {
         userId,
         token: refreshToken,
         expiresAt: new Date(
-          Date.now() + 
-          parseInt(this.configService.get('REFRESH_TOKEN_EXPIRES_IN').replace('d', '')) * 24 * 60 * 60 * 1000
+          Date.now() +
+            parseInt(
+              this.configService
+                .get('REFRESH_TOKEN_EXPIRES_IN')
+                .replace('d', ''),
+            ) *
+              24 *
+              60 *
+              60 *
+              1000,
         ),
         deviceInfo,
       },
@@ -537,14 +585,23 @@ export class AuthService {
       },
     });
 
-    if (user && user.password && await bcrypt.compare(password, user.password)) {
+    if (
+      user &&
+      user.password &&
+      (await bcrypt.compare(password, user.password))
+    ) {
       return this.excludePassword(user);
     }
     return null;
   }
 
   private excludePassword(user: any) {
-    const { password, oauthAccessToken, oauthRefreshToken, ...userWithoutSensitiveData } = user;
+    const {
+      password,
+      oauthAccessToken,
+      oauthRefreshToken,
+      ...userWithoutSensitiveData
+    } = user;
     return userWithoutSensitiveData;
   }
-} 
+}

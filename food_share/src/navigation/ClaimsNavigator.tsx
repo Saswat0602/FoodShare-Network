@@ -1,7 +1,7 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ClaimsStackParamList } from '../types';
-import ClaimsListScreen from '../screens/claims/ClaimsListScreen';
+import ClaimsScreen from '../screens/claims/ClaimsScreen';
 import ClaimDetailsScreen from '../screens/claims/ClaimDetailsScreen';
 import CreateClaimScreen from '../screens/claims/CreateClaimScreen';
 import DonorClaimManagementScreen from '../screens/claims/DonorClaimManagementScreen';
@@ -13,7 +13,7 @@ const ClaimsNavigator: React.FC = () => {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen 
         name="ClaimsList" 
-        component={ClaimsListScreen}
+        component={ClaimsScreen}
       />
       <Stack.Screen 
         name="ClaimDetails" 

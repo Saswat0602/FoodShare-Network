@@ -1,4 +1,6 @@
 import { Claim, ClaimStatus, User, Donation } from '@prisma/client';
+import { ValidationManager, COMMON_VALIDATION_RULES, CLAIM_VALIDATION_RULES } from '../../../shared/utils/validation-utils';
+import { mapClaimStatus } from '../../../shared/utils/status-mappers';
 
 export interface ClaimStats {
   totalClaims: number;
@@ -22,43 +24,7 @@ export class ClaimHelper {
    * Validate claim data before creation
    */
   static validateClaimData(data: any): ClaimValidationResult {
-    const errors: string[] = [];
-    const warnings: string[] = [];
-
-    if (!data.donationId) {
-      errors.push('Donation ID is required');
-    }
-
-    if (!data.requestedQuantity || data.requestedQuantity <= 0) {
-      errors.push('Requested quantity must be greater than 0');
-    }
-
-    if (data.preferredPickupTime) {
-      const pickupTime = new Date(data.preferredPickupTime);
-      const now = new Date();
-      
-      if (pickupTime <= now) {
-        errors.push('Preferred pickup time must be in the future');
-      }
-      
-      // Check if pickup time is within reasonable range (e.g., 30 days)
-      const thirtyDaysFromNow = new Date();
-      thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
-      
-      if (pickupTime > thirtyDaysFromNow) {
-        warnings.push('Pickup time is more than 30 days in the future');
-      }
-    }
-
-    if (data.notes && data.notes.length > 500) {
-      errors.push('Notes cannot exceed 500 characters');
-    }
-
-    return {
-      isValid: errors.length === 0,
-      errors,
-      warnings,
-    };
+    return ValidationManager.validate(data, CLAIM_VALIDATION_RULES);
   }
 
   /**
@@ -66,42 +32,54 @@ export class ClaimHelper {
    */
   static calculateClaimStats(claims: any[]): ClaimStats {
     const totalClaims = claims.length;
-    const pendingClaims = claims.filter(c => c.status === 'PENDING').length;
-    const confirmedClaims = claims.filter(c => c.status === 'CONFIRMED').length;
-    const completedClaims = claims.filter(c => c.status === 'COMPLETED').length;
-    const cancelledClaims = claims.filter(c => c.status === 'CANCELLED').length;
+    const pendingClaims = claims.filter((c) => c.status === 'PENDING').length;
+    const confirmedClaims = claims.filter(
+      (c) => c.status === 'CONFIRMED',
+    ).length;
+    const completedClaims = claims.filter(
+      (c) => c.status === 'COMPLETED',
+    ).length;
+    const cancelledClaims = claims.filter(
+      (c) => c.status === 'CANCELLED',
+    ).length;
 
-    const successRate = totalClaims > 0 
-      ? ((completedClaims + confirmedClaims) / totalClaims) * 100 
-      : 0;
+    const successRate =
+      totalClaims > 0
+        ? ((completedClaims + confirmedClaims) / totalClaims) * 100
+        : 0;
 
     // Calculate average response time (time from claim to confirmation)
-    const respondedClaims = claims.filter(c => 
-      c.status === 'CONFIRMED' || c.status === 'COMPLETED'
+    const respondedClaims = claims.filter(
+      (c) => c.status === 'CONFIRMED' || c.status === 'COMPLETED',
     );
-    
+
     let totalResponseTime = 0;
     let responseCount = 0;
-    
-    respondedClaims.forEach(claim => {
+
+    respondedClaims.forEach((claim) => {
       if (claim.confirmedAt && claim.createdAt) {
-        const responseTime = new Date(claim.confirmedAt).getTime() - new Date(claim.createdAt).getTime();
+        const responseTime =
+          new Date(claim.confirmedAt).getTime() -
+          new Date(claim.createdAt).getTime();
         totalResponseTime += responseTime;
         responseCount++;
       }
     });
 
-    const averageResponseTime = responseCount > 0 
-      ? totalResponseTime / responseCount 
-      : 0;
+    const averageResponseTime =
+      responseCount > 0 ? totalResponseTime / responseCount : 0;
 
     // Calculate total value of completed claims
     const totalValue = claims
-      .filter(c => c.status === 'COMPLETED')
+      .filter((c) => c.status === 'COMPLETED')
       .reduce((sum, claim) => {
         const donation = claim.donation;
         if (donation && donation.price && donation.price > 0) {
-          return sum + (donation.price * (claim.confirmedQuantity || claim.requestedQuantity));
+          return (
+            sum +
+            donation.price *
+              (claim.confirmedQuantity || claim.requestedQuantity)
+          );
         }
         return sum;
       }, 0);
@@ -124,11 +102,14 @@ export class ClaimHelper {
   static canUserClaimDonation(
     donation: any,
     userId: string,
-    userRole?: string
+    userRole?: string,
   ): { canClaim: boolean; reason?: string; needsRoleChange?: boolean } {
     // Check if donation is active
     if (donation.status !== 'ACTIVE') {
-      return { canClaim: false, reason: 'Donation is not available for claiming' };
+      return {
+        canClaim: false,
+        reason: 'Donation is not available for claiming',
+      };
     }
 
     // Check if user is the donor
@@ -138,21 +119,26 @@ export class ClaimHelper {
 
     // Check user role - only RECIPIENT and BOTH can claim donations
     if (userRole && !['RECIPIENT', 'BOTH'].includes(userRole)) {
-      return { 
-        canClaim: false, 
-        reason: 'You need to change your role to claim donations. Please update your profile to "Recipient" or "Both" to claim donations.',
-        needsRoleChange: true
+      return {
+        canClaim: false,
+        reason:
+          'You need to change your role to claim donations. Please update your profile to "Recipient" or "Both" to claim donations.',
+        needsRoleChange: true,
       };
     }
 
     // Check if user has already claimed this donation
-    const existingClaim = donation.claims?.find(claim => 
-      claim.claimantId === userId && 
-      ['PENDING', 'CONFIRMED', 'SCHEDULED'].includes(claim.status)
+    const existingClaim = donation.claims?.find(
+      (claim) =>
+        claim.claimantId === userId &&
+        ['PENDING', 'CONFIRMED', 'SCHEDULED'].includes(claim.status),
     );
 
     if (existingClaim) {
-      return { canClaim: false, reason: 'You have already claimed this donation' };
+      return {
+        canClaim: false,
+        reason: 'You have already claimed this donation',
+      };
     }
 
     // Check if donation has expired
@@ -169,7 +155,7 @@ export class ClaimHelper {
   static canUserManageClaim(
     claim: Claim & { donation?: Donation },
     userId: string,
-    userRole: 'claimant' | 'donor'
+    userRole: 'claimant' | 'donor',
   ): { canManage: boolean; reason?: string } {
     if (!claim) {
       return { canManage: false, reason: 'Claim not found' };
@@ -177,11 +163,17 @@ export class ClaimHelper {
 
     if (userRole === 'claimant') {
       if (claim.claimantId !== userId) {
-        return { canManage: false, reason: 'You can only manage your own claims' };
+        return {
+          canManage: false,
+          reason: 'You can only manage your own claims',
+        };
       }
     } else if (userRole === 'donor') {
       if (claim.donation?.donorId !== userId) {
-        return { canManage: false, reason: 'You can only manage claims for your donations' };
+        return {
+          canManage: false,
+          reason: 'You can only manage claims for your donations',
+        };
       }
     }
 
@@ -209,26 +201,32 @@ export class ClaimHelper {
       completedAt: claim.completedAt,
       cancelledAt: claim.cancelledAt,
       cancellationReason: claim.cancellationReason,
-      donation: claim.donation ? {
-        id: claim.donation.id,
-        title: claim.donation.title,
-        category: claim.donation.category,
-        quantity: claim.donation.quantity,
-        unit: claim.donation.unit,
-        expiryDate: claim.donation.expiryDate,
-        isFree: claim.donation.isFree,
-        price: claim.donation.price,
-        currency: claim.donation.currency,
-        donor: claim.donation.donor ? {
-          id: claim.donation.donor.id,
-          profile: claim.donation.donor.profile,
-        } : null,
-        address: claim.donation.address,
-      } : null,
-      claimant: claim.claimant ? {
-        id: claim.claimant.id,
-        profile: claim.claimant.profile,
-      } : null,
+      donation: claim.donation
+        ? {
+            id: claim.donation.id,
+            title: claim.donation.title,
+            category: claim.donation.category,
+            quantity: claim.donation.quantity,
+            unit: claim.donation.unit,
+            expiryDate: claim.donation.expiryDate,
+            isFree: claim.donation.isFree,
+            price: claim.donation.price,
+            currency: claim.donation.currency,
+            donor: claim.donation.donor
+              ? {
+                  id: claim.donation.donor.id,
+                  profile: claim.donation.donor.profile,
+                }
+              : null,
+            address: claim.donation.address,
+          }
+        : null,
+      claimant: claim.claimant
+        ? {
+            id: claim.claimant.id,
+            profile: claim.claimant.profile,
+          }
+        : null,
     };
   }
 
@@ -282,6 +280,8 @@ export class ClaimHelper {
       });
     }
 
-    return timeline.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
+    return timeline.sort(
+      (a, b) => a.timestamp.getTime() - b.timestamp.getTime(),
+    );
   }
-} 
+}

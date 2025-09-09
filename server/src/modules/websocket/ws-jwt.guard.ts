@@ -3,11 +3,20 @@ import { JwtService } from '@nestjs/jwt';
 import { WsException } from '@nestjs/websockets';
 import { Socket } from 'socket.io';
 
+// Interface for JWT payload
+interface JwtPayload {
+  sub: string;
+  email: string;
+  role: string;
+  iat?: number;
+  exp?: number;
+}
+
 @Injectable()
 export class WsJwtGuard implements CanActivate {
   constructor(private jwtService: JwtService) {}
 
-  async canActivate(context: any): Promise<boolean> {
+  canActivate(context: any): boolean {
     try {
       const client: Socket = context.switchToWs().getClient();
       const token = client.handshake.auth.token;
@@ -20,7 +29,7 @@ export class WsJwtGuard implements CanActivate {
       client.data.user = payload;
 
       return true;
-    } catch (err) {
+    } catch (_err) {
       throw new WsException('Invalid token');
     }
   }

@@ -16,6 +16,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Claim, ClaimStatus } from '../../types';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { FlashList } from '@shopify/flash-list';
+import { mapClaimStatus } from '../../utils/statusMappers';
 
 const ClaimsListScreen: React.FC = () => {
   const { theme } = useTheme();
@@ -42,50 +43,8 @@ const ClaimsListScreen: React.FC = () => {
     loadClaims();
   }, [loadClaims]);
 
-  const getStatusColor = (status: ClaimStatus) => {
-    switch (status) {
-      case 'PENDING':
-        return '#FF9800';
-      case 'CONFIRMED':
-        return '#2196F3';
-      case 'SCHEDULED':
-        return '#9C27B0';
-      case 'IN_TRANSIT':
-        return '#673AB7';
-      case 'DELIVERED':
-        return '#FF5722';
-      case 'COMPLETED':
-        return '#4CAF50';
-      case 'CANCELLED':
-        return '#F44336';
-      case 'EXPIRED':
-        return '#757575';
-      default:
-        return theme.colors.textSecondary;
-    }
-  };
-
-  const getStatusIcon = (status: ClaimStatus) => {
-    switch (status) {
-      case 'PENDING':
-        return 'clock-outline';
-      case 'CONFIRMED':
-        return 'check-circle-outline';
-      case 'SCHEDULED':
-        return 'calendar-clock';
-      case 'IN_TRANSIT':
-        return 'truck-delivery';
-      case 'DELIVERED':
-        return 'truck-delivery';
-      case 'COMPLETED':
-        return 'check-circle';
-      case 'CANCELLED':
-        return 'close-circle';
-      case 'EXPIRED':
-        return 'alert-circle';
-      default:
-        return 'help-circle';
-    }
+  const getStatusInfo = (status: ClaimStatus) => {
+    return mapClaimStatus(status);
   };
 
   const formatDate = (dateString: string) => {
@@ -100,7 +59,7 @@ const ClaimsListScreen: React.FC = () => {
   const renderClaimItem = ({ item }: { item: Claim }) => (
     <TouchableOpacity
       style={[styles.claimCard, { backgroundColor: theme.colors.surface }]}
-      onPress={() => navigation.navigate('ClaimDetails' as never, { claimId: item.id } as never)}
+      onPress={() => (navigation as any).navigate('ClaimDetails', { claimId: item.id })}
     >
       <View style={styles.claimHeader}>
         <View style={styles.claimInfo}>
@@ -111,14 +70,14 @@ const ClaimsListScreen: React.FC = () => {
             {item.confirmedQuantity || item.requestedQuantity} lbs
           </Text>
         </View>
-        <View style={[styles.statusBadge, { backgroundColor: getStatusColor(item.status) + '20' }]}>
+        <View style={[styles.statusBadge, { backgroundColor: getStatusInfo(item.status).color + '20' }]}>
           <Icon 
-            name={getStatusIcon(item.status)} 
+            name={getStatusInfo(item.status).icon} 
             size={16} 
-            color={getStatusColor(item.status)} 
+            color={getStatusInfo(item.status).color} 
           />
-          <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>
-            {item.status.replace('_', ' ').toUpperCase()}
+          <Text style={[styles.statusText, { color: getStatusInfo(item.status).color }]}>
+            {getStatusInfo(item.status).label}
           </Text>
         </View>
       </View>
@@ -184,7 +143,7 @@ const ClaimsListScreen: React.FC = () => {
         {activeTab === 'donor-claims' && item.status === 'PENDING' ? (
           <TouchableOpacity
             style={[styles.actionButton, { backgroundColor: theme.colors.primary }]}
-            onPress={() => navigation.navigate('DonorClaimManagement' as never, { claimId: item.id } as never)}
+            onPress={() => (navigation as any).navigate('DonorClaimManagement', { claimId: item.id })}
           >
             <Text style={[styles.actionButtonText, { color: '#FFFFFF' }]}>
               Manage Claim
@@ -193,7 +152,7 @@ const ClaimsListScreen: React.FC = () => {
         ) : (
           <TouchableOpacity
             style={[styles.actionButton, { backgroundColor: theme.colors.primary }]}
-            onPress={() => navigation.navigate('ClaimDetails' as never, { claimId: item.id } as never)}
+            onPress={() => (navigation as any).navigate('ClaimDetails', { claimId: item.id })}
           >
             <Text style={[styles.actionButtonText, { color: '#FFFFFF' }]}>
               View Details
@@ -215,7 +174,7 @@ const ClaimsListScreen: React.FC = () => {
       </Text>
       <TouchableOpacity
         style={[styles.emptyButton, { backgroundColor: theme.colors.primary }]}
-        onPress={() => navigation.navigate('DonationsList' as never)}
+        onPress={() => (navigation as any).navigate('DonationsList')}
       >
         <Text style={[styles.emptyButtonText, { color: '#FFFFFF' }]}>
           Browse Donations
@@ -254,12 +213,6 @@ const ClaimsListScreen: React.FC = () => {
           <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
             Claims Management
           </Text>
-          <TouchableOpacity
-            style={styles.headerButton}
-            onPress={() => navigation.navigate('CreateClaim' as never)}
-          >
-            <Icon name="plus" size={24} color={theme.colors.primary} />
-          </TouchableOpacity>
         </View>
 
         {/* Role-based Tabs */}
@@ -381,13 +334,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 28,
     fontWeight: 'bold',
-  },
-  headerButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   tabContainer: {
     flexDirection: 'row',

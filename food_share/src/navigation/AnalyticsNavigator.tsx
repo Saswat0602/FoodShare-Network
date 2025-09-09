@@ -1,6 +1,6 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
-import EnhancedAnalyticsScreen from '../screens/analytics/EnhancedAnalyticsScreen';
+import UserAnalyticsScreen from '../screens/analytics/UserAnalyticsScreen';
 import { AnalyticsStackParamList } from '../types/navigation';
 
 const Stack = createStackNavigator<AnalyticsStackParamList>();
@@ -12,7 +12,7 @@ const AnalyticsNavigator: React.FC = () => {
         headerShown: false,
       }}
     >
-      <Stack.Screen name="EnhancedAnalytics" component={EnhancedAnalyticsScreen} />
+      <Stack.Screen name="UserAnalytics" component={UserAnalyticsScreen} />
     </Stack.Navigator>
   );
 };

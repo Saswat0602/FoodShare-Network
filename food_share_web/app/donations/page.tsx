@@ -57,7 +57,8 @@ export default function DonationsPage() {
       limit: 12, 
       sortBy: 'publishedAt' as const, 
       sortOrder: 'desc' as const,
-      status: 'ACTIVE'
+      status: 'ACTIVE',
+      excludeClaimed: true // Exclude donations already claimed by current user
     },
     limit: 12,
     mode: donationView, // Use the current view mode

@@ -28,6 +28,7 @@ import {
   AdvancedAnalyticsQuery,
   SystemHealth,
   SystemStats,
+  TimePeriod,
 } from '../types/admin';
 
 class AdminService {
@@ -78,7 +79,7 @@ class AdminService {
   }
 
   // Advanced Dashboard & Analytics
-  async getAdvancedDashboard(query: AdvancedAnalyticsQuery = { period: '30d' }): Promise<AdvancedDashboard> {
+  async getAdvancedDashboard(query: AdvancedAnalyticsQuery = { period: TimePeriod.LAST_30_DAYS }): Promise<AdvancedDashboard> {
     try {
       const params = new URLSearchParams();
       if (query.period) params.append('period', query.period);

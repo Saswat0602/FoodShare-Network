@@ -25,7 +25,7 @@ import Card from '../common/Card';
 import ActionButton from '../common/ActionButton';
 import LoadingState from '../common/LoadingState';
 import { cn } from '../../lib/utils';
-// import { AnalyticsContributor } from '../../types/analytics';
+import { Contributor } from '../../types/analytics';
 
 interface AnalyticsDashboardProps {
   view?: 'overview' | 'personal' | 'community';
@@ -129,7 +129,7 @@ const AnalyticsDashboard = ({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatsCard
           title="Total Donations"
-          value={overview?.overview?.totalDonations || 0}
+          value={overview?.totalDonations || 0}
           description="Active food donations"
           icon={Package}
           color="blue"
@@ -141,7 +141,7 @@ const AnalyticsDashboard = ({
         />
         <StatsCard
           title="Food Claimed"
-          value={overview?.overview?.totalClaims || 0}
+          value={overview?.totalClaims || 0}
           description="Successfully matched"
           icon={Heart}
           color="green"
@@ -153,7 +153,7 @@ const AnalyticsDashboard = ({
         />
         <StatsCard
           title="Active Users"
-          value={overview?.overview?.activeUsers || 0}
+          value={overview?.activeUsers || 0}
           description="This month"
           icon={Users}
           color="purple"
@@ -165,7 +165,7 @@ const AnalyticsDashboard = ({
         />
         <StatsCard
           title="Food Saved"
-          value={`${overview?.impactMetrics?.totalDonations || 0} kg`}
+          value={`${overview?.totalDonations || 0} kg`}
           description="From going to waste"
           icon={TrendingUp}
           color="orange"
@@ -187,21 +187,21 @@ const AnalyticsDashboard = ({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <StatsCard
             title="My Donations"
-            value={personal?.personalImpact?.totalDonations || 0}
+            value={personal?.overview?.totalDonations || 0}
             description="Food items shared"
             icon={Package}
             color="blue"
           />
           <StatsCard
             title="Claims Made"
-            value={personal?.personalImpact?.totalClaims || 0}
+            value={personal?.overview?.totalClaims || 0}
             description="Food items claimed"
             icon={Heart}
             color="green"
           />
           <StatsCard
             title="Impact Score"
-            value={personal?.personalStats?.communityRank || 0}
+            value={personal?.overview?.totalImpact || 0}
             description="Community contribution"
             icon={Star}
             color="orange"
@@ -211,7 +211,7 @@ const AnalyticsDashboard = ({
         {/* Recent Activity */}
         <Card title="Recent Activity">
           <div className="space-y-3">
-            {personal?.activityHistory?.slice(0, 5).map((activity, index: number) => (
+            {personal?.recentActivity?.slice(0, 5).map((activity, index: number) => (
               <motion.div
                 key={activity.id}
                 initial={{ opacity: 0, x: -20 }}
@@ -227,7 +227,7 @@ const AnalyticsDashboard = ({
                   <p className="text-xs text-muted-foreground">{activity.description}</p>
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  {new Date(activity.date).toLocaleDateString()}
+                  {new Date(activity.createdAt).toLocaleDateString()}
                 </div>
               </motion.div>
             ))}
@@ -245,21 +245,21 @@ const AnalyticsDashboard = ({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatsCard
             title="Total Members"
-            value={community?.communityOverview?.totalMembers || 0}
+            value={community?.totalUsers || 0}
             description="Registered users"
             icon={Users}
             color="blue"
           />
           <StatsCard
             title="Active This Month"
-            value={community?.communityOverview?.activeMembers || 0}
+            value={community?.totalUsers || 0}
             description="Engaged users"
             icon={TrendingUp}
             color="green"
           />
           <StatsCard
             title="Food Shared"
-            value={`${community?.communityOverview?.totalDonations || 0} kg`}
+            value={`${community?.totalDonations || 0} kg`}
             description="Total weight saved"
             icon={Package}
             color="orange"
@@ -276,7 +276,7 @@ const AnalyticsDashboard = ({
         {/* Top Contributors */}
         <Card title="Top Contributors">
           <div className="space-y-3">
-            {community?.topContributors?.slice(0, 5).map((contributor, index: number) => (
+            {community?.topContributors?.slice(0, 5).map((contributor: Contributor, index: number) => (
               <motion.div
                 key={contributor.id}
                 initial={{ opacity: 0, y: 10 }}
@@ -290,12 +290,12 @@ const AnalyticsDashboard = ({
                 <div className="flex-1">
                   <p className="text-sm font-medium">{contributor.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {contributor.donations} donations
+                    {contributor.totalDonations} donations
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
                   <Star className="h-4 w-4 text-yellow-500" />
-                  <span className="text-sm">{contributor.rating}</span>
+                  <span className="text-sm">{contributor.impactScore}</span>
                 </div>
               </motion.div>
             ))}

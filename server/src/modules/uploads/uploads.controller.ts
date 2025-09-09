@@ -26,6 +26,15 @@ import { UploadsService } from './uploads.service';
 import { UploadFileDto } from './dto/upload-file.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
+// Interface for authenticated request
+interface AuthenticatedRequest extends Request {
+  user: {
+    id: string;
+    email: string;
+    role: string;
+  };
+}
+
 @ApiTags('Uploads')
 @Controller('uploads')
 @UseGuards(JwtAuthGuard)
@@ -49,9 +58,9 @@ export class UploadsController {
         ],
       }),
     )
-    file: any,
+    file: Express.Multer.File,
     @Body() uploadFileDto: UploadFileDto,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ) {
     uploadFileDto.userId = req.user.id;
     return this.uploadsService.uploadFile(file, uploadFileDto);
@@ -63,9 +72,9 @@ export class UploadsController {
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(FilesInterceptor('files', 10)) // Max 10 files
   async uploadMultipleFiles(
-    @UploadedFiles() files: any[],
+    @UploadedFiles() files: Express.Multer.File[],
     @Body() uploadFileDto: UploadFileDto,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ) {
     uploadFileDto.userId = req.user.id;
     return this.uploadsService.uploadMultipleFiles(files, uploadFileDto);
@@ -85,9 +94,9 @@ export class UploadsController {
         ],
       }),
     )
-    file: any,
+    file: Express.Multer.File,
     @Body() uploadFileDto: UploadFileDto,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ) {
     uploadFileDto.userId = req.user.id;
     return this.uploadsService.uploadImage(file, uploadFileDto);
@@ -107,9 +116,9 @@ export class UploadsController {
         ],
       }),
     )
-    file: any,
+    file: Express.Multer.File,
     @Body() uploadFileDto: UploadFileDto,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ) {
     uploadFileDto.userId = req.user.id;
     return this.uploadsService.uploadDocument(file, uploadFileDto);
@@ -149,7 +158,7 @@ export class UploadsController {
   })
   async generatePresignedUrl(
     @Param('id') id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() body: { expiresIn?: number },
   ) {
     return this.uploadsService.generatePresignedUrl(

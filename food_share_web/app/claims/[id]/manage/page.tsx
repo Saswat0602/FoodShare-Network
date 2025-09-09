@@ -76,7 +76,7 @@ export default function ClaimManagementPage() {
       showToast({ message: 'Claim approved successfully!', type: 'success' })
       setShowAcceptDialog(false)
       router.push('/claims')
-    } catch (_error) {
+    } catch {
       showToast({ message: 'Failed to approve claim', type: 'destructive' })
     } finally {
       setIsProcessing(false)
@@ -95,7 +95,7 @@ export default function ClaimManagementPage() {
       showToast({ message: 'Claim rejected successfully', type: 'success' })
       setShowRejectDialog(false)
       router.push('/claims')
-    } catch (_error) {
+    } catch {
       showToast({ message: 'Failed to reject claim', type: 'destructive' })
     } finally {
       setIsProcessing(false)

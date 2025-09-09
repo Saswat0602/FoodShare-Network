@@ -9,7 +9,12 @@ import { DonationAnalyticsUpdaterService } from '../analytics/services/donation-
 @Module({
   imports: [DatabaseModule],
   controllers: [ClaimsController],
-  providers: [ClaimsService, AnalyticsService, ManagementService, DonationAnalyticsUpdaterService],
+  providers: [
+    ClaimsService,
+    AnalyticsService,
+    ManagementService,
+    DonationAnalyticsUpdaterService,
+  ],
   exports: [ClaimsService],
 })
 export class ClaimsModule {}

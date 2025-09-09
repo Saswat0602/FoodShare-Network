@@ -69,7 +69,7 @@ const RecentActivityScreen: React.FC = () => {
       ]}>
         <MaterialCommunityIcons 
           name={item.type === 'donation' ? 'gift' : 'check-circle'} 
-          size={22} 
+          size={18} 
           color={item.type === 'donation' ? '#4CAF50' : '#2196F3'} 
         />
       </View>
@@ -101,30 +101,25 @@ const RecentActivityScreen: React.FC = () => {
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       {/* Header */}
-      <View style={[styles.header, { paddingTop: 16 }]}>
+      <View style={[styles.header, { backgroundColor: theme.colors.surface }]}>
         <View style={styles.headerContent}>
           <TouchableOpacity
-            style={styles.backButton}
+            style={[styles.backButton, { backgroundColor: theme.colors.background }]}
             onPress={() => navigation.goBack()}
           >
-            <MaterialIcons name="arrow-back" size={20} color={theme.colors.textPrimary} />
+            <MaterialIcons name="arrow-back" size={24} color={theme.colors.textPrimary} />
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>Recent Activity</Text>
+          <View style={styles.headerTitleContainer}>
+            <Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>Recent Activity</Text>
+            <Text style={[styles.headerSubtitle, { color: theme.colors.textSecondary }]}>
+              {activities.length} {activities.length === 1 ? 'activity' : 'activities'}
+            </Text>
+          </View>
           <View style={styles.headerSpacer} />
         </View>
       </View>
-      {/* Filters */}
-      <View style={styles.filtersContainer}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filtersScroll}
-        >
-          {/* Filters are removed as per the edit hint */}
-        </ScrollView>
-      </View>
       {/* Activity List */}
-      <View style={[styles.listContainer, { maxHeight: height * 0.7 }]}>
+      <View style={styles.listContainer}>
         <ScrollView
           refreshControl={
             <RefreshControl
@@ -166,7 +161,11 @@ const RecentActivityScreen: React.FC = () => {
               </Text>
             </View>
           ) : (
-            activities.map((item, index) => renderActivityItem({ item, index }))
+            activities.map((item, index) => (
+              <View key={item.id || index}>
+                {renderActivityItem({ item, index })}
+              </View>
+            ))
           )}
         </ScrollView>
       </View>
@@ -180,56 +179,42 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: 20,
-    paddingBottom: 16,
+    paddingTop: 16,
+    paddingBottom: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
   },
   headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F5F5F5',
   },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
+  headerTitleContainer: {
+    flex: 1,
     marginLeft: 16,
   },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 2,
+  },
+  headerSubtitle: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
   headerSpacer: {
-    width: 40,
-  },
-  filtersContainer: {
-    paddingHorizontal: 20,
-    marginBottom: 16,
-  },
-  filtersScroll: {
-    paddingRight: 20,
-  },
-  filterButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    marginRight: 12,
-    elevation: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-  },
-  filterText: {
-    fontSize: 15,
-    fontWeight: '600',
-    marginLeft: 8,
+    width: 44,
   },
   listContainer: {
     flex: 1,
     paddingHorizontal: 20,
+    paddingTop: 16,
   },
   listContent: {
     paddingBottom: 20,
@@ -237,41 +222,41 @@ const styles = StyleSheet.create({
   activityItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 20,
-    borderRadius: 14,
-    marginBottom: 8,
+    padding: 12,
+    borderRadius: 12,
+    marginBottom: 6,
   },
   activityIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 16,
+    marginRight: 12,
   },
   activityContent: {
     flex: 1,
   },
   activityTitle: {
-    fontSize: 18,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '600',
     marginBottom: 2,
   },
   activityDescription: {
-    fontSize: 14,
-    marginBottom: 4,
+    fontSize: 13,
+    marginBottom: 2,
   },
   activityTime: {
-    fontSize: 15,
+    fontSize: 12,
   },
   statusBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
   },
   statusText: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 11,
+    fontWeight: '600',
     textTransform: 'capitalize',
   },
   emptyContainer: {

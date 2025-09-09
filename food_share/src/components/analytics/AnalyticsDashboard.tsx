@@ -33,7 +33,8 @@ const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
     );
   }
 
-  const formatNumber = (num: number) => {
+  const formatNumber = (num: number | undefined) => {
+    if (!num || isNaN(num)) return '0';
     if (num >= 1000000) {
       return (num / 1000000).toFixed(1) + 'M';
     } else if (num >= 1000) {
@@ -42,11 +43,13 @@ const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
     return num.toString();
   };
 
-  const formatCurrency = (amount: number) => {
+  const formatCurrency = (amount: number | undefined) => {
+    if (!amount || isNaN(amount)) return '$0';
     return `$${amount.toLocaleString()}`;
   };
 
-  const formatWeight = (kg: number) => {
+  const formatWeight = (kg: number | undefined) => {
+    if (!kg || isNaN(kg)) return '0 kg';
     if (kg >= 1000) {
       return `${(kg / 1000).toFixed(1)} tons`;
     }
@@ -277,7 +280,7 @@ const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
           <View style={[styles.socialCard, { backgroundColor: theme.colors.surface }]}>
             <Icon name="chart-bar" size={24} color={theme.colors.primary} />
             <Text style={[styles.socialValue, { color: theme.colors.textPrimary }]}>
-              {analytics.impactScore.toFixed(1)}
+              {analytics.impactScore ? analytics.impactScore.toFixed(1) : '0.0'}
             </Text>
             <Text style={[styles.socialLabel, { color: theme.colors.textSecondary }]}>
               Impact Score

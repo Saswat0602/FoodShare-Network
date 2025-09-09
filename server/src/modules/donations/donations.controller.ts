@@ -55,12 +55,15 @@ export class DonationsController {
       - Dietary and allergen filtering
       - Text search in title and description
       - Multiple sorting options
+      - Exclude claimed donations (requires authentication)
       
-      Example: /api/v1/donations?limit=10&category=FRUITS_VEGETABLES&isFree=true&expiryStatus=not_expired&sortBy=publishedAt&sortOrder=desc
+      Example: /api/v1/donations?limit=10&category=FRUITS_VEGETABLES&isFree=true&expiryStatus=not_expired&excludeClaimed=true&sortBy=publishedAt&sortOrder=desc
     `,
   })
   @ApiResponse({ status: 200, description: 'Donations retrieved successfully' })
-  async findAll(@Query() filters: DonationFiltersDto) {
+  async findAll(@Query() filters: DonationFiltersDto, @Request() req?) {
+    const userId = req?.user?.id;
+    
     // If coordinates are provided, use nearby search, otherwise get all donations
     if (filters.latitude && filters.longitude) {
       return this.donationsService.findNearbyDonations(
@@ -68,10 +71,11 @@ export class DonationsController {
         filters.longitude,
         filters.radius || 10,
         filters,
+        userId,
       );
     } else {
       // Get all donations without distance filtering
-      return this.donationsService.getAllDonations(filters);
+      return this.donationsService.getAllDonations(filters, userId);
     }
   }
 

@@ -1,7 +1,7 @@
 import Config from 'react-native-config';
 
 // Debug flag - set to false to disable debug logging
-const DEBUG_MODE = false;
+const DEBUG_MODE = true;
 
 // Debug logging for configuration
 if (DEBUG_MODE) {
@@ -42,7 +42,7 @@ if (DEBUG_MODE) {
 
 // API Configuration
 export const API_CONFIG = {
-  BASE_URL: Config.API_BASE_URL || getApiUrl(),
+  BASE_URL: Config.API_BASE_URL || 'http://172.16.6.5:5500/api/v1',
   TIMEOUT: parseInt(Config.API_TIMEOUT || '10000', 10),
 };
 

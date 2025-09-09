@@ -22,6 +22,18 @@ export const API_ENDPOINTS = {
     PROFILE: '/auth/profile',
   },
 
+  // Analytics endpoints
+  ANALYTICS: {
+    OVERVIEW: '/analytics/overview',
+    USERS: '/analytics/users',
+    DONATIONS: '/analytics/donations',
+    CLAIMS: '/analytics/claims',
+    RATINGS: '/analytics/ratings',
+    PERSONAL: '/analytics/personal',
+    PERSONAL_IMPACT: '/analytics/personal/impact',
+    REPORTS: '/analytics/reports',
+  },
+
   // Users endpoints
   USERS: {
     PROFILE: '/users/profile',

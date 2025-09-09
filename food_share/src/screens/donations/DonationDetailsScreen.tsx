@@ -1,5 +1,5 @@
-import React, { useCallback, memo } from 'react';
-import { View, Text, ScrollView, Alert } from 'react-native';
+import React, { useCallback, memo, useState } from 'react';
+import { View, Text, ScrollView, Alert, TextInput, Modal } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../hooks/useAuth';
 import { useDonations } from '../../hooks/useDonations';
@@ -15,6 +15,11 @@ const DonationDetailsScreen: React.FC<any> = memo(({ route, navigation }) => {
   const { deleteDonation } = useDonations();
   const { createClaim } = useClaims();
   const donation = route.params?.donation;
+
+  // State for claim modal
+  const [showClaimModal, setShowClaimModal] = useState(false);
+  const [claimNotes, setClaimNotes] = useState('');
+  const [requestedQuantity, setRequestedQuantity] = useState(1);
 
   // Check if the donation belongs to the current user
   const isMyDonation = user && donation && donation.donorId === user.id;
