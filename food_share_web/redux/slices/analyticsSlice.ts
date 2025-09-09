@@ -53,9 +53,9 @@ const initialState: AnalyticsState = {
 // Async thunks
 export const fetchAnalyticsOverview = createAsyncThunk(
   'analytics/fetchOverview',
-  async (days: number | undefined, { rejectWithValue }) => {
+  async (filters: AnalyticsFilters | undefined, { rejectWithValue }) => {
     try {
-      const response = await analyticsService.getPlatformOverview(days);
+      const response = await analyticsService.getPlatformOverview(filters);
       return response;
     } catch (error: unknown) {
       return rejectWithValue(getErrorMessage(error, 'Failed to fetch analytics overview'));
@@ -89,9 +89,9 @@ export const fetchCommunityAnalytics = createAsyncThunk(
 
 export const fetchUserAnalytics = createAsyncThunk(
   'analytics/fetchUserAnalytics',
-  async (days: number | undefined, { rejectWithValue }) => {
+  async (filters: AnalyticsFilters | undefined, { rejectWithValue }) => {
     try {
-      const response = await analyticsService.getUserAnalytics(days);
+      const response = await analyticsService.getUserAnalytics(filters);
       return response;
     } catch (error: unknown) {
       return rejectWithValue(getErrorMessage(error, 'Failed to fetch user analytics'));
@@ -101,9 +101,9 @@ export const fetchUserAnalytics = createAsyncThunk(
 
 export const fetchDonationAnalytics = createAsyncThunk(
   'analytics/fetchDonationAnalytics',
-  async (days: number | undefined, { rejectWithValue }) => {
+  async (filters: AnalyticsFilters | undefined, { rejectWithValue }) => {
     try {
-      const response = await analyticsService.getDonationAnalytics(days);
+      const response = await analyticsService.getDonationAnalytics(filters);
       return response;
     } catch (error: unknown) {
       return rejectWithValue(getErrorMessage(error, 'Failed to fetch donation analytics'));
@@ -113,9 +113,9 @@ export const fetchDonationAnalytics = createAsyncThunk(
 
 export const fetchClaimAnalytics = createAsyncThunk(
   'analytics/fetchClaimAnalytics',
-  async (days: number | undefined, { rejectWithValue }) => {
+  async (filters: AnalyticsFilters | undefined, { rejectWithValue }) => {
     try {
-      const response = await analyticsService.getClaimAnalytics(days);
+      const response = await analyticsService.getClaimAnalytics(filters);
       return response;
     } catch (error: unknown) {
       return rejectWithValue(getErrorMessage(error, 'Failed to fetch claim analytics'));
@@ -125,9 +125,9 @@ export const fetchClaimAnalytics = createAsyncThunk(
 
 export const fetchRatingAnalytics = createAsyncThunk(
   'analytics/fetchRatingAnalytics',
-  async (days: number | undefined, { rejectWithValue }) => {
+  async (filters: AnalyticsFilters | undefined, { rejectWithValue }) => {
     try {
-      const response = await analyticsService.getRatingAnalytics(days);
+      const response = await analyticsService.getRatingAnalytics(filters);
       return response;
     } catch (error: unknown) {
       return rejectWithValue(getErrorMessage(error, 'Failed to fetch rating analytics'));
@@ -149,9 +149,9 @@ export const fetchGeographicAnalytics = createAsyncThunk(
 
 export const fetchPerformanceMetrics = createAsyncThunk(
   'analytics/fetchPerformanceMetrics',
-  async (days: number | undefined, { rejectWithValue }) => {
+  async (filters: AnalyticsFilters | undefined, { rejectWithValue }) => {
     try {
-      const response = await analyticsService.getPerformanceMetrics(days);
+      const response = await analyticsService.getPerformanceMetrics(filters);
       return response;
     } catch (error: unknown) {
       return rejectWithValue(getErrorMessage(error, 'Failed to fetch performance metrics'));
@@ -216,7 +216,9 @@ const analyticsSlice = createSlice({
       })
       .addCase(fetchAnalyticsOverview.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.overview = action.payload;
+        if (action.payload.success) {
+          state.overview = action.payload.data;
+        }
       })
       .addCase(fetchAnalyticsOverview.rejected, (state, action) => {
         state.isLoading = false;
@@ -230,7 +232,9 @@ const analyticsSlice = createSlice({
       })
       .addCase(fetchPersonalAnalytics.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.personal = action.payload;
+        if (action.payload.success) {
+          state.personal = action.payload.data;
+        }
       })
       .addCase(fetchPersonalAnalytics.rejected, (state, action) => {
         state.isLoading = false;
@@ -244,7 +248,9 @@ const analyticsSlice = createSlice({
       })
       .addCase(fetchCommunityAnalytics.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.community = action.payload;
+        if (action.payload.success) {
+          state.community = action.payload.data;
+        }
       })
       .addCase(fetchCommunityAnalytics.rejected, (state, action) => {
         state.isLoading = false;
@@ -253,32 +259,44 @@ const analyticsSlice = createSlice({
       
       // Fetch User Analytics
       .addCase(fetchUserAnalytics.fulfilled, (state, action) => {
-        state.userAnalytics = action.payload;
+        if (action.payload.success) {
+          state.userAnalytics = action.payload.data;
+        }
       })
       
       // Fetch Donation Analytics
       .addCase(fetchDonationAnalytics.fulfilled, (state, action) => {
-        state.donationAnalytics = action.payload;
+        if (action.payload.success) {
+          state.donationAnalytics = action.payload.data;
+        }
       })
       
       // Fetch Claim Analytics
       .addCase(fetchClaimAnalytics.fulfilled, (state, action) => {
-        state.claimAnalytics = action.payload;
+        if (action.payload.success) {
+          state.claimAnalytics = action.payload.data;
+        }
       })
       
       // Fetch Rating Analytics
       .addCase(fetchRatingAnalytics.fulfilled, (state, action) => {
-        state.ratingAnalytics = action.payload;
+        if (action.payload.success) {
+          state.ratingAnalytics = action.payload.data;
+        }
       })
       
       // Fetch Geographic Analytics
       .addCase(fetchGeographicAnalytics.fulfilled, (state, action) => {
-        state.geographicAnalytics = action.payload;
+        if (action.payload.success) {
+          state.geographicAnalytics = action.payload.data;
+        }
       })
       
       // Fetch Performance Metrics
       .addCase(fetchPerformanceMetrics.fulfilled, (state, action) => {
-        state.performanceMetrics = action.payload;
+        if (action.payload.success) {
+          state.performanceMetrics = action.payload.data;
+        }
       });
   },
 });

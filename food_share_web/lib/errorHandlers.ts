@@ -74,6 +74,10 @@ interface ApiError {
       error?: string;
     };
   };
+  config?: {
+    url?: string;
+    method?: string;
+  };
   code?: string;
   name?: string;
   message?: string;
@@ -82,7 +86,19 @@ interface ApiError {
 // ===== ERROR HANDLER FUNCTIONS =====
 export const getErrorStrategy = (error: ApiError) => {
   const errorType = mapErrorType(error);
-  return ERROR_HANDLING_STRATEGIES[errorType] || ERROR_HANDLING_STRATEGIES.SERVER_ERROR;
+  
+  // Map error type to strategy key
+  const strategyMap: Record<string, keyof typeof ERROR_HANDLING_STRATEGIES> = {
+    'Network connection error': 'NETWORK_ERROR',
+    'Authentication failed': 'AUTH_ERROR',
+    'Invalid input data': 'VALIDATION_ERROR',
+    'Server error': 'SERVER_ERROR',
+    'Resource not found': 'NOT_FOUND',
+    'Permission denied': 'PERMISSION_DENIED'
+  };
+  
+  const strategyKey = strategyMap[errorType.message] || 'SERVER_ERROR';
+  return ERROR_HANDLING_STRATEGIES[strategyKey];
 };
 
 export const shouldRetryRequest = (error: ApiError, retryCount: number = 0): boolean => {
@@ -170,8 +186,8 @@ export const shouldSkipAuth = (url: string): boolean => {
 
 // ===== RESPONSE INTERCEPTOR HELPERS =====
 export const isTokenRefreshError = (error: ApiError): boolean => {
-  return error.response?.status === 401 && 
-         (error as any).config?.url?.includes('/auth/refresh');
+  return (error.response?.status === 401) && 
+         (error.config?.url?.includes('/auth/refresh') ?? false);
 };
 
 export const isNetworkError = (error: ApiError): boolean => {

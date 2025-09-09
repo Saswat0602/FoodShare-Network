@@ -6,6 +6,9 @@ import {
   DonationAnalytics,
   ClaimAnalytics,
   RatingAnalytics,
+  CommunityAnalytics,
+  GeographicAnalytics,
+  PerformanceMetrics,
   AnalyticsFilters,
   AnalyticsResponse,
 } from '../types/analytics';
@@ -13,7 +16,7 @@ import {
 class AnalyticsService {
   private async makeRequest<T>(
     endpoint: string,
-    options: RequestInit = {}
+    options: RequestInit & { params?: any } = {}
   ): Promise<AnalyticsResponse<T>> {
     try {
       console.log('Analytics API Request:', {
@@ -109,6 +112,38 @@ class AnalyticsService {
     return this.makeRequest<any>('/analytics/reports', {
       method: 'POST',
       body: JSON.stringify({ reportType, filters }),
+    });
+  }
+
+  // Community Analytics
+  async getCommunityAnalytics(filters?: AnalyticsFilters): Promise<AnalyticsResponse<CommunityAnalytics>> {
+    return this.makeRequest<CommunityAnalytics>('/analytics/community', {
+      method: 'GET',
+      params: filters,
+    });
+  }
+
+  // Geographic Analytics
+  async getGeographicAnalytics(filters?: AnalyticsFilters): Promise<AnalyticsResponse<GeographicAnalytics>> {
+    return this.makeRequest<GeographicAnalytics>('/analytics/geographic', {
+      method: 'GET',
+      params: filters,
+    });
+  }
+
+  // Performance Metrics
+  async getPerformanceMetrics(filters?: AnalyticsFilters): Promise<AnalyticsResponse<PerformanceMetrics>> {
+    return this.makeRequest<PerformanceMetrics>('/analytics/performance', {
+      method: 'GET',
+      params: filters,
+    });
+  }
+
+  // Export Analytics Data
+  async exportAnalyticsData(filters?: AnalyticsFilters): Promise<AnalyticsResponse<any>> {
+    return this.makeRequest<any>('/analytics/export', {
+      method: 'GET',
+      params: filters,
     });
   }
 }

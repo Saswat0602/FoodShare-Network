@@ -29,7 +29,7 @@ import { MatchingFilters as MatchingFiltersType, MatchingPreferences as Matching
 
 export default function MatchingPage() {
   const router = useRouter();
-  const { toast } = useToast();
+  const { success, error: showError } = useToast();
   const [activeTab, setActiveTab] = useState('matches');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('relevance');
@@ -56,7 +56,8 @@ export default function MatchingPage() {
     refreshMatches,
     isMatchLiked,
     isMatchSaved,
-    setError
+    setError,
+    setPreferences
   } = useMatchingWeb();
 
   // Load initial matches
@@ -88,18 +89,15 @@ export default function MatchingPage() {
   const handlePreferencesSave = async (newPreferences: MatchingPreferencesType) => {
     try {
       await updatePreferences(newPreferences);
-      toast({
-        title: 'Success',
-        description: 'Your matching preferences have been saved.',
-        variant: 'default',
-      });
+      success('Your matching preferences have been saved.');
     } catch {
-      toast({
-        title: 'Error',
-        description: 'Failed to save preferences. Please try again.',
-        variant: 'destructive',
-      });
+      showError('Failed to save preferences. Please try again.');
     }
+  };
+
+  // Wrapper for the onSave prop
+  const handlePreferencesSaveWrapper = async () => {
+    await handlePreferencesSave(preferences);
   };
 
   // Handle match actions
@@ -107,23 +105,13 @@ export default function MatchingPage() {
     try {
       if (isMatchLiked(donationId)) {
         await unlikeMatch(donationId);
-        toast({
-          title: 'Removed from likes',
-          description: 'This match has been removed from your likes.',
-        });
+        success('This match has been removed from your likes.');
       } else {
         await likeMatch(donationId);
-        toast({
-          title: 'Added to likes',
-          description: 'This match has been added to your likes.',
-        });
+        success('This match has been added to your likes.');
       }
     } catch {
-      toast({
-        title: 'Error',
-        description: 'Failed to update like status.',
-        variant: 'destructive',
-      });
+      showError('Failed to update like status.');
     }
   };
 
@@ -131,23 +119,13 @@ export default function MatchingPage() {
     try {
       if (isMatchSaved(donationId)) {
         await unsaveMatch(donationId);
-        toast({
-          title: 'Removed from saved',
-          description: 'This match has been removed from your saved items.',
-        });
+        success('This match has been removed from your saved items.');
       } else {
         await saveMatch(donationId);
-        toast({
-          title: 'Saved match',
-          description: 'This match has been saved for later.',
-        });
+        success('This match has been saved for later.');
       }
     } catch {
-      toast({
-        title: 'Error',
-        description: 'Failed to save match.',
-        variant: 'destructive',
-      });
+      showError('Failed to save match.');
     }
   };
 
@@ -374,7 +352,7 @@ export default function MatchingPage() {
           <MatchingPreferences
             preferences={preferences}
             onPreferencesChange={setPreferences}
-            onSave={handlePreferencesSave}
+            onSave={handlePreferencesSaveWrapper}
             isLoading={loading}
           />
         </TabsContent>

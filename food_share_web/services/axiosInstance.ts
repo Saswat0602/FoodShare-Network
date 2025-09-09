@@ -19,6 +19,24 @@ import {
   ERROR_RECOVERY_ACTIONS
 } from '../lib/errorHandlers';
 
+// Define ApiError type locally since it's not exported from errorHandlers
+interface ApiError {
+  response?: {
+    status: number;
+    data?: {
+      message?: string;
+      error?: string;
+    };
+  };
+  config?: {
+    url?: string;
+    method?: string;
+  };
+  code?: string;
+  name?: string;
+  message?: string;
+}
+
 // Extend axios config to include cache options
 interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
   cache?: boolean;
@@ -76,7 +94,7 @@ axiosInstance.interceptors.request.use(
       //   }
       // }
     } catch (error) {
-      logError(error, 'Request Interceptor');
+      logError(error as ApiError, 'Request Interceptor');
     }
     return config;
   },
@@ -162,7 +180,7 @@ axiosInstance.interceptors.response.use(
         processQueue(refreshError, null);
         
         // Use error recovery action for auth errors
-        const action = getErrorAction(refreshError);
+        const action = getErrorAction(refreshError as ApiError);
         if (action === 'redirect_to_login') {
           ERROR_RECOVERY_ACTIONS.redirect_to_login();
         }

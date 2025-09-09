@@ -391,5 +391,6 @@ export const useMatchingWeb = () => {
     // Setters
     setError,
     setLoading,
+    setPreferences,
   };
 };

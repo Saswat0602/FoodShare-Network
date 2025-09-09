@@ -250,7 +250,14 @@ export const createValidationManager = <T extends Record<string, unknown>>(
       return rule ? rule(value) : null;
     },
     isValid: (data: T): boolean => {
-      return Object.values(this.validate(data)).length === 0;
+      const errors = Object.entries(rules).reduce((acc, [key, rule]) => {
+        const error = rule(data[key as keyof T]);
+        if (error) {
+          acc[key as keyof T] = error;
+        }
+        return acc;
+      }, {} as Record<keyof T, string>);
+      return Object.values(errors).length === 0;
     }
   };
 };

@@ -197,7 +197,7 @@ export const mapErrorType = (error: { response?: { status: number }; code?: stri
   if (error.response?.status === 401) return ERROR_TYPE_MAP.AUTH_ERROR;
   if (error.response?.status === 403) return ERROR_TYPE_MAP.PERMISSION_DENIED;
   if (error.response?.status === 404) return ERROR_TYPE_MAP.NOT_FOUND;
-  if (error.response?.status >= 500) return ERROR_TYPE_MAP.SERVER_ERROR;
+  if ((error.response?.status ?? 0) >= 500) return ERROR_TYPE_MAP.SERVER_ERROR;
   if (error.code === 'NETWORK_ERROR') return ERROR_TYPE_MAP.NETWORK_ERROR;
   if (error.name === 'ValidationError') return ERROR_TYPE_MAP.VALIDATION_ERROR;
   

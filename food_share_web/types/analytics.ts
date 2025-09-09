@@ -1,3 +1,110 @@
+export interface AnalyticsOverview {
+  totalUsers: number;
+  totalDonations: number;
+  totalClaims: number;
+  totalRatings: number;
+  activeUsers: number;
+  newUsers: number;
+  newDonations: number;
+  newClaims: number;
+  newRatings: number;
+  period: {
+    days: number;
+    startDate: string;
+    endDate: string;
+  };
+}
+
+export interface AnalyticsFilters {
+  timeRange?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  category?: string;
+  status?: string;
+  userId?: string;
+}
+
+export interface UserAnalytics {
+  totalUsers: number;
+  activeUsers: number;
+  newUsers: number;
+  userTypes: UserTypeBreakdown;
+  userActivity: TrendData[];
+  period: {
+    days: number;
+    startDate: string;
+    endDate: string;
+  };
+}
+
+export interface DonationAnalytics {
+  totalDonations: number;
+  activeDonations: number;
+  newDonations: number;
+  categoryBreakdown: CategoryBreakdown[];
+  donationTrend: TrendData[];
+  period: {
+    days: number;
+    startDate: string;
+    endDate: string;
+  };
+}
+
+export interface ClaimAnalytics {
+  totalClaims: number;
+  activeClaims: number;
+  newClaims: number;
+  claimTrend: TrendData[];
+  period: {
+    days: number;
+    startDate: string;
+    endDate: string;
+  };
+}
+
+export interface RatingAnalytics {
+  totalRatings: number;
+  averageRating: number;
+  ratingDistribution: Array<{
+    rating: number;
+    count: number;
+    percentage: number;
+  }>;
+  ratingTrend: TrendData[];
+  period: {
+    days: number;
+    startDate: string;
+    endDate: string;
+  };
+}
+
+export interface GeographicAnalytics {
+  totalLocations: number;
+  topLocations: Array<{
+    location: string;
+    count: number;
+    percentage: number;
+  }>;
+  locationTrend: TrendData[];
+  period: {
+    days: number;
+    startDate: string;
+    endDate: string;
+  };
+}
+
+export interface PerformanceMetrics {
+  averageResponseTime: number;
+  uptime: number;
+  errorRate: number;
+  throughput: number;
+  period: {
+    days: number;
+    startDate: string;
+    endDate: string;
+  };
+}
+
 export interface PersonalAnalytics {
   overview: {
     totalDonations: number;
@@ -58,6 +165,7 @@ export interface PlatformAnalytics {
   totalDonations: number;
   totalClaims: number;
   totalRatings: number;
+  activeUsers: number;
   newUsers: number;
   newDonations: number;
   newClaims: number;
@@ -145,6 +253,30 @@ export interface AnalyticsFilters {
   category?: string;
   status?: string;
   userId?: string;
+}
+
+export interface CommunityAnalytics {
+  totalUsers: number;
+  totalDonations: number;
+  totalClaims: number;
+  topContributors: Contributor[];
+  recentActivity: ActivityItem[];
+  period: {
+    days: number;
+    startDate: string;
+    endDate: string;
+  };
+}
+
+export interface Contributor {
+  id: string;
+  name: string;
+  email: string;
+  totalDonations: number;
+  totalClaims: number;
+  impactScore: number;
+  avatar?: string;
+  joinedAt: string;
 }
 
 export interface AnalyticsResponse<T> {

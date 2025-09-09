@@ -54,7 +54,7 @@ export function buildParamsFromObject<T extends Record<string, unknown>>(
   
   Object.entries(mappings).forEach(([objKey, paramKey]) => {
     const value = obj[objKey as keyof T];
-    if (value !== undefined && value !== null && value !== '') {
+    if (value !== undefined && value !== null && value !== '' && paramKey) {
       params.append(paramKey, value.toString());
     }
   });

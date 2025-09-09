@@ -97,7 +97,7 @@ export const MatchingCard: React.FC<MatchingCardProps> = ({
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-gray-500" />
             <span className="text-gray-600">
-              {formatDistanceToNow(new Date(donation.publishedAt), { addSuffix: true })}
+              {donation.publishedAt ? formatDistanceToNow(new Date(donation.publishedAt), { addSuffix: true }) : 'Unknown'}
             </span>
           </div>
 
@@ -110,12 +110,14 @@ export const MatchingCard: React.FC<MatchingCardProps> = ({
             </div>
           )}
 
-          <div className="flex items-center gap-2">
-            <Star className="h-4 w-4 text-gray-500" />
-            <span className="text-gray-600">
-              {donation.donor?.rating || 'No rating'}
-            </span>
-          </div>
+          {donation.donor && (
+            <div className="flex items-center gap-2">
+              <Star className="h-4 w-4 text-gray-500" />
+              <span className="text-gray-600">
+                Donor: {donation.donor.profile?.displayName || 'Unknown'}
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Donor Info */}
@@ -131,7 +133,7 @@ export const MatchingCard: React.FC<MatchingCardProps> = ({
                 {donation.donor.profile?.firstName} {donation.donor.profile?.lastName}
               </div>
               <div className="text-xs text-gray-500">
-                {donation.donor.userType}
+                {donation.donor.profile?.organizationName || 'Individual'}
               </div>
             </div>
           </div>

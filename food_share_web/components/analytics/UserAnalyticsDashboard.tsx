@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { usePersonalAnalyticsWeb } from '../../hooks/useAnalyticsWeb';
+import { Achievement, ActivityItem } from '../../types/analytics';
 import { Card, CardContent } from '../ui/card';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -262,7 +263,7 @@ export default function UserAnalyticsDashboard() {
         <div>
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Achievements</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {analytics.achievements.slice(0, 6).map((achievement: { id: string; name: string; description: string; earnedAt: string; icon: string }, index: number) => (
+            {analytics.achievements.slice(0, 6).map((achievement: Achievement, index: number) => (
               <Card key={index} className="hover:shadow-md transition-shadow">
                 <CardContent className="p-4">
                   <div className="flex items-start space-x-3">
@@ -303,7 +304,7 @@ export default function UserAnalyticsDashboard() {
           <Card>
             <CardContent className="p-0">
               <div className="divide-y">
-                {analytics.recentActivity.slice(0, 5).map((activity: { id: string; type: string; description: string; timestamp: string; icon: string }, index: number) => (
+                {analytics.recentActivity.slice(0, 5).map((activity: ActivityItem, index: number) => (
                   <div key={index} className="p-4 flex items-center space-x-3">
                     <div className="p-2 rounded-full bg-blue-100">
                       {activity.type === 'donation' ? (
