@@ -12,6 +12,7 @@ import {
   GoogleLoginData,
   RefreshTokenData,
 } from '../types/auth';
+import { AddressData } from '../types/user';
 import {
   loginUser,
   registerUser,
@@ -142,7 +143,7 @@ export const useAuth = () => {
   }, []);
 
   // Add address
-  const addAddress = useCallback(async (addressData: any) => {
+  const addAddress = useCallback(async (addressData: AddressData) => {
     try {
       return await userService.addAddress(addressData);
     } catch (error: any) {
@@ -152,7 +153,7 @@ export const useAuth = () => {
   }, []);
 
   // Update address
-  const updateAddress = useCallback(async (addressId: string, addressData: any) => {
+  const updateAddress = useCallback(async (addressId: string, addressData: AddressData) => {
     try {
       return await userService.updateAddress(addressId, addressData);
     } catch (error: any) {

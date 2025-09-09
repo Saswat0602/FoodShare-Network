@@ -147,6 +147,57 @@ export interface AnalyticsFilters {
   userId?: string;
 }
 
+export interface CommunityAnalytics {
+  totalUsers: number;
+  totalDonations: number;
+  totalClaims: number;
+  topContributors: Contributor[];
+  recentActivity: ActivityItem[];
+  period: {
+    days: number;
+    startDate: string;
+    endDate: string;
+  };
+}
+
+export interface Contributor {
+  id: string;
+  name: string;
+  email: string;
+  totalDonations: number;
+  totalClaims: number;
+  impactScore: number;
+  avatar?: string;
+  joinedAt: string;
+}
+
+export interface GeographicAnalytics {
+  totalLocations: number;
+  topLocations: Array<{
+    location: string;
+    count: number;
+    percentage: number;
+  }>;
+  locationTrend: TrendData[];
+  period: {
+    days: number;
+    startDate: string;
+    endDate: string;
+  };
+}
+
+export interface PerformanceMetrics {
+  averageResponseTime: number;
+  uptime: number;
+  errorRate: number;
+  throughput: number;
+  period: {
+    days: number;
+    startDate: string;
+    endDate: string;
+  };
+}
+
 export interface AnalyticsResponse<T> {
   success: boolean;
   data: T;

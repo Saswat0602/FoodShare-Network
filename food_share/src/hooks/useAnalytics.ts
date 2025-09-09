@@ -7,6 +7,9 @@ import {
   DonationAnalytics,
   ClaimAnalytics,
   RatingAnalytics,
+  CommunityAnalytics,
+  GeographicAnalytics,
+  PerformanceMetrics,
   AnalyticsFilters,
 } from '../types/analytics';
 
@@ -297,4 +300,112 @@ export const useAllAnalytics = (filters?: AnalyticsFilters) => {
     error: personalAnalytics.error || platformAnalytics.error || userAnalytics.error || 
            donationAnalytics.error || claimAnalytics.error || ratingAnalytics.error,
   };
+};
+
+// Community Analytics Hook
+export const useCommunityAnalytics = (filters?: AnalyticsFilters): UseAnalyticsState<CommunityAnalytics> => {
+  const [data, setData] = useState<CommunityAnalytics | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      console.log('Fetching community analytics...');
+      const response = await analyticsService.getCommunityAnalytics(filters);
+      
+      if (response.success && response.data) {
+        console.log('Community analytics fetched successfully:', response.data);
+        setData(response.data);
+      } else {
+        console.error('Failed to fetch community analytics:', response.error);
+        setError(response.error || 'Failed to fetch community analytics');
+      }
+    } catch (err) {
+      console.error('Community analytics fetch error:', err);
+      setError(err instanceof Error ? err.message : 'Unknown error occurred');
+    } finally {
+      setLoading(false);
+    }
+  }, [filters]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return { data, loading, error, refetch: fetchData };
+};
+
+// Geographic Analytics Hook
+export const useGeographicAnalytics = (filters?: AnalyticsFilters): UseAnalyticsState<GeographicAnalytics> => {
+  const [data, setData] = useState<GeographicAnalytics | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      console.log('Fetching geographic analytics...');
+      const response = await analyticsService.getGeographicAnalytics(filters);
+      
+      if (response.success && response.data) {
+        console.log('Geographic analytics fetched successfully:', response.data);
+        setData(response.data);
+      } else {
+        console.error('Failed to fetch geographic analytics:', response.error);
+        setError(response.error || 'Failed to fetch geographic analytics');
+      }
+    } catch (err) {
+      console.error('Geographic analytics fetch error:', err);
+      setError(err instanceof Error ? err.message : 'Unknown error occurred');
+    } finally {
+      setLoading(false);
+    }
+  }, [filters]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return { data, loading, error, refetch: fetchData };
+};
+
+// Performance Metrics Hook
+export const usePerformanceMetrics = (filters?: AnalyticsFilters): UseAnalyticsState<PerformanceMetrics> => {
+  const [data, setData] = useState<PerformanceMetrics | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      console.log('Fetching performance metrics...');
+      const response = await analyticsService.getPerformanceMetrics(filters);
+      
+      if (response.success && response.data) {
+        console.log('Performance metrics fetched successfully:', response.data);
+        setData(response.data);
+      } else {
+        console.error('Failed to fetch performance metrics:', response.error);
+        setError(response.error || 'Failed to fetch performance metrics');
+      }
+    } catch (err) {
+      console.error('Performance metrics fetch error:', err);
+      setError(err instanceof Error ? err.message : 'Unknown error occurred');
+    } finally {
+      setLoading(false);
+    }
+  }, [filters]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return { data, loading, error, refetch: fetchData };
 };

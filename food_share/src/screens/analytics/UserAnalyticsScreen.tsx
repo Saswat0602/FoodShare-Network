@@ -12,6 +12,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { usePersonalAnalytics } from '../../hooks/useAnalytics';
+import { Achievement, ActivityItem } from '../../types/analytics';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Header from '../../components/common/Header';
 
@@ -200,7 +201,7 @@ const UserAnalyticsScreen: React.FC = () => {
               Recent Achievements
             </Text>
             <View style={styles.achievementsList}>
-              {analytics.achievements.slice(0, 3).map((achievement: any, index: number) => (
+              {analytics.achievements.slice(0, 3).map((achievement: Achievement, index: number) => (
                 <View key={index} style={[styles.achievementItem, { backgroundColor: theme.colors.surface }]}>
                   <View style={[styles.achievementIcon, { backgroundColor: theme.colors.primary + '20' }]}>
                     <MaterialCommunityIcons name="trophy" size={20} color={theme.colors.primary} />
@@ -226,7 +227,7 @@ const UserAnalyticsScreen: React.FC = () => {
               Recent Activity
             </Text>
             <View style={styles.activityList}>
-              {analytics.recentActivity.slice(0, 5).map((activity: any, index: number) => (
+              {analytics.recentActivity.slice(0, 5).map((activity: ActivityItem, index: number) => (
                 <View key={index} style={[styles.activityItem, { backgroundColor: theme.colors.surface }]}>
                   <View style={[styles.activityIcon, { backgroundColor: theme.colors.primary + '20' }]}>
                     <MaterialCommunityIcons 

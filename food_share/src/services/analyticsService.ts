@@ -7,6 +7,9 @@ import {
   DonationAnalytics,
   ClaimAnalytics,
   RatingAnalytics,
+  CommunityAnalytics,
+  GeographicAnalytics,
+  PerformanceMetrics,
   AnalyticsFilters,
   AnalyticsResponse,
 } from '../types/analytics';
@@ -131,12 +134,56 @@ class AnalyticsService {
     return this.makeRequest<RatingAnalytics>(endpoint);
   }
 
+  // Community Analytics
+  async getCommunityAnalytics(filters?: AnalyticsFilters): Promise<AnalyticsResponse<CommunityAnalytics>> {
+    const queryParams = new URLSearchParams();
+    if (filters?.days) queryParams.append('days', filters.days.toString());
+    if (filters?.startDate) queryParams.append('startDate', filters.startDate);
+    if (filters?.endDate) queryParams.append('endDate', filters.endDate);
+    
+    const endpoint = `${API_ENDPOINTS.ANALYTICS.COMMUNITY}${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    return this.makeRequest<CommunityAnalytics>(endpoint);
+  }
+
+  // Geographic Analytics
+  async getGeographicAnalytics(filters?: AnalyticsFilters): Promise<AnalyticsResponse<GeographicAnalytics>> {
+    const queryParams = new URLSearchParams();
+    if (filters?.days) queryParams.append('days', filters.days.toString());
+    if (filters?.startDate) queryParams.append('startDate', filters.startDate);
+    if (filters?.endDate) queryParams.append('endDate', filters.endDate);
+    
+    const endpoint = `${API_ENDPOINTS.ANALYTICS.GEOGRAPHIC}${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    return this.makeRequest<GeographicAnalytics>(endpoint);
+  }
+
+  // Performance Metrics
+  async getPerformanceMetrics(filters?: AnalyticsFilters): Promise<AnalyticsResponse<PerformanceMetrics>> {
+    const queryParams = new URLSearchParams();
+    if (filters?.days) queryParams.append('days', filters.days.toString());
+    if (filters?.startDate) queryParams.append('startDate', filters.startDate);
+    if (filters?.endDate) queryParams.append('endDate', filters.endDate);
+    
+    const endpoint = `${API_ENDPOINTS.ANALYTICS.PERFORMANCE}${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    return this.makeRequest<PerformanceMetrics>(endpoint);
+  }
+
   // Reports
-  async generateReport(reportType: string, filters?: AnalyticsFilters): Promise<AnalyticsResponse<any>> {
-    return this.makeRequest<any>(API_ENDPOINTS.ANALYTICS.REPORTS, {
+  async generateReport(reportType: string, filters?: AnalyticsFilters): Promise<AnalyticsResponse<Record<string, unknown>>> {
+    return this.makeRequest<Record<string, unknown>>(API_ENDPOINTS.ANALYTICS.REPORTS, {
       method: 'POST',
       body: JSON.stringify({ reportType, filters }),
     });
+  }
+
+  // Export Analytics Data
+  async exportAnalyticsData(filters?: AnalyticsFilters): Promise<AnalyticsResponse<Record<string, unknown>>> {
+    const queryParams = new URLSearchParams();
+    if (filters?.days) queryParams.append('days', filters.days.toString());
+    if (filters?.startDate) queryParams.append('startDate', filters.startDate);
+    if (filters?.endDate) queryParams.append('endDate', filters.endDate);
+    
+    const endpoint = `${API_ENDPOINTS.ANALYTICS.EXPORT}${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
+    return this.makeRequest<Record<string, unknown>>(endpoint);
   }
 }
 

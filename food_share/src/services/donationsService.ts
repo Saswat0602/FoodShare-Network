@@ -357,7 +357,7 @@ class DonationsService {
   /**
    * Get smart matches for user
    */
-  async getSmartMatches(userType: string, preferences: any = {}): Promise<{
+  async getSmartMatches(userType: string, preferences: Record<string, unknown> = {}): Promise<{
     donations: Donation[];
     score: number;
   }[]> {

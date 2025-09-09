@@ -13,6 +13,9 @@ import {
   ClaimFilters,
   AddressData,
   UpdateProfileData,
+  Donation,
+  Claim,
+  PaginationInfo,
   UserPreferences,
   Achievement,
   Badge,
@@ -85,7 +88,7 @@ class UserService {
     }
   }
 
-  async getUserDonations(filters?: DonationFilters): Promise<{ donations: any[]; pagination: any }> {
+  async getUserDonations(filters?: DonationFilters): Promise<{ donations: Donation[]; pagination: PaginationInfo }> {
     try {
       const params = ParamBuilder.buildSimpleParams(filters || {});
 
@@ -99,7 +102,7 @@ class UserService {
     }
   }
 
-  async getUserClaims(filters?: ClaimFilters): Promise<{ claims: any[]; pagination: any }> {
+  async getUserClaims(filters?: ClaimFilters): Promise<{ claims: Claim[]; pagination: PaginationInfo }> {
     try {
       const params = ParamBuilder.buildSimpleParams(filters || {});
 
