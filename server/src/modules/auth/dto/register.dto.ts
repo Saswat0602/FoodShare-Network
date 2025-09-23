@@ -27,6 +27,11 @@ export class RegisterDto {
   @IsEnum(UserType)
   userType: UserType;
 
+  @ApiProperty({ example: '+1234567890', required: false })
+  @IsOptional()
+  @IsString()
+  phone?: string;
+
   @ApiProperty()
   @IsObject()
   profile: {
