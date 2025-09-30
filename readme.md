@@ -90,27 +90,51 @@ A comprehensive food sharing platform connecting donors, recipients, and volunte
 
 ## 🛠️ **Setup Instructions**
 
-### Backend Setup
+### ⚡ Quick Start (Recommended)
+
+The easiest way to get started is using our automated setup scripts:
+
 ```bash
-cd server
-npm install
-npx prisma generate
-npx prisma migrate dev
-npx prisma db seed
-npm run start:dev
+# First time setup - Install dependencies and start all services
+./setup-and-run.sh
+
+# Or if you just want to install dependencies
+./setup.sh
+
+# Start all services (after initial setup)
+./run.sh
+
+# Stop all services
+./stop.sh
 ```
 
-### Frontend Setup
+📖 **See [QUICK_START.md](./QUICK_START.md) for detailed documentation and options.**
+
+### 🔧 Manual Setup (Alternative)
+
+#### Backend Setup (Docker)
+```bash
+cd server
+make dev              # Start with Docker
+make migrate          # Run database migrations
+make seed             # Seed database with test data
+make backend-logs     # View logs
+```
+
+#### Web App Setup
+```bash
+cd food_share_web
+npm install
+npm run dev           # Starts on http://localhost:3001
+```
+
+#### Mobile App Setup
 ```bash
 cd food_share
 npm install
-npx react-native run-android  # or run-ios
-```
-
-### Docker Setup
-```bash
-cd server
-docker compose up -d
+npm start             # Start Metro bundler
+npm run android       # Run on Android
+npm run ios           # Run on iOS (macOS only)
 ```
 
 ## 📱 **Mobile App Features**
