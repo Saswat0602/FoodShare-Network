@@ -91,7 +91,7 @@ export function Navigation() {
                     className={cn(
                       "relative flex items-center space-x-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 ease-out group",
                       isActive
-                        ? "text-primary bg-primary/5 border border-primary/20 shadow-sm"
+                        ? "text-white bg-primary border-2 border-primary shadow-lg hover:bg-primary/90"
                         : "text-muted-foreground hover:text-primary hover:bg-muted/50"
                     )}
                   >
@@ -219,7 +219,7 @@ export function Navigation() {
                           className={cn(
                             "flex items-center space-x-3 p-4 rounded-lg text-sm font-medium transition-all duration-300 ease-out",
                             isActive
-                              ? "text-primary bg-primary/10 border border-primary/20 shadow-sm"
+                              ? "text-white bg-primary border-2 border-primary shadow-lg"
                               : "text-muted-foreground hover:text-primary hover:bg-muted/50 hover:border-primary/10 border border-transparent"
                           )}
                         >

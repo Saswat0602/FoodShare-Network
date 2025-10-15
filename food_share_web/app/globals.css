@@ -3,12 +3,12 @@
 @layer base {
   /* Base Theme Variables - Single Source of Truth */
   :root {
-    /* Primary Colors - Green Theme */
-    --color-primary: #2E7D32;
-    --color-primary-light: #4CAF50;
-    --color-primary-dark: #1B5E20;
-    --color-primary-lighter: #81C784;
-    --color-primary-lightest: #A5D6A7;
+    /* Primary Colors - Vibrant Green Theme */
+    --color-primary: #00C853;
+    --color-primary-light: #00E676;
+    --color-primary-dark: #00A040;
+    --color-primary-lighter: #4CAF50;
+    --color-primary-lightest: #81C784;
     
     /* Secondary Colors - Complementary */
     --color-secondary: #FF6F00;
@@ -27,7 +27,7 @@
     --color-on-primary: #FFFFFF;
     
     /* Status Colors */
-    --color-success: #4CAF50;
+    --color-success: #00C853;
     --color-warning: #FF9800;
     --color-error: #F44336;
     --color-info: #2196F3;
@@ -40,30 +40,30 @@
     --color-disabled: #BDBDBD;
     --color-placeholder: #9E9E9E;
     
-    /* Achievement & Quick Action Colors - Green Theme Variants */
-    --color-achievement-earned: #4CAF50;
+    /* Achievement & Quick Action Colors - Vibrant Green Theme Variants */
+    --color-achievement-earned: #00C853;
     --color-achievement-locked: #BDBDBD;
     --color-achievement-bg-earned: #E8F5E8;
     --color-achievement-bg-locked: #F5F5F5;
-    --color-quick-action-primary: #2E7D32;
-    --color-quick-action-secondary: #4CAF50;
-    --color-quick-action-accent: #81C784;
+    --color-quick-action-primary: #00C853;
+    --color-quick-action-secondary: #00E676;
+    --color-quick-action-accent: #4CAF50;
     
-    /* Stats Card Colors - Green Theme Variants */
-    --color-stats-donations: #2E7D32;
-    --color-stats-claims: #4CAF50;
-    --color-stats-food: #66BB6A;
+    /* Stats Card Colors - Vibrant Green Theme Variants */
+    --color-stats-donations: #00C853;
+    --color-stats-claims: #00E676;
+    --color-stats-food: #4CAF50;
     --color-stats-rating: #81C784;
   }
 
   /* Dark Theme Overrides - Proper Dark UI */
   .dark {
-    /* Primary Colors - Muted Green Theme (Dark) */
-    --color-primary: #4A7C59;
-    --color-primary-light: #5A8A6A;
-    --color-primary-dark: #3A5A47;
-    --color-primary-lighter: #6B9A7B;
-    --color-primary-lightest: #7CAA8C;
+    /* Primary Colors - Vibrant Green Theme (Dark) */
+    --color-primary: #00E676;
+    --color-primary-light: #4CAF50;
+    --color-primary-dark: #00C853;
+    --color-primary-lighter: #66BB6A;
+    --color-primary-lightest: #81C784;
     
     /* Background & Surface - Pure Black Theme */
     --color-background: #000000;
@@ -78,10 +78,10 @@
     --color-on-primary: #000000;
     
     /* Status Colors */
-    --color-success: #4A7C59;
-    --color-warning: #B8860B;
-    --color-error: #8B4513;
-    --color-info: #4682B4;
+    --color-success: #00E676;
+    --color-warning: #FFB74D;
+    --color-error: #FF5722;
+    --color-info: #42A5F5;
     
     /* Additional Colors */
     --color-border: #222222;
@@ -91,14 +91,14 @@
     --color-disabled: #666666;
     --color-placeholder: #888888;
     
-    /* Achievement & Quick Action Colors - Dark Theme */
-    --color-achievement-earned: #4A7C59;
+    /* Achievement & Quick Action Colors - Vibrant Dark Theme */
+    --color-achievement-earned: #00E676;
     --color-achievement-locked: #666666;
     --color-achievement-bg-earned: #1A2A1A;
     --color-achievement-bg-locked: #2A2A2A;
-    --color-quick-action-primary: #4A7C59;
-    --color-quick-action-secondary: #5A8A6A;
-    --color-quick-action-accent: #6B9A7B;
+    --color-quick-action-primary: #00E676;
+    --color-quick-action-secondary: #4CAF50;
+    --color-quick-action-accent: #66BB6A;
     
     /* Stats Card Colors - Pure Dark Theme */
     --color-stats-donations: #1A1A1A;
