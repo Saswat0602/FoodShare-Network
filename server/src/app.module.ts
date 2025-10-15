@@ -21,6 +21,7 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { GamificationModule } from './modules/gamification/gamification.module';
 import { MatchingModule } from './modules/matching/matching.module';
 import { SustainabilityModule } from './modules/sustainability/sustainability.module';
+import { MailModule } from './modules/mail/mail.module';
 import { HealthController } from './health.controller';
 
 @Module({
@@ -51,6 +52,7 @@ import { HealthController } from './health.controller';
     VerificationModule,
     AdminModule,
     AnalyticsModule,
+    MailModule,
     // WebSocketModule,
     GamificationModule,
     MatchingModule,

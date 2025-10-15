@@ -1,0 +1,57 @@
+<div class="email-content">
+    <h2>Your Donation Has Been Claimed! 🎉</h2>
+    
+    <p>Hi {{donorName}},</p>
+    
+    <p>Exciting news! Your donation "<strong>{{donationTitle}}</strong>" has been claimed by <strong>{{claimantName}}</strong>.</p>
+    
+    <div class="success-box">
+        <p><strong>✨ Making an Impact!</strong></p>
+        <p>You're helping reduce food waste and supporting someone in your community.</p>
+    </div>
+    
+    <h3>Pickup Details:</h3>
+    <div class="info-box">
+        <p><strong>Claim ID:</strong> <span class="highlight">{{claimId}}</span></p>
+        <p><strong>Recipient:</strong> {{claimantName}}</p>
+        <p><strong>Scheduled Pickup:</strong> {{scheduledTime}}</p>
+        <p><strong>Pickup Location:</strong> {{pickupLocation}}</p>
+        {{#if pickupInstructions}}
+        <p><strong>Special Instructions:</strong> {{pickupInstructions}}</p>
+        {{/if}}
+    </div>
+    
+    <h3>Before Pickup:</h3>
+    <ul>
+        <li>✅ Ensure the food is properly stored and safe</li>
+        <li>📦 Package the items appropriately</li>
+        <li>🔔 Be available at the scheduled pickup time</li>
+        <li>💬 Communicate with the recipient if needed</li>
+    </ul>
+    
+    <center>
+        <a href="{{claimUrl}}" class="btn">View Claim Details</a>
+        <a href="{{chatUrl}}" class="btn btn-secondary">Message Recipient</a>
+    </center>
+    
+    <div class="stat-card">
+        <div class="stat-value">{{totalDonations}}</div>
+        <div class="stat-label">Total Donations</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{peopleHelped}}</div>
+        <div class="stat-label">People Helped</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{carbonSaved}}kg</div>
+        <div class="stat-label">CO₂ Saved</div>
+    </div>
+    
+    <p>Thank you for being an amazing contributor to our community!</p>
+    
+    <p>
+        With gratitude,<br>
+        <strong>The FoodShare Network Team</strong>
+    </p>
+</div>
+

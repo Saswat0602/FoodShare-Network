@@ -1,0 +1,44 @@
+<div class="email-content">
+    <h2>🎉 Achievement Unlocked!</h2>
+    
+    <p>Hi {{firstName}},</p>
+    
+    <p>Congratulations! You've just unlocked a new achievement on FoodShare Network!</p>
+    
+    <div class="dark-box" style="text-align: center; padding: 30px;">
+        <div style="font-size: 60px; margin-bottom: 15px;">{{achievementIcon}}</div>
+        <h3 style="color: #10b981; font-size: 24px; margin-bottom: 10px;">{{achievementName}}</h3>
+        <p style="color: #9ca3af;">{{achievementDescription}}</p>
+    </div>
+    
+    <div class="success-box">
+        <p><strong>🌟 Reward Earned:</strong></p>
+        <p>Points: <span class="highlight">+{{points}} points</span></p>
+        {{#if badge}}
+        <p>New Badge: <strong>{{badge}}</strong></p>
+        {{/if}}
+    </div>
+    
+    <h3>Your Progress:</h3>
+    <div class="info-box">
+        <p><strong>Total Points:</strong> {{totalPoints}}</p>
+        <p><strong>Achievements Unlocked:</strong> {{achievementsCount}} / {{totalAchievements}}</p>
+        <p><strong>Community Rank:</strong> #{{rank}}</p>
+    </div>
+    
+    <h3>🎯 Next Milestone:</h3>
+    <p>You're {{progressPercentage}}% of the way to unlocking "<strong>{{nextAchievement}}</strong>"!</p>
+    
+    <center>
+        <a href="{{achievementsUrl}}" class="btn">View All Achievements</a>
+        <a href="{{shareUrl}}" class="btn btn-secondary">Share Achievement</a>
+    </center>
+    
+    <p>Your dedication to reducing food waste and helping your community is truly inspiring!</p>
+    
+    <p>
+        Keep it up,<br>
+        <strong>The FoodShare Network Team</strong>
+    </p>
+</div>
+

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{subject}}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #1f2937;
+            background-color: #111827;
+        }
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+        }
+        .email-header {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            padding: 30px 20px;
+            text-align: center;
+            color: #ffffff;
+            border-bottom: 3px solid #10b981;
+        }
+        .email-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .email-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .email-body {
+            padding: 40px 30px;
+        }
+        .email-content {
+            margin-bottom: 30px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            background-color: #10b981;
+            color: #ffffff !important;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            margin: 20px 0;
+            transition: background-color 0.3s;
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);
+        }
+        .btn:hover {
+            background-color: #059669;
+            box-shadow: 0 6px 8px rgba(16, 185, 129, 0.3);
+        }
+        .btn-secondary {
+            background-color: #1f2937;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        .btn-secondary:hover {
+            background-color: #374151;
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+        }
+        .info-box {
+            background-color: #f0fdf4;
+            border-left: 4px solid #10b981;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .warning-box {
+            background-color: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .success-box {
+            background-color: #d1fae5;
+            border-left: 4px solid #10b981;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .dark-box {
+            background-color: #1f2937;
+            color: #ffffff;
+            border-left: 4px solid #10b981;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .email-footer {
+            background-color: #111827;
+            color: #9ca3af;
+            padding: 30px;
+            text-align: center;
+            border-top: 3px solid #10b981;
+        }
+        .email-footer a {
+            color: #10b981;
+        }
+        .email-footer p {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+        .social-links {
+            margin: 20px 0;
+        }
+        .social-links a {
+            display: inline-block;
+            margin: 0 10px;
+            color: #6b7280;
+            text-decoration: none;
+        }
+        .divider {
+            border: none;
+            border-top: 1px solid #e5e7eb;
+            margin: 30px 0;
+        }
+        ul {
+            padding-left: 20px;
+            margin: 15px 0;
+        }
+        li {
+            margin: 8px 0;
+        }
+        .highlight {
+            background-color: #fef3c7;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+        .stat-card {
+            display: inline-block;
+            background-color: #f3f4f6;
+            padding: 15px 20px;
+            margin: 10px 5px;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 120px;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #10b981;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="email-header">
+            <h1>🍎 FoodShare Network</h1>
+            <p>Reducing Food Waste, Helping Communities</p>
+        </div>
+        
+        <div class="email-body">
+            {{{body}}}
+        </div>
+        
+        <div class="email-footer">
+            <p>© {{year}} FoodShare Network. All rights reserved.</p>
+            <p>You're receiving this email because you're a member of FoodShare Network.</p>
+            
+            <div class="social-links">
+                <a href="https://facebook.com/foodshare">Facebook</a> |
+                <a href="https://twitter.com/foodshare">Twitter</a> |
+                <a href="https://instagram.com/foodshare">Instagram</a>
+            </div>
+            
+            <p style="font-size: 12px; color: #9ca3af;">
+                <a href="{{unsubscribeUrl}}" style="color: #9ca3af;">Unsubscribe</a> |
+                <a href="{{preferencesUrl}}" style="color: #9ca3af;">Email Preferences</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>
+

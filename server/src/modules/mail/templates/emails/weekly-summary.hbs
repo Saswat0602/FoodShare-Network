@@ -1,0 +1,70 @@
+<div class="email-content">
+    <h2>Your Weekly Impact Summary 📊</h2>
+    
+    <p>Hi {{firstName}},</p>
+    
+    <p>Here's a summary of your amazing contributions to the FoodShare Network this week!</p>
+    
+    <div class="dark-box">
+        <h3 style="color: #10b981; margin-bottom: 15px;">Week of {{weekStart}} - {{weekEnd}}</h3>
+        
+        <div style="text-align: center; margin: 20px 0;">
+            <div class="stat-card">
+                <div class="stat-value">{{donationsPosted}}</div>
+                <div class="stat-label">Donations Posted</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{donationsClaimed}}</div>
+                <div class="stat-label">Items Claimed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{peopleHelped}}</div>
+                <div class="stat-label">People Helped</div>
+            </div>
+        </div>
+    </div>
+    
+    <h3>🌍 Environmental Impact:</h3>
+    <div class="success-box">
+        <p><strong>Carbon Footprint Reduced:</strong> {{carbonSaved}} kg CO₂</p>
+        <p><strong>Food Waste Prevented:</strong> {{foodWastePrevented}} kg</p>
+        <p><strong>Money Saved for Recipients:</strong> ${{moneySaved}}</p>
+    </div>
+    
+    <h3>🏆 This Week's Highlights:</h3>
+    <ul>
+        {{#each achievements}}
+        <li>{{this}}</li>
+        {{/each}}
+    </ul>
+    
+    {{#if newBadges}}
+    <div class="info-box">
+        <p><strong>🎖️ New Badges Earned:</strong></p>
+        <ul>
+            {{#each newBadges}}
+            <li>{{this}}</li>
+            {{/each}}
+        </ul>
+    </div>
+    {{/if}}
+    
+    <h3>📈 Trending in Your Area:</h3>
+    <ul>
+        <li>Most donated category: <strong>{{topCategory}}</strong></li>
+        <li>Peak donation time: <strong>{{peakTime}}</strong></li>
+        <li>Your community rank: <strong>#{{communityRank}}</strong></li>
+    </ul>
+    
+    <center>
+        <a href="{{dashboardUrl}}" class="btn">View Full Dashboard</a>
+    </center>
+    
+    <p>Keep up the fantastic work! Together, we're making a real difference.</p>
+    
+    <p>
+        With appreciation,<br>
+        <strong>The FoodShare Network Team</strong>
+    </p>
+</div>
+

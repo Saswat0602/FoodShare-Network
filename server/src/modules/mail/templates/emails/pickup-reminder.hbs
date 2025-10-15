@@ -1,0 +1,52 @@
+<div class="email-content">
+    <h2>Pickup Reminder: {{donationTitle}} 📦</h2>
+    
+    <p>Hi {{recipientName}},</p>
+    
+    <p>This is a friendly reminder about your upcoming food pickup!</p>
+    
+    <div class="warning-box">
+        <p><strong>⏰ Pickup Time: {{scheduledTime}}</strong></p>
+        <p>Don't forget - your pickup is scheduled for {{timeFromNow}}!</p>
+    </div>
+    
+    <h3>Pickup Information:</h3>
+    <div class="info-box">
+        <p><strong>What:</strong> {{donationTitle}}</p>
+        <p><strong>When:</strong> {{scheduledTime}}</p>
+        <p><strong>Where:</strong> {{pickupAddress}}</p>
+        <p><strong>Donor:</strong> {{donorName}}</p>
+        {{#if phoneNumber}}
+        <p><strong>Contact:</strong> {{phoneNumber}}</p>
+        {{/if}}
+    </div>
+    
+    <h3>📋 Pickup Checklist:</h3>
+    <ul>
+        <li>✅ Valid ID for verification</li>
+        <li>🎒 Appropriate bags/containers</li>
+        <li>🚗 Transportation arranged</li>
+        <li>📱 Phone charged for navigation/contact</li>
+        {{#if specialRequirements}}
+        <li>⚠️ {{specialRequirements}}</li>
+        {{/if}}
+    </ul>
+    
+    <center>
+        <a href="{{directionsUrl}}" class="btn">Get Directions</a>
+        <a href="{{contactDonorUrl}}" class="btn btn-secondary">Contact Donor</a>
+    </center>
+    
+    <div class="info-box">
+        <p><strong>Need to reschedule?</strong></p>
+        <p>Please contact the donor as soon as possible if you can't make it to the scheduled pickup time.</p>
+    </div>
+    
+    <p>Thank you for helping reduce food waste!</p>
+    
+    <p>
+        Safe travels,<br>
+        <strong>The FoodShare Network Team</strong>
+    </p>
+</div>
+
