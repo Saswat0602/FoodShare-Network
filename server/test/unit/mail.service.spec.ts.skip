@@ -1,0 +1,382 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { ConfigService } from '@nestjs/config';
+import { MailService } from '../../src/modules/mail/mail.service';
+import { EmailType } from '../../src/modules/mail/interfaces/mail.interface';
+
+describe('MailService', () => {
+  let service: MailService;
+  let configService: ConfigService;
+
+  const mockConfigService = {
+    get: jest.fn((key: string) => {
+      const config = {
+        GMAIL_USER: 'test@gmail.com',
+        GMAIL_APP_PASSWORD: 'testpassword123',
+        FRONTEND_URL: 'http://localhost:3000',
+      };
+      return config[key];
+    }),
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        MailService,
+        {
+          provide: ConfigService,
+          useValue: mockConfigService,
+        },
+      ],
+    }).compile();
+
+    service = module.get<MailService>(MailService);
+    configService = module.get<ConfigService>(ConfigService);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('Service Initialization', () => {
+    it('should be defined', () => {
+      expect(service).toBeDefined();
+    });
+
+    it('should initialize with email credentials', () => {
+      expect(configService.get).toHaveBeenCalledWith('GMAIL_USER');
+      expect(configService.get).toHaveBeenCalledWith('GMAIL_APP_PASSWORD');
+    });
+  });
+
+  describe('sendWelcomeEmail', () => {
+    it('should call sendMail with correct template and context', async () => {
+      const sendMailSpy = jest.spyOn(service, 'sendMail').mockResolvedValue();
+
+      await service.sendWelcomeEmail(
+        'user@example.com',
+        'John',
+        'verification-token-123',
+      );
+
+      expect(sendMailSpy).toHaveBeenCalledWith({
+        to: 'user@example.com',
+        subject: 'Welcome to FoodShare Network! 🍎',
+        template: EmailType.WELCOME,
+        context: expect.objectContaining({
+          firstName: 'John',
+          verificationUrl: expect.stringContaining('verification-token-123'),
+        }),
+      });
+    });
+
+    it('should include frontend URL in verification link', async () => {
+      const sendMailSpy = jest.spyOn(service, 'sendMail').mockResolvedValue();
+
+      await service.sendWelcomeEmail(
+        'user@example.com',
+        'John',
+        'token-123',
+      );
+
+      const callArgs = sendMailSpy.mock.calls[0][0];
+      expect(callArgs.context.verificationUrl).toBe(
+        'http://localhost:3000/verify-email?token=token-123',
+      );
+    });
+  });
+
+  describe('sendPasswordResetEmail', () => {
+    it('should send password reset email with reset URL', async () => {
+      const sendMailSpy = jest.spyOn(service, 'sendMail').mockResolvedValue();
+
+      await service.sendPasswordResetEmail(
+        'user@example.com',
+        'John',
+        'reset-token-456',
+      );
+
+      expect(sendMailSpy).toHaveBeenCalledWith({
+        to: 'user@example.com',
+        subject: 'Reset Your Password - FoodShare Network',
+        template: EmailType.PASSWORD_RESET,
+        context: expect.objectContaining({
+          firstName: 'John',
+          resetUrl: expect.stringContaining('reset-token-456'),
+        }),
+      });
+    });
+  });
+
+  describe('sendDonationCreatedEmail', () => {
+    const mockDonation = {
+      id: 'donation-123',
+      title: 'Fresh Vegetables',
+      category: 'FRUITS_VEGETABLES',
+      quantity: 5,
+      unit: 'kg',
+      availableUntil: new Date('2025-10-20'),
+      address: { street: '123 Test St' },
+    };
+
+    it('should send donation created confirmation email', async () => {
+      const sendMailSpy = jest.spyOn(service, 'sendMail').mockResolvedValue();
+
+      await service.sendDonationCreatedEmail(
+        'donor@example.com',
+        'Sarah',
+        mockDonation,
+      );
+
+      expect(sendMailSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'donor@example.com',
+          subject: 'Your Donation "Fresh Vegetables" Has Been Posted!',
+          template: EmailType.DONATION_CREATED,
+        }),
+      );
+    });
+
+    it('should include donation details in email context', async () => {
+      const sendMailSpy = jest.spyOn(service, 'sendMail').mockResolvedValue();
+
+      await service.sendDonationCreatedEmail(
+        'donor@example.com',
+        'Sarah',
+        mockDonation,
+      );
+
+      const callArgs = sendMailSpy.mock.calls[0][0];
+      expect(callArgs.context).toMatchObject({
+        donorName: 'Sarah',
+        donationTitle: 'Fresh Vegetables',
+        category: 'FRUITS_VEGETABLES',
+        quantity: 5,
+        unit: 'kg',
+      });
+    });
+  });
+
+  describe('sendDonationClaimedEmail', () => {
+    const mockDonation = {
+      id: 'donation-123',
+      title: 'Fresh Vegetables',
+      address: { street: '123 Test St' },
+      pickupInstructions: 'Ring doorbell',
+    };
+
+    const mockClaim = {
+      id: 'claim-123',
+      scheduledPickupTime: new Date('2025-10-20T10:00:00'),
+    };
+
+    it('should send donation claimed notification', async () => {
+      const sendMailSpy = jest.spyOn(service, 'sendMail').mockResolvedValue();
+
+      await service.sendDonationClaimedEmail(
+        'donor@example.com',
+        'Sarah',
+        'John',
+        mockDonation,
+        mockClaim,
+      );
+
+      expect(sendMailSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'donor@example.com',
+          template: EmailType.DONATION_CLAIMED,
+        }),
+      );
+    });
+
+    it('should include claim and donor information', async () => {
+      const sendMailSpy = jest.spyOn(service, 'sendMail').mockResolvedValue();
+
+      await service.sendDonationClaimedEmail(
+        'donor@example.com',
+        'Sarah',
+        'John',
+        mockDonation,
+        mockClaim,
+      );
+
+      const callArgs = sendMailSpy.mock.calls[0][0];
+      expect(callArgs.context).toMatchObject({
+        donorName: 'Sarah',
+        claimantName: 'John',
+        donationTitle: 'Fresh Vegetables',
+        claimId: 'claim-123',
+      });
+    });
+  });
+
+  describe('sendPickupReminderEmail', () => {
+    const mockDonation = {
+      id: 'donation-123',
+      title: 'Fresh Vegetables',
+      address: {
+        street: '123 Test St',
+        latitude: 40.7128,
+        longitude: -74.006,
+      },
+      specialRequirements: 'Bring containers',
+    };
+
+    const mockClaim = {
+      id: 'claim-123',
+      scheduledPickupTime: new Date(Date.now() + 2 * 60 * 60 * 1000), // 2 hours from now
+      phoneNumber: '555-0123',
+    };
+
+    it('should send pickup reminder email', async () => {
+      const sendMailSpy = jest.spyOn(service, 'sendMail').mockResolvedValue();
+
+      await service.sendPickupReminderEmail(
+        'recipient@example.com',
+        'John',
+        mockDonation,
+        mockClaim,
+        'Sarah',
+      );
+
+      expect(sendMailSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'recipient@example.com',
+          subject: 'Pickup Reminder: Fresh Vegetables',
+          template: EmailType.PICKUP_REMINDER,
+        }),
+      );
+    });
+
+    it('should calculate time from now correctly', async () => {
+      const sendMailSpy = jest.spyOn(service, 'sendMail').mockResolvedValue();
+
+      await service.sendPickupReminderEmail(
+        'recipient@example.com',
+        'John',
+        mockDonation,
+        mockClaim,
+        'Sarah',
+      );
+
+      const callArgs = sendMailSpy.mock.calls[0][0];
+      expect(callArgs.context.timeFromNow).toContain('hour');
+    });
+  });
+
+  describe('sendWeeklySummaryEmail', () => {
+    const mockSummary = {
+      weekStart: '2025-10-08',
+      weekEnd: '2025-10-15',
+      donationsPosted: 5,
+      donationsClaimed: 3,
+      peopleHelped: 12,
+      carbonSaved: 25.5,
+      foodWastePrevented: 15,
+      moneySaved: 75,
+      achievements: ['First donation', 'Community helper'],
+      newBadges: ['Donation Master'],
+      topCategory: 'Vegetables',
+      peakTime: 'Weekends',
+      communityRank: 15,
+    };
+
+    it('should send weekly summary email', async () => {
+      const sendMailSpy = jest.spyOn(service, 'sendMail').mockResolvedValue();
+
+      await service.sendWeeklySummaryEmail(
+        'user@example.com',
+        'John',
+        mockSummary,
+      );
+
+      expect(sendMailSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'user@example.com',
+          subject: 'Your Weekly Impact Summary 📊',
+          template: EmailType.WEEKLY_SUMMARY,
+        }),
+      );
+    });
+
+    it('should include all summary statistics', async () => {
+      const sendMailSpy = jest.spyOn(service, 'sendMail').mockResolvedValue();
+
+      await service.sendWeeklySummaryEmail(
+        'user@example.com',
+        'John',
+        mockSummary,
+      );
+
+      const callArgs = sendMailSpy.mock.calls[0][0];
+      expect(callArgs.context).toMatchObject(mockSummary);
+    });
+  });
+
+  describe('sendAchievementUnlockedEmail', () => {
+    const mockAchievement = {
+      id: 'ach-123',
+      name: 'Generous Donor',
+      description: '10 donations completed',
+      icon: '🏆',
+      points: 100,
+      badge: 'Gold Badge',
+      userTotalPoints: 500,
+      userAchievementsCount: 8,
+      totalAchievements: 20,
+      userRank: 15,
+      nextAchievement: 'Master Donor',
+      progressPercentage: 75,
+    };
+
+    it('should send achievement unlocked email', async () => {
+      const sendMailSpy = jest.spyOn(service, 'sendMail').mockResolvedValue();
+
+      await service.sendAchievementUnlockedEmail(
+        'user@example.com',
+        'John',
+        mockAchievement,
+      );
+
+      expect(sendMailSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'user@example.com',
+          subject: '🎉 Achievement Unlocked: Generous Donor!',
+          template: EmailType.ACHIEVEMENT_UNLOCKED,
+        }),
+      );
+    });
+
+    it('should include achievement details', async () => {
+      const sendMailSpy = jest.spyOn(service, 'sendMail').mockResolvedValue();
+
+      await service.sendAchievementUnlockedEmail(
+        'user@example.com',
+        'John',
+        mockAchievement,
+      );
+
+      const callArgs = sendMailSpy.mock.calls[0][0];
+      expect(callArgs.context).toMatchObject({
+        firstName: 'John',
+        achievementName: 'Generous Donor',
+        points: 100,
+        badge: 'Gold Badge',
+      });
+    });
+  });
+
+  describe('Error Handling', () => {
+    it('should handle missing email credentials gracefully', () => {
+      const noCredsConfig = {
+        get: jest.fn().mockReturnValue(undefined),
+      };
+
+      const createServiceWithoutCreds = () => {
+        return new MailService(noCredsConfig as any);
+      };
+
+      expect(createServiceWithoutCreds).not.toThrow();
+    });
+  });
+});
+
