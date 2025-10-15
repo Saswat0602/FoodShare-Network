@@ -61,7 +61,7 @@ const StatCard: React.FC<StatCardProps> = ({
     <Card className="hover:shadow-md transition-shadow">
       <CardContent className="p-6">
         <div className="flex items-center space-x-4">
-          <div className={`p-3 rounded-full bg-${color}-100 dark:bg-${color}-900/20`}>
+          <div className={`p-3 rounded-full bg-${color}-100 dark:bg-${color}-900/20 border border-${color}-200 dark:border-${color}-800`}>
             <div className={`text-${color}-600 dark:text-${color}-400`}>
               {icon}
             </div>

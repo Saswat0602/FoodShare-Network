@@ -56,7 +56,7 @@ const Card = ({
     >
       <ShadcnCard
         className={cn(
-          'transition-colors duration-200 border border-border bg-card text-card-foreground',
+          'transition-colors duration-200 border border-white bg-card text-card-foreground',
           shadowClasses[shadow],
           hover && 'hover:shadow-lg',
           clickable && 'cursor-pointer hover:shadow-lg',

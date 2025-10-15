@@ -133,16 +133,27 @@ export const MapView = ({
                     <p className="text-sm text-gray-500">
                       {location.city}, {location.state} {location.zipCode}
                     </p>
-                    {location.type && (
-                      <span className={cn(
-                        "inline-block px-2 py-1 text-xs rounded-full mt-2",
-                        location.type === 'pickup' && "bg-green-100 text-green-800",
-                        location.type === 'delivery' && "bg-blue-100 text-blue-800",
-                        location.type === 'donation' && "bg-orange-100 text-orange-800"
-                      )}>
-                        {location.type.charAt(0).toUpperCase() + location.type.slice(1)}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2 mt-2">
+                      {location.type && (
+                        <span className={cn(
+                          "inline-block px-2 py-1 text-xs rounded-full",
+                          location.type === 'pickup' && "bg-green-100 text-green-800",
+                          location.type === 'delivery' && "bg-blue-100 text-blue-800",
+                          location.type === 'donation' && "bg-orange-100 text-orange-800"
+                        )}>
+                          {location.type.charAt(0).toUpperCase() + location.type.slice(1)}
+                        </span>
+                      )}
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${location.address}, ${location.city}, ${location.state} ${location.zipCode}, ${location.country}`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:text-blue-800 text-xs underline"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        View on Google Maps
+                      </a>
+                    </div>
                   </div>
                 </div>
                 

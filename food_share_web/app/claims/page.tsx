@@ -481,24 +481,6 @@ export default function ClaimsPage() {
         </div>
       )}
 
-      {/* Map View */}
-      {sortedClaims.length > 0 && (
-        <div className="mt-8">
-          <DeliveryMapView
-            locations={sortedClaims.map(claim => ({
-              id: claim.id,
-              name: claim.donation.title || 'Unknown Donation',
-              address: claim.donation.address?.street || 'Address not specified',
-              city: claim.donation.address?.city || 'City not specified',
-              state: claim.donation.address?.state || 'State not specified',
-              zipCode: claim.donation.address?.postalCode || 'ZIP not specified',
-              country: claim.donation.address?.country || 'Country not specified',
-              type: 'delivery' as const,
-            }))}
-            className="mt-6"
-          />
-        </div>
-      )}
     </div>
   )
 } 

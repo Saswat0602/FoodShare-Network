@@ -37,7 +37,20 @@ class ClaimsService {
   // Get claim by ID
   async getClaimById(claimId: string): Promise<ClaimApiResponse> {
     const response = await axiosInstance.get(`/claims/${claimId}`);
-    return response.data;
+    
+    // Handle both response structures
+    if (response.data.claim) {
+      return response.data;
+    } else if (response.data.id) {
+      // If the response is the claim object directly, wrap it
+      return {
+        success: true,
+        claim: response.data,
+        message: 'Claim fetched successfully'
+      };
+    } else {
+      throw new Error('Invalid response structure from API');
+    }
   }
 
   // Update claim (for claimant)

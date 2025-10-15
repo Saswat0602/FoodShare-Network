@@ -194,15 +194,24 @@ export default function ClaimManagementPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
-      <div className="flex items-center gap-4 mb-8">
-        <Button variant="outline" onClick={() => router.back()}>
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back
-        </Button>
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Manage Claim</h1>
-          <p className="text-muted-foreground">Review and respond to this claim request</p>
+      <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center gap-4">
+          <Button variant="outline" onClick={() => router.back()}>
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back
+          </Button>
+          <div>
+            <h1 className="text-3xl font-bold text-foreground">Manage Claim</h1>
+            <p className="text-muted-foreground">Review and respond to this claim request</p>
+          </div>
         </div>
+        <Button 
+          onClick={() => router.push(`/claims/${claimId}`)}
+          className="flex items-center gap-2"
+        >
+          <Package className="w-4 h-4" />
+          View Details
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

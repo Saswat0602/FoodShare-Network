@@ -196,14 +196,14 @@ export default function DonationsPage() {
 
         {/* Donation View Toggle */}
         <div className="flex items-center justify-center">
-          <div className="bg-gray-100 rounded-lg p-1 flex items-center">
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-1 flex items-center border border-gray-200 dark:border-gray-700 shadow-sm">
             <button
               onClick={() => handleDonationViewChange('all')}
               className={cn(
                 'flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors',
                 donationView === 'all'
-                  ? 'bg-white text-green-600 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-800'
+                  ? 'bg-white dark:bg-gray-700 text-green-600 dark:text-green-400 shadow-sm border border-green-300 dark:border-green-800'
+                  : 'text-gray-700 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
               )}
             >
               <Globe className="h-4 w-4" />
@@ -214,8 +214,8 @@ export default function DonationsPage() {
               className={cn(
                 'flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors',
                 donationView === 'my'
-                  ? 'bg-white text-green-600 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-800'
+                  ? 'bg-white dark:bg-gray-700 text-green-600 dark:text-green-400 shadow-sm border border-green-300 dark:border-green-800'
+                  : 'text-gray-700 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
               )}
             >
               <User className="h-4 w-4" />
@@ -226,31 +226,31 @@ export default function DonationsPage() {
 
         {/* Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="flex items-center gap-3 p-4 bg-blue-50 rounded-lg">
-            <Package className="h-8 w-8 text-blue-600" />
+          <div className="flex items-center gap-3 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-300 dark:border-blue-800 shadow-sm">
+            <Package className="h-8 w-8 text-blue-700 dark:text-blue-400" />
             <div>
-              <div className="text-2xl font-bold text-blue-600">{validDonations.length}</div>
-              <div className="text-sm text-blue-600">
+              <div className="text-2xl font-bold text-blue-700 dark:text-blue-400">{validDonations.length}</div>
+              <div className="text-sm text-blue-700 dark:text-blue-400">
                 {donationView === 'all' ? 'Available Items' : 'My Items'}
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-4 bg-green-50 rounded-lg">
-            <Clock className="h-8 w-8 text-green-600" />
+          <div className="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-300 dark:border-green-800 shadow-sm">
+            <Clock className="h-8 w-8 text-green-700 dark:text-green-400" />
             <div>
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-green-700 dark:text-green-400">
                 {getExpiringSoonCount(validDonations)}
               </div>
-              <div className="text-sm text-green-600">Expiring Soon</div>
+              <div className="text-sm text-green-700 dark:text-green-400">Expiring Soon</div>
             </div>
           </div>
-          <div className="flex items-center gap-3 p-4 bg-purple-50 rounded-lg">
-            <MapPin className="h-8 w-8 text-purple-600" />
+          <div className="flex items-center gap-3 p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-300 dark:border-purple-800 shadow-sm">
+            <MapPin className="h-8 w-8 text-purple-700 dark:text-purple-400" />
             <div>
-              <div className="text-2xl font-bold text-purple-600">
+              <div className="text-2xl font-bold text-purple-700 dark:text-purple-400">
                 {new Set(validDonations.map(d => getDonationCity(d))).size}
               </div>
-              <div className="text-sm text-purple-600">Locations</div>
+              <div className="text-sm text-purple-700 dark:text-purple-400">Locations</div>
             </div>
           </div>
         </div>

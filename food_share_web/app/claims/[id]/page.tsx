@@ -125,7 +125,19 @@ export default function ClaimDetailsPage() {
     )
   }
 
-  if (!selectedClaim) {
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="text-center py-12">
+          <Loader2 className="w-12 h-12 text-muted-foreground mx-auto mb-4 animate-spin" />
+          <h2 className="text-xl font-semibold mb-2">Loading claim details...</h2>
+          <p className="text-muted-foreground">Please wait while we fetch the claim information.</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!selectedClaim && !isLoading) {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="text-center py-12">
@@ -139,6 +151,11 @@ export default function ClaimDetailsPage() {
         </div>
       </div>
     )
+  }
+
+  // TypeScript guard - this should never happen due to the checks above
+  if (!selectedClaim) {
+    return null;
   }
 
   return (
@@ -257,6 +274,7 @@ export default function ClaimDetailsPage() {
               )}
             </CardContent>
           </Card>
+
         </div>
 
         {/* Sidebar */}

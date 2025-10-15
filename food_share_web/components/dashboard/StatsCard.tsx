@@ -32,24 +32,24 @@ const StatsCard = ({
 }: StatsCardProps) => {
   const colorClasses = {
     blue: {
-      icon: 'bg-blue-500/10 text-blue-600',
-      trend: 'text-blue-600',
+      icon: 'bg-blue-500/10 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400',
+      trend: 'text-blue-600 dark:text-blue-400',
     },
     green: {
-      icon: 'bg-green-500/10 text-green-600',
-      trend: 'text-green-600',
+      icon: 'bg-green-500/10 dark:bg-green-900/20 text-green-600 dark:text-green-400',
+      trend: 'text-green-600 dark:text-green-400',
     },
     orange: {
-      icon: 'bg-orange-500/10 text-orange-600',
-      trend: 'text-orange-600',
+      icon: 'bg-orange-500/10 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400',
+      trend: 'text-orange-600 dark:text-orange-400',
     },
     purple: {
-      icon: 'bg-purple-500/10 text-purple-600',
-      trend: 'text-purple-600',
+      icon: 'bg-purple-500/10 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
+      trend: 'text-purple-600 dark:text-purple-400',
     },
     red: {
-      icon: 'bg-red-500/10 text-red-600',
-      trend: 'text-red-600',
+      icon: 'bg-red-500/10 dark:bg-red-900/20 text-red-600 dark:text-red-400',
+      trend: 'text-red-600 dark:text-red-400',
     },
   };
 

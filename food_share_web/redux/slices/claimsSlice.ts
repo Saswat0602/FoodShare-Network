@@ -255,8 +255,19 @@ const claimsSlice = createSlice({
       })
       
       // Fetch Claim by ID
+      .addCase(fetchClaimById.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
       .addCase(fetchClaimById.fulfilled, (state, action) => {
+        state.isLoading = false;
         state.selectedClaim = action.payload;
+        state.error = null;
+      })
+      .addCase(fetchClaimById.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+        state.selectedClaim = null;
       })
       
       // Create Claim
