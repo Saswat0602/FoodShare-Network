@@ -1,7 +1,8 @@
-import { Module } from '@nestjs/common';
+import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { DatabaseModule } from './shared/database/database.module';
+import { SanitizationMiddleware } from './shared/security/middleware/sanitization.middleware';
 
 // Core modules
 import { AuthModule } from './modules/auth/auth.module';
@@ -60,4 +61,9 @@ import { HealthController } from './health.controller';
   ],
   controllers: [HealthController],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    // Apply sanitization middleware to all routes
+    consumer.apply(SanitizationMiddleware).forRoutes('*');
+  }
+}
