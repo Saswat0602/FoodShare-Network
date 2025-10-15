@@ -225,17 +225,19 @@ export class DonationsService {
     longitude: number,
     radius: number = 10,
     filters: DonationFiltersDto = {},
+    userId?: string,
   ) {
     return this.searchService.findNearbyDonations(
       latitude,
       longitude,
       radius,
       filters,
+      userId,
     );
   }
 
-  async getAllDonations(filters: DonationFiltersDto = {}) {
-    return this.searchService.getAllDonations(filters);
+  async getAllDonations(filters: DonationFiltersDto = {}, userId?: string) {
+    return this.searchService.getAllDonations(filters, userId);
   }
 
   async getDonationById(id: string, userId?: string) {
