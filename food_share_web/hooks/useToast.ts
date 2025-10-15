@@ -1,96 +1,70 @@
-'use client';
+"use client"
 
-import { useState, useCallback } from 'react';
-
-export interface Toast {
-  id: string;
-  title?: string;
-  message: string;
-  type: 'success' | 'error' | 'warning' | 'info' | 'default' | 'destructive';
-  duration?: number;
-  action?: {
-    label: string;
-    onClick: () => void;
-  };
-}
-
-// Global state for toasts
-let toasts: Toast[] = [];
-let listeners: (() => void)[] = [];
-
-const notifyListeners = () => {
-  listeners.forEach(listener => listener());
-};
+import { toast } from "sonner"
 
 export const useToast = () => {
-  const [, forceUpdate] = useState({});
-
-  const showToast = useCallback((toast: Omit<Toast, 'id'>) => {
-    const id = Math.random().toString(36).substring(2);
-    const newToast: Toast = {
-      id,
+  const success = (message: string, description?: string) => {
+    return toast.success(message, {
+      description,
       duration: 5000,
-      ...toast,
-    };
+    })
+  }
 
-    toasts = [...toasts, newToast];
-    notifyListeners();
+  const error = (message: string, description?: string) => {
+    return toast.error(message, {
+      description,
+      duration: 5000,
+    })
+  }
 
-    // Auto remove toast after duration
-    if (newToast.duration && newToast.duration > 0) {
-      setTimeout(() => {
-        toasts = toasts.filter(t => t.id !== id);
-        notifyListeners();
-      }, newToast.duration);
+  const warning = (message: string, description?: string) => {
+    return toast.warning(message, {
+      description,
+      duration: 5000,
+    })
+  }
+
+  const info = (message: string, description?: string) => {
+    return toast.info(message, {
+      description,
+      duration: 5000,
+    })
+  }
+
+  const showToast = (message: string, options?: { 
+    type?: 'success' | 'error' | 'warning' | 'info'
+    description?: string
+    duration?: number
+  }) => {
+    const { type = 'info', description, duration = 5000 } = options || {}
+    
+    switch (type) {
+      case 'success':
+        return success(message, description)
+      case 'error':
+        return error(message, description)
+      case 'warning':
+        return warning(message, description)
+      case 'info':
+      default:
+        return info(message, description)
     }
+  }
 
-    return id;
-  }, []);
-
-  const hideToast = useCallback((id: string) => {
-    toasts = toasts.filter(toast => toast.id !== id);
-    notifyListeners();
-  }, []);
-
-  const hideAllToasts = useCallback(() => {
-    toasts = [];
-    notifyListeners();
-  }, []);
-
-  // Convenience methods
-  const success = useCallback((message: string, options?: Partial<Toast>) => {
-    return showToast({ ...options, message, type: 'success' });
-  }, [showToast]);
-
-  const error = useCallback((message: string, options?: Partial<Toast>) => {
-    return showToast({ ...options, message, type: 'destructive' });
-  }, [showToast]);
-
-  const warning = useCallback((message: string, options?: Partial<Toast>) => {
-    return showToast({ ...options, message, type: 'warning' });
-  }, [showToast]);
-
-  const info = useCallback((message: string, options?: Partial<Toast>) => {
-    return showToast({ ...options, message, type: 'info' });
-  }, [showToast]);
-
-  // Subscribe to toast updates
-  useState(() => {
-    const listener = () => forceUpdate({});
-    listeners.push(listener);
-    return () => {
-      listeners = listeners.filter(l => l !== listener);
-    };
-  });
+  const dismiss = (toastId?: string | number) => {
+    if (toastId) {
+      toast.dismiss(toastId)
+    } else {
+      toast.dismiss()
+    }
+  }
 
   return {
-    toasts,
-    showToast,
-    hideToast,
-    hideAllToasts,
     success,
     error,
     warning,
     info,
-  };
-};
+    showToast,
+    dismiss,
+  }
+}

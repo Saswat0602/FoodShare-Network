@@ -1,14 +1,13 @@
 'use client';
 
 
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import { ProtectedRoute } from '../../components/auth/ProtectedRoute';
 import { 
   Package, 
   Heart, 
-  Users, 
   TrendingUp, 
   Plus, 
   Search,
@@ -17,9 +16,7 @@ import {
 import { RootState, AppDispatch } from '../../redux/store';
 import { fetchDonations } from '../../redux/slices/donationsSlice';
 import { fetchClaims } from '../../redux/slices/claimsSlice';
-// import { fetchNotifications } from '../../redux/slices/notificationsSlice';
 import StatsCard from '../../components/dashboard/StatsCard';
-import DonationCard from '../../components/donations/DonationCard';
 import Card from '../../components/common/Card';
 import ActionButton from '../../components/common/ActionButton';
 
@@ -28,13 +25,8 @@ const DashboardPage = () => {
   const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
   const { user } = useSelector((state: RootState) => state.auth);
-  const { donations, isLoading: donationsLoading } = useSelector((state: RootState) => state.donations);
+  const { donations } = useSelector((state: RootState) => state.donations);
   const { claims } = useSelector((state: RootState) => state.claims);
-  // const { notifications, unreadCount } = useSelector((state: RootState) => state.notifications);
-  // const unreadCount = 0; // TODO: Implement notifications
-  // const notifications = []; // TODO: Implement notifications
-
-  const [activeTab, setActiveTab] = useState<'recent' | 'nearby' | 'trending'>('recent');
 
   useEffect(() => {
     // Redirect admin users to admin panel
@@ -46,10 +38,8 @@ const DashboardPage = () => {
 
     dispatch(fetchDonations({}));
     dispatch(fetchClaims({}));
-    // dispatch(fetchNotifications({}));
   }, [dispatch, user, router]);
 
-  const recentDonations = donations?.slice(0, 6) || [];
   const recentClaims = claims?.slice(0, 3) || [];
 
   const stats = {
@@ -63,221 +53,157 @@ const DashboardPage = () => {
 
   return (
     <ProtectedRoute>
-      <div className="space-y-6 p-6">
-      {/* Header */}
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold text-foreground">
-          Welcome back, {user?.fullName || user?.profile?.displayName || 'Friend'}! 👋
+      <div className="space-y-8 px-4 sm:px-6 lg:px-8 py-6">
+      {/* Clean Header */}
+      <div className="text-center space-y-4">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground">
+          Welcome back, {user?.fullName || user?.profile?.displayName || 'Friend'}!
         </h1>
-        <p className="text-muted-foreground">
-          Here&apos;s what&apos;s happening in your food sharing community today.
+        <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto px-4">
+          Your food sharing dashboard - make a difference in your community today.
         </p>
       </div>
 
-      {/* Quick Actions */}
-      <div>
-        <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div>
-              <h3 className="font-semibold text-lg">Ready to make a difference?</h3>
-              <p className="text-muted-foreground">
-                Share food or find what you need in your community.
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <ActionButton 
-                className="bg-primary hover:bg-primary/90"
-                onClick={() => router.push('/donations/create')}
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Donate Food
-              </ActionButton>
-              <ActionButton 
-                variant="outline"
-                onClick={() => router.push('/search')}
-              >
-                <Search className="h-4 w-4 mr-2" />
-                Find Food
-              </ActionButton>
-            </div>
-          </div>
-        </Card>
+      {/* Quick Actions - Responsive */}
+      <div className="flex flex-col sm:flex-row justify-center gap-4 px-4">
+        <ActionButton 
+          size="lg"
+          className="bg-primary hover:bg-primary/90 px-6 sm:px-8 py-3 w-full sm:w-auto"
+          onClick={() => router.push('/donations/create')}
+        >
+          <Plus className="h-5 w-5 mr-2" />
+          Donate Food
+        </ActionButton>
+        <ActionButton 
+          size="lg"
+          variant="outline"
+          className="px-6 sm:px-8 py-3 w-full sm:w-auto"
+          onClick={() => router.push('/search')}
+        >
+          <Search className="h-5 w-5 mr-2" />
+          Find Food
+        </ActionButton>
       </div>
 
-      {/* Stats Grid */}
-      <div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Essential Stats - Responsive */}
+      <div className="max-w-6xl mx-auto px-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           <StatsCard
-            title="Total Donations"
+            title="My Donations"
             value={stats.totalDonations}
-            description="Food items shared"
+            description="Items shared"
             icon={Package}
             color="blue"
             trend={{
               value: 12,
               isPositive: true,
-              label: 'vs last week'
+              label: 'this week'
             }}
           />
           <StatsCard
-            title="Active Donations"
+            title="Available Now"
             value={stats.activeDonations}
-            description="Available now"
+            description="Ready to claim"
             icon={Heart}
             color="green"
             trend={{
               value: 8,
               isPositive: true,
-              label: 'vs last week'
-            }}
-          />
-          <StatsCard
-            title="Claims Made"
-            value={stats.totalClaims}
-            description="Food claimed"
-            icon={Users}
-            color="purple"
-            trend={{
-              value: 5,
-              isPositive: false,
-              label: 'vs last week'
+              label: 'this week'
             }}
           />
           <StatsCard
             title="Food Saved"
             value={`${stats.foodSaved} kg`}
-            description="From going to waste"
+            description="From waste"
             icon={TrendingUp}
             color="orange"
             trend={{
               value: 23,
               isPositive: true,
-              label: 'vs last week'
+              label: 'this week'
             }}
           />
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Donations Feed */}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold">Available Food</h2>
-            <div className="flex rounded-lg border">
-              {(['recent', 'nearby', 'trending'] as const).map((tab) => (
-                <ActionButton
-                  key={tab}
-                  variant={activeTab === tab ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => setActiveTab(tab)}
-                  className="rounded-none first:rounded-l-lg last:rounded-r-lg capitalize"
-                >
-                  {tab}
-                </ActionButton>
-              ))}
-            </div>
-          </div>
-
-          {donationsLoading ? (
-            <div className="space-y-4">
-              {[...Array(3)].map((_, i) => (
-                <Card key={i} className="animate-pulse">
-                  <div className="space-y-3">
-                    <div className="h-4 bg-muted rounded w-3/4"></div>
-                    <div className="h-3 bg-muted rounded w-1/2"></div>
-                    <div className="h-20 bg-muted rounded"></div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          ) : recentDonations.length > 0 ? (
-            <div className="space-y-4">
-              {recentDonations.map((donation) => (
-                <div key={donation.id}>
-                  <DonationCard
-                    donation={donation}
-                    onCardClick={(id) => console.log('View details:', id)}
-                  />
+      {/* Clean Main Content - Responsive */}
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+          {/* Quick Access Cards */}
+          <div className="space-y-4 sm:space-y-6">
+            <h2 className="text-xl sm:text-2xl font-semibold text-center">Quick Access</h2>
+            
+            {/* Donate Food Card */}
+            <Card className="p-4 sm:p-6 lg:p-8 hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push('/donations/create')}>
+              <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 bg-green-100 dark:bg-green-900/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <Plus className="h-6 w-6 sm:h-8 sm:w-8 text-green-600 dark:text-green-400" />
                 </div>
-              ))}
-            </div>
-          ) : (
-            <Card className="text-center py-12">
-              <div className="space-y-4">
-                <Package className="h-12 w-12 mx-auto text-muted-foreground" />
-                <div>
-                  <h3 className="font-semibold">No donations available</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Be the first to share food in your community!
-                  </p>
+                <div className="flex-1 text-center sm:text-left">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2">Donate Food</h3>
+                  <p className="text-muted-foreground text-sm sm:text-base">Share surplus food with your community and help reduce waste</p>
                 </div>
-                <ActionButton
-                  onClick={() => router.push('/donations/create')}
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Donate Food
-                </ActionButton>
               </div>
             </Card>
-          )}
-        </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Notifications */}
-         
-
-          {/* Recent Activity */}
-          <Card>
-            <h3 className="font-semibold mb-4 flex items-center gap-2">
-              <Clock className="h-4 w-4" />
-              Recent Activity
-            </h3>
-            <div className="space-y-3">
-              {recentClaims.length > 0 ? recentClaims.map((claim) => (
-                <div
-                  key={claim.id}
-                  className="flex items-center gap-3 p-2 rounded-lg bg-muted/50"
-                >
-                  <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
-                    <Heart className="h-4 w-4 text-green-600" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">
-                      Food claimed successfully
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(claim.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
+            {/* Find Food Card */}
+            <Card className="p-4 sm:p-6 lg:p-8 hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push('/search')}>
+              <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 bg-blue-100 dark:bg-blue-900/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <Search className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600 dark:text-blue-400" />
                 </div>
-              )) : (
-                <p className="text-sm text-muted-foreground text-center py-4">
-                  No recent activity
-                </p>
-              )}
-            </div>
-          </Card>
+                <div className="flex-1 text-center sm:text-left">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2">Find Food</h3>
+                  <p className="text-muted-foreground text-sm sm:text-base">Discover available food in your area and connect with donors</p>
+                </div>
+              </div>
+            </Card>
 
-          {/* Quick Stats */}
-          <Card>
-            <h3 className="font-semibold mb-4">This Week</h3>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Food shared</span>
-                <span className="font-medium">12 items</span>
+            {/* View My Donations Card */}
+            <Card className="p-4 sm:p-6 lg:p-8 hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push('/donations')}>
+              <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 bg-purple-100 dark:bg-purple-900/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <Package className="h-6 w-6 sm:h-8 sm:w-8 text-purple-600 dark:text-purple-400" />
+                </div>
+                <div className="flex-1 text-center sm:text-left">
+                  <h3 className="text-lg sm:text-xl font-semibold mb-2">My Donations</h3>
+                  <p className="text-muted-foreground text-sm sm:text-base">Manage your shared food items and track their status</p>
+                </div>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Claims made</span>
-                <span className="font-medium">3 items</span>
+            </Card>
+          </div>
+
+          {/* Recent Activity - Responsive */}
+          <div className="space-y-4 sm:space-y-6">
+            <h2 className="text-xl sm:text-2xl font-semibold text-center">Recent Activity</h2>
+            
+            <Card className="p-4 sm:p-6 lg:p-8">
+              <div className="space-y-4 sm:space-y-6">
+                {recentClaims.length > 0 ? (
+                  recentClaims.slice(0, 3).map((claim) => (
+                    <div key={claim.id} className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl bg-muted/30 hover:bg-muted/50 transition-colors">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-green-100 dark:bg-green-900/20 flex items-center justify-center flex-shrink-0">
+                        <Heart className="h-5 w-5 sm:h-6 sm:w-6 text-green-600 dark:text-green-400" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm sm:text-base font-medium">Food claimed successfully</p>
+                        <p className="text-xs sm:text-sm text-muted-foreground">
+                          {new Date(claim.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-8 sm:py-12">
+                    <Clock className="h-12 w-12 sm:h-16 sm:w-16 mx-auto text-muted-foreground mb-4 sm:mb-6" />
+                    <p className="text-base sm:text-lg text-muted-foreground mb-2">No recent activity</p>
+                    <p className="text-sm sm:text-base text-muted-foreground">Start sharing food to see activity here!</p>
+                  </div>
+                )}
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Impact score</span>
-                <span className="font-medium">+45 pts</span>
-              </div>
-            </div>
-          </Card>
+            </Card>
+          </div>
         </div>
       </div>
     </div>
