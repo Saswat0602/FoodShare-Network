@@ -44,13 +44,16 @@ export class HealthController {
     const startTime = Date.now();
     const checks: any = {};
 
-    // Check Database
+    // Check Database with connection stats
     const dbStart = Date.now();
     try {
       await this.prisma.$queryRaw`SELECT 1`;
+      const connectionStats = await this.prisma.getConnectionStats();
+      
       checks.database = {
         status: 'up',
         responseTime: Date.now() - dbStart,
+        connections: connectionStats || undefined,
       };
     } catch (error) {
       checks.database = {

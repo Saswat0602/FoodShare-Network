@@ -14,9 +14,12 @@ export class SanitizationMiddleware implements NestMiddleware {
       req.body = SanitizationUtil.sanitizeObject(req.body);
     }
 
-    // Sanitize query parameters
+    // Sanitize query parameters (readonly, so modify in place)
     if (req.query && typeof req.query === 'object') {
-      req.query = SanitizationUtil.sanitizeObject(req.query as any) as any;
+      const sanitizedQuery = SanitizationUtil.sanitizeObject(req.query as any);
+      Object.keys(sanitizedQuery).forEach((key) => {
+        (req.query as any)[key] = sanitizedQuery[key];
+      });
     }
 
     // Sanitize URL parameters
