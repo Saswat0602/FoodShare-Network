@@ -192,13 +192,7 @@ export default function DonationDetailsPage() {
       if (errorMessage.includes('change your role') || errorMessage.includes('role to claim')) {
         // Show role change alert with action button
         showError(
-          'You need to change your role to claim donations. Please go to your profile and update your role to "Recipient" or "Both" to claim donations.',
-          {
-            action: {
-              label: 'Go to Profile',
-              onClick: () => router.push('/profile')
-            }
-          }
+          'You need to change your role to claim donations. Please go to your profile and update your role to "Recipient" or "Both" to claim donations.'
         );
       } else {
         showError(errorMessage);

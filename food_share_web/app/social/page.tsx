@@ -40,20 +40,20 @@ export default function SocialPage() {
   // Handle errors
   useEffect(() => {
     if (error) {
-      showToast({ message: error, type: 'destructive' });
+      showToast(error, { type: 'error' });
     }
   }, [error, showToast]);
 
   const handleCreatePost = async () => {
     if (!newPostContent.trim()) {
-      showToast({ message: 'Please enter some content for your post', type: 'destructive' });
+      showToast('Please enter some content for your post', { type: 'error' });
       return;
     }
 
     setIsCreatingPost(true);
     dispatch(createPost({ content: newPostContent }));
     setNewPostContent('');
-    showToast({ message: 'Post created successfully!', type: 'success' });
+    showToast('Post created successfully!', { type: 'success' });
     setIsCreatingPost(false);
   };
 
@@ -69,7 +69,7 @@ export default function SocialPage() {
       );
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to like post';
-      showToast({ message, type: 'destructive' });
+      showToast(message, { type: 'error' });
     }
   };
 
@@ -86,7 +86,7 @@ export default function SocialPage() {
       dispatch(commentOnPost({ postId, comment: newComment }));
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to add comment';
-      showToast({ message, type: 'destructive' });
+      showToast(message, { type: 'error' });
     }
   };
 

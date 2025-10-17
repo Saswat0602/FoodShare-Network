@@ -81,16 +81,14 @@ export default function ProfilePage() {
   const handleSignOut = async () => {
     try {
       await logout()
-      showToast({
-        message: "Successfully signed out",
+      showToast("Successfully signed out", {
         type: "success"
       })
       router.push("/auth/login")
-          } catch {
-        showToast({
-          message: "Failed to sign out. Please try again.",
-          type: "error"
-        })
+    } catch {
+      showToast("Failed to sign out. Please try again.", {
+        type: "error"
+      })
       }
   }
 
@@ -108,9 +106,9 @@ export default function ProfilePage() {
       }
       const updated = await updateUserProfile(payload)
       setProfileData(prev => ({ ...(prev || updated), ...updated }))
-      showToast({ message: "Profile updated", type: "success" })
+      showToast("Profile updated", { type: "success" })
     } catch {
-      showToast({ message: "Failed to update profile", type: "error" })
+      showToast("Failed to update profile", { type: "error" })
     }
   }
 
@@ -121,15 +119,14 @@ export default function ProfilePage() {
       setIsChangingRole(true);
       // Here you would call the API to change the user's role
       // For now, we'll just show a success message
-      showToast({ 
-        message: `Role changed to ${newRole}. This will take effect immediately.`, 
+      showToast(`Role changed to ${newRole}. This will take effect immediately.`, { 
         type: "success" 
       });
       
       // Update the local state to reflect the change
       setProfileData(prev => prev ? { ...prev, role: newRole } : null);
     } catch {
-      showToast({ message: "Failed to change role. Please try again.", type: "error" });
+      showToast("Failed to change role. Please try again.", { type: "error" });
     } finally {
       setIsChangingRole(false);
     }
@@ -508,9 +505,9 @@ export default function ProfilePage() {
             const formData = new FormData()
             formData.append('image', file)
             // TODO: connect to userService.uploadAvatar if available
-            showToast({ message: 'Photo selected. Implement upload hook next.', type: 'success' })
+            showToast('Photo selected. Implement upload hook next.', { type: 'success' })
           } catch {
-            showToast({ message: 'Failed to select photo', type: 'error' })
+            showToast('Failed to select photo', { type: 'error' })
           } finally {
             setPhotoMenuOpen(false)
           }

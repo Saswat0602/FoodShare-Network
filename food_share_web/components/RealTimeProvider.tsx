@@ -64,9 +64,9 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
         break;
       case 'notification':
         // Show notification toast
-        showToast({ 
-          message: data.message || 'New notification', 
-          type: (data.notificationType as 'default' | 'destructive') || 'default' 
+        const notifType = data.notificationType === 'destructive' ? 'error' : 'info';
+        showToast(data.message || 'New notification', { 
+          type: notifType
         });
         break;
       default:

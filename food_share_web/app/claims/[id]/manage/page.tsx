@@ -60,24 +60,24 @@ export default function ClaimManagementPage() {
 
   useEffect(() => {
     if (error) {
-      showToast({ message: error, type: 'destructive' })
+      showToast(error, { type: 'error' })
     }
   }, [error, showToast])
 
   const handleAcceptClaim = async () => {
     if (!scheduledPickupTime) {
-      showToast({ message: 'Please select a pickup time', type: 'destructive' })
+      showToast('Please select a pickup time', { type: 'error' })
       return
     }
 
     setIsProcessing(true)
     try {
       await dispatch(approveClaim(claimId)).unwrap()
-      showToast({ message: 'Claim approved successfully!', type: 'success' })
+      showToast('Claim approved successfully!', { type: 'success' })
       setShowAcceptDialog(false)
       router.push('/claims')
     } catch {
-      showToast({ message: 'Failed to approve claim', type: 'destructive' })
+      showToast('Failed to approve claim', { type: 'error' })
     } finally {
       setIsProcessing(false)
     }
@@ -85,18 +85,18 @@ export default function ClaimManagementPage() {
 
   const handleRejectClaim = async () => {
     if (!rejectionReason.trim()) {
-      showToast({ message: 'Please provide a reason for rejection', type: 'destructive' })
+      showToast('Please provide a reason for rejection', { type: 'error' })
       return
     }
 
     setIsProcessing(true)
     try {
       await dispatch(rejectClaim({ claimId, reason: rejectionReason })).unwrap()
-      showToast({ message: 'Claim rejected successfully', type: 'success' })
+      showToast('Claim rejected successfully', { type: 'success' })
       setShowRejectDialog(false)
       router.push('/claims')
     } catch {
-      showToast({ message: 'Failed to reject claim', type: 'destructive' })
+      showToast('Failed to reject claim', { type: 'error' })
     } finally {
       setIsProcessing(false)
     }

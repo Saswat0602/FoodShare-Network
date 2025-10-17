@@ -163,16 +163,14 @@ const AdminUsersPage: React.FC = () => {
       await softDeleteUser(deleteModal.userId, deleteData);
       setDeleteModal({ isOpen: false, userId: '', userName: '' });
       setDeleteData({ reason: '', notifyUser: true });
-      showToast({
-        message: `User "${deleteModal.userName}" has been soft deleted successfully`,
+      showToast(`User "${deleteModal.userName}" has been soft deleted successfully`, {
         type: 'success'
       });
       refreshUsers();
     } catch (error) {
       console.error('Failed to delete user:', error);
-      showToast({
-        message: error instanceof Error ? error.message : 'Failed to delete user',
-        type: 'destructive'
+      showToast(error instanceof Error ? error.message : 'Failed to delete user', {
+        type: 'error'
       });
     }
   };
@@ -182,16 +180,14 @@ const AdminUsersPage: React.FC = () => {
       await recoverUser(recoverModal.userId, recoverData);
       setRecoverModal({ isOpen: false, userId: '', userName: '' });
       setRecoverData({ recoveryReason: '', notifyUser: true });
-      showToast({
-        message: `User "${recoverModal.userName}" has been recovered successfully`,
+      showToast(`User "${recoverModal.userName}" has been recovered successfully`, {
         type: 'success'
       });
       refreshDeletedUsers();
     } catch (error) {
       console.error('Failed to recover user:', error);
-      showToast({
-        message: error instanceof Error ? error.message : 'Failed to recover user',
-        type: 'destructive'
+      showToast(error instanceof Error ? error.message : 'Failed to recover user', {
+        type: 'error'
       });
     }
   };
@@ -210,16 +206,14 @@ const AdminUsersPage: React.FC = () => {
       setBulkActionModal({ isOpen: false, action: '' });
       setBulkReason('');
       setSelectedUsers([]);
-      showToast({
-        message: `Bulk ${bulkActionModal.action} completed successfully for ${selectedUsers.length} users`,
+      showToast(`Bulk ${bulkActionModal.action} completed successfully for ${selectedUsers.length} users`, {
         type: 'success'
       });
       refreshUsers();
     } catch (error) {
       console.error('Failed to perform bulk action:', error);
-      showToast({
-        message: error instanceof Error ? error.message : 'Failed to perform bulk action',
-        type: 'destructive'
+      showToast(error instanceof Error ? error.message : 'Failed to perform bulk action', {
+        type: 'error'
       });
     }
   };

@@ -48,7 +48,7 @@ export default function ClaimDetailsPage() {
 
   useEffect(() => {
     if (error) {
-      showToast({ message: error, type: 'destructive' })
+      showToast(error, { type: 'error' })
     }
   }, [error, showToast])
 

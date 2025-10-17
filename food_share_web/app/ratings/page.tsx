@@ -62,7 +62,7 @@ export default function RatingsPage() {
   // Handle errors
   useEffect(() => {
     if (error) {
-      showToast({ message: error, type: 'destructive' });
+      showToast(error, { type: 'error' });
     }
   }, [error, showToast]);
 

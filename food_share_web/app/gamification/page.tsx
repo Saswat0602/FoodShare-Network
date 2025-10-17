@@ -207,14 +207,12 @@ export default function GamificationPage() {
         }));
       }
 
-      showToast({ 
-        message: `Achievement "${achievement?.title}" claimed! +${achievement?.points} points`, 
+      showToast(`Achievement "${achievement?.title}" claimed! +${achievement?.points} points`, { 
         type: 'success' 
       });
     } catch {
-      showToast({ 
-        message: 'Failed to claim achievement. Please try again.', 
-        type: 'destructive' 
+      showToast('Failed to claim achievement. Please try again.', { 
+        type: 'error' 
       });
     } finally {
       // setIsLoading(false);
@@ -227,14 +225,12 @@ export default function GamificationPage() {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1000));
       
-      showToast({ 
-        message: 'Rewards claimed successfully! Check your profile for new badges.', 
+      showToast('Rewards claimed successfully! Check your profile for new badges.', { 
         type: 'success' 
       });
     } catch {
-      showToast({ 
-        message: 'Failed to claim rewards. Please try again.', 
-        type: 'destructive' 
+      showToast('Failed to claim rewards. Please try again.', { 
+        type: 'error' 
       });
     } finally {
       // setIsLoading(false);
