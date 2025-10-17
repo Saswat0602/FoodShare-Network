@@ -8,6 +8,7 @@ import {
   Request,
   Query,
 } from '@nestjs/common';
+import { AuthenticatedRequest } from '../../shared/types/request.types';
 import {
   ApiTags,
   ApiOperation,
@@ -52,7 +53,7 @@ export class GamificationController {
   @ApiResponse({ status: 400, description: 'Achievement already unlocked' })
   @ApiResponse({ status: 404, description: 'User not found' })
   async unlockAchievement(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() achievementData: UnlockAchievementDto,
   ) {
     return this.gamificationService.unlockAchievement(
@@ -92,7 +93,7 @@ export class GamificationController {
   @ApiResponse({ status: 201, description: 'Badge awarded successfully' })
   @ApiResponse({ status: 400, description: 'Badge already awarded' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async awardBadge(@Request() req, @Body() badgeData: AwardBadgeDto) {
+  async awardBadge(@Request() req: AuthenticatedRequest, @Body() badgeData: AwardBadgeDto) {
     return this.gamificationService.awardBadge(req.user.id, badgeData);
   }
 
@@ -126,7 +127,7 @@ export class GamificationController {
   @ApiOperation({ summary: 'Update user streak' })
   @ApiResponse({ status: 200, description: 'Streak updated successfully' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async updateStreak(@Request() req, @Body() streakData: UpdateStreakDto) {
+  async updateStreak(@Request() req: AuthenticatedRequest, @Body() streakData: UpdateStreakDto) {
     return this.gamificationService.updateStreak(req.user.id, streakData);
   }
 
@@ -134,7 +135,7 @@ export class GamificationController {
   @ApiOperation({ summary: 'Increment user streak for a specific type' })
   @ApiResponse({ status: 200, description: 'Streak incremented successfully' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async incrementStreak(@Request() req, @Param('type') type: string) {
+  async incrementStreak(@Request() req: AuthenticatedRequest, @Param('type') type: string) {
     return this.gamificationService.incrementStreak(req.user.id, type);
   }
 
@@ -158,7 +159,7 @@ export class GamificationController {
   @ApiResponse({ status: 200, description: 'Points updated successfully' })
   @ApiResponse({ status: 400, description: 'Invalid points action' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async updatePoints(@Request() req, @Body() pointsData: UpdatePointsDto) {
+  async updatePoints(@Request() req: AuthenticatedRequest, @Body() pointsData: UpdatePointsDto) {
     return this.gamificationService.updatePoints(req.user.id, pointsData);
   }
 
@@ -167,7 +168,7 @@ export class GamificationController {
   @ApiResponse({ status: 200, description: 'Points added successfully' })
   @ApiResponse({ status: 404, description: 'User not found' })
   async addPoints(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() body: { points: number; reason?: string },
   ) {
     return this.gamificationService.addPoints(
@@ -202,7 +203,7 @@ export class GamificationController {
     description: 'Challenges retrieved successfully',
   })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async getAvailableChallenges(@Request() req) {
+  async getAvailableChallenges(@Request() req: AuthenticatedRequest) {
     return this.gamificationService.getAvailableChallenges(req.user.id);
   }
 
@@ -231,35 +232,35 @@ export class GamificationController {
     status: 200,
     description: 'Achievements retrieved successfully',
   })
-  async getMyAchievements(@Request() req) {
+  async getMyAchievements(@Request() req: AuthenticatedRequest) {
     return this.gamificationService.getUserAchievements(req.user.id);
   }
 
   @Get('my-badges')
   @ApiOperation({ summary: 'Get current user badges' })
   @ApiResponse({ status: 200, description: 'Badges retrieved successfully' })
-  async getMyBadges(@Request() req) {
+  async getMyBadges(@Request() req: AuthenticatedRequest) {
     return this.gamificationService.getUserBadges(req.user.id);
   }
 
   @Get('my-streaks')
   @ApiOperation({ summary: 'Get current user streaks' })
   @ApiResponse({ status: 200, description: 'Streaks retrieved successfully' })
-  async getMyStreaks(@Request() req) {
+  async getMyStreaks(@Request() req: AuthenticatedRequest) {
     return this.gamificationService.getUserStreaks(req.user.id);
   }
 
   @Get('my-points')
   @ApiOperation({ summary: 'Get current user points' })
   @ApiResponse({ status: 200, description: 'Points retrieved successfully' })
-  async getMyPoints(@Request() req) {
+  async getMyPoints(@Request() req: AuthenticatedRequest) {
     return this.gamificationService.getUserPoints(req.user.id);
   }
 
   @Get('my-rewards')
   @ApiOperation({ summary: 'Get current user rewards' })
   @ApiResponse({ status: 200, description: 'Rewards retrieved successfully' })
-  async getMyRewards(@Request() req) {
+  async getMyRewards(@Request() req: AuthenticatedRequest) {
     return this.gamificationService.getRewards(req.user.id);
   }
 
@@ -269,7 +270,7 @@ export class GamificationController {
     status: 200,
     description: 'Challenges retrieved successfully',
   })
-  async getMyChallenges(@Request() req) {
+  async getMyChallenges(@Request() req: AuthenticatedRequest) {
     return this.gamificationService.getAvailableChallenges(req.user.id);
   }
 }

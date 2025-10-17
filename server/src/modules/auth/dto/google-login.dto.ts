@@ -7,7 +7,7 @@ export class GoogleLoginDto {
     example: 'eyJhbGciOiJSUzI1NiIsImtpZCI6IjFlOWdkazcifQ...',
   })
   @IsString()
-  idToken: string;
+  idToken!: string; 
 
   @ApiProperty({
     description: 'Google access token',
@@ -33,14 +33,14 @@ export class GoogleLoginDto {
 
 export class GoogleAuthResponseDto {
   @ApiProperty()
-  user: any;
+  user!: any; 
 
   @ApiProperty()
-  tokens: {
+  tokens!: {
     accessToken: string;
     refreshToken: string;
   };
 
   @ApiProperty()
-  isNewUser: boolean;
+  isNewUser!: boolean; 
 }

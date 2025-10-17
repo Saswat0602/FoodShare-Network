@@ -9,6 +9,7 @@ import {
   Request,
   Query,
 } from '@nestjs/common';
+import { AuthenticatedRequest } from '../../shared/types/request.types';
 import {
   ApiTags,
   ApiOperation,
@@ -35,7 +36,7 @@ export class VerificationController {
   })
   @ApiResponse({ status: 400, description: 'Bad request' })
   async submitVerificationDocument(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() createVerificationDocumentDto: CreateVerificationDocumentDto,
   ) {
     return this.verificationService.submitVerificationDocument(
@@ -50,7 +51,7 @@ export class VerificationController {
     status: 200,
     description: 'Verification documents retrieved successfully',
   })
-  async getVerificationDocuments(@Request() req) {
+  async getVerificationDocuments(@Request() req: AuthenticatedRequest) {
     return this.verificationService.getVerificationDocuments(req.user.id);
   }
 
@@ -60,7 +61,7 @@ export class VerificationController {
     status: 200,
     description: 'Verification status retrieved successfully',
   })
-  async checkUserVerificationStatus(@Request() req) {
+  async checkUserVerificationStatus(@Request() req: AuthenticatedRequest) {
     return this.verificationService.checkUserVerificationStatus(req.user.id);
   }
 
@@ -70,7 +71,7 @@ export class VerificationController {
     status: 200,
     description: 'Verification history retrieved successfully',
   })
-  async getVerificationHistory(@Request() req) {
+  async getVerificationHistory(@Request() req: AuthenticatedRequest) {
     return this.verificationService.getVerificationHistory(req.user.id);
   }
 
@@ -133,7 +134,7 @@ export class VerificationController {
   @ApiResponse({ status: 404, description: 'Verification document not found' })
   async updateVerificationStatus(
     @Param('id') id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() updateVerificationStatusDto: UpdateVerificationStatusDto,
   ) {
     return this.verificationService.updateVerificationStatus(
@@ -150,7 +151,7 @@ export class VerificationController {
     description: 'Verification statuses updated successfully',
   })
   async bulkUpdateVerificationStatus(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body()
     body: { documentIds: string[]; status: string; reviewNotes?: string },
   ) {

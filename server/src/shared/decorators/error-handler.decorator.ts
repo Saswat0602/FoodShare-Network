@@ -22,7 +22,7 @@ export function HandleErrors(context?: string) {
     descriptor.value = async function (...args: any[]) {
       try {
         return await originalMethod.apply(this, args);
-      } catch (error) {
+      } catch (error: unknown) {
         ErrorHandlerUtil.handleError(error, contextName);
         throw error; // Re-throw after logging
       }
@@ -125,10 +125,10 @@ export function LogExecution(context?: string) {
         const duration = Date.now() - startTime;
         logger.log(`[${contextName}] Completed in ${duration}ms`);
         return result;
-      } catch (error) {
+      } catch (error: unknown) {
         const duration = Date.now() - startTime;
         logger.error(
-          `[${contextName}] Failed after ${duration}ms: ${error.message}`,
+          `[${contextName}] Failed after ${duration}ms: ${error instanceof Error ? error.message : String(error)}`,
         );
         throw error;
       }

@@ -14,31 +14,31 @@ export class CreateAddressDto {
 
   @ApiProperty()
   @IsString()
-  street: string;
+  street!: string; 
 
   @ApiProperty()
   @IsString()
-  city: string;
+  city!: string; 
 
   @ApiProperty()
   @IsString()
-  state: string;
+  state!: string; 
 
   @ApiProperty()
   @IsString()
-  country: string;
+  country!: string; 
 
   @ApiProperty()
   @IsString()
-  postalCode: string;
+  postalCode!: string; 
 
   @ApiProperty()
   @IsNumber()
-  latitude: number;
+  latitude!: number; 
 
   @ApiProperty()
   @IsNumber()
-  longitude: number;
+  longitude!: number; 
 
   @ApiProperty({ required: false })
   @IsOptional()

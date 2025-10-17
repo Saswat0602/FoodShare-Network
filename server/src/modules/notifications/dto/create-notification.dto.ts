@@ -5,11 +5,11 @@ import { NotificationType, NotificationPriority } from '@prisma/client';
 export class CreateNotificationDto {
   @ApiProperty({ description: 'User ID to send notification to' })
   @IsString()
-  userId: string;
+  userId!: string; 
 
   @ApiProperty({ enum: NotificationType, description: 'Type of notification' })
   @IsEnum(NotificationType)
-  type: NotificationType;
+  type!: NotificationType; 
 
   @ApiProperty({
     enum: NotificationPriority,
@@ -21,11 +21,11 @@ export class CreateNotificationDto {
 
   @ApiProperty({ description: 'Notification title' })
   @IsString()
-  title: string;
+  title!: string; 
 
   @ApiProperty({ description: 'Notification message' })
   @IsString()
-  message: string;
+  message!: string; 
 
   @ApiProperty({ description: 'Additional structured data', required: false })
   @IsOptional()

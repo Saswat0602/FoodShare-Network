@@ -9,6 +9,7 @@ import {
   Request,
   Query,
 } from '@nestjs/common';
+import { AuthenticatedRequest } from '../../shared/types/request.types';
 import {
   ApiTags,
   ApiOperation,
@@ -104,21 +105,21 @@ export class SearchController {
   @Post('save')
   @ApiOperation({ summary: 'Save search query' })
   @ApiResponse({ status: 201, description: 'Search saved successfully' })
-  async saveSearch(@Request() req, @Body() searchQuery: any) {
+  async saveSearch(@Request() req: AuthenticatedRequest, @Body() searchQuery: any) {
     return this.searchService.saveSearch(req.user.id, searchQuery);
   }
 
   @Get('saved')
   @ApiOperation({ summary: 'Get saved searches' })
   @ApiResponse({ status: 200, description: 'Saved searches retrieved' })
-  async getSavedSearches(@Request() req) {
+  async getSavedSearches(@Request() req: AuthenticatedRequest) {
     return this.searchService.getSavedSearches(req.user.id);
   }
 
   @Delete('saved/:id')
   @ApiOperation({ summary: 'Delete saved search' })
   @ApiResponse({ status: 200, description: 'Saved search deleted' })
-  async deleteSavedSearch(@Param('id') id: string, @Request() req) {
+  async deleteSavedSearch(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     return this.searchService.deleteSavedSearch(id, req.user.id);
   }
 

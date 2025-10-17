@@ -5,7 +5,7 @@ import {
   AuthorizationError,
   ValidationError,
   ResourceNotFoundError,
-  ResourceExistsError,
+  ResourceAlreadyExistsError,
   DatabaseError,
   ExternalServiceError,
   RateLimitError,
@@ -75,7 +75,7 @@ export class ErrorHandlerUtil {
       case 'P2002':
         // Unique constraint violation
         const field = meta?.target?.[0] || 'field';
-        throw new ResourceExistsError(
+        throw new ResourceAlreadyExistsError(
           field.charAt(0).toUpperCase() + field.slice(1),
           { field, value: meta?.target },
         );
@@ -143,7 +143,7 @@ export class ErrorHandlerUtil {
       
       // Otherwise, wrap in a BusinessLogicError
       throw new BusinessLogicError(errorMessage, {
-        originalError: error.message,
+        originalError: error instanceof Error ? error.message : String(error),
         context,
       });
     }
@@ -167,7 +167,7 @@ export class ErrorHandlerUtil {
         case 'notFound':
           throw new ResourceNotFoundError(message, details);
         case 'exists':
-          throw new ResourceExistsError(message, details);
+          throw new ResourceAlreadyExistsError(message, details);
         case 'business':
           throw new BusinessLogicError(message, details);
       }
@@ -278,8 +278,8 @@ export class ErrorHandlerUtil {
   ): Promise<T> {
     try {
       return await operation();
-    } catch (error) {
-      if (error.name?.includes('Prisma')) {
+    } catch (error: unknown) {
+      if (error && typeof error === 'object' && 'name' in error && (error as any).name?.includes('Prisma')) {
         this.handlePrismaError(error, context);
       }
       throw error;
@@ -378,8 +378,9 @@ export class ErrorHandlerUtil {
   ): T {
     try {
       return JSON.parse(json);
-    } catch (error) {
-      this.logger.warn(`[${context}] Failed to parse JSON: ${error.message}`);
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Invalid JSON';
+      this.logger.warn(`[${context}] Failed to parse JSON: ${errorMessage}`);
       return defaultValue;
     }
   }

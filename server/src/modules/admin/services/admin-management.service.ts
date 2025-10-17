@@ -803,8 +803,8 @@ export class AdminManagementService {
             break;
         }
         results.push({ id, success: true, result });
-      } catch (error) {
-        results.push({ id, success: false, error: error.message });
+      } catch (error: unknown) {
+        results.push({ id, success: false, error: error instanceof Error ? error.message : String(error) });
       }
     }
 

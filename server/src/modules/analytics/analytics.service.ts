@@ -174,7 +174,7 @@ export class AnalyticsService {
 
       acc[country][state][city]++;
       return acc;
-    }, {});
+    }, {} as Record<string, Record<string, Record<string, number>>>);
 
     return {
       geographicData,
@@ -300,7 +300,7 @@ export class AnalyticsService {
     const breakdown = users.reduce((acc, user) => {
       acc[user.userType] = (acc[user.userType] || 0) + 1;
       return acc;
-    }, {});
+    }, {} as Record<string, number>);
 
     return Object.entries(breakdown).map(([userType, count]) => ({
       userType,
@@ -325,7 +325,7 @@ export class AnalyticsService {
     const breakdown = donations.reduce((acc, donation) => {
       acc[donation.category] = (acc[donation.category] || 0) + 1;
       return acc;
-    }, {});
+    }, {} as Record<string, number>);
 
     return Object.entries(breakdown).map(([category, count]) => ({
       category,
@@ -350,7 +350,7 @@ export class AnalyticsService {
     const breakdown = claims.reduce((acc, claim) => {
       acc[claim.status] = (acc[claim.status] || 0) + 1;
       return acc;
-    }, {});
+    }, {} as Record<string, number>);
 
     return Object.entries(breakdown).map(([status, count]) => ({
       status,
@@ -386,7 +386,7 @@ export class AnalyticsService {
     const distribution = ratings.reduce((acc, rating) => {
       acc[rating.score] = (acc[rating.score] || 0) + 1;
       return acc;
-    }, {});
+    }, {} as Record<string, number>);
 
     return Object.entries(distribution).map(([score, count]) => ({
       score: parseInt(score),
@@ -446,7 +446,7 @@ export class AnalyticsService {
       const date = new Date(item[dateField]).toDateString();
       acc[date] = (acc[date] || 0) + 1;
       return acc;
-    }, {});
+    }, {} as Record<string, number>);
 
     return Object.entries(grouped).map(([date, count]) => ({
       date,

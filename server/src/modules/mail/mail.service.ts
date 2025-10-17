@@ -8,10 +8,10 @@ import { MailOptions, EmailType } from './interfaces/mail.interface';
 
 @Injectable()
 export class MailService {
-  private transporter: nodemailer.Transporter;
+  private transporter!: nodemailer.Transporter;
   private readonly logger = new Logger(MailService.name);
   private templates: Map<string, handlebars.TemplateDelegate> = new Map();
-  private layoutTemplate: handlebars.TemplateDelegate;
+  private layoutTemplate!: handlebars.TemplateDelegate;
 
   constructor(private configService: ConfigService) {
     this.initializeTransporter();
@@ -32,7 +32,7 @@ export class MailService {
       return;
     }
 
-    this.transporter = nodemailer.createTransporter({
+    this.transporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
         user: gmailUser,
@@ -72,8 +72,8 @@ export class MailService {
       });
 
       this.logger.log(`Loaded ${this.templates.size} email templates`);
-    } catch (error) {
-      this.logger.error('Failed to load email templates', error.stack);
+    } catch (error: unknown) {
+      this.logger.error('Failed to load email templates', error instanceof Error ? error.stack : undefined);
     }
   }
 
@@ -129,8 +129,8 @@ export class MailService {
 
       const info = await this.transporter.sendMail(mailOptions);
       this.logger.log(`Email sent successfully: ${info.messageId}`);
-    } catch (error) {
-      this.logger.error('Failed to send email', error.stack);
+    } catch (error: unknown) {
+      this.logger.error('Failed to send email', error instanceof Error ? error.stack : undefined);
       throw error;
     }
   }
@@ -380,8 +380,8 @@ export class MailService {
       await this.transporter.verify();
       this.logger.log('Email connection verified successfully');
       return true;
-    } catch (error) {
-      this.logger.error('Email connection failed', error.stack);
+    } catch (error: unknown) {
+      this.logger.error('Email connection failed', error instanceof Error ? error.stack : undefined);
       return false;
     }
   }

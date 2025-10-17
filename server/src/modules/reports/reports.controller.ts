@@ -9,6 +9,7 @@ import {
   Request,
   Query,
 } from '@nestjs/common';
+import { AuthenticatedRequest } from '../../shared/types/request.types';
 import {
   ApiTags,
   ApiOperation,
@@ -32,7 +33,7 @@ export class ReportsController {
   @ApiOperation({ summary: 'Create a new report' })
   @ApiResponse({ status: 201, description: 'Report created successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
-  async createReport(@Request() req, @Body() createReportDto: CreateReportDto) {
+  async createReport(@Request() req: AuthenticatedRequest, @Body() createReportDto: CreateReportDto) {
     return this.reportsService.createReport(req.user.id, createReportDto);
   }
 
@@ -64,7 +65,7 @@ export class ReportsController {
     description: 'User reports retrieved successfully',
   })
   async getUserReports(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Query('page') page?: number,
     @Query('limit') limit?: number,
     @Query('status') status?: ReportStatus,
@@ -135,7 +136,7 @@ export class ReportsController {
   @ApiResponse({ status: 404, description: 'Report not found' })
   async updateReportStatus(
     @Param('id') id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() updateReportDto: UpdateReportDto,
   ) {
     return this.reportsService.updateReportStatus(
@@ -149,7 +150,7 @@ export class ReportsController {
   @ApiOperation({ summary: 'Bulk update reports (admin only)' })
   @ApiResponse({ status: 200, description: 'Reports updated successfully' })
   async bulkUpdateReports(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body()
     body: { reportIds: string[]; status: ReportStatus; resolution?: string },
   ) {

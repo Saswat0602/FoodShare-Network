@@ -4,7 +4,7 @@ import { ApiProperty } from '@nestjs/swagger';
 export class CreateClaimDto {
   @ApiProperty({ description: 'ID of the donation to claim' })
   @IsString()
-  donationId: string;
+  donationId!: string; 
 
   @ApiProperty({
     description: 'Requested quantity (can be less than total donation)',

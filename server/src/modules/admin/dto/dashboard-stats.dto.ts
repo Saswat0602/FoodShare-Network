@@ -2,37 +2,37 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class ImpactMetricsDto {
   @ApiProperty()
-  foodSaved: number;
+  foodSaved!: number; 
 
   @ApiProperty()
-  co2Reduced: number;
+  co2Reduced!: number; 
 
   @ApiProperty()
-  peopleHelped: number;
+  peopleHelped!: number; 
 }
 
 export class DashboardStatsDto {
   @ApiProperty()
-  totalUsers: number;
+  totalUsers!: number; 
 
   @ApiProperty()
-  totalDonations: number;
+  totalDonations!: number; 
 
   @ApiProperty()
-  totalClaims: number;
+  totalClaims!: number; 
 
   @ApiProperty()
-  totalVolunteers: number;
+  totalVolunteers!: number; 
 
   @ApiProperty()
-  activeDonations: number;
+  activeDonations!: number; 
 
   @ApiProperty()
-  completedPickups: number;
+  completedPickups!: number; 
 
   @ApiProperty()
-  pendingVerifications: number;
+  pendingVerifications!: number; 
 
   @ApiProperty({ type: ImpactMetricsDto })
-  impactMetrics: ImpactMetricsDto;
+  impactMetrics!: ImpactMetricsDto; 
 }

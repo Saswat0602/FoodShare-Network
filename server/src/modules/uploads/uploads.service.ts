@@ -28,7 +28,7 @@ interface UploadedFile {
 export class UploadsService {
   // private s3: AWS.S3;
   private s3: S3Instance | null = null; // Properly typed S3 property
-  private uploadDir: string;
+  private uploadDir!: string;
 
   constructor(
     private configService: ConfigService,
@@ -111,8 +111,8 @@ export class UploadsService {
       });
 
       return fileRecord;
-    } catch (error) {
-      throw new BadRequestException(`File upload failed: ${error.message}`);
+    } catch (error: unknown) {
+      throw new BadRequestException(`File upload failed: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -186,8 +186,8 @@ export class UploadsService {
       });
 
       return { message: 'File deleted successfully' };
-    } catch (error) {
-      throw new BadRequestException(`File deletion failed: ${error.message}`);
+    } catch (error: unknown) {
+      throw new BadRequestException(`File deletion failed: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -307,7 +307,7 @@ export class UploadsService {
   }
 
   private validateFileType(file: UploadedFile, fileType: string) {
-    const allowedTypes = {
+    const allowedTypes: Record<string, string[]> = {
       image: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
       document: [
         'application/pdf',
@@ -417,7 +417,7 @@ export class UploadsService {
     for (const file of orphanedFiles) {
       try {
         await this.deleteFile(file.id, file.userId || '');
-      } catch (error) {
+      } catch (error: unknown) {
         console.error(`Failed to delete orphaned file ${file.id}:`, error);
       }
     }

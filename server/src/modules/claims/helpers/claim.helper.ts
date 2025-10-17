@@ -24,7 +24,7 @@ export class ClaimHelper {
    * Validate claim data before creation
    */
   static validateClaimData(data: any): ClaimValidationResult {
-    return ValidationManager.validate(data, CLAIM_VALIDATION_RULES);
+    return ValidationManager.validate(data, CLAIM_VALIDATION_RULES as any);
   }
 
   /**
@@ -129,7 +129,7 @@ export class ClaimHelper {
 
     // Check if user has already claimed this donation
     const existingClaim = donation.claims?.find(
-      (claim) =>
+      (claim: any) =>
         claim.claimantId === userId &&
         ['PENDING', 'CONFIRMED', 'SCHEDULED'].includes(claim.status),
     );

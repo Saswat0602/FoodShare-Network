@@ -19,6 +19,7 @@ import {
 import { AdminService } from './admin.service';
 import { AdminJwtGuard } from './guards/admin-jwt.guard';
 import { AdminOnly } from './decorators/admin-only.decorator';
+import { AuthenticatedRequest } from '../../shared/types/request.types';
 import { AdminAnalyticsService } from './services/analytics.service';
 import { AdminReportsService } from './services/reports.service';
 import { AdminNotificationsService } from './services/notifications.service';
@@ -100,7 +101,7 @@ export class AdminController {
   @ApiResponse({ status: 404, description: 'User not found' })
   async updateUserStatus(
     @Param('id') id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() updates: UpdateUserStatusDto,
   ) {
     return this.userManagementService.updateUserStatus(
@@ -114,7 +115,7 @@ export class AdminController {
   @ApiOperation({ summary: 'Delete user' })
   @ApiResponse({ status: 200, description: 'User deleted successfully' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async deleteUser(@Param('id') id: string, @Request() req) {
+  async deleteUser(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     return this.userManagementService.deleteUser(id, req.user.id);
   }
 
@@ -135,7 +136,7 @@ export class AdminController {
     description: 'System settings updated successfully',
   })
   async updateSystemSettings(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() body: { settings: Array<{ key: string; value: string }> },
   ) {
     return this.adminService.updateSystemSettings(body.settings, req.user.id);
@@ -150,7 +151,7 @@ export class AdminController {
   @ApiResponse({ status: 404, description: 'System setting not found' })
   async updateSystemSetting(
     @Param('key') key: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() body: { value: string },
   ) {
     return this.adminService.updateSystemSetting(key, body.value, req.user.id);
@@ -493,7 +494,7 @@ export class AdminController {
   async updateReportStatus(
     @Param('id') id: string,
     @Body() updateDto: UpdateReportStatusDto,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ) {
     return this.reportsService.updateReportStatus(id, updateDto, req.user.id);
   }
@@ -546,7 +547,7 @@ export class AdminController {
   })
   async broadcastNotification(
     @Body() broadcastDto: BroadcastNotificationDto,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ) {
     return this.notificationsService.broadcastNotification(
       broadcastDto,
@@ -635,7 +636,7 @@ export class AdminController {
   async deleteDonation(
     @Param('id') id: string,
     @Body() body: { reason: string },
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ) {
     return this.managementService.deleteDonation(id, req.user.id, body.reason);
   }
@@ -656,7 +657,7 @@ export class AdminController {
   async deleteClaim(
     @Param('id') id: string,
     @Body() body: { reason: string },
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ) {
     return this.managementService.deleteClaim(id, req.user.id, body.reason);
   }
@@ -677,7 +678,7 @@ export class AdminController {
   async deleteRating(
     @Param('id') id: string,
     @Body() body: { reason: string },
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ) {
     return this.managementService.deleteRating(id, req.user.id, body.reason);
   }
@@ -689,7 +690,7 @@ export class AdminController {
   async flagRating(
     @Param('id') id: string,
     @Body() body: { flagReason: string },
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ) {
     return this.managementService.flagRating(id, req.user.id, body.flagReason);
   }
@@ -703,7 +704,7 @@ export class AdminController {
   async softDeleteUser(
     @Param('id') id: string,
     @Body() deleteDto: SoftDeleteUserDto,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ) {
     return this.managementService.softDeleteUser(id, req.user.id, deleteDto);
   }
@@ -715,7 +716,7 @@ export class AdminController {
   async recoverUser(
     @Param('id') id: string,
     @Body() recoverDto: RecoverUserDto,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ) {
     return this.managementService.recoverUser(id, req.user.id, recoverDto);
   }
@@ -741,7 +742,7 @@ export class AdminController {
     status: 200,
     description: 'Bulk action completed successfully',
   })
-  async performBulkAction(@Body() bulkAction: BulkActionDto, @Request() req) {
+  async performBulkAction(@Body() bulkAction: BulkActionDto, @Request() req: AuthenticatedRequest) {
     return this.managementService.performBulkAction(bulkAction, req.user.id);
   }
 
@@ -751,7 +752,7 @@ export class AdminController {
     status: 200,
     description: 'Bulk user operations completed successfully',
   })
-  async bulkUserOperations(@Body() bulkAction: BulkActionDto, @Request() req) {
+  async bulkUserOperations(@Body() bulkAction: BulkActionDto, @Request() req: AuthenticatedRequest) {
     return this.managementService.performBulkAction(bulkAction, req.user.id);
   }
 
@@ -762,7 +763,7 @@ export class AdminController {
     description: 'User created successfully',
   })
   @ApiResponse({ status: 400, description: 'Invalid user data' })
-  async createUser(@Body() createUserDto: any, @Request() req) {
+  async createUser(@Body() createUserDto: any, @Request() req: AuthenticatedRequest) {
     return this.userManagementService.createUser(createUserDto, req.user.id);
   }
 
@@ -787,7 +788,7 @@ export class AdminController {
   async updateUser(
     @Param('id') id: string,
     @Body() updateUserDto: any,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
   ) {
     return this.userManagementService.updateUser(
       id,

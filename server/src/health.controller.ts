@@ -13,6 +13,7 @@ interface HealthCheckResponse {
       status: 'up' | 'down';
       responseTime?: number;
       error?: string;
+      connections?: { total_connections: number; active_connections: number; idle_connections: number };
     };
     redis: {
       status: 'up' | 'down' | 'not_configured';
@@ -41,8 +42,10 @@ export class HealthController {
   @ApiOperation({ summary: 'Comprehensive health check endpoint' })
   @ApiResponse({ status: 200, description: 'Service health status' })
   async check(): Promise<HealthCheckResponse> {
-    const startTime = Date.now();
-    const checks: any = {};
+    const checks: HealthCheckResponse['checks'] = {
+      database: { status: 'down' },
+      redis: { status: 'not_configured' },
+    };
 
     // Check Database with connection stats
     const dbStart = Date.now();
@@ -56,10 +59,11 @@ export class HealthController {
         connections: connectionStats || undefined,
       };
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown database error';
       checks.database = {
         status: 'down',
         responseTime: Date.now() - dbStart,
-        error: error.message,
+        error: errorMessage,
       };
     }
 
@@ -73,10 +77,11 @@ export class HealthController {
         responseTime: Date.now() - redisStart,
       };
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown Redis error';
       checks.redis = {
         status: 'down',
         responseTime: Date.now() - redisStart,
-        error: error.message,
+        error: errorMessage,
       };
     }
 

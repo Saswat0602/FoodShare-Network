@@ -7,7 +7,7 @@ export class UpdateStreakDto {
     example: 'donation',
   })
   @IsString()
-  type: string;
+  type!: string; 
 
   @ApiPropertyOptional({
     description: 'Current streak count',

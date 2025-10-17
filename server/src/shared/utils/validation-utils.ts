@@ -318,19 +318,19 @@ export const ADDRESS_VALIDATION_RULES = {
 
 // ===== VALIDATION HELPERS =====
 export const validateDonation = (data: any): ValidationResult => {
-  return ValidationManager.validate(data, DONATION_VALIDATION_RULES);
+  return ValidationManager.validate(data, DONATION_VALIDATION_RULES as unknown as Record<string, ValidationRule[]>);
 };
 
 export const validateClaim = (data: any): ValidationResult => {
-  return ValidationManager.validate(data, CLAIM_VALIDATION_RULES);
+  return ValidationManager.validate(data, CLAIM_VALIDATION_RULES as unknown as Record<string, ValidationRule[]>);
 };
 
 export const validateUser = (data: any): ValidationResult => {
-  return ValidationManager.validate(data, USER_VALIDATION_RULES);
+  return ValidationManager.validate(data, USER_VALIDATION_RULES as unknown as Record<string, ValidationRule[]>);
 };
 
 export const validateAddress = (data: any): ValidationResult => {
-  return ValidationManager.validate(data, ADDRESS_VALIDATION_RULES);
+  return ValidationManager.validate(data, ADDRESS_VALIDATION_RULES as unknown as Record<string, ValidationRule[]>);
 };
 
 // ===== CONDITIONAL VALIDATION =====

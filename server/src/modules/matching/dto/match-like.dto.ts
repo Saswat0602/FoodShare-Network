@@ -7,7 +7,7 @@ export class MatchLikeDto {
     example: 'clx1234567890abcdef',
   })
   @IsString()
-  donationId: string;
+  donationId!: string; 
 
   @ApiPropertyOptional({
     description: 'Additional notes about the like',

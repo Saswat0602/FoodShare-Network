@@ -9,6 +9,7 @@ import {
   Request,
   Query,
 } from '@nestjs/common';
+import { AuthenticatedRequest } from '../../shared/types/request.types';
 import {
   ApiTags,
   ApiOperation,
@@ -32,7 +33,7 @@ export class ClaimsController {
   @ApiResponse({ status: 201, description: 'Claim created successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 404, description: 'Donation not found' })
-  async createClaim(@Request() req, @Body() createClaimDto: CreateClaimDto) {
+  async createClaim(@Request() req: AuthenticatedRequest, @Body() createClaimDto: CreateClaimDto) {
     return this.claimsService.createClaim(req.user.id, createClaimDto);
   }
 
@@ -40,7 +41,7 @@ export class ClaimsController {
   @ApiOperation({ summary: 'Get user claims' })
   @ApiResponse({ status: 200, description: 'Claims retrieved successfully' })
   async getUserClaims(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Query('role') role: 'claimant' | 'donor' = 'claimant',
   ) {
     return this.claimsService.getUserClaims(req.user.id, role);
@@ -61,7 +62,7 @@ export class ClaimsController {
   @ApiResponse({ status: 404, description: 'Claim not found' })
   async confirmClaim(
     @Param('id') id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() updateClaimDto: UpdateClaimDto,
   ) {
     return this.claimsService.confirmClaim(id, req.user.id, updateClaimDto);
@@ -74,7 +75,7 @@ export class ClaimsController {
   @ApiResponse({ status: 404, description: 'Claim not found' })
   async cancelClaim(
     @Param('id') id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() body: { reason: string },
   ) {
     return this.claimsService.cancelClaim(id, req.user.id, body.reason);
@@ -85,7 +86,7 @@ export class ClaimsController {
   @ApiResponse({ status: 200, description: 'Claim completed successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 404, description: 'Claim not found' })
-  async completeClaim(@Param('id') id: string, @Request() req) {
+  async completeClaim(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     return this.claimsService.completeClaim(id, req.user.id);
   }
 

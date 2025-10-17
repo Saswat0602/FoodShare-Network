@@ -21,11 +21,11 @@ export class CreateVerificationDocumentDto {
     'address_proof',
     'organization_certificate',
   ])
-  documentType: string;
+  documentType!: string;
 
   @ApiProperty({ description: 'URL to the uploaded document' })
   @IsString()
-  documentUrl: string;
+  documentUrl!: string; 
 
   @ApiProperty({ description: 'Document number or reference', required: false })
   @IsOptional()

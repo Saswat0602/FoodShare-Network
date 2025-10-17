@@ -4,15 +4,15 @@ import { ApiProperty } from '@nestjs/swagger';
 export class UploadFileDto {
   @ApiProperty({ description: 'User ID uploading the file' })
   @IsString()
-  userId: string;
+  userId!: string; 
 
   @ApiProperty({ description: 'Type of entity (donation, user, claim, etc.)' })
   @IsString()
-  entityType: string;
+  entityType!: string; 
 
   @ApiProperty({ description: 'ID of the entity' })
   @IsString()
-  entityId: string;
+  entityId!: string; 
 
   @ApiProperty({
     description: 'Type of file',
@@ -21,7 +21,7 @@ export class UploadFileDto {
   })
   @IsString()
   @IsIn(['image', 'document', 'video', 'audio'])
-  fileType: string;
+  fileType!: string; 
 
   @ApiProperty({ description: 'Additional metadata', required: false })
   @IsOptional()

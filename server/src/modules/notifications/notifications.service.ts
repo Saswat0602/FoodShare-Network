@@ -41,12 +41,12 @@ export class NotificationsService {
           where: { id: notification.id },
           data: { isPushed: true },
         });
-      } catch (error) {
+      } catch (error: unknown) {
         await this.prisma.notification.update({
           where: { id: notification.id },
           data: {
             isPushed: true,
-            pushError: error.message,
+            pushError: error instanceof Error ? error.message : String(error),
           },
         });
       }
@@ -56,7 +56,7 @@ export class NotificationsService {
     if (userSettings?.emailEnabled) {
       try {
         await this.emailNotificationService.sendNotificationEmail(notification);
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('Email notification failed:', error);
       }
     }

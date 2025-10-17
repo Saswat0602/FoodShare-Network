@@ -151,7 +151,7 @@ export class UploadsController {
   @ApiOperation({ summary: 'Delete file' })
   @ApiResponse({ status: 200, description: 'File deleted successfully' })
   @ApiResponse({ status: 404, description: 'File not found' })
-  async deleteFile(@Param('id') id: string, @Request() req) {
+  async deleteFile(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     return this.uploadsService.deleteFile(id, req.user.id);
   }
 
@@ -176,7 +176,7 @@ export class UploadsController {
   @Get('stats')
   @ApiOperation({ summary: 'Get upload statistics' })
   @ApiResponse({ status: 200, description: 'Upload statistics retrieved' })
-  async getUploadStats(@Request() req) {
+  async getUploadStats(@Request() req: AuthenticatedRequest) {
     return this.uploadsService.getUploadStats(req.user.id);
   }
 

@@ -6,8 +6,8 @@
 import { Prisma } from '@prisma/client';
 
 // ===== FILTER BUILDERS =====
-export interface FilterBuilder<T = any> {
-  build: (filters: T) => Prisma.DonationWhereInput;
+export interface FilterBuilder<T = any, R = any> {
+  build: (filters: T) => R;
 }
 
 // ===== DONATION FILTER BUILDER =====
@@ -85,20 +85,20 @@ export class DonationFilterBuilder implements FilterBuilder {
     }
 
     if (filters.minPrice !== undefined) {
-      where.price = { ...where.price, gte: filters.minPrice };
+      where.price = Object.assign(where.price || {}, { gte: filters.minPrice });
     }
 
     if (filters.maxPrice !== undefined) {
-      where.price = { ...where.price, lte: filters.maxPrice };
+      where.price = Object.assign(where.price || {}, { lte: filters.maxPrice });
     }
 
     // Quantity filters
     if (filters.minQuantity !== undefined) {
-      where.quantity = { ...where.quantity, gte: filters.minQuantity };
+      where.quantity = Object.assign(where.quantity || {}, { gte: filters.minQuantity });
     }
 
     if (filters.maxQuantity !== undefined) {
-      where.quantity = { ...where.quantity, lte: filters.maxQuantity };
+      where.quantity = Object.assign(where.quantity || {}, { lte: filters.maxQuantity });
     }
 
     return where;
@@ -135,7 +135,7 @@ export class DonationFilterBuilder implements FilterBuilder {
         not: {
           hasSome: filters.excludeAllergens
         }
-      };
+      } as any; // Type assertion for complex Prisma filter
     }
 
     // Refrigeration filter
@@ -191,11 +191,11 @@ export class DonationFilterBuilder implements FilterBuilder {
 
     // Date range filters
     if (filters.startDate) {
-      where.createdAt = { ...where.createdAt, gte: new Date(filters.startDate) };
+      where.createdAt = Object.assign(where.createdAt || {}, { gte: new Date(filters.startDate) });
     }
 
     if (filters.endDate) {
-      where.createdAt = { ...where.createdAt, lte: new Date(filters.endDate) };
+      where.createdAt = Object.assign(where.createdAt || {}, { lte: new Date(filters.endDate) });
     }
 
     return where;
@@ -237,11 +237,11 @@ export class ClaimFilterBuilder implements FilterBuilder {
 
     // Date range filters
     if (filters.startDate) {
-      where.createdAt = { ...where.createdAt, gte: new Date(filters.startDate) };
+      where.createdAt = Object.assign(where.createdAt || {}, { gte: new Date(filters.startDate) });
     }
 
     if (filters.endDate) {
-      where.createdAt = { ...where.createdAt, lte: new Date(filters.endDate) };
+      where.createdAt = Object.assign(where.createdAt || {}, { lte: new Date(filters.endDate) });
     }
 
     // User filters
@@ -307,11 +307,11 @@ export class UserFilterBuilder implements FilterBuilder {
 
     // Date range filters
     if (filters.startDate) {
-      where.createdAt = { ...where.createdAt, gte: new Date(filters.startDate) };
+      where.createdAt = Object.assign(where.createdAt || {}, { gte: new Date(filters.startDate) });
     }
 
     if (filters.endDate) {
-      where.createdAt = { ...where.createdAt, lte: new Date(filters.endDate) };
+      where.createdAt = Object.assign(where.createdAt || {}, { lte: new Date(filters.endDate) });
     }
 
     // Search filter
@@ -341,11 +341,11 @@ export class PickupFilterBuilder implements FilterBuilder {
 
     // Date range filters
     if (filters.startDate) {
-      where.assignedAt = { ...where.assignedAt, gte: new Date(filters.startDate) };
+      where.assignedAt = Object.assign(where.assignedAt || {}, { gte: new Date(filters.startDate) });
     }
 
     if (filters.endDate) {
-      where.assignedAt = { ...where.assignedAt, lte: new Date(filters.endDate) };
+      where.assignedAt = Object.assign(where.assignedAt || {}, { lte: new Date(filters.endDate) });
     }
 
     // User filters

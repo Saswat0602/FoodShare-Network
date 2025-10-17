@@ -42,10 +42,10 @@ export class AdvancedAnalyticsQueryDto {
 
 export class TimeSeriesDataPointDto {
   @ApiProperty()
-  date: string;
+  date!: string;
 
   @ApiProperty()
-  value: number;
+  value!: number;
 
   @ApiPropertyOptional()
   label?: string;
@@ -56,36 +56,36 @@ export class TimeSeriesDataPointDto {
 
 export class ComparisonMetricDto {
   @ApiProperty()
-  current: number;
+  current!: number;
 
   @ApiProperty()
-  previous: number;
+  previous!: number;
 
   @ApiProperty()
-  change: number;
+  change!: number;
 
   @ApiProperty()
-  changePercent: number;
+  changePercent!: number;
 
   @ApiProperty()
-  trend: 'up' | 'down' | 'stable';
+  trend!: 'up' | 'down' | 'stable';
 }
 
 export class JumboStatsDto {
   @ApiProperty()
-  label: string;
+  label!: string;
 
   @ApiProperty()
-  value: number;
+  value!: number;
 
   @ApiProperty()
-  formattedValue: string;
+  formattedValue!: string;
 
   @ApiProperty()
-  icon: string;
+  icon!: string;
 
   @ApiProperty()
-  color: string;
+  color!: string;
 
   @ApiPropertyOptional({ type: ComparisonMetricDto })
   comparison?: ComparisonMetricDto;
@@ -99,34 +99,34 @@ export class JumboStatsDto {
 
 export class DonationAnalyticsDetailDto {
   @ApiProperty({ type: [TimeSeriesDataPointDto] })
-  donationsOverTime: TimeSeriesDataPointDto[];
+  donationsOverTime!: TimeSeriesDataPointDto[];
 
   @ApiProperty({ type: [TimeSeriesDataPointDto] })
-  claimsOverTime: TimeSeriesDataPointDto[];
+  claimsOverTime!: TimeSeriesDataPointDto[];
 
   @ApiProperty({ type: [TimeSeriesDataPointDto] })
-  completionsOverTime: TimeSeriesDataPointDto[];
+  completionsOverTime!: TimeSeriesDataPointDto[];
 
   @ApiProperty({ type: [TimeSeriesDataPointDto] })
-  cancellationsOverTime: TimeSeriesDataPointDto[];
+  cancellationsOverTime!: TimeSeriesDataPointDto[];
 
   @ApiProperty()
-  totalDonations: ComparisonMetricDto;
+  totalDonations!: ComparisonMetricDto;
 
   @ApiProperty()
-  totalClaims: ComparisonMetricDto;
+  totalClaims!: ComparisonMetricDto;
 
   @ApiProperty()
-  completionRate: ComparisonMetricDto;
+  completionRate!: ComparisonMetricDto;
 
   @ApiProperty()
-  cancellationRate: ComparisonMetricDto;
+  cancellationRate!: ComparisonMetricDto;
 
   @ApiProperty()
-  averageClaimTime: ComparisonMetricDto;
+  averageClaimTime!: ComparisonMetricDto;
 
   @ApiProperty({ type: [Object] })
-  topCategories: Array<{
+  topCategories!: Array<{
     category: string;
     count: number;
     percentage: number;
@@ -134,14 +134,14 @@ export class DonationAnalyticsDetailDto {
   }>;
 
   @ApiProperty({ type: [Object] })
-  urgencyDistribution: Array<{
+  urgencyDistribution!: Array<{
     urgency: string;
     count: number;
     percentage: number;
   }>;
 
   @ApiProperty({ type: [Object] })
-  statusDistribution: Array<{
+  statusDistribution!: Array<{
     status: string;
     count: number;
     percentage: number;
@@ -150,28 +150,28 @@ export class DonationAnalyticsDetailDto {
 
 export class UserAnalyticsDetailDto {
   @ApiProperty({ type: [TimeSeriesDataPointDto] })
-  registrationsOverTime: TimeSeriesDataPointDto[];
+  registrationsOverTime!: TimeSeriesDataPointDto[];
 
   @ApiProperty({ type: [TimeSeriesDataPointDto] })
-  activeUsersOverTime: TimeSeriesDataPointDto[];
+  activeUsersOverTime!: TimeSeriesDataPointDto[];
 
   @ApiProperty({ type: [TimeSeriesDataPointDto] })
-  deletedUsersOverTime: TimeSeriesDataPointDto[];
+  deletedUsersOverTime!: TimeSeriesDataPointDto[];
 
   @ApiProperty()
-  totalUsers: ComparisonMetricDto;
+  totalUsers!: ComparisonMetricDto;
 
   @ApiProperty()
-  activeUsers: ComparisonMetricDto;
+  activeUsers!: ComparisonMetricDto;
 
   @ApiProperty()
-  verifiedUsers: ComparisonMetricDto;
+  verifiedUsers!: ComparisonMetricDto;
 
   @ApiProperty()
-  deletedUsers: ComparisonMetricDto;
+  deletedUsers!: ComparisonMetricDto;
 
   @ApiProperty({ type: [Object] })
-  usersByRole: Array<{
+  usersByRole!: Array<{
     role: string;
     count: number;
     percentage: number;
@@ -179,21 +179,21 @@ export class UserAnalyticsDetailDto {
   }>;
 
   @ApiProperty({ type: [Object] })
-  usersByType: Array<{
+  usersByType!: Array<{
     type: string;
     count: number;
     percentage: number;
   }>;
 
   @ApiProperty({ type: [Object] })
-  verificationStatusDistribution: Array<{
+  verificationStatusDistribution!: Array<{
     status: string;
     count: number;
     percentage: number;
   }>;
 
   @ApiProperty({ type: [Object] })
-  topCities: Array<{
+  topCities!: Array<{
     city: string;
     state: string;
     userCount: number;
@@ -203,25 +203,25 @@ export class UserAnalyticsDetailDto {
 
 export class PlatformHealthDto {
   @ApiProperty({ type: [JumboStatsDto] })
-  keyMetrics: JumboStatsDto[];
+  keyMetrics!: JumboStatsDto[];
 
   @ApiProperty({ type: [TimeSeriesDataPointDto] })
-  dailyActiveUsers: TimeSeriesDataPointDto[];
+  dailyActiveUsers!: TimeSeriesDataPointDto[];
 
   @ApiProperty({ type: [TimeSeriesDataPointDto] })
-  systemLoad: TimeSeriesDataPointDto[];
+  systemLoad!: TimeSeriesDataPointDto[];
 
   @ApiProperty()
-  averageResponseTime: number;
+  averageResponseTime!: number;
 
   @ApiProperty()
-  errorRate: number;
+  errorRate!: number;
 
   @ApiProperty()
-  uptime: number;
+  uptime!: number;
 
   @ApiProperty({ type: [Object] })
-  topErrors: Array<{
+  topErrors!: Array<{
     error: string;
     count: number;
     lastOccurred: string;
@@ -230,22 +230,22 @@ export class PlatformHealthDto {
 
 export class AdvancedDashboardDto {
   @ApiProperty({ type: [JumboStatsDto] })
-  jumboStats: JumboStatsDto[];
+  jumboStats!: JumboStatsDto[];
 
   @ApiProperty({ type: DonationAnalyticsDetailDto })
-  donations: DonationAnalyticsDetailDto;
+  donations!: DonationAnalyticsDetailDto;
 
   @ApiProperty({ type: UserAnalyticsDetailDto })
-  users: UserAnalyticsDetailDto;
+  users!: UserAnalyticsDetailDto;
 
   @ApiProperty({ type: PlatformHealthDto })
-  platformHealth: PlatformHealthDto;
+  platformHealth!: PlatformHealthDto;
 
   @ApiProperty()
-  generatedAt: string;
+  generatedAt!: string;
 
   @ApiProperty()
-  period: string;
+  period!: string;
 
   @ApiProperty()
   customDateRange?: {

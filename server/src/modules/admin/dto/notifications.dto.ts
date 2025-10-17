@@ -12,15 +12,15 @@ export enum NotificationType {
 export class BroadcastNotificationDto {
   @ApiProperty()
   @IsString()
-  title: string;
+  title!: string; 
 
   @ApiProperty()
   @IsString()
-  message: string;
+  message!: string; 
 
   @ApiProperty({ enum: NotificationType })
   @IsEnum(NotificationType)
-  type: NotificationType;
+  type!: NotificationType; 
 
   @ApiPropertyOptional({ enum: UserRole })
   @IsOptional()
@@ -36,17 +36,17 @@ export class BroadcastNotificationDto {
 
 export class SystemStatsDto {
   @ApiProperty()
-  databaseSize: string;
+  databaseSize!: string; 
 
   @ApiProperty()
-  storageUsed: string;
+  storageUsed!: string; 
 
   @ApiProperty()
-  apiCallsToday: number;
+  apiCallsToday!: number; 
 
   @ApiProperty()
-  activeSessions: number;
+  activeSessions!: number; 
 
   @ApiProperty()
-  serverUptime: string;
+  serverUptime!: string; 
 }

@@ -9,35 +9,35 @@ export class AwardBadgeDto {
     example: 'FIRST_DONATION',
   })
   @IsEnum(BadgeType)
-  type: BadgeType;
+  type!: BadgeType; 
 
   @ApiProperty({
     description: 'Badge title',
     example: 'First Donation',
   })
   @IsString()
-  title: string;
+  title!: string; 
 
   @ApiProperty({
     description: 'Badge description',
     example: 'You made your first donation!',
   })
   @IsString()
-  description: string;
+  description!: string; 
 
   @ApiProperty({
     description: 'Badge icon',
     example: '🎉',
   })
   @IsString()
-  icon: string;
+  icon!: string; 
 
   @ApiProperty({
     description: 'Badge color',
     example: '#FFD700',
   })
   @IsString()
-  color: string;
+  color!: string; 
 
   @ApiPropertyOptional({
     description: 'Additional metadata for the badge',

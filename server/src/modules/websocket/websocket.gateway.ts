@@ -43,7 +43,7 @@ export class CustomWebSocketGateway
   implements OnGatewayConnection, OnGatewayDisconnect
 {
   @WebSocketServer()
-  server: Server;
+  server!: Server;
 
   private connectedUsers = new Map<string, string>(); // socketId -> userId
 

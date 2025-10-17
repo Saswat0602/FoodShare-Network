@@ -29,15 +29,15 @@ export class CreateReportDto {
 
   @ApiProperty({ enum: ReportType, description: 'Type of report' })
   @IsEnum(ReportType)
-  type: ReportType;
+  type!: ReportType; 
 
   @ApiProperty({ description: 'Report title' })
   @IsString()
-  title: string;
+  title!: string; 
 
   @ApiProperty({ description: 'Detailed description of the issue' })
   @IsString()
-  description: string;
+  description!: string; 
 
   @ApiProperty({
     description: 'Evidence files (URLs)',

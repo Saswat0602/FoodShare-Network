@@ -4,7 +4,7 @@ import { PrismaService } from '../../shared/database/prisma.service';
 
 @Injectable()
 export class WebSocketService {
-  private server: Server;
+  private server!: Server;
 
   constructor(private prisma: PrismaService) {}
 

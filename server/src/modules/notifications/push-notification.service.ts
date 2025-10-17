@@ -4,7 +4,7 @@ import * as admin from 'firebase-admin';
 
 @Injectable()
 export class PushNotificationService implements OnModuleInit {
-  private firebaseApp: admin.app.App;
+  private firebaseApp?:admin.app.App;
 
   constructor(private configService: ConfigService) {}
 
@@ -148,6 +148,9 @@ export class PushNotificationService implements OnModuleInit {
     },
   ) {
     try {
+      if (!this.firebaseApp) {
+        throw new Error('Firebase not initialized');
+      }
       const result = await this.firebaseApp.messaging().send({
         topic,
         notification: {
@@ -184,6 +187,9 @@ export class PushNotificationService implements OnModuleInit {
 
   async subscribeToTopic(tokens: string[], topic: string) {
     try {
+      if (!this.firebaseApp) {
+        throw new Error('Firebase not initialized');
+      }
       const result = await this.firebaseApp
         .messaging()
         .subscribeToTopic(tokens, topic);
@@ -196,6 +202,9 @@ export class PushNotificationService implements OnModuleInit {
 
   async unsubscribeFromTopic(tokens: string[], topic: string) {
     try {
+      if (!this.firebaseApp) {
+        throw new Error('Firebase not initialized');
+      }
       const result = await this.firebaseApp
         .messaging()
         .unsubscribeFromTopic(tokens, topic);

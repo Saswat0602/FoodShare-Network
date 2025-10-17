@@ -3,7 +3,7 @@ import { PrismaService } from '../database/prisma.service';
 import { ErrorHandlerUtil } from '../utils/error-handler.util';
 import {
   ResourceNotFoundError,
-  ResourceExistsError,
+  ResourceAlreadyExistsError,
   ValidationError,
   AuthorizationError,
 } from '../errors/custom-errors';
@@ -50,7 +50,7 @@ export abstract class BaseService {
     const exists = await (prisma as any)[model].findFirst({ where });
     
     if (exists) {
-      throw new ResourceExistsError(
+      throw new ResourceAlreadyExistsError(
         resourceName || model,
         { where },
       );

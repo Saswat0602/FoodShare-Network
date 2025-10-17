@@ -202,7 +202,7 @@ export class DonationsService {
         await this.donationAnalyticsUpdater.updateUserAnalyticsOnDonation(
           userId,
         );
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('⚠️ Failed to update analytics:', error);
         // Don't fail the donation creation if analytics update fails
       }
@@ -213,9 +213,9 @@ export class DonationsService {
         donation: DonationHelper.formatDonationForPublic(donation),
         message: 'Donation created successfully',
       };
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('❌ Error creating donation:', error);
-      console.error('❌ Error details:', error.message);
+      console.error('❌ Error details:', error instanceof Error ? error.message : String(error));
       throw error;
     }
   }

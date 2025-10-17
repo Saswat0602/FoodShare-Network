@@ -44,16 +44,16 @@ export class TimePeriodCalculator {
     const start = new Date(now);
 
     // Apply offset if specified
-    if (periodConfig.offset) {
+    if ('offset' in periodConfig && periodConfig.offset) {
       end.setDate(end.getDate() - periodConfig.offset);
       start.setDate(start.getDate() - periodConfig.offset);
     }
 
     // Set start date based on period type
-    if (periodConfig.startOfMonth) {
+    if ('startOfMonth' in periodConfig && periodConfig.startOfMonth) {
       start.setDate(1);
       start.setHours(0, 0, 0, 0);
-    } else if (periodConfig.startOfYear) {
+    } else if ('startOfYear' in periodConfig && periodConfig.startOfYear) {
       start.setMonth(0, 1);
       start.setHours(0, 0, 0, 0);
     } else {

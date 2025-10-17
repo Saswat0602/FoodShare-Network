@@ -5,7 +5,7 @@ import * as handlebars from 'handlebars';
 
 @Injectable()
 export class EmailNotificationService {
-  private transporter: nodemailer.Transporter;
+  private transporter!: nodemailer.Transporter;
 
   constructor(private configService: ConfigService) {
     this.initializeTransporter();
@@ -154,7 +154,8 @@ export class EmailNotificationService {
       `),
     };
 
-    return templates[type] || templates.default;
+    const templates_typed: Record<string, handlebars.TemplateDelegate<any>> = templates;
+    return templates_typed[type] || templates.default;
   }
 
   private getWelcomeEmailTemplate() {

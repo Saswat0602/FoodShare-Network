@@ -3,10 +3,10 @@ import { EmailType } from '../interfaces/mail.interface';
 
 export class SendEmailDto {
   @IsEmail({}, { each: true })
-  to: string | string[];
+  to!: string | string[]; 
 
   @IsString()
-  subject: string;
+  subject!: string; 
 
   @IsEnum(EmailType)
   @IsOptional()
@@ -30,38 +30,38 @@ export class SendEmailDto {
 
 export class SendWelcomeEmailDto {
   @IsEmail()
-  email: string;
+  email!: string; 
 
   @IsString()
-  firstName: string;
+  firstName!: string; 
 
   @IsString()
-  verificationToken: string;
+  verificationToken!: string; 
 }
 
 export class SendPasswordResetDto {
   @IsEmail()
-  email: string;
+  email!: string; 
 
   @IsString()
-  firstName: string;
+  firstName!: string; 
 
   @IsString()
-  resetToken: string;
+  resetToken!: string; 
 }
 
 export class SendDonationEmailDto {
   @IsEmail()
-  donorEmail: string;
+  donorEmail!: string; 
 
   @IsString()
-  donorName: string;
+  donorName!: string; 
 
   @IsString()
-  donationTitle: string;
+  donationTitle!: string; 
 
   @IsString()
-  donationId: string;
+  donationId!: string; 
 
   @IsOptional()
   claimantName?: string;

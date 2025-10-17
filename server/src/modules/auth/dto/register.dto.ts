@@ -12,20 +12,20 @@ import { UserRole, UserType } from '@prisma/client';
 export class RegisterDto {
   @ApiProperty({ example: 'user@example.com' })
   @IsEmail()
-  email: string;
+  email!: string; 
 
   @ApiProperty({ example: 'password123', minLength: 6 })
   @IsString()
   @MinLength(6)
-  password: string;
+  password!: string; 
 
   @ApiProperty({ enum: UserRole })
   @IsEnum(UserRole)
-  role: UserRole;
+  role!: UserRole; 
 
   @ApiProperty({ enum: UserType })
   @IsEnum(UserType)
-  userType: UserType;
+  userType!: UserType; 
 
   @ApiProperty({ example: '+1234567890', required: false })
   @IsOptional()
@@ -34,7 +34,7 @@ export class RegisterDto {
 
   @ApiProperty()
   @IsObject()
-  profile: {
+  profile!: {
     firstName: string;
     lastName: string;
     displayName?: string;
@@ -47,7 +47,7 @@ export class RegisterDto {
 
   @ApiProperty()
   @IsObject()
-  address: {
+  address!: {
     type?: string;
     label?: string;
     street: string;

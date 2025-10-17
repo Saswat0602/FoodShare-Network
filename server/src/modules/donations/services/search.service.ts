@@ -467,7 +467,7 @@ export class SearchService {
           bValue = new Date(b.expiryDate).getTime();
           break;
         case 'urgency':
-          const urgencyOrder = { HIGH: 3, MEDIUM: 2, LOW: 1 };
+          const urgencyOrder: Record<string, number> = { HIGH: 3, MEDIUM: 2, LOW: 1 };
           aValue = urgencyOrder[a.urgency] || 0;
           bValue = urgencyOrder[b.urgency] || 0;
           break;

@@ -10,6 +10,7 @@ import {
   Request,
   Query,
 } from '@nestjs/common';
+import { AuthenticatedRequest } from '../../shared/types/request.types';
 import {
   ApiTags,
   ApiOperation,
@@ -33,7 +34,7 @@ export class RatingsController {
   @ApiOperation({ summary: 'Create a new rating' })
   @ApiResponse({ status: 201, description: 'Rating created successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
-  async createRating(@Request() req, @Body() createRatingDto: CreateRatingDto) {
+  async createRating(@Request() req: AuthenticatedRequest, @Body() createRatingDto: CreateRatingDto) {
     return this.ratingsService.createRating(req.user.id, createRatingDto);
   }
 
@@ -41,7 +42,7 @@ export class RatingsController {
   @ApiOperation({ summary: 'Get user ratings' })
   @ApiResponse({ status: 200, description: 'Ratings retrieved successfully' })
   async getUserRatings(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Query('page') page?: number,
     @Query('limit') limit?: number,
     @Query('type') type?: RatingType,
@@ -61,7 +62,7 @@ export class RatingsController {
     status: 200,
     description: 'Rating statistics retrieved successfully',
   })
-  async getUserRatingStats(@Request() req) {
+  async getUserRatingStats(@Request() req: AuthenticatedRequest) {
     return this.ratingsService.getUserRatingStats(req.user.id);
   }
 
@@ -90,7 +91,7 @@ export class RatingsController {
   @ApiResponse({ status: 404, description: 'Rating not found' })
   async updateRating(
     @Param('id') id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() updateRatingDto: UpdateRatingDto,
   ) {
     return this.ratingsService.updateRating(id, req.user.id, updateRatingDto);
@@ -101,7 +102,7 @@ export class RatingsController {
   @ApiResponse({ status: 200, description: 'Rating deleted successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 404, description: 'Rating not found' })
-  async deleteRating(@Param('id') id: string, @Request() req) {
+  async deleteRating(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     return this.ratingsService.deleteRating(id, req.user.id);
   }
 
@@ -112,7 +113,7 @@ export class RatingsController {
   @ApiResponse({ status: 404, description: 'Rating not found' })
   async flagRating(
     @Param('id') id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() body: { reason: string },
   ) {
     return this.ratingsService.flagRating(id, req.user.id, body.reason);

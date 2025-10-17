@@ -1,4 +1,4 @@
-import * as sharp from 'sharp';
+import sharp from 'sharp';
 import { BadRequestException } from '@nestjs/common';
 
 export interface ImageProcessingOptions {
@@ -103,8 +103,8 @@ export class ImageProcessorUtil {
       }
 
       return result;
-    } catch (error) {
-      throw new BadRequestException(`Image processing failed: ${error.message}`);
+    } catch (error: unknown) {
+      throw new BadRequestException(`Image processing failed: ${error instanceof Error ? error.message : "Unknown error"}`);
     }
   }
 
@@ -126,8 +126,8 @@ export class ImageProcessorUtil {
         });
 
       return await this.convertToFormat(thumbnail, format, quality);
-    } catch (error) {
-      throw new BadRequestException(`Thumbnail creation failed: ${error.message}`);
+    } catch (error: unknown) {
+      throw new BadRequestException(`Thumbnail creation failed: ${error instanceof Error ? error.message : "Unknown error"}`);
     }
   }
 
@@ -200,7 +200,7 @@ export class ImageProcessorUtil {
           height: metadata.height || 0,
           format,
         });
-      } catch (error) {
+      } catch (error: unknown) {
         console.error(`Failed to create ${width}px image:`, error);
       }
     }
@@ -258,8 +258,8 @@ export class ImageProcessorUtil {
             })
             .toBuffer();
       }
-    } catch (error) {
-      throw new BadRequestException(`Image optimization failed: ${error.message}`);
+    } catch (error: unknown) {
+      throw new BadRequestException(`Image optimization failed: ${error instanceof Error ? error.message : "Unknown error"}`);
     }
   }
 
@@ -269,8 +269,8 @@ export class ImageProcessorUtil {
   static async getImageMetadata(buffer: Buffer): Promise<sharp.Metadata> {
     try {
       return await sharp(buffer).metadata();
-    } catch (error) {
-      throw new BadRequestException(`Failed to read image metadata: ${error.message}`);
+    } catch (error: unknown) {
+      throw new BadRequestException(`Failed to read image metadata: ${error instanceof Error ? error.message : "Unknown error"}`);
     }
   }
 

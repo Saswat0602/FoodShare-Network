@@ -9,6 +9,7 @@ import {
   Request,
   Query,
 } from '@nestjs/common';
+import { AuthenticatedRequest } from '../../shared/types/request.types';
 import {
   ApiTags,
   ApiOperation,
@@ -69,7 +70,7 @@ export class PickupsController {
   })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 404, description: 'Pickup assignment not found' })
-  async acceptPickup(@Param('id') id: string, @Request() req) {
+  async acceptPickup(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     return this.pickupsService.acceptPickup(id, req.user.id);
   }
 
@@ -80,7 +81,7 @@ export class PickupsController {
   @ApiResponse({ status: 404, description: 'Pickup assignment not found' })
   async startPickup(
     @Param('id') id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() body: { latitude: number; longitude: number },
   ) {
     return this.pickupsService.startPickup(id, req.user.id, body);
@@ -91,7 +92,7 @@ export class PickupsController {
   @ApiResponse({ status: 200, description: 'Pickup completed successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 404, description: 'Pickup assignment not found' })
-  async completePickup(@Param('id') id: string, @Request() req) {
+  async completePickup(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     return this.pickupsService.completePickup(id, req.user.id);
   }
 
@@ -103,7 +104,7 @@ export class PickupsController {
   })
   async verifyPickup(
     @Param('id') id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() createPickupLogDto: CreatePickupLogDto,
   ) {
     return this.pickupLogsService.createPickupLog({

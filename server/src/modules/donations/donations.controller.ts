@@ -12,6 +12,7 @@ import {
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
+import { AuthenticatedRequest } from '../../shared/types/request.types';
 import {
   ApiTags,
   ApiOperation,
@@ -36,7 +37,7 @@ export class DonationsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create a new donation' })
   @ApiResponse({ status: 201, description: 'Donation created successfully' })
-  async create(@Request() req, @Body() createDonationDto: CreateDonationDto) {
+  async create(@Request() req: AuthenticatedRequest, @Body() createDonationDto: CreateDonationDto) {
     return this.donationsService.createDonation(req.user.id, createDonationDto);
   }
 
@@ -61,7 +62,7 @@ export class DonationsController {
     `,
   })
   @ApiResponse({ status: 200, description: 'Donations retrieved successfully' })
-  async findAll(@Query() filters: DonationFiltersDto, @Request() req?) {
+  async findAll(@Query() filters: DonationFiltersDto, @Request() req?: AuthenticatedRequest) {
     const userId = req?.user?.id;
     
     // If coordinates are provided, use nearby search, otherwise get all donations
@@ -113,10 +114,10 @@ export class DonationsController {
     status: 200,
     description: 'Smart matches retrieved successfully',
   })
-  async getSmartMatches(@Request() req, @Query() preferences: any) {
+  async getSmartMatches(@Request() req: AuthenticatedRequest, @Query() preferences: any) {
     return this.donationsService.getSmartMatches(
       req.user.id,
-      req.user.userType,
+      req.user.userType || '',
       preferences,
     );
   }
@@ -156,7 +157,7 @@ export class DonationsController {
     status: 200,
     description: 'User donations retrieved successfully',
   })
-  async getMyDonations(@Request() req, @Query() filters: any) {
+  async getMyDonations(@Request() req: AuthenticatedRequest, @Query() filters: any) {
     return this.donationsService.getUserDonations(req.user.id, filters);
   }
 
@@ -164,7 +165,7 @@ export class DonationsController {
   @ApiOperation({ summary: 'Get donation by ID' })
   @ApiResponse({ status: 200, description: 'Donation retrieved successfully' })
   @ApiResponse({ status: 404, description: 'Donation not found' })
-  async findOne(@Param('id') id: string, @Request() req) {
+  async findOne(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     // Pass user ID if available (from JWT token), otherwise undefined
     const userId = req.user?.id;
     return this.donationsService.getDonationById(id, userId);
@@ -178,7 +179,7 @@ export class DonationsController {
   @ApiResponse({ status: 403, description: 'Forbidden - not your donation' })
   async update(
     @Param('id') id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() updateDonationDto: UpdateDonationDto,
   ) {
     return this.donationsService.updateDonation(
@@ -194,7 +195,7 @@ export class DonationsController {
   @ApiOperation({ summary: 'Delete donation' })
   @ApiResponse({ status: 200, description: 'Donation deleted successfully' })
   @ApiResponse({ status: 403, description: 'Forbidden - not your donation' })
-  async remove(@Param('id') id: string, @Request() req) {
+  async remove(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     return this.donationsService.deleteDonation(id, req.user.id);
   }
 
@@ -207,7 +208,7 @@ export class DonationsController {
   @ApiResponse({ status: 200, description: 'Images uploaded successfully' })
   async uploadImages(
     @Param('id') id: string,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @UploadedFiles() files: any[],
   ) {
     return this.donationsService.uploadImages(id, req.user.id, files);

@@ -8,6 +8,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
+import { AuthenticatedRequest } from '../../shared/types/request.types';
 import {
   ApiTags,
   ApiOperation,
@@ -71,7 +72,7 @@ export class AuthController {
     description: 'Google account already linked to another user',
   })
   async linkGoogleAccount(
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() googleLoginDto: GoogleLoginDto,
   ) {
     return this.authService.linkGoogleAccount(req.user.id, googleLoginDto);
@@ -85,7 +86,7 @@ export class AuthController {
     status: 200,
     description: 'Google account unlinked successfully',
   })
-  async unlinkGoogleAccount(@Request() req) {
+  async unlinkGoogleAccount(@Request() req: AuthenticatedRequest) {
     return this.authService.unlinkGoogleAccount(req.user.id);
   }
 
@@ -143,7 +144,7 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'User logout' })
   @ApiResponse({ status: 200, description: 'Logout successful' })
-  async logout(@Request() req, @Body() body: { refreshToken: string }) {
+  async logout(@Request() req: AuthenticatedRequest, @Body() body: { refreshToken: string }) {
     return this.authService.logout(req.user.id, body.refreshToken);
   }
 
@@ -153,7 +154,7 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get current user profile' })
   @ApiResponse({ status: 200, description: 'Profile retrieved successfully' })
-  async getProfile(@Request() req) {
+  async getProfile(@Request() req: AuthenticatedRequest) {
     return req.user;
   }
 }

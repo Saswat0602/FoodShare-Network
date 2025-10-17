@@ -8,7 +8,7 @@ export class UpdateVerificationStatusDto {
     description: 'New verification status',
   })
   @IsEnum(VerificationStatus)
-  status: VerificationStatus;
+  status!: VerificationStatus; 
 
   @ApiProperty({ description: 'Review notes or comments', required: false })
   @IsOptional()

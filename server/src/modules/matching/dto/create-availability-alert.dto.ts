@@ -24,19 +24,19 @@ export enum AlertPriority {
 export class CreateAvailabilityAlertDto {
   @ApiProperty({ enum: AlertType, description: 'Type of alert' })
   @IsEnum(AlertType)
-  type: AlertType;
+  type!: AlertType; 
 
   @ApiProperty({ description: 'Alert title' })
   @IsString()
-  title: string;
+  title!: string; 
 
   @ApiProperty({ description: 'Alert description' })
   @IsString()
-  description: string;
+  description!: string; 
 
   @ApiProperty({ enum: AlertPriority, description: 'Alert priority' })
   @IsEnum(AlertPriority)
-  priority: AlertPriority;
+  priority!: AlertPriority; 
 
   @ApiProperty({
     description: 'Food category for category alerts',

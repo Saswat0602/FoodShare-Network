@@ -18,14 +18,14 @@ export class ExampleSanitizedDto {
    */
   @IsString()
   @Sanitize()
-  title: string;
+  title!: string;
 
   /**
    * Strip all HTML - for plain text fields
    */
   @IsString()
   @StripHtml()
-  description: string;
+  description!: string;
 
   /**
    * Sanitize HTML - allows safe tags only
@@ -40,7 +40,7 @@ export class ExampleSanitizedDto {
    */
   @IsEmail()
   @SanitizeEmail()
-  email: string;
+  email!: string;
 
   /**
    * URL sanitization
@@ -65,15 +65,15 @@ export class ExampleSanitizedDto {
 export class SecureRegisterDto {
   @IsEmail()
   @SanitizeEmail()
-  email: string;
+  email!: string;
 
   @IsString()
   @Sanitize()
-  firstName: string;
+  firstName!: string;
 
   @IsString()
   @Sanitize()
-  lastName: string;
+  lastName!: string;
 
   @IsString()
   @IsOptional()
@@ -92,11 +92,11 @@ export class SecureRegisterDto {
 export class SecureCreateDonationDto {
   @IsString()
   @Sanitize()
-  title: string;
+  title!: string;
 
   @IsString()
   @StripHtml() // Description should be plain text
-  description: string;
+  description!: string;
 
   @IsString()
   @IsOptional()

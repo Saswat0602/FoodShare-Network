@@ -143,7 +143,7 @@ export class SmartMatchingService {
 
   private calculateRelevanceScore(donation: any, user: any, preferences: any) {
     let score = 0;
-    const factors = {};
+    const factors: Record<string, number> = {};
 
     // Distance factor (if user has location)
     if (user.addresses?.[0] && donation.donor.addresses?.[0]) {

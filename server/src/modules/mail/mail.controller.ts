@@ -31,8 +31,8 @@ export class MailController {
     await this.mailService.sendMail({
       to: sendEmailDto.to,
       subject: sendEmailDto.subject,
-      template: sendEmailDto.template,
-      context: sendEmailDto.context,
+      template: sendEmailDto.template || 'default',
+      context: sendEmailDto.context || {},
       cc: sendEmailDto.cc,
       bcc: sendEmailDto.bcc,
       attachments: sendEmailDto.attachments,

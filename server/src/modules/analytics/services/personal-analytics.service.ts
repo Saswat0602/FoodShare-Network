@@ -261,7 +261,7 @@ export class PersonalAnalyticsService {
     // In a real implementation, this would use more sophisticated calculations
     return donations.reduce((sum, donation) => {
       const claimedQuantity = donation.claims.reduce(
-        (qty, claim) => qty + (claim.confirmedQuantity || 0),
+        (qty: number, claim: any) => qty + (claim.confirmedQuantity || 0),
         0,
       );
       return sum + claimedQuantity * 0.5; // 0.5 kg CO2 per kg of food saved
@@ -422,7 +422,7 @@ export class PersonalAnalyticsService {
   private calculateSuccessRate(donations: any[]): number {
     if (!donations.length) return 0;
     const successfulDonations = donations.filter((d) =>
-      d.claims.some((c) => c.status === 'COMPLETED'),
+      d.claims.some((c: any) => c.status === 'COMPLETED'),
     ).length;
     return (successfulDonations / donations.length) * 100;
   }
