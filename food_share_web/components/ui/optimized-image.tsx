@@ -95,7 +95,7 @@ export function OptimizedImage({
   return (
     <div className="relative">
       {isLoading && showPlaceholder && <Placeholder />}
-      <Image {...(imageProps as ImageProps)} />
+      <Image {...(imageProps as ImageProps)} alt={alt} />
     </div>
   );
 }

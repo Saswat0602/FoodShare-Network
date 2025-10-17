@@ -213,7 +213,7 @@ export class FrontendErrorHandler {
 
     // Log error
     if (shouldLog) {
-      errorLogger.log(apiError, options.customMessage);
+      errorLogger.log(apiError, customMessage);
     }
 
     // Show toast if requested (needs to be handled by caller)

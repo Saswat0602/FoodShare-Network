@@ -30,7 +30,6 @@ import { fetchClaims, setFilters } from "@/redux/slices/claimsSlice"
 import { useToast } from "@/hooks/useToast"
 import { ClaimsPageSkeleton } from "@/components/loader"
 import { DonationImage } from "@/components/ui/SmartImage"
-import { DeliveryMapView } from "@/components/ui/MapView"
 import type { ClaimFilters } from "@/types/claims"
 
 const statusFilters = [
