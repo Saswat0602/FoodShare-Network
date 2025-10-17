@@ -191,6 +191,10 @@ model User {
   @@index([verificationStatus])
   @@index([createdAt])
   @@index([oauthProvider, oauthProviderId])
+  @@index([deletedAt]) // For soft delete queries
+  @@index([isActive, deletedAt]) // For active user queries
+  @@index([role, isActive]) // For role-based active user queries
+  @@index([lastLoginAt]) // For login analytics
   @@unique([oauthProvider, oauthProviderId])
 }
 
@@ -261,6 +265,9 @@ model UserProfile {
   @@index([userId])
   @@index([organizationName])
   @@index([averageRating])
+  @@index([totalDonations]) // For leaderboard queries
+  @@index([totalClaims]) // For leaderboard queries
+  @@index([impactScore]) // For impact ranking
 }
 
 // NEW: User Follow System
@@ -482,6 +489,9 @@ model Address {
   @@index([userId])
   @@index([latitude, longitude])
   @@index([city, state])
+  @@index([userId, isDefault]) // For user's default address
+  @@index([type]) // For address type filtering
+  @@index([postalCode]) // For postal code searches
 }
 
 // ============================================
@@ -682,6 +692,13 @@ model Donation {
   @@index([category, status]) // For category filtering
   @@index([createdAt, status]) // For recent donations
   @@index([latitude, longitude]) // Geographic queries
+  @@index([status, urgency, createdAt]) // For urgent active donations
+  @@index([status, expiryDate]) // For expiring donations
+  @@index([status, category, urgency]) // Complex filtering
+  @@index([donorId, createdAt]) // User donation timeline
+  @@index([isPublic, status]) // Public active donations
+  @@index([publishedAt]) // For sorting by publish date
+  @@index([updatedAt]) // For recently updated
 }
 
 model DonationImage {
@@ -761,6 +778,12 @@ model Claim {
   @@index([createdAt])
   @@index([claimantId, status]) // For user's claims
   @@index([donationId, status]) // For donation's claims
+  @@index([status, scheduledPickupTime]) // For upcoming pickups
+  @@index([claimantId, createdAt]) // User claim timeline
+  @@index([status, createdAt]) // Recent claims by status
+  @@index([updatedAt]) // For recently updated claims
+  @@index([confirmedAt]) // For confirmed claims
+  @@index([completedAt]) // For completed claims
 }
 
 enum PickupStatus {
@@ -1002,6 +1025,11 @@ model Notification {
   @@index([isRead])
   @@index([scheduledFor])
   @@index([createdAt])
+  @@index([userId, isRead]) // For user's unread notifications
+  @@index([userId, type, isRead]) // For user's notifications by type
+  @@index([userId, createdAt]) // User notification timeline
+  @@index([isRead, createdAt]) // Recent unread notifications
+  @@index([type, createdAt]) // Recent notifications by type
 }
 
 model NotificationSettings {
