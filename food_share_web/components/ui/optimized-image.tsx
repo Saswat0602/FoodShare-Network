@@ -59,7 +59,7 @@ export function OptimizedImage({
             : {}
       }
     >
-      <ImageIcon className="w-12 h-12 text-gray-400" />
+      <ImageIcon className="w-12 h-12 text-gray-400" aria-label="Image placeholder" />
     </div>
   );
 

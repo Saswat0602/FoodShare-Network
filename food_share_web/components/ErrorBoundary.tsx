@@ -4,6 +4,7 @@ import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertTriangle, RefreshCw, Home, ArrowLeft, Bug } from 'lucide-react';
+import { errorLogger, transformError } from '@/lib/error-handler';
 
 interface Props {
   children: ReactNode;
@@ -42,6 +43,10 @@ export class ErrorBoundary extends Component<Props, State> {
       errorInfo,
     });
 
+    // Transform and log error using standardized system
+    const apiError = transformError(error);
+    errorLogger.log(apiError, 'ErrorBoundary');
+
     // Log error to console in development
     if (process.env.NODE_ENV === 'development') {
       console.error('ErrorBoundary caught an error:', error, errorInfo);
@@ -52,8 +57,11 @@ export class ErrorBoundary extends Component<Props, State> {
       this.props.onError(error, errorInfo);
     }
 
-    // In production, you might want to send this to an error reporting service
-    // Example: Sentry.captureException(error, { extra: errorInfo });
+    // In production, send to error reporting service
+    if (process.env.NODE_ENV === 'production') {
+      // Example: Sentry.captureException(error, { extra: errorInfo });
+      console.error('Production error caught:', this.state.errorId);
+    }
   }
 
   handleRetry = () => {
