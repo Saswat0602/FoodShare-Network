@@ -2,6 +2,7 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { UploadFileDto } from './dto/upload-file.dto';
+import { ImageProcessorUtil } from '../../shared/utils/image-processor.util';
 // import * as AWS from 'aws-sdk';
 // import * as multer from 'multer'; // Unused import
 import * as path from 'path';
@@ -225,17 +226,77 @@ export class UploadsService {
     // Validate image file
     this.validateImageFile(file);
 
-    // Process image (resize, compress, etc.)
-    const processedBuffer = this.processImage(file.buffer);
+    // Process image (resize, compress, etc.) with Sharp
+    const processedImages = await ImageProcessorUtil.processImage(file.buffer, {
+      maxWidth: 1920,
+      maxHeight: 1080,
+      quality: 85,
+      format: 'webp',
+      createThumbnail: true,
+      thumbnailWidth: 300,
+      thumbnailHeight: 300,
+    });
 
     // Create a new file object with processed buffer
     const processedFile = {
       ...file,
-      buffer: processedBuffer,
-      size: processedBuffer.length,
+      buffer: processedImages.main.buffer,
+      size: processedImages.main.size,
+      mimetype: processedImages.main.mimeType,
+      originalname: file.originalname.replace(/\.[^.]+$/, '.webp'), // Change extension to webp
     };
 
-    return this.uploadFile(processedFile, uploadFileDto);
+    // Upload main image
+    const mainFileRecord = await this.uploadFile(processedFile, uploadFileDto);
+
+    // Upload thumbnail if generated
+    let thumbnailUrl: string | undefined;
+    if (processedImages.thumbnail) {
+      const thumbnailFile = {
+        ...file,
+        buffer: processedImages.thumbnail.buffer,
+        size: processedImages.thumbnail.size,
+        mimetype: processedImages.thumbnail.mimeType,
+        originalname: `thumb_${file.originalname.replace(/\.[^.]+$/, '.webp')}`,
+      };
+
+      const thumbnailRecord = await this.uploadFile(thumbnailFile, {
+        ...uploadFileDto,
+        fileType: 'image',
+      });
+      
+      thumbnailUrl = thumbnailRecord.url;
+    }
+
+    // Update the file record with thumbnail URL
+    if (thumbnailUrl) {
+      await this.prisma.uploadedFile.update({
+        where: { id: mainFileRecord.id },
+        data: { thumbnailUrl },
+      });
+    }
+
+    // Calculate compression savings
+    const savings = ImageProcessorUtil.calculateCompressionSavings(
+      file.size,
+      processedImages.main.size,
+    );
+
+    return {
+      ...mainFileRecord,
+      thumbnailUrl,
+      optimization: {
+        originalSize: file.size,
+        optimizedSize: processedImages.main.size,
+        savedBytes: savings.savedBytes,
+        savedPercentage: savings.savedPercentage,
+        format: processedImages.main.format,
+        dimensions: {
+          width: processedImages.main.width,
+          height: processedImages.main.height,
+        },
+      },
+    };
   }
 
   async uploadDocument(file: UploadedFile, uploadFileDto: UploadFileDto) {
@@ -310,11 +371,7 @@ export class UploadsService {
     return `${nameWithoutExt}_${timestamp}_${randomString}${extension}`;
   }
 
-  private processImage(buffer: Buffer): Buffer {
-    // This would typically use a library like sharp to resize and compress images
-    // For now, returning the original buffer
-    return buffer;
-  }
+  // Image processing is now handled by ImageProcessorUtil
 
   async getUploadStats(userId: string) {
     const stats = await this.prisma.uploadedFile.groupBy({
