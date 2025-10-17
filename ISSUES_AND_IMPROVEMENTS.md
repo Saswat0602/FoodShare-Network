@@ -211,25 +211,37 @@
   - ✅ Development mode shows stack traces, production mode hides them
   - ✅ Comprehensive error codes system with 20+ predefined error types
 
-### 14. **Frontend Middleware Not Implementing Auth** ✅
+### 14. **Rate Limiting Too Restrictive** ✅ RESOLVED
+- **Issue:** Backend rate limiting was too restrictive (100 requests per minute)
+- **Impact:** Users getting 429 (Too Many Requests) errors during normal usage
+- **Priority:** 🔴 HIGH ➜ ✅ RESOLVED
+- **Location:** `/server/src/app.module.ts` and various controllers
+- **Action Taken:**
+  - ✅ Increased default rate limit from 100/minute to 500/second (30,000/minute)
+  - ✅ Increased auth rate limit from 10/minute to 50/second (3,000/minute)
+  - ✅ Increased search rate limit from 30/minute to 200/second (12,000/minute)
+  - ✅ Increased upload rate limit from 20/minute to 100/second (6,000/minute)
+  - ✅ Updated all controller-specific rate limits to per-second basis
+  - ✅ Changed TTL from 60 seconds to 1 second for more granular control
+  - ✅ Maintained security for sensitive endpoints (strict: 20/second)
+
+### 15. **Frontend Middleware Not Implementing Auth** 🔄 REVERTED
 - **Issue:** Middleware exists but only returns `NextResponse.next()` (line 16)
 - **Impact:** No server-side auth protection
-- **Priority:** 🟠 MEDIUM ➜ ✅ RESOLVED
+- **Priority:** 🟠 MEDIUM ➜ 🔄 REVERTED
 - **Location:** `/food_share_web/middleware.ts`
+- **Status:** Auth middleware implementation was causing login navigation issues and has been removed
 - **Action Taken:**
-  - ✅ Created comprehensive JWT validation utility (`lib/auth/jwt-utils.ts`)
-  - ✅ Implemented server-side token extraction from cookies/headers
-  - ✅ Added role-based route protection for all user roles
-  - ✅ Implemented automatic token refresh in middleware
-  - ✅ Created comprehensive route configuration (`lib/auth/route-config.ts`)
-  - ✅ Implemented redirect logic with URL preservation
-  - ✅ Added error handling and development logging
-  - ✅ Protected routes: dashboard, profile, admin, donor, recipient, volunteer
-  - ✅ Public routes: home, auth pages, about, contact, privacy, terms
-  - ✅ Middleware properly handles authenticated users on auth pages
-  - ✅ User info passed to API routes via headers (x-user-id, x-user-email, x-user-role)
-  - ✅ Build successful with all TypeScript errors fixed
-  - ✅ Fixed toast notification calls across 15+ files
+  - ✅ Created comprehensive JWT validation utility (`lib/auth/jwt-utils.ts`) - REMOVED
+  - ✅ Implemented server-side token extraction from cookies/headers - REMOVED
+  - ✅ Added role-based route protection for all user roles - REMOVED
+  - ✅ Implemented automatic token refresh in middleware - REMOVED
+  - ✅ Created comprehensive route configuration (`lib/auth/route-config.ts`) - REMOVED
+  - ✅ Implemented redirect logic with URL preservation - REMOVED
+  - ✅ Added error handling and development logging - REMOVED
+  - 🔄 **Reverted to simple middleware (NextResponse.next())**
+- **Reason for Revert:** The middleware implementation was interfering with login flow and preventing proper navigation
+- **Next Steps:** Need to revisit auth middleware approach, possibly implementing client-side route guards instead
 
 ---
 

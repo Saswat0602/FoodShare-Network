@@ -30,7 +30,7 @@ export class SearchController {
   constructor(private readonly searchService: SearchService) {}
 
   @Get('donations')
-  @Throttle({ search: { limit: 30, ttl: 60000 } }) // 30 donation searches per minute
+  @Throttle({ search: { limit: 200, ttl: 1000 } }) // 200 donation searches per second
   @ApiOperation({ summary: 'Search donations' })
   @ApiResponse({ status: 200, description: 'Donations search results' })
   async searchDonations(@Query() searchFilters: SearchFiltersDto) {
@@ -38,7 +38,7 @@ export class SearchController {
   }
 
   @Get('users')
-  @Throttle({ search: { limit: 30, ttl: 60000 } }) // 30 user searches per minute
+  @Throttle({ search: { limit: 200, ttl: 1000 } }) // 200 user searches per second
   @ApiOperation({ summary: 'Search users' })
   @ApiResponse({ status: 200, description: 'Users search results' })
   async searchUsers(
@@ -66,7 +66,7 @@ export class SearchController {
   }
 
   @Get('claims')
-  @Throttle({ search: { limit: 30, ttl: 60000 } }) // 30 claim searches per minute
+  @Throttle({ search: { limit: 200, ttl: 1000 } }) // 200 claim searches per second
   @ApiOperation({ summary: 'Search claims' })
   @ApiResponse({ status: 200, description: 'Claims search results' })
   async searchClaims(

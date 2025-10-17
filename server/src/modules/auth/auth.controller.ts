@@ -32,7 +32,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  @Throttle({ auth: { limit: 5, ttl: 60000 } }) // 5 registrations per minute
+  @Throttle({ auth: { limit: 20, ttl: 1000 } }) // 20 registrations per second
   @ApiOperation({ summary: 'Register a new user' })
   @ApiResponse({ status: 201, description: 'User registered successfully' })
   @ApiResponse({ status: 409, description: 'User already exists' })
@@ -41,7 +41,7 @@ export class AuthController {
   }
 
   @Post('login')
-  @Throttle({ strict: { limit: 5, ttl: 60000 } }) // 5 login attempts per minute (strict to prevent brute force)
+  @Throttle({ strict: { limit: 10, ttl: 1000 } }) // 10 login attempts per second
   @ApiOperation({ summary: 'User login with email and password' })
   @ApiResponse({ status: 200, description: 'Login successful' })
   @ApiResponse({ status: 401, description: 'Invalid credentials' })
@@ -50,7 +50,7 @@ export class AuthController {
   }
 
   @Post('google')
-  @Throttle({ auth: { limit: 10, ttl: 60000 } }) // 10 Google logins per minute
+  @Throttle({ auth: { limit: 30, ttl: 1000 } }) // 30 Google logins per second
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Login with Google OAuth' })
   @ApiResponse({ status: 200, description: 'Google login successful' })
@@ -91,7 +91,7 @@ export class AuthController {
   }
 
   @Post('refresh')
-  @Throttle({ auth: { limit: 10, ttl: 60000 } }) // 10 token refreshes per minute
+  @Throttle({ auth: { limit: 50, ttl: 1000 } }) // 50 token refreshes per second
   @ApiOperation({ summary: 'Refresh access token and get user data' })
   @ApiResponse({ status: 200, description: 'Token refreshed successfully' })
   @ApiResponse({ status: 401, description: 'Invalid refresh token' })
@@ -100,7 +100,7 @@ export class AuthController {
   }
 
   @Post('fetch-user')
-  @Throttle({ auth: { limit: 10, ttl: 60000 } }) // 10 fetch user requests per minute
+  @Throttle({ auth: { limit: 100, ttl: 1000 } }) // 100 fetch user requests per second
   @ApiOperation({ summary: 'Fetch user data using refresh token' })
   @ApiResponse({ status: 200, description: 'User data fetched successfully' })
   @ApiResponse({ status: 401, description: 'Invalid refresh token' })
@@ -109,7 +109,7 @@ export class AuthController {
   }
 
   @Post('forgot-password')
-  @Throttle({ strict: { limit: 3, ttl: 300000 } }) // 3 password reset requests per 5 minutes
+  @Throttle({ strict: { limit: 5, ttl: 1000 } }) // 5 password reset requests per second
   @ApiOperation({ summary: 'Send password reset email' })
   @ApiResponse({
     status: 200,
@@ -121,7 +121,7 @@ export class AuthController {
   }
 
   @Post('reset-password')
-  @Throttle({ auth: { limit: 5, ttl: 60000 } }) // 5 password reset attempts per minute
+  @Throttle({ auth: { limit: 20, ttl: 1000 } }) // 20 password reset attempts per second
   @ApiOperation({ summary: 'Reset password using token' })
   @ApiResponse({ status: 200, description: 'Password reset successfully' })
   @ApiResponse({ status: 400, description: 'Invalid or expired token' })
@@ -130,7 +130,7 @@ export class AuthController {
   }
 
   @Post('verify-otp')
-  @Throttle({ strict: { limit: 5, ttl: 60000 } }) // 5 OTP verification attempts per minute
+  @Throttle({ strict: { limit: 10, ttl: 1000 } }) // 10 OTP verification attempts per second
   @ApiOperation({ summary: 'Verify OTP for email verification' })
   @ApiResponse({ status: 200, description: 'OTP verified successfully' })
   @ApiResponse({ status: 400, description: 'Invalid OTP' })

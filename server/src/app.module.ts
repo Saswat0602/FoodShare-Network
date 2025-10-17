@@ -36,28 +36,28 @@ import { HealthController } from './health.controller';
     ThrottlerModule.forRoot([
       {
         name: 'default',
-        ttl: 60000, // 60 seconds
-        limit: 100, // 100 requests per minute
+        ttl: 1000, // 1 second
+        limit: 500, // 500 requests per second (30,000 per minute)
       },
       {
         name: 'auth',
-        ttl: 60000, // 60 seconds
-        limit: 10, // 10 requests per minute for auth endpoints
+        ttl: 1000, // 1 second
+        limit: 50, // 50 auth requests per second (3,000 per minute)
       },
       {
         name: 'upload',
-        ttl: 60000, // 60 seconds
-        limit: 20, // 20 uploads per minute
+        ttl: 1000, // 1 second
+        limit: 100, // 100 uploads per second (6,000 per minute)
       },
       {
         name: 'search',
-        ttl: 60000, // 60 seconds
-        limit: 30, // 30 searches per minute
+        ttl: 1000, // 1 second
+        limit: 200, // 200 searches per second (12,000 per minute)
       },
       {
         name: 'strict',
-        ttl: 60000, // 60 seconds
-        limit: 5, // 5 requests per minute for very sensitive endpoints
+        ttl: 1000, // 1 second
+        limit: 20, // 20 requests per second for very sensitive endpoints (1,200 per minute)
       },
     ]),
     ScheduleModule.forRoot(),
