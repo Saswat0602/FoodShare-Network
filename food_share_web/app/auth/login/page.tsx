@@ -16,7 +16,7 @@ import { validateEmail, validatePassword } from "@/lib/validation-messages"
 
 export default function LoginPage() {
   const router = useRouter()
-  const { user } = useSelector((state: RootState) => state.auth)
+  const { user, error: authError } = useSelector((state: RootState) => state.auth)
   const { login, loading, error, clearError } = useAuthWeb()
   const [showPassword, setShowPassword] = useState(false)
   const [showDevCredentials, setShowDevCredentials] = useState(false)
@@ -26,6 +26,7 @@ export default function LoginPage() {
     email: "",
     password: "",
   })
+
 
   // Development credentials for testing
   const devCredentials = [
@@ -66,6 +67,7 @@ export default function LoginPage() {
     }
   }, [user, router])
 
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
@@ -75,11 +77,15 @@ export default function LoginPage() {
     if (formErrors[e.target.name as keyof typeof formErrors]) {
       setFormErrors(prev => ({ ...prev, [e.target.name]: undefined }))
     }
-    if (error) clearError()
+    // Don't clear auth errors immediately - let them persist for a bit
+    // if (error || authError) {
+    //   clearError()
+    // }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    
     
     // Clear previous errors
     setFormErrors({})
@@ -103,12 +109,15 @@ export default function LoginPage() {
     }
 
     try {
-      const loginSuccess = await login(formData)
-      if (loginSuccess) {
+      const result = await login(formData)
+      
+      if (result.type === 'auth/login/fulfilled') {
         router.push("/dashboard")
       }
+      // Error handling is done by Redux - the error will be displayed via the error state
     } catch (error) {
       console.error("Login failed:", error)
+      // Error is already handled by Redux, no need to do anything here
     }
   }
 
@@ -132,7 +141,10 @@ export default function LoginPage() {
   const fillCredentials = (email: string, password: string) => {
     setFormData({ email, password })
     setFormErrors({})
-    if (error) clearError()
+    // Clear auth errors when filling credentials
+    if (error || authError) {
+      clearError()
+    }
   }
 
   return (
@@ -151,9 +163,24 @@ export default function LoginPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {error && (
+            {(error || authError) && (
               <AlertError>
-                {error}
+                <div className="space-y-1">
+                  <div className="font-medium">Login Failed</div>
+                  <div className="text-sm">
+                    {(() => {
+                      const errorMessage = error || authError || '';
+                      if (errorMessage.includes('401') || errorMessage.includes('Unauthorized') || errorMessage.includes('Invalid credentials')) {
+                        return 'Invalid email or password. Please check your credentials and try again.';
+                      } else if (errorMessage.includes('Network') || errorMessage.includes('timeout')) {
+                        return 'Unable to connect to the server. Please check your internet connection and try again.';
+                      } else if (errorMessage.includes('500') || errorMessage.includes('Server')) {
+                        return 'Server error occurred. Please try again later.';
+                      }
+                      return errorMessage;
+                    })()}
+                  </div>
+                </div>
               </AlertError>
             )}
 
@@ -232,7 +259,14 @@ export default function LoginPage() {
               </div>
 
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? "Signing in..." : "Sign in"}
+                {loading ? (
+                  <div className="flex items-center space-x-2">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    <span>Signing in...</span>
+                  </div>
+                ) : (
+                  "Sign in"
+                )}
               </Button>
             </form>
 

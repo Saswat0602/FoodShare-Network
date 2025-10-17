@@ -41,15 +41,15 @@ class AuthService {
     }
   }
 
-  // Logout
-  async logout(refreshToken: string): Promise<void> {
-    try {
-      await axiosInstance.post(API_ENDPOINTS.AUTH.LOGOUT, { refreshToken });
-    } catch (error: any) {
-      console.error('Error in logout:', error);
-      throw error;
-    }
-  }
+  // Logout - No longer needed, handled by Redux
+  // async logout(refreshToken: string): Promise<void> {
+  //   try {
+  //     await axiosInstance.post(API_ENDPOINTS.AUTH.LOGOUT, { refreshToken });
+  //   } catch (error: any) {
+  //     console.error('Error in logout:', error);
+  //     throw error;
+  //   }
+  // }
 
   // Forgot Password
   async forgotPassword(data: ForgotPasswordData): Promise<{ message: string }> {

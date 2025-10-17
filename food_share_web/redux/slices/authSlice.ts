@@ -59,13 +59,15 @@ export const logoutUser = createAsyncThunk(
   'auth/logout',
   async (_, { rejectWithValue }) => {
     try {
-      const refreshToken = localStorage.getItem('refreshToken');
-      if (refreshToken) {
-        await authService.logout(refreshToken);
-      }
+      // Just clear tokens locally - no need to call server
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('accessToken');
       return true;
     } catch (error: unknown) {
-      return rejectWithValue(getErrorMessage(error, 'Logout failed'));
+      // Even if there's an error, we should still clear tokens
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('accessToken');
+      return true;
     }
   }
 );
@@ -186,8 +188,6 @@ const authSlice = createSlice({
         state.refreshToken = action.payload.refreshToken;
         state.isAuthenticated = true;
         state.error = null;
-        console.log('✅ Login successful - Token stored:', action.payload.token ? 'Yes' : 'No');
-        console.log('✅ User role:', action.payload.user.role);
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.isLoading = false;
@@ -225,12 +225,15 @@ const authSlice = createSlice({
         state.refreshToken = null;
         state.isAuthenticated = false;
         state.error = null;
-        // Clear localStorage
-        localStorage.removeItem('refreshToken');
       })
       .addCase(logoutUser.rejected, (state, action) => {
+        // Even if logout fails, clear the state
         state.isLoading = false;
-        state.error = action.payload as string;
+        state.user = null;
+        state.token = null;
+        state.refreshToken = null;
+        state.isAuthenticated = false;
+        state.error = null;
       });
 
     // Refresh Token

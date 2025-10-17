@@ -19,6 +19,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import { SearchService } from './search.service';
 import { SearchFiltersDto } from './dto/search-filters.dto';
+import { GlobalSearchDto } from './dto/global-search.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { UserRole } from '@prisma/client';
 
@@ -128,5 +129,13 @@ export class SearchController {
   @ApiResponse({ status: 200, description: 'Search analytics' })
   async getSearchAnalytics(@Query('days') days?: number) {
     return this.searchService.getSearchAnalytics(days);
+  }
+
+  @Get('global')
+  @Throttle({ search: { limit: 100, ttl: 1000 } }) // 100 global searches per second
+  @ApiOperation({ summary: 'Global search across all entities' })
+  @ApiResponse({ status: 200, description: 'Global search results' })
+  async globalSearch(@Query() searchDto: GlobalSearchDto) {
+    return this.searchService.globalSearch(searchDto);
   }
 }

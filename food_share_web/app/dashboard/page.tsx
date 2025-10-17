@@ -13,6 +13,8 @@ import {
   Search,
   Clock
 } from 'lucide-react';
+import { GlobalSearch } from '@/components/search/GlobalSearch';
+import { Button } from '@/components/ui/button';
 import { RootState, AppDispatch } from '../../redux/store';
 import { fetchDonations } from '../../redux/slices/donationsSlice';
 import { fetchClaims } from '../../redux/slices/claimsSlice';
@@ -62,6 +64,44 @@ const DashboardPage = () => {
         <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto px-4">
           Your food sharing dashboard - make a difference in your community today.
         </p>
+      </div>
+
+      {/* Global Search Section */}
+      <div className="max-w-4xl mx-auto px-4">
+        <div className="bg-gradient-to-r from-primary/5 to-success/5 rounded-xl p-6 sm:p-8 border border-border/50">
+          <div className="text-center mb-6">
+            <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">
+              Find What You Need
+            </h2>
+            <p className="text-muted-foreground">
+              Search donations, users, claims, and more across the platform
+            </p>
+          </div>
+          <div className="max-w-2xl mx-auto">
+            <GlobalSearch
+              placeholder="Search donations, users, claims..."
+              className="w-full"
+            />
+            <div className="flex flex-wrap justify-center gap-3 mt-4">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => router.push('/search-global')}
+                className="hover:shadow-md transition-shadow"
+              >
+                Advanced Search
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => router.push('/donations')}
+                className="hover:shadow-md transition-shadow"
+              >
+                Browse All Donations
+              </Button>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Quick Actions - Responsive */}
@@ -147,18 +187,7 @@ const DashboardPage = () => {
               </div>
             </Card>
 
-            {/* Find Food Card */}
-            <Card className="p-4 sm:p-6 lg:p-8 hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push('/search')}>
-              <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
-                <div className="w-12 h-12 sm:w-16 sm:h-16 bg-blue-100 dark:bg-blue-900/20 rounded-xl flex items-center justify-center flex-shrink-0">
-                  <Search className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600 dark:text-blue-400" />
-                </div>
-                <div className="flex-1 text-center sm:text-left">
-                  <h3 className="text-lg sm:text-xl font-semibold mb-2">Find Food</h3>
-                  <p className="text-muted-foreground text-sm sm:text-base">Discover available food in your area and connect with donors</p>
-                </div>
-              </div>
-            </Card>
+  
 
             {/* View My Donations Card */}
             <Card className="p-4 sm:p-6 lg:p-8 hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push('/donations')}>

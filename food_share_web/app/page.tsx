@@ -1,14 +1,11 @@
 "use client"
 
-import { useSelector } from "react-redux"
-import { RootState } from "../redux/store"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { GlobalSearch } from "@/components/search/GlobalSearch"
 import Link from "next/link"
 
 export default function HomePage() {
-  const { isAuthenticated } = useSelector((state: RootState) => state.auth)
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -27,34 +24,38 @@ export default function HomePage() {
               Donate Food
             </Button>
           </Link>
-          <Link href="/search">
-            <Button variant="outline" size="lg" className="hover:shadow-lg transition-shadow duration-200">
-              Find Food
-            </Button>
-          </Link>
         </div>
       </section>
 
-      {/* Quick Actions - Only show if authenticated */}
-      {isAuthenticated && (
-        <section className="bg-surface rounded-lg p-6 mb-8 hover:shadow-lg transition-shadow duration-300">
-          <h3 className="text-2xl font-semibold text-text-primary mb-4 hover:text-primary transition-colors duration-300">Quick Actions</h3>
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="space-y-4">
-              <Link href="/search">
-                <Input placeholder="Search for food items..." className="hover:border-primary/50 transition-colors duration-200 focus:border-primary" />
-                <Button className="w-full hover:shadow-lg transition-shadow duration-200">Search</Button>
-              </Link>
-            </div>
-            <div className="space-y-4">
-              <Link href="/search">
-                <Input placeholder="Enter your location..." className="hover:border-primary/50 transition-colors duration-200 focus:border-primary" />
-                <Button className="w-full hover:shadow-lg transition-shadow duration-200">Find Nearby</Button>
-              </Link>
-            </div>
+      {/* Global Search - Prominent search bar for all users */}
+      <section className="bg-gradient-to-r from-primary/5 to-success/5 rounded-xl p-8 mb-12 border border-border/50">
+        <div className="text-center mb-6">
+          <h2 className="text-3xl font-bold text-text-primary mb-2">
+            Find What You Need
+          </h2>
+          <p className="text-lg text-text-secondary">
+            Search donations, users, claims, and more across the entire platform
+          </p>
+        </div>
+        <div className="max-w-4xl mx-auto">
+          <GlobalSearch
+            placeholder="Search donations, users, claims, and more..."
+            className="w-full"
+          />
+          <div className="flex flex-wrap justify-center gap-3 mt-4">
+            <Link href="/search-global">
+              <Button variant="outline" className="hover:shadow-lg transition-shadow duration-200">
+                Advanced Search
+              </Button>
+            </Link>
+            <Link href="/donations">
+              <Button variant="ghost" className="hover:shadow-lg transition-shadow duration-200">
+                Browse All Donations
+              </Button>
+            </Link>
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       {/* Stats */}
       <section className="grid md:grid-cols-4 gap-4 mb-8">

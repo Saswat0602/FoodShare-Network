@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { SearchFiltersDto } from './dto/search-filters.dto';
+import { GlobalSearchDto } from './dto/global-search.dto';
 import { FoodCategory, DonationStatus, UserRole } from '@prisma/client';
 import { Prisma } from '@prisma/client';
 
@@ -438,5 +439,317 @@ export class SearchService {
         // ... more data points
       ],
     };
+  }
+
+  async globalSearch(searchDto: GlobalSearchDto) {
+    const { query, types = ['donations', 'users', 'claims'], page = 1, limit = 10 } = searchDto;
+    const offset = (page - 1) * limit;
+
+    const results: any = {
+      query,
+      totalResults: 0,
+      results: [],
+      pagination: {
+        page,
+        limit,
+        total: 0,
+        totalPages: 0,
+      },
+    };
+
+    // Search donations
+    if (types.includes('donations')) {
+      const donations = await this.prisma.donation.findMany({
+        where: {
+          status: 'ACTIVE',
+          availableUntil: {
+            gt: new Date(),
+          },
+          OR: [
+            { title: { contains: query, mode: 'insensitive' } },
+            { description: { contains: query, mode: 'insensitive' } },
+            { subcategory: { contains: query, mode: 'insensitive' } },
+          ],
+        },
+        include: {
+          donor: {
+            include: {
+              profile: true,
+            },
+          },
+          address: true,
+          images: true,
+        },
+        take: Math.ceil(limit / 3), // Distribute results across entity types
+        skip: Math.floor(offset / 3),
+        orderBy: { createdAt: 'desc' },
+      });
+
+      const donationCount = await this.prisma.donation.count({
+        where: {
+          status: 'ACTIVE',
+          availableUntil: {
+            gt: new Date(),
+          },
+          OR: [
+            { title: { contains: query, mode: 'insensitive' } },
+            { description: { contains: query, mode: 'insensitive' } },
+            { subcategory: { contains: query, mode: 'insensitive' } },
+          ],
+        },
+      });
+
+      results.results.push(
+        ...donations.map(donation => ({
+          type: 'donation',
+          id: donation.id,
+          title: donation.title,
+          description: donation.description,
+          category: donation.category,
+          quantity: donation.quantity,
+          unit: donation.unit,
+          status: donation.status,
+          createdAt: donation.createdAt,
+          donor: donation.donor,
+          address: donation.address,
+          image: donation.images?.[0]?.imageUrl,
+        }))
+      );
+      results.totalResults += donationCount;
+    }
+
+    // Search users
+    if (types.includes('users')) {
+      const users = await this.prisma.user.findMany({
+        where: {
+          isActive: true,
+          OR: [
+            { email: { contains: query, mode: 'insensitive' } },
+            {
+              profile: {
+                OR: [
+                  { firstName: { contains: query, mode: 'insensitive' } },
+                  { lastName: { contains: query, mode: 'insensitive' } },
+                  { displayName: { contains: query, mode: 'insensitive' } },
+                  { organizationName: { contains: query, mode: 'insensitive' } },
+                  { bio: { contains: query, mode: 'insensitive' } },
+                ],
+              },
+            },
+          ],
+        },
+        include: {
+          profile: true,
+          addresses: {
+            where: { isDefault: true },
+            take: 1,
+          },
+        },
+        take: Math.ceil(limit / 3),
+        skip: Math.floor(offset / 3),
+        orderBy: [
+          { profile: { averageRating: 'desc' } },
+          { profile: { totalDonations: 'desc' } },
+        ],
+      });
+
+      const userCount = await this.prisma.user.count({
+        where: {
+          isActive: true,
+          OR: [
+            { email: { contains: query, mode: 'insensitive' } },
+            {
+              profile: {
+                OR: [
+                  { firstName: { contains: query, mode: 'insensitive' } },
+                  { lastName: { contains: query, mode: 'insensitive' } },
+                  { displayName: { contains: query, mode: 'insensitive' } },
+                  { organizationName: { contains: query, mode: 'insensitive' } },
+                  { bio: { contains: query, mode: 'insensitive' } },
+                ],
+              },
+            },
+          ],
+        },
+      });
+
+      results.results.push(
+        ...users.map(user => ({
+          type: 'user',
+          id: user.id,
+          email: user.email,
+          role: user.role,
+          isVerified: user.isVerified,
+          profile: user.profile,
+          addresses: user.addresses,
+          createdAt: user.createdAt,
+        }))
+      );
+      results.totalResults += userCount;
+    }
+
+    // Search claims
+    if (types.includes('claims')) {
+      const claims = await this.prisma.claim.findMany({
+        where: {
+          OR: [
+            {
+              donation: {
+                OR: [
+                  { title: { contains: query, mode: 'insensitive' } },
+                  { description: { contains: query, mode: 'insensitive' } },
+                ],
+              },
+            },
+            {
+              claimant: {
+                OR: [
+                  { email: { contains: query, mode: 'insensitive' } },
+                  {
+                    profile: {
+                      OR: [
+                        { firstName: { contains: query, mode: 'insensitive' } },
+                        { lastName: { contains: query, mode: 'insensitive' } },
+                        { displayName: { contains: query, mode: 'insensitive' } },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+        include: {
+          donation: {
+            select: {
+              id: true,
+              title: true,
+              category: true,
+              quantity: true,
+              unit: true,
+              donor: {
+                select: {
+                  id: true,
+                  email: true,
+                  profile: {
+                    select: {
+                      firstName: true,
+                      lastName: true,
+                      displayName: true,
+                      avatar: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+          claimant: {
+            select: {
+              id: true,
+              email: true,
+              profile: {
+                select: {
+                  firstName: true,
+                  lastName: true,
+                  displayName: true,
+                  avatar: true,
+                },
+              },
+            },
+          },
+        },
+        take: Math.ceil(limit / 3),
+        skip: Math.floor(offset / 3),
+        orderBy: { createdAt: 'desc' },
+      });
+
+      const claimCount = await this.prisma.claim.count({
+        where: {
+          OR: [
+            {
+              donation: {
+                OR: [
+                  { title: { contains: query, mode: 'insensitive' } },
+                  { description: { contains: query, mode: 'insensitive' } },
+                ],
+              },
+            },
+            {
+              claimant: {
+                OR: [
+                  { email: { contains: query, mode: 'insensitive' } },
+                  {
+                    profile: {
+                      OR: [
+                        { firstName: { contains: query, mode: 'insensitive' } },
+                        { lastName: { contains: query, mode: 'insensitive' } },
+                        { displayName: { contains: query, mode: 'insensitive' } },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      });
+
+      results.results.push(
+        ...claims.map(claim => ({
+          type: 'claim',
+          id: claim.id,
+          status: claim.status,
+          message: claim.message || '',
+          createdAt: claim.createdAt,
+          donation: claim.donation,
+          claimant: claim.claimant,
+        }))
+      );
+      results.totalResults += claimCount;
+    }
+
+    // Sort results by relevance (simple implementation)
+    results.results.sort((a: any, b: any) => {
+      const aRelevance = this.calculateRelevance(a, query);
+      const bRelevance = this.calculateRelevance(b, query);
+      return bRelevance - aRelevance;
+    });
+
+    // Apply pagination to final results
+    const startIndex = offset;
+    const endIndex = startIndex + limit;
+    results.results = results.results.slice(startIndex, endIndex);
+
+    results.pagination = {
+      page,
+      limit,
+      total: results.totalResults,
+      totalPages: Math.ceil(results.totalResults / limit),
+    };
+
+    return results;
+  }
+
+  private calculateRelevance(item: any, query: string): number {
+    const queryLower = query.toLowerCase();
+    let score = 0;
+
+    if (item.type === 'donation') {
+      if (item.title?.toLowerCase().includes(queryLower)) score += 10;
+      if (item.description?.toLowerCase().includes(queryLower)) score += 5;
+      if (item.category?.toLowerCase().includes(queryLower)) score += 3;
+    } else if (item.type === 'user') {
+      if (item.email?.toLowerCase().includes(queryLower)) score += 8;
+      if (item.profile?.displayName?.toLowerCase().includes(queryLower)) score += 10;
+      if (item.profile?.firstName?.toLowerCase().includes(queryLower)) score += 7;
+      if (item.profile?.lastName?.toLowerCase().includes(queryLower)) score += 7;
+      if (item.profile?.organizationName?.toLowerCase().includes(queryLower)) score += 6;
+    } else if (item.type === 'claim') {
+      if (item.donation?.title?.toLowerCase().includes(queryLower)) score += 8;
+      if (item.claimant?.email?.toLowerCase().includes(queryLower)) score += 6;
+      if (item.claimant?.profile?.displayName?.toLowerCase().includes(queryLower)) score += 7;
+    }
+
+    return score;
   }
 }

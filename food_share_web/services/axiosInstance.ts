@@ -141,8 +141,15 @@ axiosInstance.interceptors.response.use(
 
     const originalRequest = error.config || {};
 
-    // Handle token refresh for 401 errors
+    // Handle token refresh for 401 errors - but NOT for auth endpoints
     if (error.response?.status === 401 && !originalRequest._retry) {
+      // Skip token refresh for auth endpoints (login, register, etc.)
+      const isAuthEndpointUrl = isAuthEndpoint(originalRequest.url || '');
+      
+      if (isAuthEndpointUrl) {
+        return Promise.reject(error);
+      }
+
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject, config: originalRequest });

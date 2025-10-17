@@ -22,7 +22,8 @@ import {
   Shield,
   Menu,
   X,
-  Target
+  Target,
+  Search
 } from "lucide-react"
 
 const navigation = [
@@ -30,6 +31,7 @@ const navigation = [
   { name: "Donations", href: "/donations", icon: Package },
   { name: "Claims", href: "/claims", icon: Heart },
   { name: "Matching", href: "/matching", icon: Target },
+  { name: "Search", href: "/search-global", icon: Search },
   { name: "Analytics", href: "/analytics", icon: BarChart3 },
   { name: "Schedule", href: "/schedule", icon: Calendar },
   { name: "Social", href: "/social", icon: MessageSquare },
@@ -78,6 +80,7 @@ export function Navigation() {
               <span className="text-xl font-bold text-foreground hover:text-primary transition-colors duration-300">FoodShare</span>
             </Link>
           </div>
+
 
           {/* Desktop Navigation Links */}
           {isAuthenticated && (
