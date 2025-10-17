@@ -11,6 +11,7 @@ export interface GlobalSearchResult {
   status?: string;
   createdAt: string;
   donor?: any;
+  donorId?: string;
   address?: any;
   image?: string;
   email?: string;

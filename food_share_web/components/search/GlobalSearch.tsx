@@ -87,7 +87,31 @@ export function GlobalSearch({
       // Default navigation
       switch (result.type) {
         case 'donation':
-          router.push(`/donations/${result.id}`);
+          // Check if current user is the owner of this donation
+          const currentUserId = typeof window !== 'undefined' ? 
+            JSON.parse(localStorage.getItem('user') || '{}')?.id : null;
+          const isOwner = currentUserId && (
+            result.donor?.id === currentUserId || 
+            result.donorId === currentUserId
+          );
+          
+          if (isOwner) {
+            // For owner's donations, go to edit page with donation data
+            try {
+              const donationDataParam = encodeURIComponent(JSON.stringify(result));
+              const fullUrl = `/donations/${result.id}/edit?donationData=${donationDataParam}`;
+              if (fullUrl.length > 2000) {
+                router.push(`/donations/${result.id}/edit`);
+              } else {
+                router.push(fullUrl);
+              }
+            } catch {
+              router.push(`/donations/${result.id}/edit`);
+            }
+          } else {
+            // For non-owner donations, go to details page
+            router.push(`/donations/${result.id}`);
+          }
           break;
         case 'user':
           router.push(`/profile/${result.id}`);

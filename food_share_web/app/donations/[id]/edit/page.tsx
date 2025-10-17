@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Package, CheckCircle, Clock, AlertTriangle, MapPin, Save, ArrowLeft } from 'lucide-react';
+import { CalendarIcon, Package, CheckCircle, Clock, AlertTriangle, MapPin, Save, ArrowLeft, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import FormField from '@/components/common/FormField';
@@ -404,6 +404,27 @@ export default function EditDonationPage() {
     }
   };
 
+  const handleDelete = async () => {
+    if (!donationId) return;
+
+    const confirmed = window.confirm(
+      'Are you sure you want to delete this donation? This action cannot be undone.'
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await donationsService.deleteDonation(donationId);
+      success('Donation deleted successfully!');
+      router.push('/donations');
+    } catch (error: unknown) {
+      console.error('Error deleting donation:', error);
+      const errorObj = error as { response?: { data?: { message?: string } }; message?: string };
+      const errorMessage = errorObj?.response?.data?.message || errorObj?.message || 'Failed to delete donation. Please try again.';
+      showError(errorMessage);
+    }
+  };
+
   if (isLoadingDonation) {
     return (
       <div className="container mx-auto px-4 py-8">
@@ -723,31 +744,44 @@ export default function EditDonationPage() {
           </Card>
 
           {/* Submit Button */}
-          <div className="flex justify-end space-x-4">
+          <div className="flex justify-between">
             <Button
               type="button"
-              variant="outline"
-              onClick={() => router.push('/donations')}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
+              variant="destructive"
+              onClick={handleDelete}
               disabled={loading}
-              className="bg-primary hover:bg-primary/90"
+              className="bg-destructive hover:bg-destructive/90"
             >
-              {loading ? (
-                <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  Updating...
-                </>
-              ) : (
-                <>
-                  <Save className="h-4 w-4 mr-2" />
-                  Update Donation
-                </>
-              )}
+              <Trash2 className="h-4 w-4 mr-2" />
+              Delete Donation
             </Button>
+            
+            <div className="flex space-x-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.push('/donations')}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={loading}
+                className="bg-primary hover:bg-primary/90"
+              >
+                {loading ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    Updating...
+                  </>
+                ) : (
+                  <>
+                    <Save className="h-4 w-4 mr-2" />
+                    Update Donation
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
         </form>
       </div>
