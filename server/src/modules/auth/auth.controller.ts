@@ -14,6 +14,7 @@ import {
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+import { Throttle, SkipThrottle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -30,6 +31,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
+  @Throttle({ auth: { limit: 5, ttl: 60000 } }) // 5 registrations per minute
   @ApiOperation({ summary: 'Register a new user' })
   @ApiResponse({ status: 201, description: 'User registered successfully' })
   @ApiResponse({ status: 409, description: 'User already exists' })
@@ -38,6 +40,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @Throttle({ strict: { limit: 5, ttl: 60000 } }) // 5 login attempts per minute (strict to prevent brute force)
   @ApiOperation({ summary: 'User login with email and password' })
   @ApiResponse({ status: 200, description: 'Login successful' })
   @ApiResponse({ status: 401, description: 'Invalid credentials' })
@@ -46,6 +49,7 @@ export class AuthController {
   }
 
   @Post('google')
+  @Throttle({ auth: { limit: 10, ttl: 60000 } }) // 10 Google logins per minute
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Login with Google OAuth' })
   @ApiResponse({ status: 200, description: 'Google login successful' })
@@ -86,6 +90,7 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @Throttle({ auth: { limit: 10, ttl: 60000 } }) // 10 token refreshes per minute
   @ApiOperation({ summary: 'Refresh access token and get user data' })
   @ApiResponse({ status: 200, description: 'Token refreshed successfully' })
   @ApiResponse({ status: 401, description: 'Invalid refresh token' })
@@ -94,6 +99,7 @@ export class AuthController {
   }
 
   @Post('fetch-user')
+  @Throttle({ auth: { limit: 10, ttl: 60000 } }) // 10 fetch user requests per minute
   @ApiOperation({ summary: 'Fetch user data using refresh token' })
   @ApiResponse({ status: 200, description: 'User data fetched successfully' })
   @ApiResponse({ status: 401, description: 'Invalid refresh token' })
@@ -102,6 +108,7 @@ export class AuthController {
   }
 
   @Post('forgot-password')
+  @Throttle({ strict: { limit: 3, ttl: 300000 } }) // 3 password reset requests per 5 minutes
   @ApiOperation({ summary: 'Send password reset email' })
   @ApiResponse({
     status: 200,
@@ -113,6 +120,7 @@ export class AuthController {
   }
 
   @Post('reset-password')
+  @Throttle({ auth: { limit: 5, ttl: 60000 } }) // 5 password reset attempts per minute
   @ApiOperation({ summary: 'Reset password using token' })
   @ApiResponse({ status: 200, description: 'Password reset successfully' })
   @ApiResponse({ status: 400, description: 'Invalid or expired token' })
@@ -121,6 +129,7 @@ export class AuthController {
   }
 
   @Post('verify-otp')
+  @Throttle({ strict: { limit: 5, ttl: 60000 } }) // 5 OTP verification attempts per minute
   @ApiOperation({ summary: 'Verify OTP for email verification' })
   @ApiResponse({ status: 200, description: 'OTP verified successfully' })
   @ApiResponse({ status: 400, description: 'Invalid OTP' })
@@ -129,6 +138,7 @@ export class AuthController {
   }
 
   @Post('logout')
+  @SkipThrottle() // No rate limit on logout
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'User logout' })
@@ -138,6 +148,7 @@ export class AuthController {
   }
 
   @Get('profile')
+  @SkipThrottle() // No rate limit on getting own profile
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get current user profile' })

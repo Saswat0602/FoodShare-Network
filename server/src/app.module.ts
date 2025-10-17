@@ -1,6 +1,7 @@
 import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
 import { DatabaseModule } from './shared/database/database.module';
 import { SanitizationMiddleware } from './shared/security/middleware/sanitization.middleware';
@@ -34,8 +35,29 @@ import { HealthController } from './health.controller';
     }),
     ThrottlerModule.forRoot([
       {
-        ttl: 60000,
-        limit: 100,
+        name: 'default',
+        ttl: 60000, // 60 seconds
+        limit: 100, // 100 requests per minute
+      },
+      {
+        name: 'auth',
+        ttl: 60000, // 60 seconds
+        limit: 10, // 10 requests per minute for auth endpoints
+      },
+      {
+        name: 'upload',
+        ttl: 60000, // 60 seconds
+        limit: 20, // 20 uploads per minute
+      },
+      {
+        name: 'search',
+        ttl: 60000, // 60 seconds
+        limit: 30, // 30 searches per minute
+      },
+      {
+        name: 'strict',
+        ttl: 60000, // 60 seconds
+        limit: 5, // 5 requests per minute for very sensitive endpoints
       },
     ]),
     ScheduleModule.forRoot(),
@@ -62,6 +84,12 @@ import { HealthController } from './health.controller';
     SustainabilityModule,
   ],
   controllers: [HealthController],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

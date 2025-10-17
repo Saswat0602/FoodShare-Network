@@ -108,14 +108,40 @@
   - ✅ CORS_ORIGIN environment variable takes precedence
   - ✅ Documented security best practices in SECURITY_GUIDE.md
 
-### 9. **No Rate Limiting on Specific Endpoints**
+### 9. **No Rate Limiting on Specific Endpoints** ✅
 - **Issue:** Global rate limiting exists (100 req/min) but no endpoint-specific limits
 - **Impact:** Vulnerable to targeted attacks on expensive endpoints
-- **Priority:** 🟠 MEDIUM
-- **Action Required:**
-  - Add stricter limits on auth endpoints
-  - Add limits on upload endpoints
-  - Add limits on search/query endpoints
+- **Priority:** 🟠 MEDIUM ➜ ✅ RESOLVED
+- **Action Taken:**
+  - ✅ Configured multiple throttler instances in `app.module.ts`
+  - ✅ Applied `ThrottlerGuard` globally via `APP_GUARD`
+  - ✅ **Auth Endpoints (Strict Limits):**
+    - Login: 5 requests/minute (prevents brute force)
+    - Register: 5 requests/minute
+    - Google Login: 10 requests/minute
+    - Forgot Password: 3 requests/5 minutes (very strict)
+    - Reset Password: 5 requests/minute
+    - Verify OTP: 5 requests/minute
+    - Token Refresh: 10 requests/minute
+    - Logout: No limit (using @SkipThrottle)
+    - Get Profile: No limit (using @SkipThrottle)
+  - ✅ **Upload Endpoints:**
+    - Single file: 20 uploads/minute
+    - Multiple files: 10 uploads/minute
+    - Image upload: 20 uploads/minute
+    - Document upload: 15 uploads/minute
+  - ✅ **Search Endpoints:**
+    - Donation search: 30 searches/minute
+    - User search: 30 searches/minute
+    - Claim search: 30 searches/minute
+  - ✅ **Global Limits:**
+    - Default: 100 requests/minute
+    - Auth tier: 10 requests/minute
+    - Upload tier: 20 requests/minute
+    - Search tier: 30 requests/minute
+    - Strict tier: 5 requests/minute
+  - ✅ Tested and verified rate limiting works correctly
+  - ✅ Proper HTTP 429 (Too Many Requests) responses
 
 ### 10. **No Input Sanitization for XSS** ✅ FIXED
 - **Issue:** While validation exists, no explicit XSS sanitization

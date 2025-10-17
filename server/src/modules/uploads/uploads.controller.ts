@@ -22,6 +22,7 @@ import {
   ApiBearerAuth,
   ApiConsumes,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { UploadsService } from './uploads.service';
 import { UploadFileDto } from './dto/upload-file.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -43,6 +44,7 @@ export class UploadsController {
   constructor(private readonly uploadsService: UploadsService) {}
 
   @Post('file')
+  @Throttle({ upload: { limit: 20, ttl: 60000 } }) // 20 file uploads per minute
   @ApiOperation({ summary: 'Upload a single file' })
   @ApiResponse({ status: 201, description: 'File uploaded successfully' })
   @ApiConsumes('multipart/form-data')
@@ -67,6 +69,7 @@ export class UploadsController {
   }
 
   @Post('files')
+  @Throttle({ upload: { limit: 10, ttl: 60000 } }) // 10 multiple file uploads per minute
   @ApiOperation({ summary: 'Upload multiple files' })
   @ApiResponse({ status: 201, description: 'Files uploaded successfully' })
   @ApiConsumes('multipart/form-data')
@@ -81,6 +84,7 @@ export class UploadsController {
   }
 
   @Post('image')
+  @Throttle({ upload: { limit: 20, ttl: 60000 } }) // 20 image uploads per minute
   @ApiOperation({ summary: 'Upload an image file' })
   @ApiResponse({ status: 201, description: 'Image uploaded successfully' })
   @ApiConsumes('multipart/form-data')
@@ -103,6 +107,7 @@ export class UploadsController {
   }
 
   @Post('document')
+  @Throttle({ upload: { limit: 15, ttl: 60000 } }) // 15 document uploads per minute
   @ApiOperation({ summary: 'Upload a document file' })
   @ApiResponse({ status: 201, description: 'Document uploaded successfully' })
   @ApiConsumes('multipart/form-data')

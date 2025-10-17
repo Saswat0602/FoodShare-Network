@@ -15,6 +15,7 @@ import {
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { SearchService } from './search.service';
 import { SearchFiltersDto } from './dto/search-filters.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -28,6 +29,7 @@ export class SearchController {
   constructor(private readonly searchService: SearchService) {}
 
   @Get('donations')
+  @Throttle({ search: { limit: 30, ttl: 60000 } }) // 30 donation searches per minute
   @ApiOperation({ summary: 'Search donations' })
   @ApiResponse({ status: 200, description: 'Donations search results' })
   async searchDonations(@Query() searchFilters: SearchFiltersDto) {
@@ -35,6 +37,7 @@ export class SearchController {
   }
 
   @Get('users')
+  @Throttle({ search: { limit: 30, ttl: 60000 } }) // 30 user searches per minute
   @ApiOperation({ summary: 'Search users' })
   @ApiResponse({ status: 200, description: 'Users search results' })
   async searchUsers(
@@ -62,6 +65,7 @@ export class SearchController {
   }
 
   @Get('claims')
+  @Throttle({ search: { limit: 30, ttl: 60000 } }) // 30 claim searches per minute
   @ApiOperation({ summary: 'Search claims' })
   @ApiResponse({ status: 200, description: 'Claims search results' })
   async searchClaims(
