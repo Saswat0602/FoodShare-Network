@@ -49,27 +49,27 @@
     --color-quick-action-secondary: #00E676;
     --color-quick-action-accent: #4CAF50;
     
-    /* Stats Card Colors - Vibrant Green Theme Variants */
-    --color-stats-donations: #00C853;
-    --color-stats-claims: #00E676;
-    --color-stats-food: #4CAF50;
-    --color-stats-rating: #81C784;
+    /* Stats Card Colors - Balanced Green Theme Variants */
+    --color-stats-donations: #4CAF50;
+    --color-stats-claims: #66BB6A;
+    --color-stats-food: #81C784;
+    --color-stats-rating: #A5D6A7;
   }
 
-  /* Dark Theme Overrides - Proper Dark UI */
+  /* Dark Theme Overrides - Proper Dark UI with Better Contrast */
   .dark {
-    /* Primary Colors - Vibrant Green Theme (Dark) */
-    --color-primary: #00E676;
-    --color-primary-light: #4CAF50;
-    --color-primary-dark: #00C853;
-    --color-primary-lighter: #66BB6A;
-    --color-primary-lightest: #81C784;
+    /* Primary Colors - Balanced Green Theme (Dark) */
+    --color-primary: #4CAF50;
+    --color-primary-light: #66BB6A;
+    --color-primary-dark: #388E3C;
+    --color-primary-lighter: #81C784;
+    --color-primary-lightest: #A5D6A7;
     
-    /* Background & Surface - Pure Black Theme */
+    /* Background & Surface - Dark Theme with Better Contrast */
     --color-background: #000000;
-    --color-surface: #0A0A0A;
-    --color-card: #111111;
-    --color-input: #1A1A1A;
+    --color-surface: #1A1A1A;
+    --color-card: #222222;
+    --color-input: #2A2A2A;
     
     /* Text Colors */
     --color-text-primary: #FFFFFF;
@@ -78,21 +78,21 @@
     --color-on-primary: #000000;
     
     /* Status Colors */
-    --color-success: #00E676;
+    --color-success: #4CAF50;
     --color-warning: #FFB74D;
     --color-error: #FF5722;
     --color-info: #42A5F5;
     
-    /* Additional Colors */
-    --color-border: #222222;
-    --color-divider: #1A1A1A;
+    /* Additional Colors - Better Contrast for Dark Mode */
+    --color-border: #505050;
+    --color-divider: #333333;
     --color-overlay: rgba(0, 0, 0, 0.7);
     --color-shadow: rgba(0, 0, 0, 0.3);
     --color-disabled: #666666;
     --color-placeholder: #888888;
     
-    /* Achievement & Quick Action Colors - Vibrant Dark Theme */
-    --color-achievement-earned: #00E676;
+    /* Achievement & Quick Action Colors - Balanced Dark Theme */
+    --color-achievement-earned: #4CAF50;
     --color-achievement-locked: #666666;
     --color-achievement-bg-earned: #1A2A1A;
     --color-achievement-bg-locked: #2A2A2A;
@@ -100,11 +100,11 @@
     --color-quick-action-secondary: #4CAF50;
     --color-quick-action-accent: #66BB6A;
     
-    /* Stats Card Colors - Pure Dark Theme */
-    --color-stats-donations: #1A1A1A;
-    --color-stats-claims: #1A1A1A;
-    --color-stats-food: #1A1A1A;
-    --color-stats-rating: #1A1A1A;
+    /* Stats Card Colors - Balanced Colors for Better Visibility */
+    --color-stats-donations: #2A3A2A;
+    --color-stats-claims: #2A2A3A;
+    --color-stats-food: #3A2A2A;
+    --color-stats-rating: #2A3A3A;
   }
 
   /* Admin Theme Overrides - Slightly different green tint */
@@ -252,7 +252,7 @@
     border-radius: 0.5rem;
     padding: 1rem;
     box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-    border: 1px solid #FFFFFF;
+    border: 1px solid hsl(var(--color-border));
   }
 
   .card-hover {
@@ -261,7 +261,7 @@
     border-radius: 0.5rem;
     padding: 1rem;
     box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-    border: 1px solid #FFFFFF;
+    border: 1px solid hsl(var(--color-border));
     transition: box-shadow 0.2s ease-in-out;
     cursor: pointer;
   }
@@ -367,25 +367,29 @@
     color: var(--color-on-primary);
   }
 
-  /* Stats Card specific styles - Green Theme for Light, Pure Dark for Dark */
+  /* Stats Card specific styles - Balanced Colors with Subtle Accents */
   .stats-card-donations {
     background-color: var(--color-stats-donations);
     color: var(--color-on-primary);
+    border: 1px solid rgba(0, 232, 118, 0.2);
   }
 
   .stats-card-claims {
     background-color: var(--color-stats-claims);
     color: var(--color-on-primary);
+    border: 1px solid rgba(255, 107, 107, 0.2);
   }
 
   .stats-card-food {
     background-color: var(--color-stats-food);
     color: var(--color-on-primary);
+    border: 1px solid rgba(255, 193, 7, 0.2);
   }
 
   .stats-card-rating {
     background-color: var(--color-stats-rating);
     color: var(--color-on-primary);
+    border: 1px solid rgba(33, 150, 243, 0.2);
   }
 
   /* Modal specific styles */
@@ -410,28 +414,29 @@
 
   /* Dark theme specific improvements */
   .dark .card {
-    background-color: #111111;
-    border: 1px solid #FFFFFF;
-    color: #FFFFFF;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-primary);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2);
   }
 
   .dark .input {
-    background-color: #1A1A1A;
-    border-color: #222222;
-    color: #FFFFFF;
+    background-color: var(--color-input);
+    border-color: var(--color-border);
+    color: var(--color-text-primary);
   }
 
   .dark .input::placeholder {
-    color: #888888;
+    color: var(--color-placeholder);
   }
 
   .dark .btn-outline {
-    border-color: #222222;
-    color: #FFFFFF;
+    border-color: var(--color-border);
+    color: var(--color-text-primary);
   }
 
   .dark .btn-outline:hover {
-    background-color: #222222;
-    color: #FFFFFF;
+    background-color: var(--color-border);
+    color: var(--color-text-primary);
   }
 }

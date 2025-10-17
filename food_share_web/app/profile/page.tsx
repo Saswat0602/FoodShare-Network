@@ -7,9 +7,6 @@ import { useSelector } from "react-redux"
 import { 
   User, 
   Settings, 
-  Award, 
-  Heart, 
-  Package, 
   Star, 
   MapPin, 
   Mail, 
@@ -17,15 +14,11 @@ import {
   Edit,
   Camera,
   LogOut,
-  Shield,
-  Bell,
-  Globe,
   Calendar,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useAuthWeb } from "@/hooks/useAuthWeb"
 import { useProfileWeb } from "@/hooks/useProfileWeb"
@@ -36,6 +29,7 @@ import { UserProfile } from "@/types/user"
 import { UpdateProfileData } from "@/services/userService"
 import ProfileEditModal from "@/components/profile/ProfileEditModal"
 import ProfilePhotoMenu from "@/components/profile/ProfilePhotoMenu"
+import { createStatsData, achievements, quickActions } from "@/src/data/profileData"
 
 interface ProfileDisplayData {
   name: string
@@ -154,110 +148,15 @@ export default function ProfilePage() {
     isVerified: user?.isVerified || false
   }
 
-  const stats = [
-    { 
-      label: "Donations Made", 
-      value: currentUser.totalDonations, 
-      icon: Package,
-      className: "stats-card-donations"
-    },
-    { 
-      label: "Claims Received", 
-      value: currentUser.totalClaims, 
-      icon: Heart,
-      className: "stats-card-claims"
-    },
-    { 
-      label: "Food Saved", 
-      value: currentUser.totalFoodSaved, 
-      icon: Award,
-      className: "stats-card-food"
-    },
-    { 
-      label: "Rating", 
-      value: `${currentUser.rating}/5`, 
-      icon: Star,
-      className: "stats-card-rating"
-    },
-  ]
+  const stats = createStatsData({
+    totalDonations: currentUser.totalDonations,
+    totalClaims: currentUser.totalClaims,
+    totalFoodSaved: currentUser.totalFoodSaved,
+    rating: currentUser.rating
+  })
 
-  const achievements = [
-    { 
-      id: 1, 
-      name: "First Donation", 
-      description: "Made your first food donation", 
-      icon: Package, 
-      earned: true,
-      color: "text-green-600 dark:text-green-400",
-      bgColor: "bg-green-50 dark:bg-green-900/40"
-    },
-    { 
-      id: 2, 
-      name: "Community Helper", 
-      description: "Donated 10+ items", 
-      icon: Heart, 
-      earned: true,
-      color: "text-red-600 dark:text-red-400",
-      bgColor: "bg-red-50 dark:bg-red-900/40"
-    },
-    { 
-      id: 3, 
-      name: "Top Rated", 
-      description: "Achieved 4.5+ star rating", 
-      icon: Star, 
-      earned: true,
-      color: "text-yellow-600 dark:text-yellow-400",
-      bgColor: "bg-yellow-50 dark:bg-yellow-900/40"
-    },
-    { 
-      id: 4, 
-      name: "Food Hero", 
-      description: "Saved 100+ lbs of food", 
-      icon: Award, 
-      earned: false,
-      color: "text-gray-400 dark:text-gray-500",
-      bgColor: "bg-gray-50 dark:bg-gray-800/50"
-    },
-  ]
+  // achievements and quickActions are now imported from profileData.ts
 
-  const quickActions = [
-    {
-      name: "Privacy Settings",
-      description: "Manage your privacy preferences",
-      icon: Shield,
-      href: "/settings/privacy",
-      color: "text-blue-600 dark:text-blue-400",
-      bgColor: "bg-blue-50 dark:bg-blue-900/40",
-      hoverColor: "hover:bg-blue-100 dark:hover:bg-blue-900/60"
-    },
-    {
-      name: "Notifications",
-      description: "Configure notification settings",
-      icon: Bell,
-      href: "/settings/notifications",
-      color: "text-purple-600 dark:text-purple-400",
-      bgColor: "bg-purple-50 dark:bg-purple-900/40",
-      hoverColor: "hover:bg-purple-100 dark:hover:bg-purple-900/60"
-    },
-    {
-      name: "Language & Region",
-      description: "Set your language and region",
-      icon: Globe,
-      href: "/settings/language",
-      color: "text-indigo-600 dark:text-indigo-400",
-      bgColor: "bg-indigo-50 dark:bg-indigo-900/40",
-      hoverColor: "hover:bg-indigo-100 dark:hover:bg-indigo-900/60"
-    },
-    {
-      name: "Security",
-      description: "Manage account security",
-      icon: Shield,
-      href: "/settings/security",
-      color: "text-red-600 dark:text-red-400",
-      bgColor: "bg-red-50 dark:bg-red-900/40",
-      hoverColor: "hover:bg-red-100 dark:hover:bg-red-900/60"
-    },
-  ]
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
@@ -269,7 +168,6 @@ export default function ProfilePage() {
               <h1 className="text-4xl font-bold text-foreground mb-2">Profile</h1>
               <p className="text-muted-foreground text-lg">Manage your account and view your achievements</p>
             </div>
-            <ThemeToggle />
           </div>
         </div>
 
