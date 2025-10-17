@@ -162,20 +162,47 @@ export function GlobalSearch({
     return date.toLocaleDateString();
   };
 
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setShowDropdown(false);
+      }
+    };
+
+    if (showDropdown) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showDropdown]);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (query.length > 0) {
+      // Keep dropdown open to show results instead of navigating
+      setShowDropdown(true);
+      inputRef.current?.blur();
+    }
+  };
+
   return (
     <div ref={searchRef} className={cn("relative w-full", className)}>
       {/* Search Input */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-        <Input
-          ref={inputRef}
-          type="text"
-          placeholder={placeholder}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onFocus={() => setShowDropdown(true)}
-          className="pl-10 pr-10 h-12 text-base"
-        />
+      <form onSubmit={handleSearchSubmit}>
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+          <Input
+            ref={inputRef}
+            type="text"
+            placeholder={placeholder}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onFocus={() => setShowDropdown(true)}
+            className="pl-10 pr-10 h-12 text-base"
+          />
         {query && (
           <Button
             variant="ghost"
@@ -190,7 +217,8 @@ export function GlobalSearch({
             <X className="w-4 h-4" />
           </Button>
         )}
-      </div>
+        </div>
+      </form>
 
       {/* Search Types Filter */}
       {showDropdown && (

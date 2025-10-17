@@ -42,18 +42,7 @@ export default function HomePage() {
             placeholder="Search donations, users, claims, and more..."
             className="w-full"
           />
-          <div className="flex flex-wrap justify-center gap-3 mt-4">
-            <Link href="/search-global">
-              <Button variant="outline" className="hover:shadow-lg transition-shadow duration-200">
-                Advanced Search
-              </Button>
-            </Link>
-            <Link href="/donations">
-              <Button variant="ghost" className="hover:shadow-lg transition-shadow duration-200">
-                Browse All Donations
-              </Button>
-            </Link>
-          </div>
+     
         </div>
       </section>
 

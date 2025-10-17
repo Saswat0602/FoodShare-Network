@@ -84,14 +84,6 @@ const DashboardPage = () => {
             />
             <div className="flex flex-wrap justify-center gap-3 mt-4">
               <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={() => router.push('/search-global')}
-                className="hover:shadow-md transition-shadow"
-              >
-                Advanced Search
-              </Button>
-              <Button 
                 variant="ghost" 
                 size="sm" 
                 onClick={() => router.push('/donations')}

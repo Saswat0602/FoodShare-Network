@@ -85,7 +85,7 @@ export default function DonationDetailsPage() {
     if (donationId) {
       loadDonation();
     }
-  }, [donationId, showError]);
+  }, [donationId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const getExpiryStatus = () => {
     if (!donation?.expiryDate) return null;

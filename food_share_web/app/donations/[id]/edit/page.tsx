@@ -280,7 +280,7 @@ export default function EditDonationPage() {
       // We already have the data, no need to load
       setIsLoadingDonation(false);
     }
-  }, [donationId, showError, initialDonation, user?.id, router, success]);
+  }, [donationId, initialDonation, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Update form data whenever donation changes
   useEffect(() => {

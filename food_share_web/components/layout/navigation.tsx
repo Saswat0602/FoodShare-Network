@@ -23,7 +23,6 @@ import {
   Menu,
   X,
   Target,
-  Search
 } from "lucide-react"
 
 const navigation = [
@@ -31,7 +30,6 @@ const navigation = [
   { name: "Donations", href: "/donations", icon: Package },
   { name: "Claims", href: "/claims", icon: Heart },
   { name: "Matching", href: "/matching", icon: Target },
-  { name: "Search", href: "/search-global", icon: Search },
   { name: "Analytics", href: "/analytics", icon: BarChart3 },
   { name: "Schedule", href: "/schedule", icon: Calendar },
   { name: "Social", href: "/social", icon: MessageSquare },
