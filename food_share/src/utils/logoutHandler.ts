@@ -1,4 +1,4 @@
-import { clearAuthData } from './authPersistence';
+import { clearAuthData } from './secureTokenStorage';
 import { logger } from './logger';
 
 // Logout handler function

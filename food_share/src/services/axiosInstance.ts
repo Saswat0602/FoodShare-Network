@@ -2,7 +2,7 @@ import axios, { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse } from 
 import { API_CONFIG } from '../config';
 import { API_ENDPOINTS } from '../config/endpoints';
 import { ApiValidator } from '../utils/apiValidator';
-import { getStoredAccessToken, getStoredRefreshToken, updateStoredTokens, clearAuthData } from '../utils/authPersistence';
+import { getAccessToken, getRefreshToken, updateTokens, clearAuthData } from '../utils/secureTokenStorage';
 import { handleError, logError, AppError } from '../utils/errorHandler';
 import { handleLogout } from '../utils/logoutHandler';
 import { logger } from '../utils/logger';
@@ -39,7 +39,7 @@ axiosInstance.interceptors.request.use(
     }, 'AxiosInstance');
 
     try {
-      const token = await getStoredAccessToken();
+      const token = await getAccessToken();
       if (token && config.headers) {
         config.headers.Authorization = `Bearer ${token}`;
         logger.debug('Authorization header added', undefined, 'AxiosInstance');
@@ -95,29 +95,29 @@ axiosInstance.interceptors.response.use(
          logger.debug('Attempting token refresh...', undefined, 'AxiosInstance');
          originalRequest._retry = true;
 
-         try {
-           const refreshToken = await getStoredRefreshToken();
-           if (refreshToken) {
-             logger.debug('Refresh token found, attempting refresh...', undefined, 'AxiosInstance');
-             const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
-               refreshToken,
-             });
+        try {
+          const refreshToken = await getRefreshToken();
+          if (refreshToken) {
+            logger.debug('Refresh token found, attempting refresh...', undefined, 'AxiosInstance');
+            const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
+              refreshToken,
+            });
 
-             const { accessToken, refreshToken: newRefreshToken } = response.data;
-             
-             // Update stored tokens using persistence utility
-             await updateStoredTokens(accessToken, newRefreshToken);
+            const { accessToken, refreshToken: newRefreshToken } = response.data;
+            
+            // Update stored tokens using secure storage
+            await updateTokens(accessToken, newRefreshToken);
 
-             logger.debug('Token refresh successful', undefined, 'AxiosInstance');
+            logger.debug('Token refresh successful', undefined, 'AxiosInstance');
 
-             // Retry original request with new token
-             originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-             return axiosInstance(originalRequest);
-           } else {
-             logger.debug('No refresh token found', undefined, 'AxiosInstance');
-             // No refresh token, logout user
-             await handleLogout();
-           }
+            // Retry original request with new token
+            originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+            return axiosInstance(originalRequest);
+          } else {
+            logger.debug('No refresh token found', undefined, 'AxiosInstance');
+            // No refresh token, logout user
+            await handleLogout();
+          }
          } catch (refreshError) {
            logger.error('Token refresh failed:', refreshError, 'AxiosInstance');
            // Refresh failed, logout user

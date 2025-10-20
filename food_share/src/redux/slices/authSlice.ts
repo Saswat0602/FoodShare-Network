@@ -4,17 +4,16 @@ import authService from '../../services/authService';
 import { AuthResponse, RegisterData } from '../../types/auth';
 import userService from '../../services/userService';
 import { 
-  persistAuthData, 
+  storeAuthData, 
   clearAuthData, 
-  updateStoredUserData, 
-  updateStoredTokens,
-  loadAuthData 
-} from '../../utils/authPersistence';
+  updateUserData, 
+  updateTokens,
+  getAuthData 
+} from '../../utils/secureTokenStorage';
 
-// Local AuthState interface
+// Local AuthState interface - NO TOKEN STORAGE IN REDUX
 interface AuthState {
   user: User | null;
-  token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
@@ -23,7 +22,6 @@ interface AuthState {
 // Initial state - ensure user starts as not authenticated
 const initialState: AuthState = {
   user: null,
-  token: null,
   isAuthenticated: false,
   isLoading: false,
   error: null,
@@ -36,13 +34,12 @@ export const loginUser = createAsyncThunk(
     try {
       const response: AuthResponse = await authService.login(credentials);
       
-      // Persist auth data to AsyncStorage
-      await persistAuthData(response.user, response.accessToken, response.refreshToken);
+      // Store auth data securely (NO REDUX STORAGE)
+      await storeAuthData(response.user, response.accessToken, response.refreshToken);
       
       return {
         user: response.user,
-        token: response.accessToken,
-        refreshToken: response.refreshToken,
+        // Tokens are NOT stored in Redux - only in secure storage
       };
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Login failed');
@@ -56,13 +53,12 @@ export const registerUser = createAsyncThunk(
     try {
       const response: AuthResponse = await authService.register(userData);
       
-      // Persist auth data to AsyncStorage
-      await persistAuthData(response.user, response.accessToken, response.refreshToken);
+      // Store auth data securely (NO REDUX STORAGE)
+      await storeAuthData(response.user, response.accessToken, response.refreshToken);
       
       return {
         user: response.user,
-        token: response.accessToken,
-        refreshToken: response.refreshToken,
+        // Tokens are NOT stored in Redux - only in secure storage
       };
     } catch (error: any) {
       return rejectWithValue(error.response?.data?.message || 'Registration failed');
@@ -75,8 +71,12 @@ export const logoutUser = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       await authService.logout();
+      // Clear all auth data from secure storage
+      await clearAuthData();
       return true;
     } catch (error: any) {
+      // Even if logout fails, clear local data
+      await clearAuthData();
       return rejectWithValue('Logout failed');
     }
   }
@@ -84,17 +84,24 @@ export const logoutUser = createAsyncThunk(
 
 export const refreshToken = createAsyncThunk(
   'auth/refreshToken',
-  async (refreshToken: string, { rejectWithValue }) => {
+  async (_, { rejectWithValue }) => {
     try {
-      const response: AuthResponse = await authService.refreshToken({ refreshToken });
+      // Get refresh token from secure storage
+      const { getRefreshToken } = await import('../../utils/secureTokenStorage');
+      const storedRefreshToken = await getRefreshToken();
       
-      // Update stored tokens
-      await updateStoredTokens(response.accessToken, response.refreshToken);
+      if (!storedRefreshToken) {
+        throw new Error('No refresh token available');
+      }
+      
+      const response: AuthResponse = await authService.refreshToken({ refreshToken: storedRefreshToken });
+      
+      // Update stored tokens securely (NO REDUX STORAGE)
+      await updateTokens(response.accessToken, response.refreshToken);
       
       return {
         user: response.user,
-        token: response.accessToken,
-        refreshToken: response.refreshToken,
+        // Tokens are NOT stored in Redux - only in secure storage
       };
     } catch (error: any) {
       return rejectWithValue('Token refresh failed');
@@ -108,8 +115,8 @@ export const getCurrentUser = createAsyncThunk(
     try {
       const user = await userService.getCurrentUser();
       
-      // Update stored user data
-      await updateStoredUserData(user);
+      // Update stored user data securely
+      await updateUserData(user);
       
       return user;
     } catch (error: any) {
@@ -118,29 +125,28 @@ export const getCurrentUser = createAsyncThunk(
   }
 );
 
-// New thunk to restore auth state from storage
+// New thunk to restore auth state from secure storage
 export const restoreAuthState = createAsyncThunk(
   'auth/restoreAuthState',
   async (_, { rejectWithValue }) => {
     try {
-      const authData = await loadAuthData();
+      const authData = await getAuthData();
       
       if (!authData) {
         return rejectWithValue('No stored auth data found');
       }
       
       // If we have tokens but no user data, try to fetch user from server
-      if (authData.token && authData.refreshToken && !authData.user) {
+      if (authData.accessToken && authData.refreshToken && !authData.user) {
         try {
           const user = await userService.getCurrentUser();
           
-          // Update stored user data
-          await updateStoredUserData(user);
+          // Update stored user data securely
+          await updateUserData(user);
           
           return {
             user,
-            token: authData.token,
-            refreshToken: authData.refreshToken,
+            // Tokens are NOT stored in Redux - only in secure storage
           };
         } catch (userFetchError) {
           // If we can't fetch user data, clear everything
@@ -157,7 +163,10 @@ export const restoreAuthState = createAsyncThunk(
         return rejectWithValue('Stored token is invalid');
       }
       
-      return authData;
+      return {
+        user: authData.user,
+        // Tokens are NOT stored in Redux - only in secure storage
+      };
     } catch (error: any) {
       return rejectWithValue('Failed to restore auth state');
     }
@@ -181,13 +190,9 @@ const authSlice = createSlice({
         state.user = { ...state.user, ...action.payload };
       }
     },
-    setToken: (state, action: PayloadAction<string>) => {
-      state.token = action.payload;
-    },
     // Add a reset action to clear authentication state
     resetAuth: (state) => {
       state.user = null;
-      state.token = null;
       state.isAuthenticated = false;
       state.error = null;
       state.isLoading = false;
@@ -203,9 +208,9 @@ const authSlice = createSlice({
       .addCase(loginUser.fulfilled, (state, action) => {
         state.isLoading = false;
         state.user = action.payload.user;
-        state.token = action.payload.token;
         state.isAuthenticated = true;
         state.error = null;
+        // Tokens are NOT stored in Redux - only in secure storage
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.isLoading = false;
@@ -221,9 +226,9 @@ const authSlice = createSlice({
       .addCase(registerUser.fulfilled, (state, action) => {
         state.isLoading = false;
         state.user = action.payload.user;
-        state.token = action.payload.token;
         state.isAuthenticated = true;
         state.error = null;
+        // Tokens are NOT stored in Redux - only in secure storage
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.isLoading = false;
@@ -238,9 +243,9 @@ const authSlice = createSlice({
       .addCase(logoutUser.fulfilled, (state) => {
         state.isLoading = false;
         state.user = null;
-        state.token = null;
         state.isAuthenticated = false;
         state.error = null;
+        // Tokens are cleared from secure storage, not Redux
       })
       .addCase(logoutUser.rejected, (state, action) => {
         state.isLoading = false;
@@ -256,9 +261,9 @@ const authSlice = createSlice({
       .addCase(refreshToken.fulfilled, (state, action) => {
         state.isLoading = false;
         state.user = action.payload.user;
-        state.token = action.payload.token;
         state.isAuthenticated = true;
         state.error = null;
+        // Tokens are NOT stored in Redux - only in secure storage
       })
       .addCase(refreshToken.rejected, (state, action) => {
         state.isLoading = false;
@@ -291,9 +296,9 @@ const authSlice = createSlice({
       .addCase(restoreAuthState.fulfilled, (state, action) => {
         state.isLoading = false;
         state.user = action.payload.user;
-        state.token = action.payload.token;
         state.isAuthenticated = true;
         state.error = null;
+        // Tokens are NOT stored in Redux - only in secure storage
       })
       .addCase(restoreAuthState.rejected, (state, action) => {
         state.isLoading = false;
@@ -304,7 +309,7 @@ const authSlice = createSlice({
 });
 
 // Export actions
-export const { clearError, setUser, updateUser, setToken, resetAuth } = authSlice.actions;
+export const { clearError, setUser, updateUser, resetAuth } = authSlice.actions;
 
 // Export reducer
 export default authSlice.reducer; 
