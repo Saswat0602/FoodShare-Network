@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
+
+import { logger } from '../../utils/logger';
+import {  View,
   Text,
   ScrollView,
   TouchableOpacity,
@@ -82,9 +83,9 @@ const ProfileScreen: React.FC = () => {
             try {
               await logout();
               // RootNavigator will automatically navigate to AuthNavigator when auth state changes
-              console.log('✅ Logout completed - RootNavigator will handle navigation');
+              logger.debug('✅ Logout completed - RootNavigator will handle navigation');
             } catch (error) {
-              console.error('Logout failed:', error);
+              logger.error('Logout failed:', error);
               Alert.alert('Error', 'Failed to logout. Please try again.');
             }
           },
@@ -138,10 +139,10 @@ const ProfileScreen: React.FC = () => {
   // Quick action items
   const quickActions = [
     { icon: 'pencil', label: 'Edit Profile', action: () => setEditModalVisible(true), color: theme.colors.primary, iconType: 'community' },
-    { icon: 'gift', label: 'My Donations', action: () => console.log('Navigate to Donations tab'), color: '#10b981', iconType: 'community' },
-    { icon: 'handshake', label: 'My Claims', action: () => console.log('Navigate to Claims tab'), color: '#f59e0b', iconType: 'community' },
+    { icon: 'gift', label: 'My Donations', action: () => logger.debug('Navigate to Donations tab'), color: '#10b981', iconType: 'community' },
+    { icon: 'handshake', label: 'My Claims', action: () => logger.debug('Navigate to Claims tab'), color: '#f59e0b', iconType: 'community' },
     { icon: 'chart-line', label: 'Analytics', action: () => (navigation as any).navigate('Analytics'), color: '#6366f1', iconType: 'community' },
-    { icon: 'trophy', label: 'Achievements', action: () => console.log('Show achievements'), color: '#FFD700', iconType: 'community' },
+    { icon: 'trophy', label: 'Achievements', action: () => logger.debug('Show achievements'), color: '#FFD700', iconType: 'community' },
   ];
 
   const getStatusColor = (status: string) => {
@@ -164,7 +165,7 @@ const ProfileScreen: React.FC = () => {
         user={user}
         onSave={data => {
           // TODO: Implement profile update
-          console.log('Profile update data:', data);
+          logger.debug('Profile update data:', data);
           setEditModalVisible(false);
         }}
       />

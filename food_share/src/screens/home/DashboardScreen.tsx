@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  View,
+
+import { logger } from '../../utils/logger';
+import {  View,
   Text,
   ScrollView,
   TouchableOpacity,
@@ -118,7 +119,7 @@ const DashboardScreen: React.FC = () => {
             try {
               refetchStats();
             } catch (error) {
-              console.error('Error refetching stats:', error);
+              logger.error('Error refetching stats:', error);
             }
           }}>
             <MaterialCommunityIcons name="refresh" size={16} color={theme.colors.error} />
@@ -138,7 +139,7 @@ const DashboardScreen: React.FC = () => {
             try {
               refetchStats();
             } catch (error) {
-              console.error('Error refetching stats:', error);
+              logger.error('Error refetching stats:', error);
             }
           }}>
             <MaterialCommunityIcons name="refresh" size={16} color={theme.colors.warning} />
@@ -156,7 +157,7 @@ const DashboardScreen: React.FC = () => {
               try {
                 refetchStats();
               } catch (error) {
-                console.error('Error refetching stats:', error);
+                logger.error('Error refetching stats:', error);
               }
             }}
             colors={[theme.colors.primary]}
@@ -176,7 +177,7 @@ const DashboardScreen: React.FC = () => {
             </View>
             <TouchableOpacity
               style={[DashboardScreenStyles.profileButton, { backgroundColor: theme.colors.primary }]}
-              onPress={() => console.log('Navigate to Profile')}
+              onPress={() => logger.debug('Navigate to Profile')}
             >
               <MaterialCommunityIcons name="account" size={18} color={theme.colors.onPrimary} />
             </TouchableOpacity>

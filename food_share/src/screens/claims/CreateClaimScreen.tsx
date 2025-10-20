@@ -8,6 +8,7 @@ import Header from '../../components/common/Header';
 import ActionButton from '../../components/common/ActionButton';
 import Card from '../../components/common/Card';
 import { Donation } from '../../types/donations';
+import { logger } from '../../utils/logger';
 
 interface CreateClaimScreenProps {
   route: {
@@ -50,7 +51,7 @@ const CreateClaimScreen: React.FC<CreateClaimScreenProps> = ({ route, navigation
         setRequestedQuantity(donationData.quantity.toString());
       }
     } catch (error) {
-      console.error('Error loading donation:', error);
+      logger.error('Error loading donation:', error);
       Alert.alert('Error', 'Failed to load donation details');
       navigation.goBack();
     } finally {
@@ -96,7 +97,7 @@ const CreateClaimScreen: React.FC<CreateClaimScreenProps> = ({ route, navigation
         );
       }
     } catch (error) {
-      console.error('Error creating claim:', error);
+      logger.error('Error creating claim:', error);
       Alert.alert('Error', 'Failed to submit claim. Please try again.');
     } finally {
       setIsSubmitting(false);

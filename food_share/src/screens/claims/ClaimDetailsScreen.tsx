@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
+
+import { logger } from '../../utils/logger';
+import {  View,
   Text,
   StyleSheet,
   ScrollView,
@@ -28,7 +29,7 @@ const ClaimDetailsScreen: React.FC = () => {
   const getClaimId = (): string => {
     const params = route.params;
     if (!params || typeof params !== 'object' || !('claimId' in params)) {
-      console.warn('ClaimDetailsScreen: Invalid route params', params);
+      logger.warn('ClaimDetailsScreen: Invalid route params', params);
       navigation.goBack();
       return '';
     }
@@ -114,7 +115,7 @@ const ClaimDetailsScreen: React.FC = () => {
       // Load claim actions - not implemented in current hook
       setActions([]);
     } catch (error) {
-      console.error('Error loading claim details:', error);
+      logger.error('Error loading claim details:', error);
     } finally {
       setLoading(false);
     }

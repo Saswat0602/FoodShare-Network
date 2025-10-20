@@ -10,6 +10,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import { Claim } from '../../types/claims';
 import ClaimsScreenStyles from './ClaimsScreenStyles';
 import { useNavigation } from '@react-navigation/native';
+import { logger } from '../../utils/logger';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -29,11 +30,11 @@ const MyClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
   useEffect(() => {
     const loadData = async () => {
       try {
-        console.log('MyClaimsTab: Loading initial data');
+        logger.debug('MyClaimsTab: Loading initial data');
         const userClaims = await getUserClaims('claimant');
         setClaims(userClaims);
       } catch (err) {
-        console.error('MyClaimsTab: Error loading initial data:', err);
+        logger.error('MyClaimsTab: Error loading initial data:', err);
       } finally {
         setInitialLoad(false);
       }
@@ -50,7 +51,7 @@ const MyClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
       const userClaims = await getUserClaims('claimant');
       setClaims(userClaims);
     } catch (err) {
-      console.error('MyClaimsTab: Error refreshing:', err);
+      logger.error('MyClaimsTab: Error refreshing:', err);
     }
     setRefreshing(false);
   }, [getUserClaims]);
@@ -70,7 +71,7 @@ const MyClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
       {isLoading || initialLoad ? (
         <View style={ClaimsScreenStyles.loadingContainer}>
           <ActivityIndicator size="large" color={theme.colors.primary} />
-          <Text style={[ClaimsScreenStyles.loadingText, { color: theme.colors.text }]}>
+          <Text style={[ClaimsScreenStyles.loadingText, { color: theme.colors.textPrimary }]}>
             Loading your claims...
           </Text>
         </View>
@@ -94,7 +95,7 @@ const MyClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
             size={64} 
             color={theme.colors.textSecondary} 
           />
-          <Text style={[ClaimsScreenStyles.emptyTitle, { color: theme.colors.text }]}>
+          <Text style={[ClaimsScreenStyles.emptyTitle, { color: theme.colors.textPrimary }]}>
             {emptyStateConfig.title}
           </Text>
           <Text style={[ClaimsScreenStyles.emptySubtitle, { color: theme.colors.textSecondary }]}>
@@ -110,7 +111,7 @@ const MyClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
               onPress={() => handleClaimPress(claim)}
             >
               <View style={ClaimsScreenStyles.claimHeader}>
-                <Text style={[ClaimsScreenStyles.claimTitle, { color: theme.colors.text }]}>
+                <Text style={[ClaimsScreenStyles.claimTitle, { color: theme.colors.textPrimary }]}>
                   {claim.donation?.title || 'Food Donation'}
                 </Text>
                 <View style={[
@@ -123,7 +124,7 @@ const MyClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
                 </View>
               </View>
               <Text style={[ClaimsScreenStyles.claimDescription, { color: theme.colors.textSecondary }]}>
-                {claim.donation?.description || 'No description available'}
+                {claim.donation?.title || 'No description available'}
               </Text>
               <Text style={[ClaimsScreenStyles.claimDate, { color: theme.colors.textSecondary }]}>
                 Claimed on {new Date(claim.createdAt).toLocaleDateString()}
@@ -149,11 +150,11 @@ const DonorClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
   useEffect(() => {
     const loadData = async () => {
       try {
-        console.log('DonorClaimsTab: Loading initial data');
+        logger.debug('DonorClaimsTab: Loading initial data');
         const donorClaims = await getUserClaims('donor');
         setClaims(donorClaims);
       } catch (err) {
-        console.error('DonorClaimsTab: Error loading initial data:', err);
+        logger.error('DonorClaimsTab: Error loading initial data:', err);
       } finally {
         setInitialLoad(false);
       }
@@ -170,7 +171,7 @@ const DonorClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
       const donorClaims = await getUserClaims('donor');
       setClaims(donorClaims);
     } catch (err) {
-      console.error('DonorClaimsTab: Error refreshing:', err);
+      logger.error('DonorClaimsTab: Error refreshing:', err);
     }
     setRefreshing(false);
   }, [getUserClaims]);
@@ -190,7 +191,7 @@ const DonorClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
       {isLoading || initialLoad ? (
         <View style={ClaimsScreenStyles.loadingContainer}>
           <ActivityIndicator size="large" color={theme.colors.primary} />
-          <Text style={[ClaimsScreenStyles.loadingText, { color: theme.colors.text }]}>
+          <Text style={[ClaimsScreenStyles.loadingText, { color: theme.colors.textPrimary }]}>
             Loading donation claims...
           </Text>
         </View>
@@ -214,7 +215,7 @@ const DonorClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
             size={64} 
             color={theme.colors.textSecondary} 
           />
-          <Text style={[ClaimsScreenStyles.emptyTitle, { color: theme.colors.text }]}>
+          <Text style={[ClaimsScreenStyles.emptyTitle, { color: theme.colors.textPrimary }]}>
             {emptyStateConfig.title}
           </Text>
           <Text style={[ClaimsScreenStyles.emptySubtitle, { color: theme.colors.textSecondary }]}>
@@ -230,7 +231,7 @@ const DonorClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
               onPress={() => handleClaimPress(claim)}
             >
               <View style={ClaimsScreenStyles.claimHeader}>
-                <Text style={[ClaimsScreenStyles.claimTitle, { color: theme.colors.text }]}>
+                <Text style={[ClaimsScreenStyles.claimTitle, { color: theme.colors.textPrimary }]}>
                   {claim.donation?.title || 'Food Donation'}
                 </Text>
                 <View style={[

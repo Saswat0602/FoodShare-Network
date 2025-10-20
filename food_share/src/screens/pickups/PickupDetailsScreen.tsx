@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
+
+import { logger } from '../../utils/logger';
+import {  View,
   Text,
   StyleSheet,
   TouchableOpacity,
@@ -26,7 +27,7 @@ const PickupDetailsScreen: React.FC = () => {
   const getPickupId = (): string => {
     const params = route.params;
     if (!params || typeof params !== 'object' || !('pickupId' in params)) {
-      console.warn('PickupDetailsScreen: Invalid route params', params);
+      logger.warn('PickupDetailsScreen: Invalid route params', params);
       navigation.goBack();
       return '';
     }
@@ -170,7 +171,7 @@ const PickupDetailsScreen: React.FC = () => {
       setLogs(pickupLogs);
       setLocations(pickupLocations);
     } catch (error) {
-      console.error('Error loading pickup details:', error);
+      logger.error('Error loading pickup details:', error);
       Alert.alert('Error', 'Failed to load pickup details');
     } finally {
       setLoading(false);

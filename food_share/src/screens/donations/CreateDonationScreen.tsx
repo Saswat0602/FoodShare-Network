@@ -11,6 +11,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import { DonationsStackNavigationProp, DonationsStackRouteProp } from '../../types/navigation';
 import { Donation, CreateDonationData, UpdateDonationData } from '../../types/donations';
 import { useRoute } from '@react-navigation/native';
+import { logger } from '../../utils/logger';
 
 interface CreateDonationScreenProps {
   navigation: DonationsStackNavigationProp;
@@ -78,7 +79,7 @@ const CreateDonationScreen: React.FC<CreateDonationScreenProps> = ({ navigation 
     const loadDonationForEditing = async () => {
       if (isEditing && donationId) {
         try {
-          console.log('Loading donation for editing:', donationId);
+          logger.debug('Loading donation for editing:', donationId);
           const donation = await getDonationById(donationId);
           if (donation) {
             setFormData({
@@ -101,7 +102,7 @@ const CreateDonationScreen: React.FC<CreateDonationScreenProps> = ({ navigation 
             });
           }
         } catch (error) {
-          console.error('Error loading donation for editing:', error);
+          logger.error('Error loading donation for editing:', error);
           Alert.alert('Error', 'Failed to load donation data for editing');
         }
       }
@@ -111,8 +112,8 @@ const CreateDonationScreen: React.FC<CreateDonationScreenProps> = ({ navigation 
   }, [isEditing, donationId, getDonationById]);
 
   const handleSubmit = async () => {
-    console.log('🚀 Starting donation', isEditing ? 'update' : 'creation', '...');
-    console.log('📝 Form data:', formData);
+    logger.debug('🚀 Starting donation', isEditing ? 'update' : 'creation', '...');
+    logger.debug('📝 Form data:', formData);
     
     // Validate form data
     if (!formData.title || !formData.description || !formData.quantity || !formData.unit || !formData.category) {
@@ -131,7 +132,7 @@ const CreateDonationScreen: React.FC<CreateDonationScreenProps> = ({ navigation 
     }
 
     try {
-      console.log('🔧 Preparing donation data...');
+      logger.debug('🔧 Preparing donation data...');
       
       if (isEditing && donationId) {
         // Update existing donation
@@ -153,9 +154,9 @@ const CreateDonationScreen: React.FC<CreateDonationScreenProps> = ({ navigation 
           urgency: formData.urgency,
         };
 
-        console.log('📤 Updating donation data:', updateData);
+        logger.debug('📤 Updating donation data:', updateData);
         const result = await updateDonation(donationId, updateData);
-        console.log('✅ Donation updated successfully:', result);
+        logger.debug('✅ Donation updated successfully:', result);
         
         Alert.alert('Success', 'Donation updated successfully!', [
           { text: 'OK', onPress: () => navigation.goBack() }
@@ -180,16 +181,16 @@ const CreateDonationScreen: React.FC<CreateDonationScreenProps> = ({ navigation 
           urgency: formData.urgency,
         };
 
-        console.log('📤 Sending donation data to API:', donationData);
+        logger.debug('📤 Sending donation data to API:', donationData);
         const result = await createDonation(donationData);
-        console.log('✅ Donation created successfully:', result);
+        logger.debug('✅ Donation created successfully:', result);
         
         Alert.alert('Success', 'Donation created successfully!', [
           { text: 'OK', onPress: () => navigation.goBack() }
         ]);
       }
     } catch (error: unknown) {
-      console.error('❌ Error', isEditing ? 'updating' : 'creating', 'donation:', error);
+      logger.error(`❌ Error ${isEditing ? 'updating' : 'creating'} donation:`, error, 'CreateDonationScreen');
       const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
       Alert.alert('Error', `Failed to ${isEditing ? 'update' : 'create'} donation: ${errorMessage}`);
     }

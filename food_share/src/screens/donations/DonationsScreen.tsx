@@ -14,6 +14,7 @@ import { Donation, DonationFilters } from '../../types/donations';
 import DonationsScreenStyles from './DonationsScreenStyles';
 import { useNavigation } from '@react-navigation/native';
 import { FILTER_OPTIONS } from '../../components/donations/donationFilterData';
+import { logger } from '../../utils/logger';
 
 const Tab = createMaterialTopTabNavigator();
 
@@ -32,10 +33,10 @@ const MyDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
   useEffect(() => {
     const loadData = async () => {
       try {
-        console.log('MyDonationsTab: Loading initial data');
+        logger.debug('MyDonationsTab: Loading initial data');
         await getMyDonations();
       } catch (err) {
-        console.error('MyDonationsTab: Error loading initial data:', err);
+        logger.error('MyDonationsTab: Error loading initial data:', err);
       } finally {
         setInitialLoad(false);
       }

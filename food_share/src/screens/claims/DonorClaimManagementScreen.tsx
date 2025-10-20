@@ -9,6 +9,7 @@ import ActionButton from '../../components/common/ActionButton';
 import Card from '../../components/common/Card';
 import StatusBadge from '../../components/common/StatusBadge';
 import { Claim } from '../../types/claims';
+import { logger } from '../../utils/logger';
 
 const DonorClaimManagementScreen: React.FC<any> = ({ navigation }) => {
   const { theme } = useTheme();
@@ -49,7 +50,7 @@ const DonorClaimManagementScreen: React.FC<any> = ({ navigation }) => {
       const donorClaims = await getUserClaims('donor');
       setClaims(donorClaims);
     } catch (error) {
-      console.error('Error loading claims:', error);
+      logger.error('Error loading claims:', error);
       Alert.alert('Error', 'Failed to load claims');
     } finally {
       setIsLoading(false);
@@ -68,7 +69,7 @@ const DonorClaimManagementScreen: React.FC<any> = ({ navigation }) => {
         navigation.goBack();
       }
     } catch (error) {
-      console.error('Error loading claim:', error);
+      logger.error('Error loading claim:', error);
       Alert.alert('Error', 'Failed to load claim');
       navigation.goBack();
     } finally {
@@ -102,7 +103,7 @@ const DonorClaimManagementScreen: React.FC<any> = ({ navigation }) => {
         );
       }
     } catch (error) {
-      console.error('Error accepting claim:', error);
+      logger.error('Error accepting claim:', error);
       Alert.alert('Error', 'Failed to accept claim. Please try again.');
     }
   }, [selectedClaim, scheduledPickupTime, confirmClaim, loadClaims]);
@@ -132,7 +133,7 @@ const DonorClaimManagementScreen: React.FC<any> = ({ navigation }) => {
         );
       }
     } catch (error) {
-      console.error('Error rejecting claim:', error);
+      logger.error('Error rejecting claim:', error);
       Alert.alert('Error', 'Failed to reject claim. Please try again.');
     }
   }, [selectedClaim, rejectionReason, rejectClaim, loadClaims]);

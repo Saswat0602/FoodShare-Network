@@ -10,6 +10,7 @@ import ScheduleItem from '../../components/schedule/ScheduleItem';
 import { getScheduleStatusGradient } from '../../components/schedule/ScheduleUtils';
 // Removed dummy data import - using real API data
 import styles from './ScheduleDetailsScreenStyles';
+import { logger } from '../../utils/logger';
 
 interface RouteParams {
   sectionKey: string;
@@ -27,7 +28,7 @@ const ScheduleDetailsScreen: React.FC = () => {
   const getRouteParams = (): RouteParams => {
     const params = route.params;
     if (!params || typeof params !== 'object') {
-      console.warn('ScheduleDetailsScreen: Invalid route params', params);
+      logger.warn('ScheduleDetailsScreen: Invalid route params', params);
       navigation.goBack();
       return { sectionKey: 'scheduled', sectionTitle: 'Schedule', sectionIcon: 'calendar' };
     }
