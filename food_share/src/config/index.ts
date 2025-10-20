@@ -1,12 +1,7 @@
 import Config from 'react-native-config';
 import { logger } from '../utils/logger';
 
-// Debug logging for configuration
-logger.debug('Config Debug Info:', {
-  API_BASE_URL: Config.API_BASE_URL,
-  API_TIMEOUT: Config.API_TIMEOUT,
-  ENVIRONMENT: Config.ENVIRONMENT,
-}, 'Config');
+
 
 // App Configuration
 export const APP_CONFIG = {
@@ -20,23 +15,27 @@ export const IS_DEVELOPMENT = APP_CONFIG.ENVIRONMENT === 'development';
 export const IS_STAGING = APP_CONFIG.ENVIRONMENT === 'staging';
 export const IS_PRODUCTION = APP_CONFIG.ENVIRONMENT === 'production';
 
-logger.debug('Environment Info:', {
-  IS_DEVELOPMENT,
-  IS_STAGING,
-  IS_PRODUCTION,
-  ENVIRONMENT: APP_CONFIG.ENVIRONMENT,
-}, 'Config');
 
 // API URL from environment variable
 export const getApiUrl = () => {
-  return Config.API_BASE_URL || 'http://172.16.6.5:5500/api/v1';
+  const apiUrl = Config.API_BASE_URL;
+  if (!apiUrl) {
+    throw new Error('API_BASE_URL is not defined in environment variables');
+  }
+  
+  // Ensure HTTPS in production
+  if (IS_PRODUCTION && !apiUrl.startsWith('https://')) {
+    throw new Error('API_BASE_URL must use HTTPS in production environment');
+  }
+  
+  return apiUrl;
 };
 
 logger.debug('API URL:', { url: getApiUrl() }, 'Config');
 
 // API Configuration
 export const API_CONFIG = {
-  BASE_URL: Config.API_BASE_URL || 'http://172.16.6.5:5500/api/v1',
+  BASE_URL: getApiUrl(),
   TIMEOUT: parseInt(Config.API_TIMEOUT || '10000', 10),
 };
 
