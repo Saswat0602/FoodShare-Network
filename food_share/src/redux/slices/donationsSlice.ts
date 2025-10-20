@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { Donation, DonationFilters } from '../../types';
+import { logger } from '../../utils/logger';
 
 // State interface
 interface DonationsState {
@@ -89,7 +90,7 @@ const donationsSlice = createSlice({
 // Helper function to apply filters with safety checks
 const applyFilters = (donations: Donation[] | null | undefined, filters: DonationFilters): Donation[] => {
   if (!Array.isArray(donations)) {
-    console.warn('applyFilters: donations is not an array', donations);
+    logger.warn('applyFilters: donations is not an array', donations);
     return [];
   }
   

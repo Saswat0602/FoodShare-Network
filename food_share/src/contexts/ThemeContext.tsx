@@ -5,11 +5,12 @@ import { RootState } from '../redux/store';
 import { setTheme } from '../redux/slices/uiSlice';
 import { ThemeMode, getTheme, lightTheme, darkTheme } from '../styles/theme';
 import { Theme } from '../types';
+import { logger } from '../utils/logger';
 
 // Helper function to validate theme structure
 const validateTheme = (theme: any): Theme => {
   if (!theme || !theme.colors || !theme.colors.background) {
-    console.warn('Invalid theme structure, using light theme as fallback');
+    logger.warn('Invalid theme structure, using light theme as fallback');
     return getTheme('light');
   }
   return theme;
@@ -29,7 +30,7 @@ export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (!context) {
     // Provide a default theme to prevent crashes
-    console.warn('useTheme must be used within a ThemeProvider, using default theme');
+    logger.warn('useTheme must be used within a ThemeProvider, using default theme');
     return {
       theme: validateTheme(getTheme('light')),
       themeMode: 'light' as ThemeMode,
@@ -52,7 +53,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     try {
       return (state as any).ui?.theme || 'light';
     } catch (error) {
-      console.warn('Error accessing Redux store, using light theme as fallback:', error);
+      logger.warn('Error accessing Redux store, using light theme as fallback:', error);
       return 'light';
     }
   });
@@ -62,7 +63,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     try {
       return validateTheme(getTheme(storedThemeMode));
     } catch (error) {
-      console.warn('Error initializing theme, using light theme as fallback:', error);
+      logger.warn('Error initializing theme, using light theme as fallback:', error);
       return validateTheme(getTheme('light'));
     }
   });
@@ -75,10 +76,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
       try {
         dispatch(setTheme(themeMode));
       } catch (dispatchError) {
-        console.warn('Error dispatching theme change:', dispatchError);
+        logger.warn('Error dispatching theme change:', dispatchError);
       }
     } catch (error) {
-      console.warn('Error updating theme, using light theme as fallback:', error);
+      logger.warn('Error updating theme, using light theme as fallback:', error);
       setThemeState(validateTheme(getTheme('light')));
     }
   }, [themeMode, dispatch]);
@@ -91,7 +92,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
         setThemeState(systemTheme);
       }
     } catch (error) {
-      console.warn('Error handling system theme change:', error);
+      logger.warn('Error handling system theme change:', error);
     }
   }, [systemColorScheme, storedThemeMode]);
 

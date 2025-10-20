@@ -2,6 +2,7 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { API_CONFIG } from '../../config';
 import { API_ENDPOINTS } from '../../config/endpoints';
 import { getStoredAccessToken } from '../../utils/authPersistence';
+import { logger } from '../../utils/logger';
 // Define analytics types locally
 interface AnalyticsOverview {
   totalDonations: number;
@@ -51,7 +52,7 @@ export const api = createApi({
           headers.set('Authorization', `Bearer ${token}`);
         }
       } catch (error) {
-        console.error('Error getting token:', error);
+        logger.error('Error getting token:', error);
       }
       return headers;
     },

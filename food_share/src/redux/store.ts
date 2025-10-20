@@ -47,18 +47,13 @@ const errorHandlingMiddleware = () => (next: any) => (action: any) => {
     
     // Only log non-authentication errors to prevent spam
     if (__DEV__ && !error.includes('401') && !error.includes('authentication')) {
-      console.error('Redux Error:', {
-        action: action.type,
-        error: error,
-        payload: action.payload,
-      });
+ 
     }
     
     // Don't log authentication errors repeatedly
     if (error.includes('401') || error.includes('authentication')) {
       // Only log once per session
       if (!(global as any).authErrorLogged) {
-        console.warn('Authentication error detected - some API calls may fail');
         (global as any).authErrorLogged = true;
       }
     }
