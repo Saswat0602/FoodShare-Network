@@ -1,8 +1,9 @@
 import axiosInstance from './axiosInstance';
 import { API_ENDPOINTS } from '../config/endpoints';
 import { ParamBuilder } from '../utils/paramBuilder';
-import {
-  Rating,
+
+import { logger } from '../utils/logger';
+import  { Rating,
   RatingsResponse,
   RatingFilters,
   CreateRatingData,
@@ -33,7 +34,7 @@ class RatingsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error fetching ratings:', error);
+      logger.error('Error fetching ratings:', error);
       throw error;
     }
   }
@@ -48,7 +49,7 @@ class RatingsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error fetching rating:', error);
+      logger.error('Error fetching rating:', error);
       throw error;
     }
   }
@@ -64,7 +65,7 @@ class RatingsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error creating rating:', error);
+      logger.error('Error creating rating:', error);
       throw error;
     }
   }
@@ -80,7 +81,7 @@ class RatingsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error updating rating:', error);
+      logger.error('Error updating rating:', error);
       throw error;
     }
   }
@@ -95,7 +96,7 @@ class RatingsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error deleting rating:', error);
+      logger.error('Error deleting rating:', error);
       throw error;
     }
   }
@@ -111,7 +112,7 @@ class RatingsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error fetching user ratings:', error);
+      logger.error('Error fetching user ratings:', error);
       throw error;
     }
   }
@@ -127,7 +128,7 @@ class RatingsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error fetching donation ratings:', error);
+      logger.error('Error fetching donation ratings:', error);
       throw error;
     }
   }
@@ -144,7 +145,7 @@ class RatingsService {
       const response = await axiosInstance.get<RatingStats>(url);
       return response.data;
     } catch (error: any) {
-      console.error('Error fetching rating stats:', error);
+      logger.error('Error fetching rating stats:', error);
       throw error;
     }
   }
@@ -159,7 +160,7 @@ class RatingsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error fetching top rated users:', error);
+      logger.error('Error fetching top rated users:', error);
       throw error;
     }
   }

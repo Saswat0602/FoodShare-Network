@@ -1,8 +1,9 @@
 import axiosInstance from './axiosInstance';
 import { API_ENDPOINTS } from '../config/endpoints';
 import { ParamBuilder } from '../utils/paramBuilder';
-import {
-  Notification,
+
+import { logger } from '../utils/logger';
+import { Notification,
   NotificationSettings,
   NotificationFilters
 } from '../types/notifications';
@@ -18,7 +19,7 @@ class NotificationsService {
 
   // Error handling wrapper
   private handleError(error: any, operation: string): never {
-    console.error(`Error in ${operation}:`, error);
+    logger.error(`Error in ${operation}:`, error);
     
     if (error.response?.status === 401) {
       throw new Error('Unauthorized access. Please login again.');
@@ -117,7 +118,7 @@ class NotificationsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get notification settings:', error);
+      logger.error('Failed to get notification settings:', error);
       throw error;
     }
   }
@@ -131,7 +132,7 @@ class NotificationsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to update notification settings:', error);
+      logger.error('Failed to update notification settings:', error);
       throw error;
     }
   }
@@ -145,7 +146,7 @@ class NotificationsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to add push token:', error);
+      logger.error('Failed to add push token:', error);
       throw error;
     }
   }
@@ -159,7 +160,7 @@ class NotificationsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to remove push token:', error);
+      logger.error('Failed to remove push token:', error);
       throw error;
     }
   }
@@ -170,7 +171,7 @@ class NotificationsService {
       const response = await this.getUserNotifications({ unreadOnly: true, limit: 1 });
       return response.pagination.total;
     } catch (error: any) {
-      console.error('Failed to get unread count:', error);
+      logger.error('Failed to get unread count:', error);
       return 0;
     }
   }
@@ -181,7 +182,7 @@ class NotificationsService {
       const unreadCount = await this.getUnreadCount();
       return unreadCount > 0;
     } catch (error: any) {
-      console.error('Failed to check for new notifications:', error);
+      logger.error('Failed to check for new notifications:', error);
       return false;
     }
   }
@@ -192,7 +193,7 @@ class NotificationsService {
       const response = await this.getUserNotifications({ type, limit });
       return response.notifications;
     } catch (error: any) {
-      console.error('Failed to get notifications by type:', error);
+      logger.error('Failed to get notifications by type:', error);
       throw error;
     }
   }
@@ -203,7 +204,7 @@ class NotificationsService {
       const response = await this.getUserNotifications({ limit });
       return response.notifications;
     } catch (error: any) {
-      console.error('Failed to get recent notifications:', error);
+      logger.error('Failed to get recent notifications:', error);
       throw error;
     }
   }

@@ -1,8 +1,9 @@
 import axiosInstance from './axiosInstance';
 import { ParamBuilder } from '../utils/paramBuilder';
 import { API_ENDPOINTS } from '../config/endpoints';
-import {
-  LoginCredentials,
+
+import { logger } from '../utils/logger';
+import { LoginCredentials,
   RegisterData,
   AuthResponse,
   ForgotPasswordData,
@@ -22,7 +23,7 @@ class AuthService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error in login:', error);
+      logger.error('Error in login:', error);
       throw error;
     }
   }
@@ -35,7 +36,7 @@ class AuthService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error in register:', error);
+      logger.error('Error in register:', error);
       throw error;
     }
   }
@@ -48,7 +49,7 @@ class AuthService {
       }
       await clearAuthData();
     } catch (error: any) {
-      console.error('Error in logout:', error);
+      logger.error('Error in logout:', error);
       // Even if server logout fails, ensure local cleanup
       await clearAuthData();
       throw error;
@@ -63,7 +64,7 @@ class AuthService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error in forgot password:', error);
+      logger.error('Error in forgot password:', error);
       throw error;
     }
   }
@@ -76,7 +77,7 @@ class AuthService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error in reset password:', error);
+      logger.error('Error in reset password:', error);
       throw error;
     }
   }
@@ -89,7 +90,7 @@ class AuthService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error in verify OTP:', error);
+      logger.error('Error in verify OTP:', error);
       throw error;
     }
   }
@@ -102,7 +103,7 @@ class AuthService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error in Google login:', error);
+      logger.error('Error in Google login:', error);
       throw error;
     }
   }
@@ -115,7 +116,7 @@ class AuthService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error in refresh token:', error);
+      logger.error('Error in refresh token:', error);
       throw error;
     }
   }
@@ -128,7 +129,7 @@ class AuthService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error in fetch user:', error);
+      logger.error('Error in fetch user:', error);
       throw error;
     }
   }
@@ -138,7 +139,7 @@ class AuthService {
       const response = await axiosInstance.get(API_ENDPOINTS.AUTH.PROFILE);
       return response.data;
     } catch (error: any) {
-      console.error('Error in get profile:', error);
+      logger.error('Error in get profile:', error);
       throw error;
     }
   }

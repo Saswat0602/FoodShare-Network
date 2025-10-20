@@ -1,8 +1,9 @@
 import axiosInstance from './axiosInstance';
 import { API_ENDPOINTS } from '../config/endpoints';
 import { ParamBuilder } from '../utils/paramBuilder';
-import { 
-  MatchingPreferences,
+
+import { logger } from '../utils/logger';
+import {  MatchingPreferences,
   MatchingResult,
   MatchingFilters,
   PersonalizedRecommendation,
@@ -25,7 +26,7 @@ class MatchingService {
       const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.SMART_MATCHES, preferences);
       return response.data;
     } catch (error) {
-      console.error('Error getting smart matches:', error);
+      logger.error('Error getting smart matches:', error);
       throw error;
     }
   }
@@ -36,7 +37,7 @@ class MatchingService {
       const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.PERSONALIZED_RECOMMENDATIONS);
       return response.data;
     } catch (error) {
-      console.error('Error getting personalized recommendations:', error);
+      logger.error('Error getting personalized recommendations:', error);
       throw error;
     }
   }
@@ -57,7 +58,7 @@ class MatchingService {
       const response = await axiosInstance.get(`${API_ENDPOINTS.MATCHING.SEARCH}?${params}`);
       return response.data;
     } catch (error) {
-      console.error('Error searching matches:', error);
+      logger.error('Error searching matches:', error);
       throw error;
     }
   }
@@ -72,7 +73,7 @@ class MatchingService {
       const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.INSIGHTS);
       return response.data;
     } catch (error) {
-      console.error('Error getting matching insights:', error);
+      logger.error('Error getting matching insights:', error);
       throw error;
     }
   }
@@ -83,7 +84,7 @@ class MatchingService {
       const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.STATS);
       return response.data;
     } catch (error) {
-      console.error('Error getting matching stats:', error);
+      logger.error('Error getting matching stats:', error);
       throw error;
     }
   }
@@ -94,7 +95,7 @@ class MatchingService {
       const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.HISTORY);
       return response.data;
     } catch (error) {
-      console.error('Error getting matching history:', error);
+      logger.error('Error getting matching history:', error);
       throw error;
     }
   }
@@ -109,7 +110,7 @@ class MatchingService {
       const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.AVAILABILITY_ALERTS);
       return response.data;
     } catch (error) {
-      console.error('Error getting availability alerts:', error);
+      logger.error('Error getting availability alerts:', error);
       throw error;
     }
   }
@@ -120,7 +121,7 @@ class MatchingService {
       const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.AVAILABILITY_ALERTS, alert);
       return response.data;
     } catch (error) {
-      console.error('Error creating availability alert:', error);
+      logger.error('Error creating availability alert:', error);
       throw error;
     }
   }
@@ -131,7 +132,7 @@ class MatchingService {
       const response = await axiosInstance.put(`${API_ENDPOINTS.MATCHING.AVAILABILITY_ALERTS}/${alertId}`, alert);
       return response.data;
     } catch (error) {
-      console.error('Error updating availability alert:', error);
+      logger.error('Error updating availability alert:', error);
       throw error;
     }
   }
@@ -142,7 +143,7 @@ class MatchingService {
       const response = await axiosInstance.delete(`${API_ENDPOINTS.MATCHING.AVAILABILITY_ALERTS}/${alertId}`);
       return response.data;
     } catch (error) {
-      console.error('Error deleting availability alert:', error);
+      logger.error('Error deleting availability alert:', error);
       throw error;
     }
   }
@@ -157,7 +158,7 @@ class MatchingService {
       const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.PREFERENCES);
       return response.data;
     } catch (error) {
-      console.error('Error getting matching preferences:', error);
+      logger.error('Error getting matching preferences:', error);
       throw error;
     }
   }
@@ -168,7 +169,7 @@ class MatchingService {
       const response = await axiosInstance.put(API_ENDPOINTS.MATCHING.UPDATE_PREFERENCES, preferences);
       return response.data;
     } catch (error) {
-      console.error('Error updating matching preferences:', error);
+      logger.error('Error updating matching preferences:', error);
       throw error;
     }
   }
@@ -179,7 +180,7 @@ class MatchingService {
       const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.RESET_PREFERENCES);
       return response.data;
     } catch (error) {
-      console.error('Error resetting matching preferences:', error);
+      logger.error('Error resetting matching preferences:', error);
       throw error;
     }
   }
@@ -194,7 +195,7 @@ class MatchingService {
       const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.SETTINGS);
       return response.data;
     } catch (error) {
-      console.error('Error getting matching settings:', error);
+      logger.error('Error getting matching settings:', error);
       throw error;
     }
   }
@@ -205,7 +206,7 @@ class MatchingService {
       const response = await axiosInstance.put(API_ENDPOINTS.MATCHING.SETTINGS, settings);
       return response.data;
     } catch (error) {
-      console.error('Error updating matching settings:', error);
+      logger.error('Error updating matching settings:', error);
       throw error;
     }
   }
@@ -220,7 +221,7 @@ class MatchingService {
       const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.GENERATE_REPORT, period);
       return response.data;
     } catch (error) {
-      console.error('Error generating matching report:', error);
+      logger.error('Error generating matching report:', error);
       throw error;
     }
   }
@@ -231,7 +232,7 @@ class MatchingService {
       const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.REPORTS);
       return response.data;
     } catch (error) {
-      console.error('Error getting matching reports:', error);
+      logger.error('Error getting matching reports:', error);
       throw error;
     }
   }
@@ -242,7 +243,7 @@ class MatchingService {
       const response = await axiosInstance.get(`${API_ENDPOINTS.MATCHING.DOWNLOAD_REPORT}/${reportId}`);
       return response.data;
     } catch (error) {
-      console.error('Error downloading matching report:', error);
+      logger.error('Error downloading matching report:', error);
       throw error;
     }
   }
@@ -257,7 +258,7 @@ class MatchingService {
       const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.LIVE_MATCHES);
       return response.data;
     } catch (error) {
-      console.error('Error getting live matches:', error);
+      logger.error('Error getting live matches:', error);
       throw error;
     }
   }
@@ -272,7 +273,7 @@ class MatchingService {
       const response = await axiosInstance.post(`${API_ENDPOINTS.MATCHING.LIKE_MATCH}/${donationId}`);
       return response.data;
     } catch (error) {
-      console.error('Error liking match:', error);
+      logger.error('Error liking match:', error);
       throw error;
     }
   }
@@ -283,7 +284,7 @@ class MatchingService {
       const response = await axiosInstance.delete(`${API_ENDPOINTS.MATCHING.LIKE_MATCH}/${donationId}`);
       return response.data;
     } catch (error) {
-      console.error('Error unliking match:', error);
+      logger.error('Error unliking match:', error);
       throw error;
     }
   }
@@ -297,7 +298,7 @@ class MatchingService {
       });
       return response.data;
     } catch (error) {
-      console.error('Error saving match:', error);
+      logger.error('Error saving match:', error);
       throw error;
     }
   }
@@ -308,7 +309,7 @@ class MatchingService {
       const response = await axiosInstance.delete(`${API_ENDPOINTS.MATCHING.SAVE_MATCH}/${donationId}`);
       return response.data;
     } catch (error) {
-      console.error('Error unsaving match:', error);
+      logger.error('Error unsaving match:', error);
       throw error;
     }
   }
@@ -319,7 +320,7 @@ class MatchingService {
       const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.SAVED_MATCHES);
       return response.data;
     } catch (error) {
-      console.error('Error getting saved matches:', error);
+      logger.error('Error getting saved matches:', error);
       throw error;
     }
   }
@@ -341,7 +342,7 @@ class MatchingService {
       const response = await axiosInstance.post(`${API_ENDPOINTS.MATCHING.FEEDBACK}/${donationId}`, feedback);
       return response.data;
     } catch (error) {
-      console.error('Error providing match feedback:', error);
+      logger.error('Error providing match feedback:', error);
       throw error;
     }
   }
@@ -356,7 +357,7 @@ class MatchingService {
       const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.IMPROVE);
       return response.data;
     } catch (error) {
-      console.error('Error improving matching:', error);
+      logger.error('Error improving matching:', error);
       throw error;
     }
   }
@@ -367,7 +368,7 @@ class MatchingService {
       const response = await axiosInstance.get(API_ENDPOINTS.MATCHING.SUGGESTIONS);
       return response.data;
     } catch (error) {
-      console.error('Error getting matching suggestions:', error);
+      logger.error('Error getting matching suggestions:', error);
       throw error;
     }
   }

@@ -5,18 +5,15 @@ import { ApiValidator } from '../utils/apiValidator';
 import { getStoredAccessToken, getStoredRefreshToken, updateStoredTokens, clearAuthData } from '../utils/authPersistence';
 import { handleError, logError, AppError } from '../utils/errorHandler';
 import { handleLogout } from '../utils/logoutHandler';
-
-// Debug flag - set to false to disable debug logging
-const DEBUG_MODE = true;
+import { logger } from '../utils/logger';
 
 // API Configuration
 const API_BASE_URL = API_CONFIG.BASE_URL;
 
-if (DEBUG_MODE) {
-  console.log('🚀 AxiosInstance Debug:');
-  console.log('  - API_BASE_URL:', API_BASE_URL);
-  console.log('  - API_CONFIG:', API_CONFIG);
-}
+logger.debug('AxiosInstance initialized:', {
+  API_BASE_URL,
+  TIMEOUT: API_CONFIG.TIMEOUT,
+}, 'AxiosInstance');
 
 // Create axios instance with interceptors
 const axiosInstance: AxiosInstance = axios.create({
@@ -27,46 +24,35 @@ const axiosInstance: AxiosInstance = axios.create({
   },
 });
 
-if (DEBUG_MODE) {
-  console.log('🚀 Axios instance created with config:', {
-    baseURL: API_BASE_URL,
-    timeout: API_CONFIG.TIMEOUT,
-  });
-}
+logger.debug('Axios instance created:', {
+  baseURL: API_BASE_URL,
+  timeout: API_CONFIG.TIMEOUT,
+}, 'AxiosInstance');
 
 // Request interceptor to add auth token
 axiosInstance.interceptors.request.use(
   async (config: InternalAxiosRequestConfig) => {
-    if (DEBUG_MODE) {
-      console.log('📤 Request Interceptor:', {
-        method: config.method?.toUpperCase(),
-        url: config.url,
-        baseURL: config.baseURL,
-        fullURL: `${config.baseURL}${config.url}`,
-        headers: config.headers,
-        data: config.data,
-      });
-    }
+    logger.debug('Request:', {
+      method: config.method?.toUpperCase(),
+      url: config.url,
+      fullURL: `${config.baseURL}${config.url}`,
+    }, 'AxiosInstance');
 
     try {
       const token = await getStoredAccessToken();
       if (token && config.headers) {
         config.headers.Authorization = `Bearer ${token}`;
-        if (DEBUG_MODE) {
-          console.log('🔑 Token added to request:', token.substring(0, 20) + '...');
-        }
+        logger.debug('Authorization header added', undefined, 'AxiosInstance');
       } else {
-        if (DEBUG_MODE) {
-          console.log('🔑 No token found or no headers');
-        }
+        logger.debug('No token available', undefined, 'AxiosInstance');
       }
     } catch (error) {
-      console.error('❌ Error getting token:', error);
+      logger.error('Error getting token:', error, 'AxiosInstance');
     }
     return config;
   },
   (error) => {
-    console.error('❌ Request interceptor error:', error);
+    logger.error('Request interceptor error:', error, 'AxiosInstance');
     return Promise.reject(error);
   }
 );
@@ -74,16 +60,11 @@ axiosInstance.interceptors.request.use(
 // Response interceptor to handle token refresh and validate responses
 axiosInstance.interceptors.response.use(
   (response: AxiosResponse) => {
-    if (DEBUG_MODE) {
-      console.log('📥 Response Interceptor Success:', {
-        status: response.status,
-        statusText: response.statusText,
-        url: response.config.url,
-        method: response.config.method?.toUpperCase(),
-        data: response.data,
-        headers: response.headers,
-      });
-    }
+    logger.debug('Response Success:', {
+      status: response.status,
+      url: response.config.url,
+      method: response.config.method?.toUpperCase(),
+    }, 'AxiosInstance');
 
     // Validate API response format
     try {
@@ -91,7 +72,7 @@ axiosInstance.interceptors.response.use(
         ApiValidator.validateResponse(response.data);
       }
     } catch (validationError) {
-      console.warn('⚠️ API Response validation failed:', validationError);
+      logger.warn('API Response validation failed:', validationError, 'AxiosInstance');
       // Don't block the request, just log the warning
     }
     return response;
@@ -100,38 +81,24 @@ axiosInstance.interceptors.response.use(
        const appError = handleError(error);
        logError(appError, 'Response Interceptor');
 
-       if (DEBUG_MODE) {
-         console.error('❌ Response Interceptor Error:', {
-           status: error.response?.status,
-           statusText: error.response?.statusText,
-           url: error.config?.url,
-           method: error.config?.method?.toUpperCase(),
-           data: error.response?.data,
-           message: error.message,
-           code: error.code,
-           config: {
-             baseURL: error.config?.baseURL,
-             timeout: error.config?.timeout,
-             headers: error.config?.headers,
-           },
-         });
-       }
+       logger.error('Response Error:', {
+         status: error.response?.status,
+         url: error.config?.url,
+         method: error.config?.method?.toUpperCase(),
+         message: error.message,
+       }, 'AxiosInstance');
 
        const originalRequest = error.config;
 
        // Handle 401 errors and token refresh
        if (error.response?.status === 401 && !originalRequest._retry) {
-         if (DEBUG_MODE) {
-           console.log('🔄 Attempting token refresh...');
-         }
+         logger.debug('Attempting token refresh...', undefined, 'AxiosInstance');
          originalRequest._retry = true;
 
          try {
            const refreshToken = await getStoredRefreshToken();
            if (refreshToken) {
-             if (DEBUG_MODE) {
-               console.log('🔄 Refresh token found, attempting refresh...');
-             }
+             logger.debug('Refresh token found, attempting refresh...', undefined, 'AxiosInstance');
              const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
                refreshToken,
              });
@@ -141,22 +108,18 @@ axiosInstance.interceptors.response.use(
              // Update stored tokens using persistence utility
              await updateStoredTokens(accessToken, newRefreshToken);
 
-             if (DEBUG_MODE) {
-               console.log('✅ Token refresh successful');
-             }
+             logger.debug('Token refresh successful', undefined, 'AxiosInstance');
 
              // Retry original request with new token
              originalRequest.headers.Authorization = `Bearer ${accessToken}`;
              return axiosInstance(originalRequest);
            } else {
-             if (DEBUG_MODE) {
-               console.log('❌ No refresh token found');
-             }
+             logger.debug('No refresh token found', undefined, 'AxiosInstance');
              // No refresh token, logout user
              await handleLogout();
            }
          } catch (refreshError) {
-           console.error('❌ Token refresh failed:', refreshError);
+           logger.error('Token refresh failed:', refreshError, 'AxiosInstance');
            // Refresh failed, logout user
            await handleLogout();
          }
@@ -174,8 +137,8 @@ axiosInstance.interceptors.response.use(
 // Re-export endpoints for backward compatibility
 export { API_ENDPOINTS };
 
-if (DEBUG_MODE) {
-  console.log('🚀 API Endpoints loaded:', Object.keys(API_ENDPOINTS));
-}
+logger.debug('API Endpoints loaded:', {
+  endpoints: Object.keys(API_ENDPOINTS),
+}, 'AxiosInstance');
 
 export default axiosInstance; 

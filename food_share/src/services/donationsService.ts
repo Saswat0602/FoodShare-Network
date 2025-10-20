@@ -1,6 +1,7 @@
 import axiosInstance from './axiosInstance';
 import { API_ENDPOINTS } from '../config/endpoints';
 import { ParamBuilder } from '../utils/paramBuilder';
+import { logger } from '../utils/logger';
 import {
   Donation,
   CreateDonationData,
@@ -30,7 +31,7 @@ class DonationsService {
     filters?: DonationFilters;
   }> {
     try {
-      console.log('Fetching donations with filters:', filters);
+      logger.debug('Fetching donations:', { filters }, 'DonationsService');
       
       // Build query parameters manually for better control
       const params = new URLSearchParams();
@@ -104,10 +105,10 @@ class DonationsService {
         filters?: DonationFilters;
       }>(`${API_ENDPOINTS.DONATIONS.LIST}?${params.toString()}`);
       
-      console.log('Donations fetched successfully:', response.data.donations?.length || 0);
+      logger.debug('Donations fetched successfully:', { count: response.data.donations?.length || 0 }, 'DonationsService');
       return response.data;
     } catch (error: any) {
-      console.error('Error getting donations:', error);
+      logger.error('Error getting donations:', error, 'DonationsService');
       throw error;
     }
   }
@@ -121,7 +122,7 @@ class DonationsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error creating donation:', error);
+      logger.error('Error creating donation:', error, 'DonationsService');
       throw error;
     }
   }
@@ -134,7 +135,7 @@ class DonationsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting donation by ID:', error);
+      logger.error('Error getting donation by ID:', error, 'DonationsService');
       throw error;
     }
   }
@@ -148,7 +149,7 @@ class DonationsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error updating donation:', error);
+      logger.error('Error updating donation:', error, 'DonationsService');
       throw error;
     }
   }
@@ -161,7 +162,7 @@ class DonationsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error deleting donation:', error);
+      logger.error('Error deleting donation:', error, 'DonationsService');
       throw error;
     }
   }
@@ -185,7 +186,7 @@ class DonationsService {
     filters?: DonationFilters;
   }> {
     try {
-      console.log('Fetching nearby donations with filters:', filters);
+      logger.debug('Fetching nearby donations:', { filters }, 'DonationsService');
       
       const params = new URLSearchParams({
         latitude: latitude.toString(),
@@ -248,10 +249,10 @@ class DonationsService {
         filters?: DonationFilters;
       }>(`${API_ENDPOINTS.DONATIONS.NEARBY}?${params.toString()}`);
       
-      console.log('Nearby donations fetched successfully:', response.data.donations?.length || 0);
+      logger.debug('Nearby donations fetched:', { count: response.data.donations?.length || 0 }, 'DonationsService');
       return response.data;
     } catch (error: any) {
-      console.error('Error getting nearby donations:', error);
+      logger.error('Error getting nearby donations:', error, 'DonationsService');
       throw error;
     }
   }
@@ -269,7 +270,7 @@ class DonationsService {
     };
   }> {
     try {
-      console.log('Fetching user donations with filters:', filters);
+      logger.debug('Fetching user donations:', { filters }, 'DonationsService');
       const params = ParamBuilder.buildSimpleParams(filters);
       const response = await axiosInstance.get<{
         donations: Donation[];
@@ -281,10 +282,10 @@ class DonationsService {
         };
       }>(`${API_ENDPOINTS.DONATIONS.MY_DONATIONS}?${params.toString()}`);
       
-      console.log('User donations fetched successfully:', response.data.donations.length);
+      logger.debug('User donations fetched:', { count: response.data.donations.length }, 'DonationsService');
       return response.data;
     } catch (error: any) {
-      console.error('Error getting user donations:', error);
+      logger.error('Error getting user donations:', error, 'DonationsService');
       throw error;
     }
   }
@@ -316,7 +317,7 @@ class DonationsService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting donation stats:', error);
+      logger.error('Error getting donation stats:', error, 'DonationsService');
       throw error;
     }
   }
@@ -349,7 +350,7 @@ class DonationsService {
       
       return response.data;
     } catch (error: any) {
-      console.error('Error searching donations:', error);
+      logger.error('Error searching donations:', error, 'DonationsService');
       throw error;
     }
   }
@@ -362,7 +363,7 @@ class DonationsService {
     score: number;
   }[]> {
     try {
-      console.log('Fetching smart matches for user type:', userType);
+      logger.debug('Fetching smart matches:', { userType }, 'DonationsService');
       const response = await axiosInstance.get<{
         donations: Donation[];
         score: number;
@@ -372,10 +373,10 @@ class DonationsService {
           ...preferences,
         },
       });
-      console.log('Smart matches fetched successfully:', response.data.length);
+      logger.debug('Smart matches fetched:', { count: response.data.length }, 'DonationsService');
       return response.data;
     } catch (error: any) {
-      console.error('Error getting smart matches:', error);
+      logger.error('Error getting smart matches:', error, 'DonationsService');
       throw error;
     }
   }
@@ -385,14 +386,14 @@ class DonationsService {
    */
   async uploadDonationImages(donationId: string, images: string[]): Promise<{ images: string[] }> {
     try {
-      console.log('Uploading donation images for donation:', donationId);
+      logger.debug('Uploading donation images:', { donationId, count: images.length }, 'DonationsService');
       const response = await axiosInstance.post<{ images: string[] }>(`${API_ENDPOINTS.DONATIONS.UPLOAD_IMAGES}`, {
         images,
       });
-      console.log('Donation images uploaded successfully');
+      logger.debug('Donation images uploaded', undefined, 'DonationsService');
       return response.data;
     } catch (error: any) {
-      console.error('Error uploading donation images:', error);
+      logger.error('Error uploading donation images:', error, 'DonationsService');
       throw error;
     }
   }
@@ -402,14 +403,14 @@ class DonationsService {
    */
   async getDonationTrends(timeRange: string = '30d'): Promise<DonationTrends> {
     try {
-      console.log('Fetching donation trends for time range:', timeRange);
+      logger.debug('Fetching donation trends:', { timeRange }, 'DonationsService');
       const response = await axiosInstance.get<DonationTrends>(
         `${API_ENDPOINTS.ANALYTICS.OVERVIEW}?timeRange=${timeRange}`
       );
-      console.log('Donation trends fetched successfully');
+      logger.debug('Donation trends fetched', undefined, 'DonationsService');
       return response.data;
     } catch (error: any) {
-      console.error('Error getting donation trends:', error);
+      logger.error('Error getting donation trends:', error, 'DonationsService');
       throw error;
     }
   }

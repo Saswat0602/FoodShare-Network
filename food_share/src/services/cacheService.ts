@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
+import { logger } from '../utils/logger';
 
 interface CacheItem<T> {
   data: T;
@@ -40,7 +41,7 @@ class CacheService {
     try {
       await AsyncStorage.setItem(key, JSON.stringify(cacheItem));
     } catch (error) {
-      console.error('Error storing cache item:', error);
+      logger.error('Error storing cache item:', error);
     }
   }
 
@@ -70,7 +71,7 @@ class CacheService {
         }
       }
     } catch (error) {
-      console.error('Error retrieving cache item:', error);
+      logger.error('Error retrieving cache item:', error);
     }
 
     return null;
@@ -87,7 +88,7 @@ class CacheService {
     try {
       await AsyncStorage.removeItem(key);
     } catch (error) {
-      console.error('Error removing cache item:', error);
+      logger.error('Error removing cache item:', error);
     }
   }
 
@@ -104,7 +105,7 @@ class CacheService {
       const cacheKeys = keys.filter(key => key.startsWith('cache_'));
       await AsyncStorage.multiRemove(cacheKeys);
     } catch (error) {
-      console.error('Error clearing cache:', error);
+      logger.error('Error clearing cache:', error);
     }
   }
 
@@ -143,7 +144,7 @@ class CacheService {
         }
       }
     } catch (error) {
-      console.error('Error getting cache stats:', error);
+      logger.error('Error getting cache stats:', error);
     }
 
     return {
@@ -174,10 +175,10 @@ class CacheService {
 
       if (expiredKeys.length > 0) {
         await AsyncStorage.multiRemove(expiredKeys);
-        console.log(`Cleaned ${expiredKeys.length} expired cache items`);
+        logger.debug(`Cleaned ${expiredKeys.length} expired cache items`);
       }
     } catch (error) {
-      console.error('Error cleaning expired cache items:', error);
+      logger.error('Error cleaning expired cache items:', error);
     }
   }
 
@@ -189,7 +190,7 @@ class CacheService {
       const state = await NetInfo.fetch();
       return !!(state.isConnected && state.isInternetReachable);
     } catch (error) {
-      console.warn('Error checking network status:', error);
+      logger.warn('Error checking network status:', error);
       // Default to offline if we can't check network status
       return false;
     }
@@ -212,7 +213,7 @@ class CacheService {
         await this.set(key, freshData, ttl);
         return freshData;
       } catch (error) {
-        console.warn('Failed to fetch fresh data, falling back to cache:', error);
+        logger.warn('Failed to fetch fresh data, falling back to cache:', error);
       }
     }
 
@@ -233,7 +234,7 @@ class CacheService {
       await this.set(key, freshData, ttl);
       return freshData;
     } catch (error) {
-      console.error('Failed to fetch data when no cache available:', error);
+      logger.error('Failed to fetch data when no cache available:', error);
       throw new Error('Unable to fetch data and no cached version available');
     }
   }

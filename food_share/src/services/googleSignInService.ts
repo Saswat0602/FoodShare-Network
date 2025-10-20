@@ -1,5 +1,6 @@
 import { GoogleSignin, statusCodes, User } from '@react-native-google-signin/google-signin';
 import { GOOGLE_CONFIG } from '../config';
+import { logger } from '../utils/logger';
 
 export interface GoogleUserInfo {
   id: string;
@@ -30,9 +31,9 @@ class GoogleSignInService {
         accountName: '', // specifies an account name on the device to use
       });
       this.configured = true;
-      console.log('✅ Google Sign-In configured successfully');
+      logger.debug('✅ Google Sign-In configured successfully');
     } catch (error) {
-      console.error('❌ Google Sign-In configuration failed:', error);
+      logger.error('❌ Google Sign-In configuration failed:', error);
     }
   }
 
@@ -69,14 +70,14 @@ class GoogleSignInService {
         accessToken: userInfo.serverAuthCode || undefined,
       };
 
-      console.log('✅ Google Sign-In successful:', {
+      logger.debug('✅ Google Sign-In successful:', {
         email: googleUser.email,
         name: `${googleUser.givenName} ${googleUser.familyName}`,
       });
 
       return googleUser;
     } catch (error: any) {
-      console.error('❌ Google Sign-In error:', error);
+      logger.error('❌ Google Sign-In error:', error);
       
       if (error.code === statusCodes.SIGN_IN_CANCELLED) {
         throw new Error('Google Sign-In was cancelled');
@@ -93,9 +94,9 @@ class GoogleSignInService {
   async signOut(): Promise<void> {
     try {
       await GoogleSignin.signOut();
-      console.log('✅ Google Sign-Out successful');
+      logger.debug('✅ Google Sign-Out successful');
     } catch (error) {
-      console.error('❌ Google Sign-Out error:', error);
+      logger.error('❌ Google Sign-Out error:', error);
       throw new Error('Failed to sign out from Google');
     }
   }
@@ -103,9 +104,9 @@ class GoogleSignInService {
   async revokeAccess(): Promise<void> {
     try {
       await GoogleSignin.revokeAccess();
-      console.log('✅ Google access revoked');
+      logger.debug('✅ Google access revoked');
     } catch (error) {
-      console.error('❌ Google revoke access error:', error);
+      logger.error('❌ Google revoke access error:', error);
       throw new Error('Failed to revoke Google access');
     }
   }
@@ -115,7 +116,7 @@ class GoogleSignInService {
       const currentUser = GoogleSignin.getCurrentUser();
       return currentUser !== null;
     } catch (error) {
-      console.error('❌ Error checking Google Sign-In status:', error);
+      logger.error('❌ Error checking Google Sign-In status:', error);
       return false;
     }
   }
@@ -137,7 +138,7 @@ class GoogleSignInService {
         accessToken: userInfo.serverAuthCode || undefined,
       };
     } catch (error) {
-      console.error('❌ Error getting current Google user:', error);
+      logger.error('❌ Error getting current Google user:', error);
       return null;
     }
   }
@@ -150,7 +151,7 @@ class GoogleSignInService {
         accessToken: tokens.accessToken,
       };
     } catch (error) {
-      console.error('❌ Error getting Google tokens:', error);
+      logger.error('❌ Error getting Google tokens:', error);
       return null;
     }
   }

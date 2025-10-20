@@ -1,8 +1,9 @@
 import axiosInstance from './axiosInstance';
 import { API_ENDPOINTS } from '../config/endpoints';
 import { ParamBuilder } from '../utils/paramBuilder';
-import {
-  SearchQuery,
+
+import { logger } from '../utils/logger';
+import { SearchQuery,
   SearchResultItem,
   SearchResponse,
   SearchSuggestion,
@@ -24,7 +25,7 @@ class SearchService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error searching donations:', error);
+      logger.error('Error searching donations:', error);
       throw error;
     }
   }
@@ -40,7 +41,7 @@ class SearchService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error searching users:', error);
+      logger.error('Error searching users:', error);
       throw error;
     }
   }
@@ -56,7 +57,7 @@ class SearchService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error searching claims:', error);
+      logger.error('Error searching claims:', error);
       throw error;
     }
   }
@@ -72,7 +73,7 @@ class SearchService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error performing global search:', error);
+      logger.error('Error performing global search:', error);
       throw error;
     }
   }
@@ -87,7 +88,7 @@ class SearchService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting search suggestions:', error);
+      logger.error('Error getting search suggestions:', error);
       throw error;
     }
   }
@@ -102,7 +103,7 @@ class SearchService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting popular searches:', error);
+      logger.error('Error getting popular searches:', error);
       throw error;
     }
   }
@@ -118,7 +119,7 @@ class SearchService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error saving search:', error);
+      logger.error('Error saving search:', error);
       throw error;
     }
   }
@@ -133,7 +134,7 @@ class SearchService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting saved searches:', error);
+      logger.error('Error getting saved searches:', error);
       throw error;
     }
   }
@@ -145,7 +146,7 @@ class SearchService {
     try {
       await axiosInstance.delete(`${API_ENDPOINTS.SEARCH.DELETE_SAVED}/${searchId}`);
     } catch (error: any) {
-      console.error('Error deleting saved search:', error);
+      logger.error('Error deleting saved search:', error);
       throw error;
     }
   }
@@ -160,7 +161,7 @@ class SearchService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting search analytics:', error);
+      logger.error('Error getting search analytics:', error);
       throw error;
     }
   }

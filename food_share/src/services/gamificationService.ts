@@ -1,8 +1,9 @@
 import axiosInstance from './axiosInstance';
 import { ParamBuilder } from '../utils/paramBuilder';
 import { API_ENDPOINTS } from '../config/endpoints';
-import {
-  Achievement,
+
+import { logger } from '../utils/logger';
+import { Achievement,
   Badge,
   Streak,
   LeaderboardEntry,
@@ -31,7 +32,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get user achievements:', error);
+      logger.error('Failed to get user achievements:', error);
       throw error;
     }
   }
@@ -45,7 +46,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to unlock achievement:', error);
+      logger.error('Failed to unlock achievement:', error);
       throw error;
     }
   }
@@ -58,7 +59,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get achievement stats:', error);
+      logger.error('Failed to get achievement stats:', error);
       throw error;
     }
   }
@@ -75,7 +76,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get user badges:', error);
+      logger.error('Failed to get user badges:', error);
       throw error;
     }
   }
@@ -89,7 +90,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to award badge:', error);
+      logger.error('Failed to award badge:', error);
       throw error;
     }
   }
@@ -102,7 +103,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get badge stats:', error);
+      logger.error('Failed to get badge stats:', error);
       throw error;
     }
   }
@@ -119,7 +120,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get user streaks:', error);
+      logger.error('Failed to get user streaks:', error);
       throw error;
     }
   }
@@ -133,7 +134,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to update streak:', error);
+      logger.error('Failed to update streak:', error);
       throw error;
     }
   }
@@ -146,7 +147,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to increment streak:', error);
+      logger.error('Failed to increment streak:', error);
       throw error;
     }
   }
@@ -163,7 +164,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get user points:', error);
+      logger.error('Failed to get user points:', error);
       throw error;
     }
   }
@@ -177,7 +178,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to update points:', error);
+      logger.error('Failed to update points:', error);
       throw error;
     }
   }
@@ -191,7 +192,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to add points:', error);
+      logger.error('Failed to add points:', error);
       throw error;
     }
   }
@@ -209,7 +210,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get leaderboard:', error);
+      logger.error('Failed to get leaderboard:', error);
       throw error;
     }
   }
@@ -226,7 +227,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get challenges:', error);
+      logger.error('Failed to get challenges:', error);
       throw error;
     }
   }
@@ -243,7 +244,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get rewards:', error);
+      logger.error('Failed to get rewards:', error);
       throw error;
     }
   }
@@ -260,7 +261,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get my achievements:', error);
+      logger.error('Failed to get my achievements:', error);
       throw error;
     }
   }
@@ -273,7 +274,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get my badges:', error);
+      logger.error('Failed to get my badges:', error);
       throw error;
     }
   }
@@ -286,7 +287,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get my streaks:', error);
+      logger.error('Failed to get my streaks:', error);
       throw error;
     }
   }
@@ -299,7 +300,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get my points:', error);
+      logger.error('Failed to get my points:', error);
       throw error;
     }
   }
@@ -312,7 +313,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get my rewards:', error);
+      logger.error('Failed to get my rewards:', error);
       throw error;
     }
   }
@@ -325,7 +326,7 @@ class GamificationService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Failed to get my challenges:', error);
+      logger.error('Failed to get my challenges:', error);
       throw error;
     }
   }

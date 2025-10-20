@@ -1,6 +1,7 @@
 import axiosInstance from './axiosInstance';
 import { ParamBuilder } from '../utils/paramBuilder';
 import { API_ENDPOINTS } from '../config/endpoints';
+import { logger } from '../utils/logger';
 
 // Types
 export interface SocialPost {
@@ -232,7 +233,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error following user:', error);
+      logger.error('Error following user:', error);
       throw error;
     }
   }
@@ -247,7 +248,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error unfollowing user:', error);
+      logger.error('Error unfollowing user:', error);
       throw error;
     }
   }
@@ -270,7 +271,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting followers:', error);
+      logger.error('Error getting followers:', error);
       throw error;
     }
   }
@@ -293,7 +294,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting following:', error);
+      logger.error('Error getting following:', error);
       throw error;
     }
   }
@@ -308,7 +309,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting mutual followers:', error);
+      logger.error('Error getting mutual followers:', error);
       throw error;
     }
   }
@@ -323,7 +324,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting social feed:', error);
+      logger.error('Error getting social feed:', error);
       throw error;
     }
   }
@@ -338,7 +339,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting social recommendations:', error);
+      logger.error('Error getting social recommendations:', error);
       throw error;
     }
   }
@@ -361,7 +362,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting social notifications:', error);
+      logger.error('Error getting social notifications:', error);
       throw error;
     }
   }
@@ -376,7 +377,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting social settings:', error);
+      logger.error('Error getting social settings:', error);
       throw error;
     }
   }
@@ -392,7 +393,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error updating social settings:', error);
+      logger.error('Error updating social settings:', error);
       throw error;
     }
   }
@@ -407,7 +408,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting social stats:', error);
+      logger.error('Error getting social stats:', error);
       throw error;
     }
   }
@@ -422,7 +423,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting social leaderboard:', error);
+      logger.error('Error getting social leaderboard:', error);
       throw error;
     }
   }
@@ -437,7 +438,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting social challenges:', error);
+      logger.error('Error getting social challenges:', error);
       throw error;
     }
   }
@@ -452,7 +453,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting social groups:', error);
+      logger.error('Error getting social groups:', error);
       throw error;
     }
   }
@@ -467,7 +468,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting social events:', error);
+      logger.error('Error getting social events:', error);
       throw error;
     }
   }
@@ -483,7 +484,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error sharing activity:', error);
+      logger.error('Error sharing activity:', error);
       throw error;
     }
   }
@@ -498,7 +499,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error joining social group:', error);
+      logger.error('Error joining social group:', error);
       throw error;
     }
   }
@@ -513,7 +514,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error leaving social group:', error);
+      logger.error('Error leaving social group:', error);
       throw error;
     }
   }
@@ -528,7 +529,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error attending social event:', error);
+      logger.error('Error attending social event:', error);
       throw error;
     }
   }
@@ -543,7 +544,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error canceling event attendance:', error);
+      logger.error('Error canceling event attendance:', error);
       throw error;
     }
   }
@@ -558,7 +559,7 @@ class SocialService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error participating in challenge:', error);
+      logger.error('Error participating in challenge:', error);
       throw error;
     }
   }
