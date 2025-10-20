@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import {
-  View,
+
+import { logger } from '../../utils/logger';
+import {  View,
   Text,
   ScrollView,
   KeyboardAvoidingView,
@@ -55,7 +56,7 @@ const ForgotPasswordScreen: React.FC = () => {
       // Show success state
       setEmailSent(true);
     } catch (error) {
-      console.error('Password reset error:', error);
+      logger.error('Password reset error:', error);
     } finally {
       setLoading(false);
     }
@@ -70,9 +71,9 @@ const ForgotPasswordScreen: React.FC = () => {
       await new Promise(resolve => setTimeout(resolve, 1000));
       
       // Show success message
-      console.log('Resend email successful');
+      logger.debug('Resend email successful');
     } catch (error) {
-      console.error('Resend email error:', error);
+      logger.error('Resend email error:', error);
     } finally {
       setLoading(false);
     }

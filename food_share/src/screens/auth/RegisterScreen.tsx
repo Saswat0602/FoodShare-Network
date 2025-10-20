@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import {
-  View,
+
+import { logger } from '../../utils/logger';
+import {  View,
   Text,
   TouchableOpacity,
   ScrollView,
@@ -146,7 +147,7 @@ const RegisterScreen: React.FC = () => {
         },
       };
       
-      console.log('🔐 Registering user with data:', {
+      logger.debug('🔐 Registering user with data:', {
         ...registerData,
         password: '***',
       });
@@ -163,7 +164,7 @@ const RegisterScreen: React.FC = () => {
       if (authLoading) {
         setTimeout(() => {
           if (!authError) {
-            console.log('✅ Registration successful, navigating to Main');
+            logger.debug('✅ Registration successful, navigating to Main');
             Alert.alert(
               'Registration Successful',
               'Your account has been created successfully!',
@@ -175,13 +176,13 @@ const RegisterScreen: React.FC = () => {
               ]
             );
           } else {
-            console.log('❌ Registration failed');
+            logger.debug('❌ Registration failed');
             Alert.alert('Registration Failed', authError || 'Registration failed. Please try again.');
           }
         }, 100);
       }
     } catch (err: any) {
-      console.error('❌ Registration error:', err);
+      logger.error('❌ Registration error:', err);
       Alert.alert('Registration Error', err.message || 'An unexpected error occurred. Please try again.');
     } finally {
       setLoading(false);
@@ -217,7 +218,7 @@ const RegisterScreen: React.FC = () => {
         }, 100);
       }
     } catch (err: any) {
-      console.error('Google registration error:', err);
+      logger.error('Google registration error:', err);
       Alert.alert(
         'Google Sign-Up Error',
         err.message || 'An unexpected error occurred. Please try again.',

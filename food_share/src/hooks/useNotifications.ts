@@ -1,8 +1,9 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import notificationsService from '../services/notificationsService';
-import {
-  Notification,
+
+import { logger } from '../utils/logger';
+import {  Notification,
   NotificationSettings,
   NotificationFilters,
 } from '../types/notifications';
@@ -194,7 +195,7 @@ export const useNotifications = () => {
     try {
       return await notificationsService.getUnreadCount();
     } catch (err: any) {
-      console.error('Failed to get unread count:', err);
+      logger.error('Failed to get unread count:', err);
       return 0;
     }
   }, [user?.id]);
@@ -208,7 +209,7 @@ export const useNotifications = () => {
     try {
       return await notificationsService.hasNewNotifications();
     } catch (err: any) {
-      console.error('Failed to check for new notifications:', err);
+      logger.error('Failed to check for new notifications:', err);
       return false;
     }
   }, [user?.id]);

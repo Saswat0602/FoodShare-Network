@@ -1,8 +1,10 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import searchService from '../services/searchService';
-import {
-  SearchQuery,
+
+import { logger } from '../utils/logger';
+
+import { SearchQuery,
   SearchResponse,
   SearchSuggestion,
   SavedSearch,
@@ -112,7 +114,7 @@ export const useSearch = () => {
       setSuggestions(suggestions);
       return suggestions;
     } catch (err: any) {
-      console.error('Error getting search suggestions:', err);
+      logger.error('Error getting search suggestions:', err);
       return [];
     }
   }, []);

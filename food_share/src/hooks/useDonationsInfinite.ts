@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { Donation, DonationFilters } from '../types/donations';
 import donationsService from '../services/donationsService';
+import { logger } from '../utils/logger';
 
 interface UseDonationsInfiniteOptions {
   initialFilters?: DonationFilters;
@@ -65,7 +66,7 @@ export const useDonationsInfinite = (options: UseDonationsInfiniteOptions = {}):
         ...(cursor && { cursor }),
       };
 
-      console.log('Fetching donations:', { requestFilters, isLoadMore });
+      logger.debug('Fetching donations:', { requestFilters, isLoadMore });
 
       const response = await donationsService.getDonations(requestFilters);
       
@@ -88,7 +89,7 @@ export const useDonationsInfinite = (options: UseDonationsInfiniteOptions = {}):
       setTotalCount(pagination.total || newDonations.length);
       setError(null);
       
-      console.log('Donations fetched successfully:', {
+      logger.debug('Donations fetched successfully:', {
         newCount: newDonations.length,
         totalCount: isLoadMore ? donations.length + newDonations.length : newDonations.length,
         hasNextPage: pagination.hasNextPage,
@@ -100,7 +101,7 @@ export const useDonationsInfinite = (options: UseDonationsInfiniteOptions = {}):
         return;
       }
       
-      console.error('Error fetching donations:', err);
+      logger.error('Error fetching donations:', err);
       const errorMessage = err?.response?.data?.message || err?.message || 'Failed to fetch donations';
       setError(errorMessage);
       
@@ -243,7 +244,7 @@ export const useNearbyDonationsInfinite = (
         ...(cursor && { cursor }),
       };
 
-      console.log('Fetching nearby donations:', { requestFilters, isLoadMore, latitude, longitude, radius });
+      logger.debug('Fetching nearby donations:', { requestFilters, isLoadMore, latitude, longitude, radius });
 
       const response = await donationsService.getNearbyDonations(
         latitude,
@@ -271,7 +272,7 @@ export const useNearbyDonationsInfinite = (
       setTotalCount(pagination.total || newDonations.length);
       setError(null);
       
-      console.log('Nearby donations fetched successfully:', {
+      logger.debug('Nearby donations fetched successfully:', {
         newCount: newDonations.length,
         totalCount: isLoadMore ? donations.length + newDonations.length : newDonations.length,
         hasNextPage: pagination.hasNextPage,
@@ -283,7 +284,7 @@ export const useNearbyDonationsInfinite = (
         return;
       }
       
-      console.error('Error fetching nearby donations:', err);
+      logger.error('Error fetching nearby donations:', err);
       const errorMessage = err?.response?.data?.message || err?.message || 'Failed to fetch nearby donations';
       setError(errorMessage);
       

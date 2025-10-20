@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
+
+import { logger } from '../../utils/logger';
+import {  View,
   Text,
   ScrollView,
   KeyboardAvoidingView,
@@ -79,9 +80,9 @@ const OTPVerificationScreen: React.FC = () => {
       setCanResend(false);
       setOtp('');
       
-      console.log('OTP resent successfully');
+      logger.debug('OTP resent successfully');
     } catch (error) {
-      console.error('Resend OTP error:', error);
+      logger.error('Resend OTP error:', error);
     } finally {
       setResendLoading(false);
     }

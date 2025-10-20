@@ -3,8 +3,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '../redux/store';
 import authService from '../services/authService';
 import userService from '../services/userService';
-import {
-  LoginCredentials,
+
+import { logger } from '../utils/logger';
+import {  LoginCredentials,
   RegisterData,
   ForgotPasswordData,
   ResetPasswordData,
@@ -65,7 +66,7 @@ export const useAuth = () => {
       dispatch(getCurrentUser.fulfilled(userData, '', undefined));
       return userData;
     } catch (error: any) {
-      console.error('Error getting current user:', error);
+      logger.error('Error getting current user:', error);
       throw error;
     }
   }, [dispatch]);
@@ -79,7 +80,7 @@ export const useAuth = () => {
       dispatch(getCurrentUser.fulfilled(userDataFull, '', undefined));
       return updatedProfile;
     } catch (error: any) {
-      console.error('Error updating profile:', error);
+      logger.error('Error updating profile:', error);
       throw error;
     }
   }, [dispatch]);
@@ -89,7 +90,7 @@ export const useAuth = () => {
     try {
       return await authService.forgotPassword(data);
     } catch (error: any) {
-      console.error('Error in forgot password:', error);
+      logger.error('Error in forgot password:', error);
       throw error;
     }
   }, []);
@@ -99,7 +100,7 @@ export const useAuth = () => {
     try {
       return await authService.resetPassword(data);
     } catch (error: any) {
-      console.error('Error in reset password:', error);
+      logger.error('Error in reset password:', error);
       throw error;
     }
   }, []);
@@ -109,7 +110,7 @@ export const useAuth = () => {
     try {
       return await authService.verifyOTP(data);
     } catch (error: any) {
-      console.error('Error in verify OTP:', error);
+      logger.error('Error in verify OTP:', error);
       throw error;
     }
   }, []);
@@ -119,7 +120,7 @@ export const useAuth = () => {
     try {
       return await authService.googleLogin(data);
     } catch (error: any) {
-      console.error('Error in Google login:', error);
+      logger.error('Error in Google login:', error);
       throw error;
     }
   }, []);
@@ -137,7 +138,7 @@ export const useAuth = () => {
     try {
       return await userService.getUserAddresses();
     } catch (error: any) {
-      console.error('Error getting user addresses:', error);
+      logger.error('Error getting user addresses:', error);
       throw error;
     }
   }, []);
@@ -147,7 +148,7 @@ export const useAuth = () => {
     try {
       return await userService.addAddress(addressData);
     } catch (error: any) {
-      console.error('Error adding address:', error);
+      logger.error('Error adding address:', error);
       throw error;
     }
   }, []);
@@ -157,7 +158,7 @@ export const useAuth = () => {
     try {
       return await userService.updateAddress(addressId, addressData);
     } catch (error: any) {
-      console.error('Error updating address:', error);
+      logger.error('Error updating address:', error);
       throw error;
     }
   }, []);
@@ -167,7 +168,7 @@ export const useAuth = () => {
     try {
       return await userService.deleteAddress(addressId);
     } catch (error: any) {
-      console.error('Error deleting address:', error);
+      logger.error('Error deleting address:', error);
       throw error;
     }
   }, []);
@@ -177,7 +178,7 @@ export const useAuth = () => {
     try {
       return await userService.getAvailableRoles();
     } catch (error: any) {
-      console.error('Error getting available roles:', error);
+      logger.error('Error getting available roles:', error);
       throw error;
     }
   }, []);
@@ -190,7 +191,7 @@ export const useAuth = () => {
       await getCurrentUserProfile();
       return result;
     } catch (error: any) {
-      console.error('Error changing role:', error);
+      logger.error('Error changing role:', error);
       throw error;
     }
   }, [getCurrentUserProfile]);

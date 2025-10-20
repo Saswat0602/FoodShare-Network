@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
-import { 
-  Claim, 
+
+import { logger } from '../utils/logger';
+import {   Claim, 
   CreateClaimData, 
   UpdateClaimData, 
   ClaimFilters, 
@@ -14,7 +15,7 @@ export const useClaims = () => {
   const [error, setError] = useState<string | null>(null);
 
   const handleError = useCallback((err: Error) => {
-    console.error('Claims error:', err);
+    logger.error('Claims error:', err);
     setError(err.message);
     setIsLoading(false);
   }, []);
@@ -32,8 +33,8 @@ export const useClaims = () => {
       const response = await claimsService.createClaim(claimData);
       
       // Server returns the claim directly or wrapped in a claim property
-      if (response && (response.claim || response.id)) {
-        return response.claim || response;
+      if (response && response.claim) {
+        return response.claim;
       } else {
         throw new Error('Failed to create claim');
       }
@@ -54,21 +55,21 @@ export const useClaims = () => {
       setIsLoading(true);
       setError(null);
       
-      console.log('🔍 useClaims: Fetching claims for role:', role, 'filters:', filters);
+      logger.debug('🔍 useClaims: Fetching claims for role:', { role, filters }, 'useClaims');
       const response = await claimsService.getUserClaims(role, filters);
       
-      console.log('🔍 useClaims: Server response:', response);
+      logger.debug('🔍 useClaims: Server response:', response);
       
       // Server returns { claims: [], pagination: {...} } directly
       if (response && Array.isArray(response.claims)) {
-        console.log('✅ useClaims: Successfully fetched', response.claims.length, 'claims');
+        logger.debug('✅ useClaims: Successfully fetched', response.claims.length, 'claims');
         return response.claims;
       } else {
-        console.error('❌ useClaims: Invalid response format:', response);
+        logger.error('❌ useClaims: Invalid response format:', response);
         throw new Error('Invalid response format from server');
       }
     } catch (err) {
-      console.error('❌ useClaims: Error fetching claims:', err);
+      logger.error('❌ useClaims: Error fetching claims:', err);
       handleError(err as Error);
       return [];
     } finally {

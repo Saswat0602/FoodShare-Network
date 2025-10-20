@@ -2,8 +2,9 @@ import { useState, useEffect, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '../redux/store';
 import pickupService from '../services/pickupService';
-import { 
-  PickupAssignment, 
+ 
+import { logger } from '../utils/logger';
+import { PickupAssignment, 
   PickupLocation, 
   PickupLog, 
   CreatePickupLogDto, 
@@ -58,7 +59,7 @@ export const usePickups = () => {
       const response = await pickupService.getPickupStats();
       setStats(response);
     } catch (err: any) {
-      console.error('Error fetching pickup stats:', err);
+      logger.error('Error fetching pickup stats:', err);
     }
   }, [user]);
 
@@ -151,7 +152,7 @@ export const usePickups = () => {
       const logs = await pickupService.getPickupLogs(id);
       return logs;
     } catch (err: any) {
-      console.error('Error fetching pickup logs:', err);
+      logger.error('Error fetching pickup logs:', err);
       return [];
     }
   }, [user]);
@@ -164,7 +165,7 @@ export const usePickups = () => {
       const locations = await pickupService.getPickupLocations(id);
       return locations;
     } catch (err: any) {
-      console.error('Error fetching pickup locations:', err);
+      logger.error('Error fetching pickup locations:', err);
       return [];
     }
   }, [user]);
@@ -202,8 +203,8 @@ export const usePickups = () => {
   useEffect(() => {
     if (user) {
       // Call functions directly instead of using dependencies to prevent infinite loop
-      pickupService.getPickupAssignments().then(setPickups).catch(console.error);
-      pickupService.getPickupStats().then(setStats).catch(console.error);
+      pickupService.getPickupAssignments().then(setPickups).catch((error) => logger.error('Error loading pickups:', error, 'usePickups'));
+      pickupService.getPickupStats().then(setStats).catch((error) => logger.error('Error loading pickup stats:', error, 'usePickups'));
     }
   }, [user]); // Only depend on user, not on functions
 

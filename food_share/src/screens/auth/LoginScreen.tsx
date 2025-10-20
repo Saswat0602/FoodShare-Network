@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  View,
+
+import { logger } from '../../utils/logger';
+import { View,
   Text,
   TouchableOpacity,
   ScrollView,
@@ -97,22 +98,22 @@ const LoginScreen: React.FC = () => {
 
   // Handle login with real API
   const handleLogin = async () => {
-    console.log('🔐 LoginScreen.handleLogin called');
-    console.log('🔐 Form data:', {
+    logger.debug('🔐 LoginScreen.handleLogin called');
+    logger.debug('🔐 Form data:', {
       email,
       password: password ? '***' : 'undefined',
     });
 
     if (!validateForm()) {
-      console.log('❌ Form validation failed');
+      logger.debug('❌ Form validation failed');
       return;
     }
 
-    console.log('✅ Form validation passed');
+    logger.debug('✅ Form validation passed');
     clearError();
     
     try {
-      console.log('🔐 Calling login function...');
+      logger.debug('🔐 Calling login function...');
       const credentials: LoginCredentials = { email: email.trim(), password };
       const res: any = await login(credentials);
       // If server requires email verification, redirect to OTP
@@ -128,16 +129,16 @@ const LoginScreen: React.FC = () => {
         // Wait for the action to complete
         setTimeout(() => {
           if (!error) {
-             console.log('✅ Login successful, navigating to Main');
+             logger.debug('✅ Login successful, navigating to Main');
             navigation.navigate('Main');
           } else {
-            console.log('❌ Login failed');
+            logger.debug('❌ Login failed');
             Alert.alert('Login Failed', error || 'Login failed. Please check your credentials.');
           }
         }, 100);
       }
     } catch (err: any) {
-      console.error('❌ Login error:', err);
+      logger.error('❌ Login error:', err);
       Alert.alert('Login Error', err.message || 'An unexpected error occurred. Please try again.');
     }
   };
@@ -171,7 +172,7 @@ const LoginScreen: React.FC = () => {
         }, 100);
       }
     } catch (err: any) {
-      console.error('Google login error:', err);
+      logger.error('Google login error:', err);
       Alert.alert(
         'Google Sign-In Error',
         err.message || 'An unexpected error occurred. Please try again.',
@@ -191,7 +192,7 @@ const LoginScreen: React.FC = () => {
   // Test AsyncStorage functionality
   const testStorage = async () => {
     try {
-      console.log('🧪 Testing AsyncStorage from LoginScreen...');
+      logger.debug('🧪 Testing AsyncStorage from LoginScreen...');
       
       // Test basic storage
       const storageTest = await testAsyncStorage();
@@ -212,7 +213,7 @@ const LoginScreen: React.FC = () => {
         Alert.alert('Auth Data Test', 'No auth data found in storage');
       }
     } catch (error: any) {
-      console.error('❌ Storage test error:', error);
+      logger.error('❌ Storage test error:', error);
       Alert.alert('Storage Test Error', error?.message || 'Unknown error');
     }
   };
@@ -223,7 +224,7 @@ const LoginScreen: React.FC = () => {
       await clearAllAsyncStorage();
       Alert.alert('Storage Cleared', 'All AsyncStorage data has been cleared');
     } catch (error: any) {
-      console.error('❌ Clear storage error:', error);
+      logger.error('❌ Clear storage error:', error);
       Alert.alert('Clear Storage Error', error?.message || 'Unknown error');
     }
   };

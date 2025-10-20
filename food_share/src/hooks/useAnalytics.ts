@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { analyticsService } from '../services/analyticsService';
-import {
-  PersonalAnalytics,
+
+import { logger } from '../utils/logger';
+import {  PersonalAnalytics,
   PlatformAnalytics,
   UserAnalytics,
   DonationAnalytics,
@@ -30,18 +31,18 @@ export const usePersonalAnalytics = (): UseAnalyticsState<PersonalAnalytics> => 
       setLoading(true);
       setError(null);
       
-      console.log('Fetching personal analytics...');
+      logger.debug('Fetching personal analytics...');
       const response = await analyticsService.getPersonalAnalytics();
       
       if (response.success && response.data) {
-        console.log('Personal analytics fetched successfully:', response.data);
+        logger.debug('Personal analytics fetched successfully:', response.data);
         setData(response.data);
       } else {
-        console.error('Failed to fetch personal analytics:', response.error);
+        logger.error('Failed to fetch personal analytics:', response.error);
         setError(response.error || 'Failed to fetch personal analytics');
       }
     } catch (err) {
-      console.error('Personal analytics fetch error:', err);
+      logger.error('Personal analytics fetch error:', err);
       setError(err instanceof Error ? err.message : 'Unknown error occurred');
     } finally {
       setLoading(false);
@@ -70,18 +71,18 @@ export const usePlatformAnalytics = (filters?: AnalyticsFilters): UseAnalyticsSt
       setLoading(true);
       setError(null);
       
-      console.log('Fetching platform analytics with filters:', filters);
+      logger.debug('Fetching platform analytics with filters:', filters);
       const response = await analyticsService.getPlatformOverview(filters);
       
       if (response.success && response.data) {
-        console.log('Platform analytics fetched successfully:', response.data);
+        logger.debug('Platform analytics fetched successfully:', response.data);
         setData(response.data);
       } else {
-        console.error('Failed to fetch platform analytics:', response.error);
+        logger.error('Failed to fetch platform analytics:', response.error);
         setError(response.error || 'Failed to fetch platform analytics');
       }
     } catch (err) {
-      console.error('Platform analytics fetch error:', err);
+      logger.error('Platform analytics fetch error:', err);
       setError(err instanceof Error ? err.message : 'Unknown error occurred');
     } finally {
       setLoading(false);
@@ -110,18 +111,18 @@ export const useUserAnalytics = (filters?: AnalyticsFilters): UseAnalyticsState<
       setLoading(true);
       setError(null);
       
-      console.log('Fetching user analytics with filters:', filters);
+      logger.debug('Fetching user analytics with filters:', filters);
       const response = await analyticsService.getUserAnalytics(filters);
       
       if (response.success && response.data) {
-        console.log('User analytics fetched successfully:', response.data);
+        logger.debug('User analytics fetched successfully:', response.data);
         setData(response.data);
       } else {
-        console.error('Failed to fetch user analytics:', response.error);
+        logger.error('Failed to fetch user analytics:', response.error);
         setError(response.error || 'Failed to fetch user analytics');
       }
     } catch (err) {
-      console.error('User analytics fetch error:', err);
+      logger.error('User analytics fetch error:', err);
       setError(err instanceof Error ? err.message : 'Unknown error occurred');
     } finally {
       setLoading(false);
@@ -150,18 +151,18 @@ export const useDonationAnalytics = (filters?: AnalyticsFilters): UseAnalyticsSt
       setLoading(true);
       setError(null);
       
-      console.log('Fetching donation analytics with filters:', filters);
+      logger.debug('Fetching donation analytics with filters:', filters);
       const response = await analyticsService.getDonationAnalytics(filters);
       
       if (response.success && response.data) {
-        console.log('Donation analytics fetched successfully:', response.data);
+        logger.debug('Donation analytics fetched successfully:', response.data);
         setData(response.data);
       } else {
-        console.error('Failed to fetch donation analytics:', response.error);
+        logger.error('Failed to fetch donation analytics:', response.error);
         setError(response.error || 'Failed to fetch donation analytics');
       }
     } catch (err) {
-      console.error('Donation analytics fetch error:', err);
+      logger.error('Donation analytics fetch error:', err);
       setError(err instanceof Error ? err.message : 'Unknown error occurred');
     } finally {
       setLoading(false);
@@ -190,18 +191,18 @@ export const useClaimAnalytics = (filters?: AnalyticsFilters): UseAnalyticsState
       setLoading(true);
       setError(null);
       
-      console.log('Fetching claim analytics with filters:', filters);
+      logger.debug('Fetching claim analytics with filters:', filters);
       const response = await analyticsService.getClaimAnalytics(filters);
       
       if (response.success && response.data) {
-        console.log('Claim analytics fetched successfully:', response.data);
+        logger.debug('Claim analytics fetched successfully:', response.data);
         setData(response.data);
       } else {
-        console.error('Failed to fetch claim analytics:', response.error);
+        logger.error('Failed to fetch claim analytics:', response.error);
         setError(response.error || 'Failed to fetch claim analytics');
       }
     } catch (err) {
-      console.error('Claim analytics fetch error:', err);
+      logger.error('Claim analytics fetch error:', err);
       setError(err instanceof Error ? err.message : 'Unknown error occurred');
     } finally {
       setLoading(false);
@@ -230,18 +231,18 @@ export const useRatingAnalytics = (filters?: AnalyticsFilters): UseAnalyticsStat
       setLoading(true);
       setError(null);
       
-      console.log('Fetching rating analytics with filters:', filters);
+      logger.debug('Fetching rating analytics with filters:', filters);
       const response = await analyticsService.getRatingAnalytics(filters);
       
       if (response.success && response.data) {
-        console.log('Rating analytics fetched successfully:', response.data);
+        logger.debug('Rating analytics fetched successfully:', response.data);
         setData(response.data);
       } else {
-        console.error('Failed to fetch rating analytics:', response.error);
+        logger.error('Failed to fetch rating analytics:', response.error);
         setError(response.error || 'Failed to fetch rating analytics');
       }
     } catch (err) {
-      console.error('Rating analytics fetch error:', err);
+      logger.error('Rating analytics fetch error:', err);
       setError(err instanceof Error ? err.message : 'Unknown error occurred');
     } finally {
       setLoading(false);
@@ -313,18 +314,18 @@ export const useCommunityAnalytics = (filters?: AnalyticsFilters): UseAnalyticsS
       setLoading(true);
       setError(null);
       
-      console.log('Fetching community analytics...');
+      logger.debug('Fetching community analytics...');
       const response = await analyticsService.getCommunityAnalytics(filters);
       
       if (response.success && response.data) {
-        console.log('Community analytics fetched successfully:', response.data);
+        logger.debug('Community analytics fetched successfully:', response.data);
         setData(response.data);
       } else {
-        console.error('Failed to fetch community analytics:', response.error);
+        logger.error('Failed to fetch community analytics:', response.error);
         setError(response.error || 'Failed to fetch community analytics');
       }
     } catch (err) {
-      console.error('Community analytics fetch error:', err);
+      logger.error('Community analytics fetch error:', err);
       setError(err instanceof Error ? err.message : 'Unknown error occurred');
     } finally {
       setLoading(false);
@@ -349,18 +350,18 @@ export const useGeographicAnalytics = (filters?: AnalyticsFilters): UseAnalytics
       setLoading(true);
       setError(null);
       
-      console.log('Fetching geographic analytics...');
+      logger.debug('Fetching geographic analytics...');
       const response = await analyticsService.getGeographicAnalytics(filters);
       
       if (response.success && response.data) {
-        console.log('Geographic analytics fetched successfully:', response.data);
+        logger.debug('Geographic analytics fetched successfully:', response.data);
         setData(response.data);
       } else {
-        console.error('Failed to fetch geographic analytics:', response.error);
+        logger.error('Failed to fetch geographic analytics:', response.error);
         setError(response.error || 'Failed to fetch geographic analytics');
       }
     } catch (err) {
-      console.error('Geographic analytics fetch error:', err);
+      logger.error('Geographic analytics fetch error:', err);
       setError(err instanceof Error ? err.message : 'Unknown error occurred');
     } finally {
       setLoading(false);
@@ -385,18 +386,18 @@ export const usePerformanceMetrics = (filters?: AnalyticsFilters): UseAnalyticsS
       setLoading(true);
       setError(null);
       
-      console.log('Fetching performance metrics...');
+      logger.debug('Fetching performance metrics...');
       const response = await analyticsService.getPerformanceMetrics(filters);
       
       if (response.success && response.data) {
-        console.log('Performance metrics fetched successfully:', response.data);
+        logger.debug('Performance metrics fetched successfully:', response.data);
         setData(response.data);
       } else {
-        console.error('Failed to fetch performance metrics:', response.error);
+        logger.error('Failed to fetch performance metrics:', response.error);
         setError(response.error || 'Failed to fetch performance metrics');
       }
     } catch (err) {
-      console.error('Performance metrics fetch error:', err);
+      logger.error('Performance metrics fetch error:', err);
       setError(err instanceof Error ? err.message : 'Unknown error occurred');
     } finally {
       setLoading(false);
