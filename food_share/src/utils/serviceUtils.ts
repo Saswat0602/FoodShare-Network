@@ -4,6 +4,7 @@
  */
 
 import { ParamBuilder } from './paramBuilder';
+import { logger } from './logger';
 
 export interface ServiceResponse<T> {
   data: T;
@@ -67,7 +68,7 @@ export class ServiceUtils {
    * Create a standardized error handler
    */
   static handleError(error: any, context: string): never {
-    console.error(`Error in ${context}:`, error);
+    logger.error(`Error in ${context}:`, error);
     throw error;
   }
 

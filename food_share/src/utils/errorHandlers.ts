@@ -1,3 +1,5 @@
+import { logger } from './logger';
+
 // ===== ERROR HANDLING UTILITIES =====
 
 // Error type definitions
@@ -157,7 +159,7 @@ export const getErrorAction = (error: ApiError): string => {
 export const logError = (error: ApiError, context?: string) => {
   const strategy = getErrorStrategy(error);
   
-  console.error('API Error:', {
+  logger.error('API Error:', {
     message: error.message,
     status: error.response?.status,
     url: error.config?.url,
@@ -176,19 +178,19 @@ export const ERROR_RECOVERY_ACTIONS = {
     }, delay);
   },
   show_validation_errors: (errors: Record<string, string[]>) => {
-    console.log('Validation errors:', errors);
+    logger.debug('Validation errors:', errors);
     // In a real app, you'd show these in the UI
   },
   show_not_found: () => {
-    console.log('Resource not found');
+    logger.debug('Resource not found');
     // In a real app, you'd show a 404 page or message
   },
   show_permission_error: () => {
-    console.log('Permission denied');
+    logger.debug('Permission denied');
     // In a real app, you'd show a permission error message
   },
   redirect_to_login: () => {
-    console.log('Redirecting to login');
+    logger.debug('Redirecting to login');
     // In a real app, you'd navigate to login screen
   }
 };

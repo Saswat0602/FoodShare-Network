@@ -1,3 +1,4 @@
+
 // Error types for frontend
 export interface ApiError {
   message: string;
@@ -192,10 +193,7 @@ export const logError = (error: AppError, context?: string) => {
     userAgent: 'React Native App',
   };
   
-  // In development, log to console
-  if (__DEV__) {
-    console.error('Error logged:', logData);
-  }
+
   
   // In production, you would send to a logging service
   // Example: Analytics.track('error', logData);

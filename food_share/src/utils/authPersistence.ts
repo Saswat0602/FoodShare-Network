@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { User } from '../types';
+import { logger } from './logger';
 
 // Storage keys
 const AUTH_KEYS = {
@@ -48,7 +49,7 @@ export const persistAuthData = async (
     ]);
 
   } catch (error) {
-    console.error('❌ Error persisting auth data:', error);
+    logger.error('❌ Error persisting auth data:', error);
     throw error;
   }
 };
@@ -96,7 +97,7 @@ export const loadAuthData = async (): Promise<StoredAuthState | null> => {
     
     return loadedAuthState;
   } catch (error) {
-    console.error('❌ Error loading auth data:', error);
+    logger.error('❌ Error loading auth data:', error);
     // Clear corrupted data
     await clearAuthData();
     return null;
@@ -117,7 +118,7 @@ export const clearAuthData = async (): Promise<void> => {
       AUTH_KEYS.LEGACY_USER,
     ]);
   } catch (error) {
-    console.error('❌ Error clearing auth data:', error);
+    logger.error('❌ Error clearing auth data:', error);
     throw error;
   }
 };
@@ -130,7 +131,7 @@ export const getStoredAccessToken = async (): Promise<string | null> => {
     const token = await AsyncStorage.getItem(AUTH_KEYS.ACCESS_TOKEN);
     return token;
   } catch (error) {
-    console.error('❌ Error getting stored access token:', error);
+    logger.error('❌ Error getting stored access token:', error);
     return null;
   }
 };
@@ -143,7 +144,7 @@ export const getStoredRefreshToken = async (): Promise<string | null> => {
     const token = await AsyncStorage.getItem(AUTH_KEYS.REFRESH_TOKEN);
     return token;
   } catch (error) {
-    console.error('❌ Error getting stored refresh token:', error);
+    logger.error('❌ Error getting stored refresh token:', error);
     return null;
   }
 };
@@ -158,7 +159,7 @@ export const isUserAuthenticated = async (): Promise<boolean> => {
     const isAuth = !!(token && refreshToken);
     return isAuth;
   } catch (error) {
-    console.error('❌ Error checking authentication status:', error);
+    logger.error('❌ Error checking authentication status:', error);
     return false;
   }
 };
@@ -170,7 +171,7 @@ export const updateStoredUserData = async (user: User): Promise<void> => {
   try {
     await AsyncStorage.setItem(AUTH_KEYS.USER_DATA, JSON.stringify(user));
   } catch (error) {
-    console.error('❌ Error updating user data:', error);
+    logger.error('❌ Error updating user data:', error);
     throw error;
   }
 };
@@ -189,7 +190,7 @@ export const updateStoredTokens = async (
       [AUTH_KEYS.REFRESH_TOKEN, refreshToken],
     ]);
   } catch (error) {
-    console.error('❌ Error updating tokens:', error);
+    logger.error('❌ Error updating tokens:', error);
     throw error;
   }
 };

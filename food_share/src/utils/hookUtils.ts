@@ -4,11 +4,12 @@
  */
 
 import { useCallback, useMemo } from 'react';
+import { logger } from './logger';
 
 // ===== CONDITIONAL LOGIC UTILITIES =====
 export const createConditionalHandler = <T extends Record<string, any>>(
   conditions: T,
-  defaultHandler?: () => void
+  defaultHandler?: (...args: any[]) => void
 ) => {
   return useCallback((key: keyof T, ...args: any[]) => {
     const handler = conditions[key];
@@ -54,7 +55,7 @@ export const createErrorHandler = (
       return defaultStrategy(error);
     }
     
-    console.error('Unhandled error:', error);
+    logger.error('Unhandled error:', error);
   }, [errorStrategies, defaultStrategy]);
 };
 
@@ -197,36 +198,40 @@ export const createDebounceManager = () => {
 
 // ===== CACHE UTILITIES =====
 export const createCacheManager = <T>() => {
-  return useMemo(() => ({
-    cache: new Map<string, { data: T; timestamp: number }>(),
+  return useMemo(() => {
+    const cache = new Map<string, { data: T; timestamp: number }>();
     
-    set: (key: string, data: T, ttl: number = 300000) => {
-      this.cache.set(key, {
-        data,
-        timestamp: Date.now() + ttl
-      });
-    },
-    
-    get: (key: string): T | null => {
-      const cached = this.cache.get(key);
-      if (!cached) return null;
+    return {
+      cache,
       
-      if (Date.now() > cached.timestamp) {
-        this.cache.delete(key);
-        return null;
-      }
+      set: (key: string, data: T, ttl: number = 300000) => {
+        cache.set(key, {
+          data,
+          timestamp: Date.now() + ttl
+        });
+      },
       
-      return cached.data;
-    },
-    
-    clear: (key?: string) => {
-      if (key) {
-        this.cache.delete(key);
-      } else {
-        this.cache.clear();
+      get: (key: string): T | null => {
+        const cached = cache.get(key);
+        if (!cached) return null;
+        
+        if (Date.now() > cached.timestamp) {
+          cache.delete(key);
+          return null;
+        }
+        
+        return cached.data;
+      },
+      
+      clear: (key?: string) => {
+        if (key) {
+          cache.delete(key);
+        } else {
+          cache.clear();
+        }
       }
-    }
-  }), []);
+    };
+  }, []);
 };
 
 // ===== VALIDATION UTILITIES =====
@@ -255,10 +260,8 @@ export const createFormManager = <T extends Record<string, any>>(
   initialValues: T,
   validators?: Record<keyof T, (value: any) => string | null>
 ) => {
-  return useMemo(() => ({
-    initialValues,
-    
-    validate: (values: T): Record<keyof T, string> => {
+  return useMemo(() => {
+    const validate = (values: T): Record<keyof T, string> => {
       const errors: Record<keyof T, string> = {} as Record<keyof T, string>;
       
       if (validators) {
@@ -274,11 +277,16 @@ export const createFormManager = <T extends Record<string, any>>(
       }
       
       return errors;
-    },
-    
-    isFormValid: (values: T): boolean => {
-      const errors = this.validate(values);
-      return Object.keys(errors).length === 0;
-    }
-  }), [initialValues, validators]);
+    };
+
+    return {
+      initialValues,
+      validate,
+      
+      isFormValid: (values: T): boolean => {
+        const errors = validate(values);
+        return Object.keys(errors).length === 0;
+      }
+    };
+  }, [initialValues, validators]);
 };

@@ -1,4 +1,5 @@
 import { clearAuthData } from './authPersistence';
+import { logger } from './logger';
 
 // Logout handler function
 export const handleLogout = async () => {
@@ -8,11 +9,11 @@ export const handleLogout = async () => {
     
     // For React Native, the navigation will be handled by the RootNavigator
     // which checks the auth state from Redux store
-    console.log('🔄 Logging out user - auth data cleared');
+    logger.debug('🔄 Logging out user - auth data cleared');
     
     // The axios interceptor will trigger this, and the RootNavigator
     // will automatically redirect to login screen when isAuthenticated becomes false
   } catch (error) {
-    console.error('❌ Error during logout:', error);
+    logger.error('❌ Error during logout:', error);
   }
 };
