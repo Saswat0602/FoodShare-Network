@@ -1,7 +1,7 @@
 import axiosInstance from './axiosInstance';
 import { API_ENDPOINTS } from '../config/endpoints';
-import {
-  PersonalAnalytics,
+import { logger } from '../utils/logger';
+import { PersonalAnalytics,
   PlatformAnalytics,
   UserAnalytics,
   DonationAnalytics,
@@ -20,7 +20,7 @@ class AnalyticsService {
     options: any = {}
   ): Promise<AnalyticsResponse<T>> {
     try {
-      console.log('Analytics API Request:', {
+      logger.debug('Analytics API Request:', {
         url: endpoint,
         method: options.method || 'GET',
       });
@@ -31,24 +31,24 @@ class AnalyticsService {
         ...options,
       });
       
-      console.log('Analytics API Response:', {
+      logger.debug('Analytics API Response:', {
         status: response.status,
         statusText: response.statusText,
         url: response.config.url,
       });
 
-      console.log('Analytics API Data:', response.data);
+      logger.debug('Analytics API Data:', response.data);
 
       return {
         success: true,
         data: response.data,
       };
     } catch (error: any) {
-      console.error('Analytics Service Error:', error);
+      logger.error('Analytics Service Error:', error);
       
       // Handle axios error response
       if (error.response) {
-        console.error('Analytics API Error:', {
+        logger.error('Analytics API Error:', {
           status: error.response.status,
           statusText: error.response.statusText,
           error: error.response.data,
@@ -70,19 +70,20 @@ class AnalyticsService {
 
   // Personal Analytics
   async getPersonalAnalytics(): Promise<AnalyticsResponse<PersonalAnalytics>> {
-    console.log('🔍 Fetching personal analytics from endpoint:', API_ENDPOINTS.ANALYTICS.PERSONAL);
+    logger.debug('🔍 Fetching personal analytics from endpoint:', API_ENDPOINTS.ANALYTICS.PERSONAL);
     
     const response = await this.makeRequest<PersonalAnalytics>(API_ENDPOINTS.ANALYTICS.PERSONAL);
     
-    // If the API returns empty data, provide default analytics structure
     if (response.success && (!response.data || Object.keys(response.data).length === 0)) {
-      console.log('📊 API returned empty data, providing default analytics structure');
       response.data = {
         overview: {
           totalDonations: 0,
           totalClaims: 0,
           totalRatings: 0,
           totalAchievements: 0,
+          totalBadges: 0,
+          currentStreak: 0,
+          totalImpact: 0,
         },
         recentActivity: [],
         achievements: [],
@@ -90,12 +91,13 @@ class AnalyticsService {
           carbonSaved: 0,
           moneySaved: 0,
           peopleHelped: 0,
+          foodWasteReduced: 0,
           mealsProvided: 0,
         },
         trends: {
-          donationsTrend: [],
-          claimsTrend: [],
-          impactTrend: [],
+          donationsOverTime: [],
+          claimsOverTime: [],
+          ratingsOverTime: [],
         },
       } as PersonalAnalytics;
     }

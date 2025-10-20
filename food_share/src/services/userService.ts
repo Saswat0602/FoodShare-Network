@@ -1,8 +1,9 @@
 import axiosInstance from './axiosInstance';
 import { API_ENDPOINTS } from '../config/endpoints';
 import { ParamBuilder } from '../utils/paramBuilder';
-import {
-  ChangeRoleRequest,
+
+import { logger } from '../utils/logger';
+import { ChangeRoleRequest,
   RoleInfo,
   AvailableRolesResponse,
   ChangeRoleResponse,
@@ -13,9 +14,6 @@ import {
   ClaimFilters,
   AddressData,
   UpdateProfileData,
-  Donation,
-  Claim,
-  PaginationInfo,
   UserPreferences,
   Achievement,
   Badge,
@@ -24,6 +22,9 @@ import {
   DietaryPreference,
   SocialConnection,
 } from '../types/user';
+import { Donation } from '../types/donations';
+import { Claim } from '../types/claims';
+import { PaginatedResponse } from '../types/api';
 
 class UserService {
   async getAvailableRoles(): Promise<AvailableRolesResponse> {
@@ -33,7 +34,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting available roles:', error);
+      logger.error('Error getting available roles:', error);
       throw error;
     }
   }
@@ -46,7 +47,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error changing role:', error);
+      logger.error('Error changing role:', error);
       throw error;
     }
   }
@@ -58,7 +59,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting user profile:', error);
+      logger.error('Error getting user profile:', error);
       throw error;
     }
   }
@@ -71,7 +72,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error updating user profile:', error);
+      logger.error('Error updating user profile:', error);
       throw error;
     }
   }
@@ -83,12 +84,12 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting user analytics:', error);
+      logger.error('Error getting user analytics:', error);
       throw error;
     }
   }
 
-  async getUserDonations(filters?: DonationFilters): Promise<{ donations: Donation[]; pagination: PaginationInfo }> {
+  async getUserDonations(filters?: DonationFilters): Promise<{ donations: Donation[]; pagination: { page: number; limit: number; total: number; totalPages: number } }> {
     try {
       const params = ParamBuilder.buildSimpleParams(filters || {});
 
@@ -97,12 +98,12 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting user donations:', error);
+      logger.error('Error getting user donations:', error);
       throw error;
     }
   }
 
-  async getUserClaims(filters?: ClaimFilters): Promise<{ claims: Claim[]; pagination: PaginationInfo }> {
+  async getUserClaims(filters?: ClaimFilters): Promise<{ claims: Claim[]; pagination: { page: number; limit: number; total: number; totalPages: number } }> {
     try {
       const params = ParamBuilder.buildSimpleParams(filters || {});
 
@@ -111,7 +112,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting user claims:', error);
+      logger.error('Error getting user claims:', error);
       throw error;
     }
   }
@@ -123,7 +124,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting user achievements:', error);
+      logger.error('Error getting user achievements:', error);
       throw error;
     }
   }
@@ -135,7 +136,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting user badges:', error);
+      logger.error('Error getting user badges:', error);
       throw error;
     }
   }
@@ -147,7 +148,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting user streaks:', error);
+      logger.error('Error getting user streaks:', error);
       throw error;
     }
   }
@@ -159,7 +160,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting followers:', error);
+      logger.error('Error getting followers:', error);
       throw error;
     }
   }
@@ -171,7 +172,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting following:', error);
+      logger.error('Error getting following:', error);
       throw error;
     }
   }
@@ -183,7 +184,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting user preferences:', error);
+      logger.error('Error getting user preferences:', error);
       throw error;
     }
   }
@@ -196,7 +197,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error updating user preferences:', error);
+      logger.error('Error updating user preferences:', error);
       throw error;
     }
   }
@@ -208,7 +209,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting dietary preferences:', error);
+      logger.error('Error getting dietary preferences:', error);
       throw error;
     }
   }
@@ -220,7 +221,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting impact stats:', error);
+      logger.error('Error getting impact stats:', error);
       throw error;
     }
   }
@@ -232,7 +233,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting user addresses:', error);
+      logger.error('Error getting user addresses:', error);
       throw error;
     }
   }
@@ -245,7 +246,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error adding user address:', error);
+      logger.error('Error adding user address:', error);
       throw error;
     }
   }
@@ -258,7 +259,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error updating user address:', error);
+      logger.error('Error updating user address:', error);
       throw error;
     }
   }
@@ -269,7 +270,7 @@ class UserService {
         API_ENDPOINTS.USERS.DELETE_ADDRESS(addressId)
       );
     } catch (error: any) {
-      console.error('Error deleting user address:', error);
+      logger.error('Error deleting user address:', error);
       throw error;
     }
   }
@@ -281,7 +282,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error getting public profile:', error);
+      logger.error('Error getting public profile:', error);
       throw error;
     }
   }
@@ -291,7 +292,7 @@ class UserService {
       const response = await axiosInstance.get<User>(API_ENDPOINTS.USERS.PROFILE);
       return response.data;
     } catch (error: any) {
-      console.error('Error getting current user:', error);
+      logger.error('Error getting current user:', error);
       throw error;
     }
   }
@@ -304,7 +305,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error updating user profile:', error);
+      logger.error('Error updating user profile:', error);
       throw error;
     }
   }
@@ -329,7 +330,7 @@ class UserService {
       );
       return response.data;
     } catch (error: any) {
-      console.error('Error uploading avatar:', error);
+      logger.error('Error uploading avatar:', error);
       throw error;
     }
   }

@@ -1,5 +1,6 @@
-import { 
-  Claim, 
+
+import { logger } from '../utils/logger';
+import {  Claim, 
   CreateClaimData, 
   UpdateClaimData, 
   ClaimFilters, 
@@ -21,7 +22,7 @@ class ClaimsService {
   ): Promise<T> {
     const url = `${API_BASE_URL}${endpoint}`;
     
-    console.log('🔗 ClaimsService Request:', {
+    logger.debug('🔗 ClaimsService Request:', {
       method: options.method || 'GET',
       url,
       endpoint,
@@ -34,9 +35,9 @@ class ClaimsService {
     let authToken = null;
     try {
       authToken = await getStoredAccessToken();
-      console.log('🔑 Claims auth token:', authToken ? `${authToken.substring(0, 20)}...` : 'No token');
+      logger.debug('🔑 Claims auth token:', authToken ? `${authToken.substring(0, 20)}...` : 'No token');
     } catch (error) {
-      console.error('❌ Error getting auth token for claims:', error);
+      logger.error('❌ Error getting auth token for claims:', error);
     }
 
     const defaultHeaders: Record<string, string> = {
@@ -57,11 +58,11 @@ class ClaimsService {
     };
 
     try {
-      console.log('📤 Making claims request to:', url);
-      console.log('📤 Request headers:', config.headers);
+      logger.debug('📤 Making claims request to:', url);
+      logger.debug('📤 Request headers:', config.headers);
       const response = await fetch(url, config);
       
-      console.log('📥 Claims response:', {
+      logger.debug('📥 Claims response:', {
         status: response.status,
         statusText: response.statusText,
         ok: response.ok,
@@ -70,7 +71,7 @@ class ClaimsService {
       
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        console.error('❌ Claims API error:', {
+        logger.error('❌ Claims API error:', {
           status: response.status,
           statusText: response.statusText,
           errorData,
@@ -80,11 +81,11 @@ class ClaimsService {
       }
 
       const data = await response.json();
-      console.log('✅ Claims API success:', { endpoint, dataLength: JSON.stringify(data).length });
+      logger.debug('✅ Claims API success:', { endpoint, dataLength: JSON.stringify(data).length });
       return data;
-    } catch (error) {
-      console.error('❌ Claims API request failed:', {
-        error: error.message,
+    } catch (error: any) {
+      logger.error('❌ Claims API request failed:', {
+        error: error?.message || 'Unknown error',
         url,
         endpoint,
         method: options.method || 'GET'
