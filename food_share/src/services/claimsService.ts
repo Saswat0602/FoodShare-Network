@@ -35,7 +35,7 @@ class ClaimsService {
     let authToken = null;
     try {
       authToken = await getStoredAccessToken();
-      logger.debug('🔑 Claims auth token:', authToken ? `${authToken.substring(0, 20)}...` : 'No token');
+      logger.debug('🔑 Claims auth token available:', !!authToken);
     } catch (error) {
       logger.error('❌ Error getting auth token for claims:', error);
     }
