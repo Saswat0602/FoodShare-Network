@@ -1,15 +1,12 @@
 import Config from 'react-native-config';
-
-// Debug flag - set to false to disable debug logging
-const DEBUG_MODE = true;
+import { logger } from '../utils/logger';
 
 // Debug logging for configuration
-if (DEBUG_MODE) {
-  console.log('🔧 Config Debug Info:');
-  console.log('  - Config.API_BASE_URL:', Config.API_BASE_URL);
-  console.log('  - Config.API_TIMEOUT:', Config.API_TIMEOUT);
-  console.log('  - Config.ENVIRONMENT:', Config.ENVIRONMENT);
-}
+logger.debug('Config Debug Info:', {
+  API_BASE_URL: Config.API_BASE_URL,
+  API_TIMEOUT: Config.API_TIMEOUT,
+  ENVIRONMENT: Config.ENVIRONMENT,
+}, 'Config');
 
 // App Configuration
 export const APP_CONFIG = {
@@ -23,22 +20,19 @@ export const IS_DEVELOPMENT = APP_CONFIG.ENVIRONMENT === 'development';
 export const IS_STAGING = APP_CONFIG.ENVIRONMENT === 'staging';
 export const IS_PRODUCTION = APP_CONFIG.ENVIRONMENT === 'production';
 
-if (DEBUG_MODE) {
-  console.log('🔧 Environment Info:');
-  console.log('  - IS_DEVELOPMENT:', IS_DEVELOPMENT);
-  console.log('  - IS_STAGING:', IS_STAGING);
-  console.log('  - IS_PRODUCTION:', IS_PRODUCTION);
-  console.log('  - APP_CONFIG.ENVIRONMENT:', APP_CONFIG.ENVIRONMENT);
-}
+logger.debug('Environment Info:', {
+  IS_DEVELOPMENT,
+  IS_STAGING,
+  IS_PRODUCTION,
+  ENVIRONMENT: APP_CONFIG.ENVIRONMENT,
+}, 'Config');
 
 // API URL from environment variable
 export const getApiUrl = () => {
   return Config.API_BASE_URL || 'http://172.16.6.5:5500/api/v1';
 };
 
-if (DEBUG_MODE) {
-  console.log('🔧 API URL:', getApiUrl());
-}
+logger.debug('API URL:', { url: getApiUrl() }, 'Config');
 
 // API Configuration
 export const API_CONFIG = {
@@ -46,11 +40,10 @@ export const API_CONFIG = {
   TIMEOUT: parseInt(Config.API_TIMEOUT || '10000', 10),
 };
 
-if (DEBUG_MODE) {
-  console.log('🔧 Final API Config:');
-  console.log('  - BASE_URL:', API_CONFIG.BASE_URL);
-  console.log('  - TIMEOUT:', API_CONFIG.TIMEOUT);
-}
+logger.debug('Final API Config:', {
+  BASE_URL: API_CONFIG.BASE_URL,
+  TIMEOUT: API_CONFIG.TIMEOUT,
+}, 'Config');
 
 // Authentication Configuration
 export const AUTH_CONFIG = {

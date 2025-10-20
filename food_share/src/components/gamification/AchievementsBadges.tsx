@@ -1,6 +1,7 @@
 import React from 'react';
-import {
-  View,
+
+import { logger } from '../../utils/logger';
+import { View,
   Text,
   StyleSheet,
   TouchableOpacity,
@@ -22,7 +23,7 @@ const AchievementsBadges: React.FC<AchievementsBadgesProps> = ({
 }) => {
   const { theme } = useTheme();
   
-  console.log('🎖️ AchievementsBadges - Badges received:', badges);
+  logger.debug('🎖️ AchievementsBadges - Badges received:', badges);
 
   const getAchievementIcon = (type: string) => {
     switch (type) {

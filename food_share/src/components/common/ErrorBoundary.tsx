@@ -1,6 +1,7 @@
 import React, { Component, ReactNode } from 'react';
-import {
-  View,
+
+import { logger } from '../../utils/logger';
+import { View,
   Text,
   TouchableOpacity,
   ScrollView,
@@ -55,7 +56,7 @@ class ErrorBoundaryClass extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error('ErrorBoundary caught an error:', error, errorInfo);
+    logger.error('ErrorBoundary caught an error:', error, 'ErrorBoundary');
     
     this.setState({
       error,

@@ -31,6 +31,10 @@ export const API_ENDPOINTS = {
     RATINGS: '/analytics/ratings',
     PERSONAL: '/analytics/personal',
     PERSONAL_IMPACT: '/analytics/personal/impact',
+    COMMUNITY: '/analytics/community',
+    GEOGRAPHIC: '/analytics/geographic',
+    PERFORMANCE: '/analytics/performance',
+    EXPORT: '/analytics/export',
     REPORTS: '/analytics/reports',
   },
 
@@ -106,19 +110,6 @@ export const API_ENDPOINTS = {
     SEARCH: '/claims/search',
   },
 
-  // Analytics endpoints
-  ANALYTICS: {
-    OVERVIEW: '/analytics/overview',
-    PERSONAL: '/analytics/personal',
-    COMMUNITY: '/analytics/community',
-    DONATIONS: '/analytics/donations',
-    CLAIMS: '/analytics/claims',
-    USERS: '/analytics/users',
-    GEOGRAPHIC: '/analytics/geographic',
-    PERFORMANCE: '/analytics/performance',
-    TRENDS: '/analytics/trends',
-    REPORTS: '/analytics/reports',
-  },
 
   // Notifications endpoints
   NOTIFICATIONS: {
