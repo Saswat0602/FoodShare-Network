@@ -43,6 +43,7 @@ export type {
 } from './gamification';
 export * from './matching';
 export * from './pickups';
+export * from './reports';
 export * from './navigation';
 
 // Component Props Types

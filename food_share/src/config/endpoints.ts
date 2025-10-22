@@ -245,6 +245,19 @@ export const API_ENDPOINTS = {
     STATS: '/cache/stats',
     INVALIDATE: (key: string) => `/cache/invalidate/${key}`,
   },
+
+  // Reports endpoints
+  REPORTS: {
+    CREATE: '/reports',
+    LIST: '/reports',
+    MY_REPORTS: '/reports/my-reports',
+    GET_BY_ID: (id: string) => `/reports/${id}`,
+    UPDATE_STATUS: (id: string) => `/reports/${id}/status`,
+    STATS: '/reports/stats',
+    TRENDS: '/reports/trends',
+    BY_TYPE: (type: string) => `/reports/type/${type}`,
+    BULK_UPDATE: '/reports/bulk-update',
+  },
 };
 
 export default API_ENDPOINTS;
