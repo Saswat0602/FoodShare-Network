@@ -6,6 +6,7 @@ import {
   IsString,
   IsEnum,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
 export enum SortBy {
@@ -31,7 +32,34 @@ export class MatchingFiltersDto {
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  category?: string[];
+  categories?: string[];
+
+  @ApiProperty({
+    description: 'Search query string',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  searchQuery?: string;
+
+  @ApiProperty({
+    description: 'Maximum distance in kilometers',
+    required: false,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Transform(({ value }) => value ? Number(value) : undefined)
+  maxDistance?: number;
+
+  @ApiProperty({
+    description: 'Dietary restrictions',
+    type: [String],
+    required: false,
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  dietary?: string[];
 
   @ApiProperty({
     description: 'Urgency levels',
@@ -59,6 +87,7 @@ export class MatchingFiltersDto {
   })
   @IsOptional()
   @IsNumber()
+  @Transform(({ value }) => value ? Number(value) : undefined)
   latitude?: number;
 
   @ApiProperty({
@@ -67,11 +96,13 @@ export class MatchingFiltersDto {
   })
   @IsOptional()
   @IsNumber()
+  @Transform(({ value }) => value ? Number(value) : undefined)
   longitude?: number;
 
   @ApiProperty({ description: 'Search radius in kilometers', required: false })
   @IsOptional()
   @IsNumber()
+  @Transform(({ value }) => value ? Number(value) : undefined)
   radius?: number;
 
   @ApiProperty({ description: 'Available from date/time', required: false })

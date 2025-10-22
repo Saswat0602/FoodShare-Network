@@ -55,13 +55,18 @@ export class MatchingService {
     };
 
     // Apply category filter
-    if (filters.category) {
-      where.category = filters.category;
+    if (filters.categories && filters.categories.length > 0) {
+      where.category = { in: filters.categories };
     }
 
     // Apply urgency filter
     if (filters.urgency && filters.urgency.length > 0) {
       where.urgency = { in: filters.urgency };
+    }
+
+    // Apply dietary filter
+    if (filters.dietary && filters.dietary.length > 0) {
+      where.dietaryRestrictions = { hasSome: filters.dietary };
     }
 
     // Apply status filter
@@ -92,6 +97,15 @@ export class MatchingService {
     if (filters.latitude && filters.longitude && filters.radius) {
       // This would require a more sophisticated location query
       // For now, we'll get all donations and filter by distance
+    }
+
+    // Apply search query filter
+    if (filters.searchQuery) {
+      where.OR = [
+        { title: { contains: filters.searchQuery, mode: 'insensitive' } },
+        { description: { contains: filters.searchQuery, mode: 'insensitive' } },
+        { category: { contains: filters.searchQuery, mode: 'insensitive' } },
+      ];
     }
 
     // Get matching donations

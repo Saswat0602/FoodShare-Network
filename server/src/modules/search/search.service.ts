@@ -699,7 +699,7 @@ export class SearchService {
           type: 'claim',
           id: claim.id,
           status: claim.status,
-          message: claim.message || '',
+          message: claim.requirements || '',
           createdAt: claim.createdAt,
           donation: claim.donation,
           claimant: claim.claimant,
