@@ -7,26 +7,43 @@ import { handleError, logError, AppError } from '../utils/errorHandler';
 import { handleLogout } from '../utils/logoutHandler';
 import { logger } from '../utils/logger';
 
-// API Configuration
-const API_BASE_URL = API_CONFIG.BASE_URL;
+// Create axios instance with lazy-loaded configuration
+const createAxiosInstance = (): AxiosInstance => {
+  try {
+    const API_BASE_URL = API_CONFIG.BASE_URL;
+    const API_TIMEOUT = API_CONFIG.TIMEOUT;
 
-logger.debug('AxiosInstance initialized:', {
-  API_BASE_URL,
-  TIMEOUT: API_CONFIG.TIMEOUT,
-}, 'AxiosInstance');
+    logger.debug('AxiosInstance initialized:', {
+      API_BASE_URL,
+      TIMEOUT: API_TIMEOUT,
+    }, 'AxiosInstance');
 
-// Create axios instance with interceptors
-const axiosInstance: AxiosInstance = axios.create({
-  baseURL: API_BASE_URL,
-  timeout: API_CONFIG.TIMEOUT,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
+    return axios.create({
+      baseURL: API_BASE_URL,
+      timeout: API_TIMEOUT,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+  } catch (error) {
+    logger.error('Failed to initialize axios instance:', error, 'AxiosInstance');
+    // Fallback configuration for development
+    return axios.create({
+      baseURL: 'http://172.16.6.5:5500/api/v1',
+      timeout: 10000,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+  }
+};
+
+// Create the axios instance
+const axiosInstance: AxiosInstance = createAxiosInstance();
 
 logger.debug('Axios instance created:', {
-  baseURL: API_BASE_URL,
-  timeout: API_CONFIG.TIMEOUT,
+  baseURL: axiosInstance.defaults.baseURL,
+  timeout: axiosInstance.defaults.timeout,
 }, 'AxiosInstance');
 
 // Request interceptor to add auth token

@@ -34,13 +34,8 @@ export type {
   AnalyticsResponse,
   AnalyticsData
 } from './analytics';
-// Export specific types from gamification to avoid conflicts
-export type { 
-  GamificationStats,
-  PointsSystem,
-  LeaderboardEntry,
-  Leaderboard
-} from './gamification';
+// Export all types from gamification
+export * from './gamification';
 export * from './matching';
 export * from './pickups';
 export * from './reports';

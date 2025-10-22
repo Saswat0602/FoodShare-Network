@@ -1,580 +1,548 @@
-import { useState, useCallback } from 'react';
-import { useSelector } from 'react-redux';
+/**
+ * useGamification Hook
+ * Main hook for gamification features (achievements, badges, streaks, leaderboard, points)
+ */
+
+import { useState, useCallback, useEffect } from 'react';
 import gamificationService from '../services/gamificationService';
+import { logger } from '../utils/logger';
 import {
   Achievement,
   Badge,
   Streak,
-  LeaderboardEntry,
+  Leaderboard,
+  GamificationStats,
+  GamificationResponse,
+  Challenge,
+  Reward,
   UnlockAchievementData,
   AwardBadgeData,
   UpdateStreakData,
   UpdatePointsData,
-  Challenge,
-  AchievementStats,
-  BadgeStats,
-  UserPoints,
-  Rewards,
+  LeaderboardQuery,
 } from '../types/gamification';
-import { RootState } from '../redux/store';
 
-export const useGamification = () => {
-  const user = useSelector((state: RootState) => state.auth.user);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+interface UseGamificationState {
+  // Data
+  stats: GamificationStats | null;
+  achievements: Achievement[];
+  badges: Badge[];
+  streaks: Streak[];
+  leaderboard: Leaderboard | null;
+  challenges: Challenge[];
+  rewards: Reward[];
+  userRank: { rank: number; total: number } | null;
+  points: number;
+  
+  // UI States
+  loading: boolean;
+  error: string | null;
+  
+  // Specific loading states
+  achievementsLoading: boolean;
+  badgesLoading: boolean;
+  streaksLoading: boolean;
+  leaderboardLoading: boolean;
+}
 
-  // ============================================
-  // ACHIEVEMENTS
-  // ============================================
+interface UseGamificationReturn extends UseGamificationState {
+  // Overview
+  loadGamificationOverview: (userId: string) => Promise<void>;
+  refreshStats: (userId: string) => Promise<void>;
+  
+  // Achievements
+  loadAchievements: (userId: string) => Promise<void>;
+  unlockAchievement: (data: UnlockAchievementData) => Promise<Achievement | null>;
+  
+  // Badges
+  loadBadges: (userId: string) => Promise<void>;
+  awardBadge: (data: AwardBadgeData) => Promise<Badge | null>;
+  
+  // Streaks
+  loadStreaks: (userId: string) => Promise<void>;
+  updateStreak: (data: UpdateStreakData) => Promise<Streak | null>;
+  
+  // Points
+  loadPoints: (userId: string) => Promise<void>;
+  updatePoints: (data: UpdatePointsData) => Promise<void>;
+  
+  // Leaderboard
+  loadLeaderboard: (query?: LeaderboardQuery) => Promise<void>;
+  loadGlobalLeaderboard: (limit?: number) => Promise<void>;
+  loadUserRank: (userId: string) => Promise<void>;
+  
+  // Challenges & Rewards
+  loadActiveChallenges: () => Promise<void>;
+  loadUserChallenges: (userId: string) => Promise<void>;
+  loadUserRewards: (userId: string) => Promise<void>;
+  claimReward: (rewardId: string) => Promise<Reward | null>;
+  
+  // Utility
+  clearError: () => void;
+  resetState: () => void;
+}
 
-  // Get user achievements
-  const getUserAchievements = useCallback(async (): Promise<Achievement[]> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
+const initialState: UseGamificationState = {
+  stats: null,
+  achievements: [],
+  badges: [],
+  streaks: [],
+  leaderboard: null,
+  challenges: [],
+  rewards: [],
+  userRank: null,
+  points: 0,
+  loading: false,
+  error: null,
+  achievementsLoading: false,
+  badgesLoading: false,
+  streaksLoading: false,
+  leaderboardLoading: false,
+};
 
-    setLoading(true);
-    setError(null);
+export const useGamification = (): UseGamificationReturn => {
+  const [state, setState] = useState<UseGamificationState>(initialState);
+
+  /**
+   * Load complete gamification overview
+   */
+  const loadGamificationOverview = useCallback(async (userId: string): Promise<void> => {
     try {
-      const achievements = await gamificationService.getUserAchievements(user.id);
-      return achievements;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get achievements';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
+      setState(prev => ({ ...prev, loading: true, error: null }));
+      logger.debug('Loading gamification overview', { userId }, 'useGamification');
 
-  // Unlock achievement
-  const unlockAchievement = useCallback(async (data: UnlockAchievementData): Promise<Achievement> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
+      const overview = await gamificationService.getGamificationOverview(userId);
 
-    setLoading(true);
-    setError(null);
-    try {
-      const achievement = await gamificationService.unlockAchievement(data);
-      return achievement;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to unlock achievement';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
+      setState(prev => ({
+        ...prev,
+        loading: false,
+        stats: overview.stats,
+        achievements: overview.achievements,
+        badges: overview.badges,
+        streaks: overview.streaks,
+        challenges: overview.challenges || [],
+      }));
 
-  // Get achievement stats
-  const getAchievementStats = useCallback(async (): Promise<AchievementStats> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      const stats = await gamificationService.getAchievementStats(user.id);
-      return stats;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get achievement stats';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
-
-  // ============================================
-  // BADGES
-  // ============================================
-
-  // Get user badges
-  const getUserBadges = useCallback(async (): Promise<Badge[]> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      const badges = await gamificationService.getUserBadges(user.id);
-      return badges;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get badges';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
-
-  // Award badge
-  const awardBadge = useCallback(async (data: AwardBadgeData): Promise<Badge> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      const badge = await gamificationService.awardBadge(data);
-      return badge;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to award badge';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
-
-  // Get badge stats
-  const getBadgeStats = useCallback(async (): Promise<BadgeStats> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      const stats = await gamificationService.getBadgeStats(user.id);
-      return stats;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get badge stats';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
-
-  // ============================================
-  // STREAKS
-  // ============================================
-
-  // Get user streaks
-  const getUserStreaks = useCallback(async (): Promise<Streak[]> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      const streaks = await gamificationService.getUserStreaks(user.id);
-      return streaks;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get streaks';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
-
-  // Update streak
-  const updateStreak = useCallback(async (data: UpdateStreakData): Promise<Streak> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      const streak = await gamificationService.updateStreak(data);
-      return streak;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to update streak';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
-
-  // Increment streak
-  const incrementStreak = useCallback(async (type: string): Promise<Streak> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      const streak = await gamificationService.incrementStreak(type);
-      return streak;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to increment streak';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
-
-  // ============================================
-  // POINTS SYSTEM
-  // ============================================
-
-  // Get user points
-  const getUserPoints = useCallback(async (): Promise<UserPoints> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      const points = await gamificationService.getUserPoints(user.id);
-      return points;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get points';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
-
-  // Update points
-  const updatePoints = useCallback(async (data: UpdatePointsData): Promise<any> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await gamificationService.updatePoints(data);
-      return result;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to update points';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
-
-  // Add points
-  const addPoints = useCallback(async (points: number, reason?: string): Promise<any> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await gamificationService.addPoints(points, reason);
-      return result;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to add points';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
-
-  // ============================================
-  // LEADERBOARD
-  // ============================================
-
-  // Get leaderboard
-  const getLeaderboard = useCallback(async (limit?: number): Promise<LeaderboardEntry[]> => {
-    setLoading(true);
-    setError(null);
-    try {
-      const leaderboard = await gamificationService.getLeaderboard(limit);
-      return leaderboard;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get leaderboard';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
+      logger.debug('Gamification overview loaded', undefined, 'useGamification');
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to load gamification data';
+      logger.error('Error loading gamification overview:', error, 'useGamification');
+      setState(prev => ({ ...prev, loading: false, error: errorMessage }));
     }
   }, []);
 
-  // ============================================
-  // CHALLENGES
-  // ============================================
-
-  // Get available challenges
-  const getAvailableChallenges = useCallback(async (): Promise<Challenge[]> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
-
-    setLoading(true);
-    setError(null);
+  /**
+   * Refresh stats
+   */
+  const refreshStats = useCallback(async (userId: string): Promise<void> => {
     try {
-      const challenges = await gamificationService.getAvailableChallenges();
-      return challenges;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get challenges';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
+      logger.debug('Refreshing gamification stats', { userId }, 'useGamification');
 
-  // ============================================
-  // REWARDS
-  // ============================================
+      const stats = await gamificationService.getGamificationStats(userId);
 
-  // Get user rewards
-  const getRewards = useCallback(async (): Promise<Rewards> => {
-    if (!user?.id) {
-      throw new Error('User not authenticated');
-    }
+      setState(prev => ({ ...prev, stats }));
 
-    setLoading(true);
-    setError(null);
-    try {
-      const rewards = await gamificationService.getRewards(user.id);
-      return rewards;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get rewards';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [user?.id]);
-
-  // ============================================
-  // USER-SPECIFIC ENDPOINTS (for current user)
-  // ============================================
-
-  // Get current user achievements
-  const getMyAchievements = useCallback(async (): Promise<Achievement[]> => {
-    setLoading(true);
-    setError(null);
-    try {
-      const achievements = await gamificationService.getMyAchievements();
-      return achievements;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get my achievements';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
+      logger.debug('Gamification stats refreshed', undefined, 'useGamification');
+    } catch (error: any) {
+      logger.error('Error refreshing stats:', error, 'useGamification');
     }
   }, []);
 
-  // Get current user badges
-  const getMyBadges = useCallback(async (): Promise<Badge[]> => {
-    setLoading(true);
-    setError(null);
+  /**
+   * Load achievements
+   */
+  const loadAchievements = useCallback(async (userId: string): Promise<void> => {
     try {
-      const badges = await gamificationService.getMyBadges();
-      return badges;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get my badges';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
+      setState(prev => ({ ...prev, achievementsLoading: true, error: null }));
+      logger.debug('Loading achievements', { userId }, 'useGamification');
+
+      const achievements = await gamificationService.getUserAchievements(userId);
+
+      setState(prev => ({
+        ...prev,
+        achievementsLoading: false,
+        achievements,
+      }));
+
+      logger.debug('Achievements loaded', { count: achievements.length }, 'useGamification');
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to load achievements';
+      logger.error('Error loading achievements:', error, 'useGamification');
+      setState(prev => ({ ...prev, achievementsLoading: false, error: errorMessage }));
     }
   }, []);
 
-  // Get current user streaks
-  const getMyStreaks = useCallback(async (): Promise<Streak[]> => {
-    setLoading(true);
-    setError(null);
+  /**
+   * Unlock achievement
+   */
+  const unlockAchievement = useCallback(async (data: UnlockAchievementData): Promise<Achievement | null> => {
     try {
-      const streaks = await gamificationService.getMyStreaks();
-      return streaks;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get my streaks';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
+      setState(prev => ({ ...prev, loading: true, error: null }));
+      logger.debug('Unlocking achievement', data, 'useGamification');
+
+      const response = await gamificationService.unlockAchievement(data);
+
+      setState(prev => ({
+        ...prev,
+        loading: false,
+        achievements: [response.achievement, ...prev.achievements],
+        points: prev.points + (response.pointsEarned || 0),
+      }));
+
+      logger.debug('Achievement unlocked', { achievementId: response.achievement.id }, 'useGamification');
+      return response.achievement;
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to unlock achievement';
+      logger.error('Error unlocking achievement:', error, 'useGamification');
+      setState(prev => ({ ...prev, loading: false, error: errorMessage }));
+      return null;
     }
   }, []);
 
-  // Get current user points
-  const getMyPoints = useCallback(async (): Promise<UserPoints> => {
-    setLoading(true);
-    setError(null);
+  /**
+   * Load badges
+   */
+  const loadBadges = useCallback(async (userId: string): Promise<void> => {
     try {
-      const points = await gamificationService.getMyPoints();
-      return points;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get my points';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
+      setState(prev => ({ ...prev, badgesLoading: true, error: null }));
+      logger.debug('Loading badges', { userId }, 'useGamification');
+
+      const badges = await gamificationService.getUserBadges(userId);
+
+      setState(prev => ({
+        ...prev,
+        badgesLoading: false,
+        badges,
+      }));
+
+      logger.debug('Badges loaded', { count: badges.length }, 'useGamification');
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to load badges';
+      logger.error('Error loading badges:', error, 'useGamification');
+      setState(prev => ({ ...prev, badgesLoading: false, error: errorMessage }));
     }
   }, []);
 
-  // Get current user rewards
-  const getMyRewards = useCallback(async (): Promise<Rewards> => {
-    setLoading(true);
-    setError(null);
+  /**
+   * Award badge
+   */
+  const awardBadge = useCallback(async (data: AwardBadgeData): Promise<Badge | null> => {
     try {
-      const rewards = await gamificationService.getMyRewards();
-      return rewards;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get my rewards';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
+      setState(prev => ({ ...prev, loading: true, error: null }));
+      logger.debug('Awarding badge', data, 'useGamification');
+
+      const response = await gamificationService.awardBadge(data);
+
+      setState(prev => ({
+        ...prev,
+        loading: false,
+        badges: [response.badge, ...prev.badges],
+      }));
+
+      logger.debug('Badge awarded', { badgeId: response.badge.id }, 'useGamification');
+      return response.badge;
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to award badge';
+      logger.error('Error awarding badge:', error, 'useGamification');
+      setState(prev => ({ ...prev, loading: false, error: errorMessage }));
+      return null;
     }
   }, []);
 
-  // Get current user challenges
-  const getMyChallenges = useCallback(async (): Promise<Challenge[]> => {
-    setLoading(true);
-    setError(null);
+  /**
+   * Load streaks
+   */
+  const loadStreaks = useCallback(async (userId: string): Promise<void> => {
     try {
-      const challenges = await gamificationService.getMyChallenges();
-      return challenges;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Failed to get my challenges';
-      setError(errorMessage);
-      throw err;
-    } finally {
-      setLoading(false);
+      setState(prev => ({ ...prev, streaksLoading: true, error: null }));
+      logger.debug('Loading streaks', { userId }, 'useGamification');
+
+      const streaks = await gamificationService.getUserStreaks(userId);
+
+      setState(prev => ({
+        ...prev,
+        streaksLoading: false,
+        streaks,
+      }));
+
+      logger.debug('Streaks loaded', { count: streaks.length }, 'useGamification');
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to load streaks';
+      logger.error('Error loading streaks:', error, 'useGamification');
+      setState(prev => ({ ...prev, streaksLoading: false, error: errorMessage }));
     }
   }, []);
 
-  // ============================================
-  // HELPER METHODS
-  // ============================================
+  /**
+   * Update streak
+   */
+  const updateStreak = useCallback(async (data: UpdateStreakData): Promise<Streak | null> => {
+    try {
+      setState(prev => ({ ...prev, loading: true, error: null }));
+      logger.debug('Updating streak', data, 'useGamification');
 
-  // Helper method to unlock common achievements
-  const unlockDonationMilestone = useCallback(async (milestone: number): Promise<Achievement> => {
-    return unlockAchievement({
-      type: 'DONATION_MILESTONE',
-      title: `${milestone} Donations`,
-      description: `Made ${milestone} donations`,
-      points: milestone * 10,
-    });
-  }, [unlockAchievement]);
+      const response = await gamificationService.updateStreak(data);
 
-  const unlockClaimMilestone = useCallback(async (milestone: number): Promise<Achievement> => {
-    return unlockAchievement({
-      type: 'CLAIM_MILESTONE',
-      title: `${milestone} Claims`,
-      description: `Received ${milestone} donations`,
-      points: milestone * 5,
-    });
-  }, [unlockAchievement]);
+      setState(prev => ({
+        ...prev,
+        loading: false,
+        streaks: prev.streaks.map(s => 
+          s.type === response.streak.type ? response.streak : s
+        ),
+      }));
 
-  const unlockVolunteerMilestone = useCallback(async (hours: number): Promise<Achievement> => {
-    return unlockAchievement({
-      type: 'VOLUNTEER_HOURS',
-      title: `${hours} Volunteer Hours`,
-      description: `Completed ${hours} hours of volunteer work`,
-      points: hours * 2,
-    });
-  }, [unlockAchievement]);
+      logger.debug('Streak updated', { streakId: response.streak.id }, 'useGamification');
+      return response.streak;
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to update streak';
+      logger.error('Error updating streak:', error, 'useGamification');
+      setState(prev => ({ ...prev, loading: false, error: errorMessage }));
+      return null;
+    }
+  }, []);
 
-  // Helper method to award common badges
-  const awardFirstDonationBadge = useCallback(async (): Promise<Badge> => {
-    return awardBadge({
-      type: 'FIRST_DONATION',
-      title: 'First Donation',
-      description: 'Made your first donation',
-      icon: '🎉',
-      color: '#4CAF50',
-    });
-  }, [awardBadge]);
+  /**
+   * Load points
+   */
+  const loadPoints = useCallback(async (userId: string): Promise<void> => {
+    try {
+      logger.debug('Loading points', { userId }, 'useGamification');
 
-  const awardDonationMasterBadge = useCallback(async (): Promise<Badge> => {
-    return awardBadge({
-      type: 'DONATION_MASTER',
-      title: 'Donation Master',
-      description: 'Consistently making donations',
-      icon: '🏆',
-      color: '#FF9800',
-    });
-  }, [awardBadge]);
+      const points = await gamificationService.getUserPoints(userId);
 
-  const awardVolunteerHeroBadge = useCallback(async (): Promise<Badge> => {
-    return awardBadge({
-      type: 'VOLUNTEER_HERO',
-      title: 'Volunteer Hero',
-      description: 'Dedicated volunteer helping the community',
-      icon: '🦸',
-      color: '#2196F3',
-    });
-  }, [awardBadge]);
+      setState(prev => ({ ...prev, points }));
 
-  const awardCommunityLeaderBadge = useCallback(async (): Promise<Badge> => {
-    return awardBadge({
-      type: 'COMMUNITY_LEADER',
-      title: 'Community Leader',
-      description: 'Leading the community in food sharing',
-      icon: '👑',
-      color: '#9C27B0',
-    });
-  }, [awardBadge]);
+      logger.debug('Points loaded', { points }, 'useGamification');
+    } catch (error: any) {
+      logger.error('Error loading points:', error, 'useGamification');
+    }
+  }, []);
 
-  // Clear error
+  /**
+   * Update points
+   */
+  const updatePoints = useCallback(async (data: UpdatePointsData): Promise<void> => {
+    try {
+      setState(prev => ({ ...prev, loading: true, error: null }));
+      logger.debug('Updating points', data, 'useGamification');
+
+      const response = await gamificationService.updatePoints(data);
+
+      setState(prev => ({
+        ...prev,
+        loading: false,
+        points: response.points,
+      }));
+
+      logger.debug('Points updated', { newPoints: response.points }, 'useGamification');
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to update points';
+      logger.error('Error updating points:', error, 'useGamification');
+      setState(prev => ({ ...prev, loading: false, error: errorMessage }));
+    }
+  }, []);
+
+  /**
+   * Load leaderboard
+   */
+  const loadLeaderboard = useCallback(async (query?: LeaderboardQuery): Promise<void> => {
+    try {
+      setState(prev => ({ ...prev, leaderboardLoading: true, error: null }));
+      logger.debug('Loading leaderboard', query, 'useGamification');
+
+      const leaderboard = await gamificationService.getLeaderboard(query);
+
+      setState(prev => ({
+        ...prev,
+        leaderboardLoading: false,
+        leaderboard,
+      }));
+
+      logger.debug('Leaderboard loaded', { entries: leaderboard.entries.length }, 'useGamification');
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to load leaderboard';
+      logger.error('Error loading leaderboard:', error, 'useGamification');
+      setState(prev => ({ ...prev, leaderboardLoading: false, error: errorMessage }));
+    }
+  }, []);
+
+  /**
+   * Load global leaderboard
+   */
+  const loadGlobalLeaderboard = useCallback(async (limit?: number): Promise<void> => {
+    try {
+      setState(prev => ({ ...prev, leaderboardLoading: true, error: null }));
+      logger.debug('Loading global leaderboard', { limit }, 'useGamification');
+
+      const leaderboard = await gamificationService.getGlobalLeaderboard(limit);
+
+      setState(prev => ({
+        ...prev,
+        leaderboardLoading: false,
+        leaderboard,
+      }));
+
+      logger.debug('Global leaderboard loaded', undefined, 'useGamification');
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to load leaderboard';
+      logger.error('Error loading global leaderboard:', error, 'useGamification');
+      setState(prev => ({ ...prev, leaderboardLoading: false, error: errorMessage }));
+    }
+  }, []);
+
+  /**
+   * Load user rank
+   */
+  const loadUserRank = useCallback(async (userId: string): Promise<void> => {
+    try {
+      logger.debug('Loading user rank', { userId }, 'useGamification');
+
+      const rank = await gamificationService.getUserRank(userId);
+
+      setState(prev => ({ ...prev, userRank: rank }));
+
+      logger.debug('User rank loaded', rank, 'useGamification');
+    } catch (error: any) {
+      logger.error('Error loading user rank:', error, 'useGamification');
+    }
+  }, []);
+
+  /**
+   * Load active challenges
+   */
+  const loadActiveChallenges = useCallback(async (): Promise<void> => {
+    try {
+      setState(prev => ({ ...prev, loading: true, error: null }));
+      logger.debug('Loading active challenges', undefined, 'useGamification');
+
+      const challenges = await gamificationService.getActiveChallenges();
+
+      setState(prev => ({
+        ...prev,
+        loading: false,
+        challenges,
+      }));
+
+      logger.debug('Active challenges loaded', { count: challenges.length }, 'useGamification');
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to load challenges';
+      logger.error('Error loading challenges:', error, 'useGamification');
+      setState(prev => ({ ...prev, loading: false, error: errorMessage }));
+    }
+  }, []);
+
+  /**
+   * Load user challenges
+   */
+  const loadUserChallenges = useCallback(async (userId: string): Promise<void> => {
+    try {
+      setState(prev => ({ ...prev, loading: true, error: null }));
+      logger.debug('Loading user challenges', { userId }, 'useGamification');
+
+      const challenges = await gamificationService.getUserChallenges(userId);
+
+      setState(prev => ({
+        ...prev,
+        loading: false,
+        challenges,
+      }));
+
+      logger.debug('User challenges loaded', { count: challenges.length }, 'useGamification');
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to load challenges';
+      logger.error('Error loading user challenges:', error, 'useGamification');
+      setState(prev => ({ ...prev, loading: false, error: errorMessage }));
+    }
+  }, []);
+
+  /**
+   * Load user rewards
+   */
+  const loadUserRewards = useCallback(async (userId: string): Promise<void> => {
+    try {
+      setState(prev => ({ ...prev, loading: true, error: null }));
+      logger.debug('Loading user rewards', { userId }, 'useGamification');
+
+      const rewards = await gamificationService.getUserRewards(userId);
+
+      setState(prev => ({
+        ...prev,
+        loading: false,
+        rewards,
+      }));
+
+      logger.debug('User rewards loaded', { count: rewards.length }, 'useGamification');
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to load rewards';
+      logger.error('Error loading user rewards:', error, 'useGamification');
+      setState(prev => ({ ...prev, loading: false, error: errorMessage }));
+    }
+  }, []);
+
+  /**
+   * Claim reward
+   */
+  const claimReward = useCallback(async (rewardId: string): Promise<Reward | null> => {
+    try {
+      setState(prev => ({ ...prev, loading: true, error: null }));
+      logger.debug('Claiming reward', { rewardId }, 'useGamification');
+
+      const response = await gamificationService.claimReward(rewardId);
+
+      setState(prev => ({
+        ...prev,
+        loading: false,
+        rewards: prev.rewards.map(r => 
+          r.id === rewardId ? response.reward : r
+        ),
+      }));
+
+      logger.debug('Reward claimed', undefined, 'useGamification');
+      return response.reward;
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to claim reward';
+      logger.error('Error claiming reward:', error, 'useGamification');
+      setState(prev => ({ ...prev, loading: false, error: errorMessage }));
+      return null;
+    }
+  }, []);
+
+  /**
+   * Clear error
+   */
   const clearError = useCallback(() => {
-    setError(null);
+    setState(prev => ({ ...prev, error: null }));
+  }, []);
+
+  /**
+   * Reset state
+   */
+  const resetState = useCallback(() => {
+    setState(initialState);
   }, []);
 
   return {
-    // State
-    loading,
-    error,
-    clearError,
-
-    // Achievements
-    getUserAchievements,
+    ...state,
+    loadGamificationOverview,
+    refreshStats,
+    loadAchievements,
     unlockAchievement,
-    getAchievementStats,
-
-    // Badges
-    getUserBadges,
+    loadBadges,
     awardBadge,
-    getBadgeStats,
-
-    // Streaks
-    getUserStreaks,
+    loadStreaks,
     updateStreak,
-    incrementStreak,
-
-    // Points
-    getUserPoints,
+    loadPoints,
     updatePoints,
-    addPoints,
-
-    // Leaderboard
-    getLeaderboard,
-
-    // Challenges
-    getAvailableChallenges,
-
-    // Rewards
-    getRewards,
-
-    // User-specific endpoints
-    getMyAchievements,
-    getMyBadges,
-    getMyStreaks,
-    getMyPoints,
-    getMyRewards,
-    getMyChallenges,
-
-    // Helper methods
-    unlockDonationMilestone,
-    unlockClaimMilestone,
-    unlockVolunteerMilestone,
-    awardFirstDonationBadge,
-    awardDonationMasterBadge,
-    awardVolunteerHeroBadge,
-    awardCommunityLeaderBadge,
+    loadLeaderboard,
+    loadGlobalLeaderboard,
+    loadUserRank,
+    loadActiveChallenges,
+    loadUserChallenges,
+    loadUserRewards,
+    claimReward,
+    clearError,
+    resetState,
   };
 };
+
+export default useGamification;

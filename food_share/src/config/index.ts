@@ -1,8 +1,6 @@
 import Config from 'react-native-config';
 import { logger } from '../utils/logger';
 
-
-
 // App Configuration
 export const APP_CONFIG = {
   NAME: Config.APP_NAME || 'FoodShare Network',
@@ -15,11 +13,16 @@ export const IS_DEVELOPMENT = APP_CONFIG.ENVIRONMENT === 'development';
 export const IS_STAGING = APP_CONFIG.ENVIRONMENT === 'staging';
 export const IS_PRODUCTION = APP_CONFIG.ENVIRONMENT === 'production';
 
-
 // API URL from environment variable
 export const getApiUrl = () => {
   const apiUrl = Config.API_BASE_URL;
+  
+  // Provide fallback for development
   if (!apiUrl) {
+    if (IS_DEVELOPMENT) {
+      logger.warn('API_BASE_URL not found in environment, using fallback', 'Config');
+      return 'http://172.16.6.5:5500/api/v1';
+    }
     throw new Error('API_BASE_URL is not defined in environment variables');
   }
   
@@ -31,18 +34,28 @@ export const getApiUrl = () => {
   return apiUrl;
 };
 
-logger.debug('API URL:', { url: getApiUrl() }, 'Config');
-
-// API Configuration
-export const API_CONFIG = {
-  BASE_URL: getApiUrl(),
-  TIMEOUT: parseInt(Config.API_TIMEOUT || '10000', 10),
+// API Configuration - Lazy loaded to avoid immediate execution
+export const getApiConfig = () => {
+  const apiUrl = getApiUrl();
+  
+  return {
+    BASE_URL: apiUrl,
+    TIMEOUT: parseInt(Config.API_TIMEOUT || '10000', 10),
+  };
 };
 
-logger.debug('Final API Config:', {
-  BASE_URL: API_CONFIG.BASE_URL,
-  TIMEOUT: API_CONFIG.TIMEOUT,
-}, 'Config');
+// Initialize API config lazily
+let _apiConfig: ReturnType<typeof getApiConfig> | null = null;
+export const API_CONFIG = {
+  get BASE_URL() {
+    if (!_apiConfig) _apiConfig = getApiConfig();
+    return _apiConfig.BASE_URL;
+  },
+  get TIMEOUT() {
+    if (!_apiConfig) _apiConfig = getApiConfig();
+    return _apiConfig.TIMEOUT;
+  }
+};
 
 // Authentication Configuration
 export const AUTH_CONFIG = {

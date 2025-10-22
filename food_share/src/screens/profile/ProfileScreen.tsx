@@ -22,6 +22,7 @@ import ProfileHeader from '../../components/profile/ProfileHeader';
 import ProfileStats from '../../components/profile/ProfileStats';
 import ProfileInfoSection from '../../components/profile/ProfileInfoSection';
 import AchievementsBadges from '../../components/gamification/AchievementsBadges';
+import GamificationSection from '../../components/gamification/GamificationSection';
 import styles from './ProfileScreenStyles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -283,6 +284,33 @@ const ProfileScreen: React.FC = () => {
           <Text style={styles.statLabel}>Activities</Text>
         </View>
       </View>
+
+      {/* Gamification Section */}
+      {user && (
+        <GamificationSection
+          userId={user.id}
+          onViewAllPress={() => {
+            logger.debug('Navigate to Gamification Screen');
+            // navigation.navigate('Gamification' as never);
+          }}
+          onAchievementPress={(achievement) => {
+            logger.debug('Achievement pressed:', achievement);
+            Alert.alert(
+              achievement.title,
+              `${achievement.description}\n\n+${achievement.points} points earned!`,
+              [{ text: 'OK' }]
+            );
+          }}
+          onBadgePress={(badge) => {
+            logger.debug('Badge pressed:', badge);
+            Alert.alert(
+              badge.title,
+              badge.description,
+              [{ text: 'OK' }]
+            );
+          }}
+        />
+      )}
 
       {/* Quick Actions */}
       <View style={styles.card}>

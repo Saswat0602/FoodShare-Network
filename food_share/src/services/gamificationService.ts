@@ -1,65 +1,92 @@
-import axiosInstance from './axiosInstance';
-import { ParamBuilder } from '../utils/paramBuilder';
-import { API_ENDPOINTS } from '../config/endpoints';
+/**
+ * Gamification Service
+ * Handles all gamification-related API calls (achievements, badges, leaderboards, streaks)
+ */
 
+import axiosInstance, { API_ENDPOINTS } from './axiosInstance';
 import { logger } from '../utils/logger';
-import { Achievement,
+import {
+  Achievement,
   Badge,
   Streak,
-  LeaderboardEntry,
+  Leaderboard,
+  LeaderboardQuery,
+  GamificationStats,
+  AchievementStats,
+  BadgeStats,
+  StreakStats,
+  PointsHistory,
+  Challenge,
+  Reward,
+  GamificationResponse,
+  AchievementResponse,
+  BadgeResponse,
+  StreakResponse,
   UnlockAchievementData,
   AwardBadgeData,
   UpdateStreakData,
   UpdatePointsData,
-  Challenge,
-  AchievementStats,
-  BadgeStats,
-  UserPoints,
-  Rewards
 } from '../types/gamification';
 
-// Gamification Service Class
 class GamificationService {
   // ============================================
   // ACHIEVEMENTS
   // ============================================
 
-  // Get user achievements
+  /**
+   * Get user achievements
+   */
   async getUserAchievements(userId: string): Promise<Achievement[]> {
     try {
+      logger.debug('Fetching user achievements', { userId }, 'GamificationService');
+
       const response = await axiosInstance.get<Achievement[]>(
         API_ENDPOINTS.GAMIFICATION.USER_ACHIEVEMENTS(userId)
       );
+
+      logger.debug('User achievements fetched', { count: response.data.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      logger.error('Failed to get user achievements:', error);
+      logger.error('Error fetching user achievements:', error, 'GamificationService');
       throw error;
     }
   }
 
-  // Unlock achievement
-  async unlockAchievement(data: UnlockAchievementData): Promise<Achievement> {
+  /**
+   * Unlock achievement
+   */
+  async unlockAchievement(data: UnlockAchievementData): Promise<AchievementResponse> {
     try {
-      const response = await axiosInstance.post<Achievement>(
+      logger.debug('Unlocking achievement', data, 'GamificationService');
+
+      const response = await axiosInstance.post<AchievementResponse>(
         API_ENDPOINTS.GAMIFICATION.UNLOCK_ACHIEVEMENT,
         data
       );
+
+      logger.debug('Achievement unlocked', { achievementId: response.data.achievement.id }, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      logger.error('Failed to unlock achievement:', error);
+      logger.error('Error unlocking achievement:', error, 'GamificationService');
       throw error;
     }
   }
 
-  // Get achievement stats
+  /**
+   * Get achievement statistics
+   */
   async getAchievementStats(userId: string): Promise<AchievementStats> {
     try {
+      logger.debug('Fetching achievement stats', { userId }, 'GamificationService');
+
       const response = await axiosInstance.get<AchievementStats>(
-        `${API_ENDPOINTS.GAMIFICATION.USER_ACHIEVEMENTS(userId)}/stats`
+        API_ENDPOINTS.GAMIFICATION.ACHIEVEMENT_STATS(userId)
       );
+
+      logger.debug('Achievement stats fetched', undefined, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      logger.error('Failed to get achievement stats:', error);
+      logger.error('Error fetching achievement stats:', error, 'GamificationService');
       throw error;
     }
   }
@@ -68,42 +95,60 @@ class GamificationService {
   // BADGES
   // ============================================
 
-  // Get user badges
+  /**
+   * Get user badges
+   */
   async getUserBadges(userId: string): Promise<Badge[]> {
     try {
+      logger.debug('Fetching user badges', { userId }, 'GamificationService');
+
       const response = await axiosInstance.get<Badge[]>(
         API_ENDPOINTS.GAMIFICATION.USER_BADGES(userId)
       );
+
+      logger.debug('User badges fetched', { count: response.data.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      logger.error('Failed to get user badges:', error);
+      logger.error('Error fetching user badges:', error, 'GamificationService');
       throw error;
     }
   }
 
-  // Award badge
-  async awardBadge(data: AwardBadgeData): Promise<Badge> {
+  /**
+   * Award badge
+   */
+  async awardBadge(data: AwardBadgeData): Promise<BadgeResponse> {
     try {
-      const response = await axiosInstance.post<Badge>(
+      logger.debug('Awarding badge', data, 'GamificationService');
+
+      const response = await axiosInstance.post<BadgeResponse>(
         API_ENDPOINTS.GAMIFICATION.AWARD_BADGE,
         data
       );
+
+      logger.debug('Badge awarded', { badgeId: response.data.badge.id }, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      logger.error('Failed to award badge:', error);
+      logger.error('Error awarding badge:', error, 'GamificationService');
       throw error;
     }
   }
 
-  // Get badge stats
+  /**
+   * Get badge statistics
+   */
   async getBadgeStats(userId: string): Promise<BadgeStats> {
     try {
+      logger.debug('Fetching badge stats', { userId }, 'GamificationService');
+
       const response = await axiosInstance.get<BadgeStats>(
-        `${API_ENDPOINTS.GAMIFICATION.USER_BADGES(userId)}/stats`
+        API_ENDPOINTS.GAMIFICATION.BADGE_STATS(userId)
       );
+
+      logger.debug('Badge stats fetched', undefined, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      logger.error('Failed to get badge stats:', error);
+      logger.error('Error fetching badge stats:', error, 'GamificationService');
       throw error;
     }
   }
@@ -112,87 +157,123 @@ class GamificationService {
   // STREAKS
   // ============================================
 
-  // Get user streaks
+  /**
+   * Get user streaks
+   */
   async getUserStreaks(userId: string): Promise<Streak[]> {
     try {
+      logger.debug('Fetching user streaks', { userId }, 'GamificationService');
+
       const response = await axiosInstance.get<Streak[]>(
         API_ENDPOINTS.GAMIFICATION.USER_STREAKS(userId)
       );
+
+      logger.debug('User streaks fetched', { count: response.data.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      logger.error('Failed to get user streaks:', error);
+      logger.error('Error fetching user streaks:', error, 'GamificationService');
       throw error;
     }
   }
 
-  // Update streak
-  async updateStreak(data: UpdateStreakData): Promise<Streak> {
+  /**
+   * Update streak
+   */
+  async updateStreak(data: UpdateStreakData): Promise<StreakResponse> {
     try {
-      const response = await axiosInstance.post<Streak>(
-        '/gamification/streaks/update',
+      logger.debug('Updating streak', data, 'GamificationService');
+
+      const response = await axiosInstance.post<StreakResponse>(
+        API_ENDPOINTS.GAMIFICATION.UPDATE_STREAK,
         data
       );
+
+      logger.debug('Streak updated', { streakId: response.data.streak.id }, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      logger.error('Failed to update streak:', error);
+      logger.error('Error updating streak:', error, 'GamificationService');
       throw error;
     }
   }
 
-  // Increment streak
-  async incrementStreak(type: string): Promise<Streak> {
+  /**
+   * Get streak statistics
+   */
+  async getStreakStats(userId: string): Promise<StreakStats> {
     try {
-      const response = await axiosInstance.post<Streak>(
-        `/gamification/streaks/increment/${type}`
+      logger.debug('Fetching streak stats', { userId }, 'GamificationService');
+
+      const response = await axiosInstance.get<StreakStats>(
+        API_ENDPOINTS.GAMIFICATION.STREAK_STATS(userId)
       );
+
+      logger.debug('Streak stats fetched', undefined, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      logger.error('Failed to increment streak:', error);
+      logger.error('Error fetching streak stats:', error, 'GamificationService');
       throw error;
     }
   }
 
   // ============================================
-  // POINTS SYSTEM
+  // POINTS
   // ============================================
 
-  // Get user points
-  async getUserPoints(userId: string): Promise<UserPoints> {
+  /**
+   * Get user points
+   */
+  async getUserPoints(userId: string): Promise<number> {
     try {
-      const response = await axiosInstance.get<UserPoints>(
-        `/gamification/points/${userId}`
+      logger.debug('Fetching user points', { userId }, 'GamificationService');
+
+      const response = await axiosInstance.get<{ points: number }>(
+        API_ENDPOINTS.GAMIFICATION.USER_POINTS(userId)
       );
-      return response.data;
+
+      logger.debug('User points fetched', { points: response.data.points }, 'GamificationService');
+      return response.data.points;
     } catch (error: any) {
-      logger.error('Failed to get user points:', error);
+      logger.error('Error fetching user points:', error, 'GamificationService');
       throw error;
     }
   }
 
-  // Update points
-  async updatePoints(data: UpdatePointsData): Promise<any> {
+  /**
+   * Update user points
+   */
+  async updatePoints(data: UpdatePointsData): Promise<{ points: number; message: string }> {
     try {
-      const response = await axiosInstance.post<any>(
-        '/gamification/points/update',
+      logger.debug('Updating points', data, 'GamificationService');
+
+      const response = await axiosInstance.post<{ points: number; message: string }>(
+        API_ENDPOINTS.GAMIFICATION.UPDATE_POINTS,
         data
       );
+
+      logger.debug('Points updated', { newPoints: response.data.points }, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      logger.error('Failed to update points:', error);
+      logger.error('Error updating points:', error, 'GamificationService');
       throw error;
     }
   }
 
-  // Add points
-  async addPoints(points: number, reason?: string): Promise<any> {
+  /**
+   * Get points history
+   */
+  async getPointsHistory(userId: string, page: number = 1, limit: number = 20): Promise<PointsHistory> {
     try {
-      const response = await axiosInstance.post<any>(
-        '/gamification/points/add',
-        { points, reason }
+      logger.debug('Fetching points history', { userId, page, limit }, 'GamificationService');
+
+      const response = await axiosInstance.get<PointsHistory>(
+        API_ENDPOINTS.GAMIFICATION.POINTS_HISTORY(userId),
+        { params: { page, limit } }
       );
+
+      logger.debug('Points history fetched', { entries: response.data.entries.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      logger.error('Failed to add points:', error);
+      logger.error('Error fetching points history:', error, 'GamificationService');
       throw error;
     }
   }
@@ -201,210 +282,187 @@ class GamificationService {
   // LEADERBOARD
   // ============================================
 
-  // Get leaderboard
-  async getLeaderboard(limit?: number): Promise<LeaderboardEntry[]> {
+  /**
+   * Get leaderboard
+   */
+  async getLeaderboard(query?: LeaderboardQuery): Promise<Leaderboard> {
     try {
-      const params = limit ? `?limit=${limit}` : '';
-      const response = await axiosInstance.get<LeaderboardEntry[]>(
-        `${API_ENDPOINTS.GAMIFICATION.LEADERBOARD}${params}`
+      logger.debug('Fetching leaderboard', query, 'GamificationService');
+
+      const response = await axiosInstance.get<Leaderboard>(
+        API_ENDPOINTS.GAMIFICATION.LEADERBOARD,
+        { params: query }
       );
+
+      logger.debug('Leaderboard fetched', { entries: response.data.entries.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      logger.error('Failed to get leaderboard:', error);
+      logger.error('Error fetching leaderboard:', error, 'GamificationService');
+      throw error;
+    }
+  }
+
+  /**
+   * Get global leaderboard
+   */
+  async getGlobalLeaderboard(limit: number = 50): Promise<Leaderboard> {
+    try {
+      logger.debug('Fetching global leaderboard', { limit }, 'GamificationService');
+
+      const response = await axiosInstance.get<Leaderboard>(
+        API_ENDPOINTS.GAMIFICATION.GLOBAL_LEADERBOARD,
+        { params: { limit } }
+      );
+
+      logger.debug('Global leaderboard fetched', undefined, 'GamificationService');
+      return response.data;
+    } catch (error: any) {
+      logger.error('Error fetching global leaderboard:', error, 'GamificationService');
+      throw error;
+    }
+  }
+
+  /**
+   * Get user rank
+   */
+  async getUserRank(userId: string): Promise<{ rank: number; total: number }> {
+    try {
+      logger.debug('Fetching user rank', { userId }, 'GamificationService');
+
+      const response = await axiosInstance.get<{ rank: number; total: number }>(
+        API_ENDPOINTS.GAMIFICATION.USER_RANK(userId)
+      );
+
+      logger.debug('User rank fetched', response.data, 'GamificationService');
+      return response.data;
+    } catch (error: any) {
+      logger.error('Error fetching user rank:', error, 'GamificationService');
       throw error;
     }
   }
 
   // ============================================
-  // CHALLENGES
+  // CHALLENGES & REWARDS
   // ============================================
 
-  // Get available challenges
-  async getAvailableChallenges(): Promise<Challenge[]> {
+  /**
+   * Get active challenges
+   */
+  async getActiveChallenges(): Promise<Challenge[]> {
     try {
+      logger.debug('Fetching active challenges', undefined, 'GamificationService');
+
       const response = await axiosInstance.get<Challenge[]>(
-        API_ENDPOINTS.GAMIFICATION.CHALLENGES
+        API_ENDPOINTS.GAMIFICATION.ACTIVE_CHALLENGES
       );
+
+      logger.debug('Active challenges fetched', { count: response.data.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      logger.error('Failed to get challenges:', error);
+      logger.error('Error fetching active challenges:', error, 'GamificationService');
       throw error;
     }
   }
 
-  // ============================================
-  // REWARDS
-  // ============================================
-
-  // Get user rewards
-  async getRewards(userId: string): Promise<Rewards> {
+  /**
+   * Get user challenges
+   */
+  async getUserChallenges(userId: string): Promise<Challenge[]> {
     try {
-      const response = await axiosInstance.get<Rewards>(
-        `${API_ENDPOINTS.GAMIFICATION.REWARDS}/${userId}`
-      );
-      return response.data;
-    } catch (error: any) {
-      logger.error('Failed to get rewards:', error);
-      throw error;
-    }
-  }
+      logger.debug('Fetching user challenges', { userId }, 'GamificationService');
 
-  // ============================================
-  // USER-SPECIFIC ENDPOINTS (for current user)
-  // ============================================
-
-  // Get current user achievements
-  async getMyAchievements(): Promise<Achievement[]> {
-    try {
-      const response = await axiosInstance.get<Achievement[]>(
-        '/gamification/my-achievements'
-      );
-      return response.data;
-    } catch (error: any) {
-      logger.error('Failed to get my achievements:', error);
-      throw error;
-    }
-  }
-
-  // Get current user badges
-  async getMyBadges(): Promise<Badge[]> {
-    try {
-      const response = await axiosInstance.get<Badge[]>(
-        '/gamification/my-badges'
-      );
-      return response.data;
-    } catch (error: any) {
-      logger.error('Failed to get my badges:', error);
-      throw error;
-    }
-  }
-
-  // Get current user streaks
-  async getMyStreaks(): Promise<Streak[]> {
-    try {
-      const response = await axiosInstance.get<Streak[]>(
-        '/gamification/my-streaks'
-      );
-      return response.data;
-    } catch (error: any) {
-      logger.error('Failed to get my streaks:', error);
-      throw error;
-    }
-  }
-
-  // Get current user points
-  async getMyPoints(): Promise<UserPoints> {
-    try {
-      const response = await axiosInstance.get<UserPoints>(
-        '/gamification/my-points'
-      );
-      return response.data;
-    } catch (error: any) {
-      logger.error('Failed to get my points:', error);
-      throw error;
-    }
-  }
-
-  // Get current user rewards
-  async getMyRewards(): Promise<Rewards> {
-    try {
-      const response = await axiosInstance.get<Rewards>(
-        '/gamification/my-rewards'
-      );
-      return response.data;
-    } catch (error: any) {
-      logger.error('Failed to get my rewards:', error);
-      throw error;
-    }
-  }
-
-  // Get current user challenges
-  async getMyChallenges(): Promise<Challenge[]> {
-    try {
       const response = await axiosInstance.get<Challenge[]>(
-        '/gamification/my-challenges'
+        API_ENDPOINTS.GAMIFICATION.USER_CHALLENGES(userId)
       );
+
+      logger.debug('User challenges fetched', { count: response.data.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      logger.error('Failed to get my challenges:', error);
+      logger.error('Error fetching user challenges:', error, 'GamificationService');
+      throw error;
+    }
+  }
+
+  /**
+   * Get user rewards
+   */
+  async getUserRewards(userId: string): Promise<Reward[]> {
+    try {
+      logger.debug('Fetching user rewards', { userId }, 'GamificationService');
+
+      const response = await axiosInstance.get<Reward[]>(
+        API_ENDPOINTS.GAMIFICATION.USER_REWARDS(userId)
+      );
+
+      logger.debug('User rewards fetched', { count: response.data.length }, 'GamificationService');
+      return response.data;
+    } catch (error: any) {
+      logger.error('Error fetching user rewards:', error, 'GamificationService');
+      throw error;
+    }
+  }
+
+  /**
+   * Claim reward
+   */
+  async claimReward(rewardId: string): Promise<{ reward: Reward; message: string }> {
+    try {
+      logger.debug('Claiming reward', { rewardId }, 'GamificationService');
+
+      const response = await axiosInstance.post<{ reward: Reward; message: string }>(
+        API_ENDPOINTS.GAMIFICATION.CLAIM_REWARD(rewardId)
+      );
+
+      logger.debug('Reward claimed', undefined, 'GamificationService');
+      return response.data;
+    } catch (error: any) {
+      logger.error('Error claiming reward:', error, 'GamificationService');
       throw error;
     }
   }
 
   // ============================================
-  // HELPER METHODS
+  // OVERALL STATS
   // ============================================
 
-  // Helper method to unlock common achievements
-  async unlockDonationMilestone(milestone: number): Promise<Achievement> {
-    return this.unlockAchievement({
-      type: 'DONATION_MILESTONE',
-      title: `${milestone} Donations`,
-      description: `Made ${milestone} donations`,
-      points: milestone * 10,
-    });
+  /**
+   * Get gamification stats
+   */
+  async getGamificationStats(userId: string): Promise<GamificationStats> {
+    try {
+      logger.debug('Fetching gamification stats', { userId }, 'GamificationService');
+
+      const response = await axiosInstance.get<GamificationStats>(
+        API_ENDPOINTS.GAMIFICATION.STATS(userId)
+      );
+
+      logger.debug('Gamification stats fetched', undefined, 'GamificationService');
+      return response.data;
+    } catch (error: any) {
+      logger.error('Error fetching gamification stats:', error, 'GamificationService');
+      throw error;
+    }
   }
 
-  async unlockClaimMilestone(milestone: number): Promise<Achievement> {
-    return this.unlockAchievement({
-      type: 'CLAIM_MILESTONE',
-      title: `${milestone} Claims`,
-      description: `Received ${milestone} donations`,
-      points: milestone * 5,
-    });
-  }
+  /**
+   * Get gamification overview
+   */
+  async getGamificationOverview(userId: string): Promise<GamificationResponse> {
+    try {
+      logger.debug('Fetching gamification overview', { userId }, 'GamificationService');
 
-  async unlockVolunteerMilestone(hours: number): Promise<Achievement> {
-    return this.unlockAchievement({
-      type: 'VOLUNTEER_HOURS',
-      title: `${hours} Volunteer Hours`,
-      description: `Completed ${hours} hours of volunteer work`,
-      points: hours * 2,
-    });
-  }
+      const response = await axiosInstance.get<GamificationResponse>(
+        API_ENDPOINTS.GAMIFICATION.OVERVIEW(userId)
+      );
 
-  // Helper method to award common badges
-  async awardFirstDonationBadge(): Promise<Badge> {
-    return this.awardBadge({
-      type: 'FIRST_DONATION',
-      title: 'First Donation',
-      description: 'Made your first donation',
-      icon: '🎉',
-      color: '#4CAF50',
-    });
-  }
-
-  async awardDonationMasterBadge(): Promise<Badge> {
-    return this.awardBadge({
-      type: 'DONATION_MASTER',
-      title: 'Donation Master',
-      description: 'Consistently making donations',
-      icon: '🏆',
-      color: '#FF9800',
-    });
-  }
-
-  async awardVolunteerHeroBadge(): Promise<Badge> {
-    return this.awardBadge({
-      type: 'VOLUNTEER_HERO',
-      title: 'Volunteer Hero',
-      description: 'Dedicated volunteer helping the community',
-      icon: '🦸',
-      color: '#2196F3',
-    });
-  }
-
-  async awardCommunityLeaderBadge(): Promise<Badge> {
-    return this.awardBadge({
-      type: 'COMMUNITY_LEADER',
-      title: 'Community Leader',
-      description: 'Leading the community in food sharing',
-      icon: '👑',
-      color: '#9C27B0',
-    });
+      logger.debug('Gamification overview fetched', undefined, 'GamificationService');
+      return response.data;
+    } catch (error: any) {
+      logger.error('Error fetching gamification overview:', error, 'GamificationService');
+      throw error;
+    }
   }
 }
 
-// Create and export a singleton instance
 const gamificationService = new GamificationService();
 export default gamificationService;

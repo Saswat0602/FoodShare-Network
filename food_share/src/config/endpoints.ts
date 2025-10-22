@@ -200,17 +200,48 @@ export const API_ENDPOINTS = {
 
   // Gamification endpoints
   GAMIFICATION: {
+    // Achievements
     ACHIEVEMENTS: '/gamification/achievements',
-    BADGES: '/gamification/badges',
-    POINTS: '/gamification/points',
-    LEADERBOARD: '/gamification/leaderboard',
-    CHALLENGES: '/gamification/challenges',
-    REWARDS: '/gamification/rewards',
     USER_ACHIEVEMENTS: (userId: string) => `/gamification/achievements/${userId}`,
-    USER_BADGES: (userId: string) => `/gamification/badges/${userId}`,
-    USER_STREAKS: (userId: string) => `/gamification/streaks/${userId}`,
     UNLOCK_ACHIEVEMENT: '/gamification/unlock-achievement',
+    ACHIEVEMENT_STATS: (userId: string) => `/gamification/achievements/${userId}/stats`,
+    
+    // Badges
+    BADGES: '/gamification/badges',
+    USER_BADGES: (userId: string) => `/gamification/badges/${userId}`,
     AWARD_BADGE: '/gamification/award-badge',
+    BADGE_STATS: (userId: string) => `/gamification/badges/${userId}/stats`,
+    
+    // Streaks
+    STREAKS: '/gamification/streaks',
+    USER_STREAKS: (userId: string) => `/gamification/streaks/${userId}`,
+    UPDATE_STREAK: '/gamification/update-streak',
+    STREAK_STATS: (userId: string) => `/gamification/streaks/${userId}/stats`,
+    
+    // Points
+    POINTS: '/gamification/points',
+    USER_POINTS: (userId: string) => `/gamification/points/${userId}`,
+    UPDATE_POINTS: '/gamification/update-points',
+    POINTS_HISTORY: (userId: string) => `/gamification/points/${userId}/history`,
+    
+    // Leaderboard
+    LEADERBOARD: '/gamification/leaderboard',
+    GLOBAL_LEADERBOARD: '/gamification/leaderboard/global',
+    WEEKLY_LEADERBOARD: '/gamification/leaderboard/weekly',
+    MONTHLY_LEADERBOARD: '/gamification/leaderboard/monthly',
+    USER_RANK: (userId: string) => `/gamification/leaderboard/${userId}/rank`,
+    
+    // Challenges & Rewards
+    CHALLENGES: '/gamification/challenges',
+    ACTIVE_CHALLENGES: '/gamification/challenges/active',
+    USER_CHALLENGES: (userId: string) => `/gamification/challenges/${userId}`,
+    REWARDS: '/gamification/rewards',
+    USER_REWARDS: (userId: string) => `/gamification/rewards/${userId}`,
+    CLAIM_REWARD: (rewardId: string) => `/gamification/rewards/${rewardId}/claim`,
+    
+    // Stats
+    STATS: (userId: string) => `/gamification/stats/${userId}`,
+    OVERVIEW: (userId: string) => `/gamification/overview/${userId}`,
   },
 
   // Matching endpoints
