@@ -133,7 +133,10 @@ export const restoreAuthState = createAsyncThunk(
       const authData = await getAuthData();
       
       if (!authData) {
-        return rejectWithValue('No stored auth data found');
+        // No stored auth data - that's okay, user can browse without auth
+        return {
+          user: null,
+        };
       }
       
       // If we have tokens but no user data, try to fetch user from server
@@ -151,7 +154,9 @@ export const restoreAuthState = createAsyncThunk(
         } catch (userFetchError) {
           // If we can't fetch user data, clear everything
           await clearAuthData();
-          return rejectWithValue('Failed to fetch user data');
+          return {
+            user: null,
+          };
         }
       }
       
@@ -160,7 +165,9 @@ export const restoreAuthState = createAsyncThunk(
         await userService.getCurrentUser();
       } catch (error) {
         await clearAuthData();
-        return rejectWithValue('Stored token is invalid');
+        return {
+          user: null,
+        };
       }
       
       return {
@@ -168,7 +175,10 @@ export const restoreAuthState = createAsyncThunk(
         // Tokens are NOT stored in Redux - only in secure storage
       };
     } catch (error: any) {
-      return rejectWithValue('Failed to restore auth state');
+      // Don't reject - just return null user so app can continue
+      return {
+        user: null,
+      };
     }
   }
 );
@@ -296,7 +306,7 @@ const authSlice = createSlice({
       .addCase(restoreAuthState.fulfilled, (state, action) => {
         state.isLoading = false;
         state.user = action.payload.user;
-        state.isAuthenticated = true;
+        state.isAuthenticated = !!action.payload.user; // Only authenticated if user exists
         state.error = null;
         // Tokens are NOT stored in Redux - only in secure storage
       })

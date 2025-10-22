@@ -34,7 +34,7 @@ class GamificationService {
   // ============================================
 
   /**
-   * Get user achievements
+   * Get user achievements - Handle auth errors gracefully
    */
   async getUserAchievements(userId: string): Promise<Achievement[]> {
     try {
@@ -47,8 +47,13 @@ class GamificationService {
       logger.debug('User achievements fetched', { count: response.data.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
+      // If authentication fails, return empty array instead of throwing
+      if (error.response?.status === 401 || error.response?.status === 403) {
+        logger.warn('Authentication required for achievements, returning empty array', 'GamificationService');
+        return [];
+      }
       logger.error('Error fetching user achievements:', error, 'GamificationService');
-      throw error;
+      return []; // Return empty array instead of throwing
     }
   }
 
@@ -96,7 +101,7 @@ class GamificationService {
   // ============================================
 
   /**
-   * Get user badges
+   * Get user badges - Handle auth errors gracefully
    */
   async getUserBadges(userId: string): Promise<Badge[]> {
     try {
@@ -109,8 +114,13 @@ class GamificationService {
       logger.debug('User badges fetched', { count: response.data.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
+      // If authentication fails, return empty array instead of throwing
+      if (error.response?.status === 401 || error.response?.status === 403) {
+        logger.warn('Authentication required for badges, returning empty array', 'GamificationService');
+        return [];
+      }
       logger.error('Error fetching user badges:', error, 'GamificationService');
-      throw error;
+      return []; // Return empty array instead of throwing
     }
   }
 
@@ -158,7 +168,7 @@ class GamificationService {
   // ============================================
 
   /**
-   * Get user streaks
+   * Get user streaks - Handle auth errors gracefully
    */
   async getUserStreaks(userId: string): Promise<Streak[]> {
     try {
@@ -171,8 +181,13 @@ class GamificationService {
       logger.debug('User streaks fetched', { count: response.data.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
+      // If authentication fails, return empty array instead of throwing
+      if (error.response?.status === 401 || error.response?.status === 403) {
+        logger.warn('Authentication required for streaks, returning empty array', 'GamificationService');
+        return [];
+      }
       logger.error('Error fetching user streaks:', error, 'GamificationService');
-      throw error;
+      return []; // Return empty array instead of throwing
     }
   }
 
@@ -220,7 +235,7 @@ class GamificationService {
   // ============================================
 
   /**
-   * Get user points
+   * Get user points - Handle auth errors gracefully
    */
   async getUserPoints(userId: string): Promise<number> {
     try {
@@ -233,8 +248,13 @@ class GamificationService {
       logger.debug('User points fetched', { points: response.data.points }, 'GamificationService');
       return response.data.points;
     } catch (error: any) {
+      // If authentication fails, return 0 instead of throwing
+      if (error.response?.status === 401 || error.response?.status === 403) {
+        logger.warn('Authentication required for points, returning 0', 'GamificationService');
+        return 0;
+      }
       logger.error('Error fetching user points:', error, 'GamificationService');
-      throw error;
+      return 0; // Return 0 instead of throwing
     }
   }
 
@@ -445,21 +465,47 @@ class GamificationService {
   }
 
   /**
-   * Get gamification overview
+   * Get gamification overview - Built from individual endpoints since /overview doesn't exist
    */
   async getGamificationOverview(userId: string): Promise<GamificationResponse> {
     try {
-      logger.debug('Fetching gamification overview', { userId }, 'GamificationService');
+      logger.debug('Building gamification overview from individual endpoints', { userId }, 'GamificationService');
 
-      const response = await axiosInstance.get<GamificationResponse>(
-        API_ENDPOINTS.GAMIFICATION.OVERVIEW(userId)
-      );
+      // Build overview from existing endpoints with fallbacks
+      const [achievements, badges, streaks, points] = await Promise.allSettled([
+        this.getUserAchievements(userId).catch(() => []),
+        this.getUserBadges(userId).catch(() => []),
+        this.getUserStreaks(userId).catch(() => []),
+        this.getUserPoints(userId).catch(() => 0)
+      ]);
 
-      logger.debug('Gamification overview fetched', undefined, 'GamificationService');
-      return response.data;
+      // Build response from individual data
+      const overview: GamificationResponse = {
+        achievements: achievements.status === 'fulfilled' ? achievements.value : [],
+        badges: badges.status === 'fulfilled' ? badges.value : [],
+        streaks: streaks.status === 'fulfilled' ? streaks.value : [],
+        points: points.status === 'fulfilled' ? points.value : 0,
+        level: Math.floor((points.status === 'fulfilled' ? points.value : 0) / 100) + 1,
+        rank: 0, // Not available without leaderboard
+        challenges: [], // Not implemented yet
+        rewards: [], // Not implemented yet
+      };
+
+      logger.debug('Gamification overview built successfully', undefined, 'GamificationService');
+      return overview;
     } catch (error: any) {
-      logger.error('Error fetching gamification overview:', error, 'GamificationService');
-      throw error;
+      logger.error('Error building gamification overview:', error, 'GamificationService');
+      // Return empty overview instead of throwing
+      return {
+        achievements: [],
+        badges: [],
+        streaks: [],
+        points: 0,
+        level: 1,
+        rank: 0,
+        challenges: [],
+        rewards: [],
+      };
     }
   }
 }

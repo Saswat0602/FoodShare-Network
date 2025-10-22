@@ -21,7 +21,7 @@ import Header from '../../components/common/Header';
 import ProfileHeader from '../../components/profile/ProfileHeader';
 import ProfileStats from '../../components/profile/ProfileStats';
 import ProfileInfoSection from '../../components/profile/ProfileInfoSection';
-import AchievementsBadges from '../../components/gamification/AchievementsBadges';
+// Note: AchievementsBadges removed - using GamificationSection instead
 import GamificationSection from '../../components/gamification/GamificationSection';
 import styles from './ProfileScreenStyles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
@@ -113,13 +113,7 @@ const ProfileScreen: React.FC = () => {
     return (names[0].charAt(0) + names[names.length - 1].charAt(0)).toUpperCase();
   };
 
-  // Use real-time badges data
-  const displayBadges = [
-    { id: '1', icon: 'trophy', label: 'Top Contributor', title: 'Top Contributor', description: 'Outstanding donation performance', color: '#FFD700', iconType: 'community' },
-    { id: '2', icon: 'shield-check', label: 'Verified Member', title: 'Verified Member', description: 'Account verified and trusted', color: '#4CAF50', iconType: 'community' },
-    { id: '3', icon: 'heart', label: 'Community Hero', title: 'Community Hero', description: 'Helping the community grow', color: '#E91E63', iconType: 'community' },
-    { id: '4', icon: 'star', label: 'Excellence Award', title: 'Excellence Award', description: 'Achieving excellence in service', color: '#FF9800', iconType: 'community' },
-  ];
+  // Note: Badges are now handled by GamificationSection
 
   // Use recent activity from API or show placeholder
   // @ts-ignore
@@ -143,7 +137,7 @@ const ProfileScreen: React.FC = () => {
     { icon: 'gift', label: 'My Donations', action: () => logger.debug('Navigate to Donations tab'), color: '#10b981', iconType: 'community' },
     { icon: 'handshake', label: 'My Claims', action: () => logger.debug('Navigate to Claims tab'), color: '#f59e0b', iconType: 'community' },
     { icon: 'chart-line', label: 'Analytics', action: () => (navigation as any).navigate('Analytics'), color: '#6366f1', iconType: 'community' },
-    { icon: 'trophy', label: 'Achievements', action: () => logger.debug('Show achievements'), color: '#FFD700', iconType: 'community' },
+    // Note: Achievements removed - now handled by GamificationSection
   ];
 
   const getStatusColor = (status: string) => {
@@ -361,27 +355,7 @@ const ProfileScreen: React.FC = () => {
         </View>
       </View>
 
-      {/* Achievements & Badges */}
-      <View style={styles.card}>
-                <AchievementsBadges
-          achievements={[]}
-          badges={displayBadges}
-          onAchievementPress={(achievement) => {
-            Alert.alert(
-              achievement.title,
-              achievement.description,
-              [{ text: 'OK' }]
-            );
-          }}
-          onBadgePress={(badge) => {
-            Alert.alert(
-              badge.title,
-              badge.description,
-              [{ text: 'OK' }]
-            );
-          }}
-        />
-      </View>
+      {/* Note: Achievements & Badges are now handled by GamificationSection above */}
 
       {/* Recent Activity */}
       <View style={styles.card}>

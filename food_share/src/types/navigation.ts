@@ -30,7 +30,7 @@ export type HomeStackParamList = {
   Settings: undefined;
   RecentActivity: undefined;
   Analytics: undefined;
-  Achievements: undefined;
+  // Note: Achievements removed - gamification is now in ProfileScreen
 };
 
 export type DonationsStackParamList = {
@@ -61,7 +61,7 @@ export type ProfileStackParamList = {
   EditProfile: undefined;
   Settings: undefined;
   Analytics: undefined;
-  Achievements: undefined;
+  // Note: Achievements removed - gamification is now in ProfileScreen
   Social: undefined;
   ProfileMain: undefined;
 };

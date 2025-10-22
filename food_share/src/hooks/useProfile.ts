@@ -6,8 +6,6 @@ import {
   DonationFilters,
   ClaimFilters,
   UpdateProfileData,
-  Achievement,
-  Badge,
   Streak,
   ImpactStat,
   UserPreferences,
@@ -44,9 +42,7 @@ export const useProfile = () => {
     totalPages: 0
   });
 
-  // NEW: Achievements, badges, and streaks state
-  const [achievements, setAchievements] = useState<Achievement[]>([]);
-  const [badges, setBadges] = useState<Badge[]>([]);
+  // NEW: Streaks state (achievements and badges moved to gamification system)
   const [streaks, setStreaks] = useState<Streak[]>([]);
 
   // NEW: Social connections state
@@ -127,37 +123,7 @@ export const useProfile = () => {
     }
   }, [user]);
 
-  // NEW: Fetch achievements
-  const fetchAchievements = useCallback(async () => {
-    if (!user) return;
-    
-    try {
-      setLoading(true);
-      setError(null);
-      const achievementsData = await userService.getUserAchievements();
-      setAchievements(achievementsData);
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch achievements');
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
-
-  // NEW: Fetch badges
-  const fetchBadges = useCallback(async () => {
-    if (!user) return;
-    
-    try {
-      setLoading(true);
-      setError(null);
-      const badgesData = await userService.getUserBadges();
-      setBadges(badgesData);
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch badges');
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
+  // Note: Achievements and badges are now handled by the gamification system
 
   // NEW: Fetch streaks
   const fetchStreaks = useCallback(async () => {
@@ -302,8 +268,6 @@ export const useProfile = () => {
         fetchAnalytics(),
         fetchDonations(),
         fetchClaims(),
-        fetchAchievements(),
-        fetchBadges(),
         fetchStreaks(),
         fetchSocialConnections(),
         fetchPreferences(),
@@ -314,7 +278,7 @@ export const useProfile = () => {
     } finally {
       setLoading(false);
     }
-  }, [user, fetchProfile, fetchAnalytics, fetchDonations, fetchClaims, fetchAchievements, fetchBadges, fetchStreaks, fetchSocialConnections, fetchPreferences, fetchImpactStats]);
+  }, [user, fetchProfile, fetchAnalytics, fetchDonations, fetchClaims, fetchStreaks, fetchSocialConnections, fetchPreferences, fetchImpactStats]);
 
   // Load initial data
   useEffect(() => {
@@ -329,8 +293,6 @@ export const useProfile = () => {
     analytics,
     donations,
     claims,
-    achievements,
-    badges,
     streaks,
     followers,
     following,
@@ -347,8 +309,6 @@ export const useProfile = () => {
     fetchAnalytics,
     fetchDonations,
     fetchClaims,
-    fetchAchievements,
-    fetchBadges,
     fetchStreaks,
     fetchSocialConnections,
     fetchPreferences,

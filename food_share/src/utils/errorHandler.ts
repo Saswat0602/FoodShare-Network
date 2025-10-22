@@ -218,6 +218,25 @@ export const getRetryDelay = (attempt: number): number => {
   return Math.min(delay, maxDelay);
 };
 
+/**
+ * Check if an error should be shown to the user
+ * Don't show authentication errors for data fetching operations
+ */
+export const shouldShowErrorToUser = (error: AppError): boolean => {
+  // Don't show authentication errors for data fetching
+  if (error.code === ErrorCodes.AUTH_ERROR || error.code === ErrorCodes.TOKEN_EXPIRED) {
+    return false;
+  }
+  
+  // Don't show permission errors for data fetching
+  if (error.code === ErrorCodes.INSUFFICIENT_PERMISSIONS) {
+    return false;
+  }
+  
+  // Show other errors
+  return true;
+};
+
 // Error message formatting
 export const formatErrorMessage = (error: AppError): string => {
   switch (error.code) {
@@ -228,9 +247,11 @@ export const formatErrorMessage = (error: AppError): string => {
       return 'Request timed out. Please try again.';
     
     case ErrorCodes.AUTH_ERROR:
-      return 'Please log in again to continue.';
+      // Don't show auth prompts for data fetching - just return empty data
+      return 'Unable to access this data at the moment.';
     
     case ErrorCodes.TOKEN_EXPIRED:
+      // Only show session expired for critical operations
       return 'Your session has expired. Please log in again.';
     
     case ErrorCodes.INSUFFICIENT_PERMISSIONS:

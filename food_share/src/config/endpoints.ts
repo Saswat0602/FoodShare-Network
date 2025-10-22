@@ -52,8 +52,7 @@ export const API_ENDPOINTS = {
     DELETE_ADDRESS: (addressId: string) => `/users/addresses/${addressId}`,
     AVAILABLE_ROLES: '/users/roles/available',
     CHANGE_ROLE: '/users/roles/change',
-    ACHIEVEMENTS: '/users/achievements',
-    BADGES: '/users/badges',
+    // Note: Achievements and badges moved to gamification system
     STREAKS: '/users/streaks',
     FOLLOWERS: '/users/followers',
     FOLLOWING: '/users/following',

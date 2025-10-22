@@ -15,8 +15,6 @@ import { ChangeRoleRequest,
   AddressData,
   UpdateProfileData,
   UserPreferences,
-  Achievement,
-  Badge,
   Streak,
   ImpactStat,
   DietaryPreference,
@@ -117,29 +115,7 @@ class UserService {
     }
   }
 
-  async getUserAchievements(): Promise<Achievement[]> {
-    try {
-      const response = await axiosInstance.get<Achievement[]>(
-        API_ENDPOINTS.USERS.ACHIEVEMENTS
-      );
-      return response.data;
-    } catch (error: any) {
-      logger.error('Error getting user achievements:', error);
-      throw error;
-    }
-  }
-
-  async getUserBadges(): Promise<Badge[]> {
-    try {
-      const response = await axiosInstance.get<Badge[]>(
-        API_ENDPOINTS.USERS.BADGES
-      );
-      return response.data;
-    } catch (error: any) {
-      logger.error('Error getting user badges:', error);
-      throw error;
-    }
-  }
+  // Note: Achievements and badges are now handled by the gamification system
 
   async getUserStreaks(): Promise<Streak[]> {
     try {

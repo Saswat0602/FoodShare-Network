@@ -108,8 +108,8 @@ const DashboardScreen: React.FC = () => {
     <View style={[DashboardScreenStyles.container, { backgroundColor: theme.colors.background, paddingTop: insets.top }]}>
       <StatusBar barStyle="dark-content" backgroundColor={theme.colors.background} />
 
-      {/* Error Display */}
-      {statsError && (
+      {/* Error Display - Only show non-auth errors */}
+      {statsError && !statsError.toString().includes('401') && !statsError.toString().includes('403') && (
         <View style={[DashboardScreenStyles.errorContainer, { backgroundColor: theme.colors.error + '10' }]}>
           <MaterialCommunityIcons name="alert-circle" size={16} color={theme.colors.error} />
           <Text style={[DashboardScreenStyles.errorText, { color: theme.colors.error }]}>

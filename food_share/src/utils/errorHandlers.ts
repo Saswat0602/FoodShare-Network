@@ -73,8 +73,8 @@ export const ERROR_HANDLING_STRATEGIES = {
     shouldRetry: false,
     maxRetries: 0,
     retryDelay: 0,
-    userMessage: 'Authentication failed. Please log in again.',
-    action: 'redirect_to_login'
+    userMessage: 'Unable to access this data at the moment.',
+    action: 'show_empty_state'
   },
   VALIDATION_ERROR: {
     shouldRetry: false,

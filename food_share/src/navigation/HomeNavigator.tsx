@@ -4,7 +4,7 @@ import { HomeStackParamList } from '../types';
 import DashboardScreen from '../screens/home/DashboardScreen';
 import RecentActivityScreen from '../screens/home/RecentActivityScreen';
 import AnalyticsScreen from '../screens/analytics/AnalyticsScreen';
-import AchievementsScreen from '../screens/profile/AchievementsScreen';
+// Note: AchievementsScreen removed - gamification is now handled in ProfileScreen
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
@@ -26,11 +26,7 @@ const HomeNavigator: React.FC = () => {
         component={AnalyticsScreen}
         options={{ headerShown: false }}
       />
-      <Stack.Screen 
-        name="Achievements" 
-        component={AchievementsScreen}
-        options={{ headerShown: false }}
-      />
+      {/* Note: Achievements screen removed - gamification is now in ProfileScreen */}
     </Stack.Navigator>
   );
 };

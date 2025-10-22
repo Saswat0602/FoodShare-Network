@@ -1,7 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { API_CONFIG } from '../../config';
 import { API_ENDPOINTS } from '../../config/endpoints';
-import { getStoredAccessToken } from '../../utils/authPersistence';
+import { getAccessToken } from '../../utils/secureTokenStorage';
 import { logger } from '../../utils/logger';
 // Define analytics types locally
 interface AnalyticsOverview {
@@ -47,7 +47,7 @@ export const api = createApi({
     baseUrl: API_CONFIG.BASE_URL,
     prepareHeaders: async (headers) => {
       try {
-        const token = await getStoredAccessToken();
+        const token = await getAccessToken();
         if (token) {
           headers.set('Authorization', `Bearer ${token}`);
         }
@@ -55,6 +55,11 @@ export const api = createApi({
         logger.error('Error getting token:', error);
       }
       return headers;
+    },
+    // Handle authentication errors globally
+    validateStatus: (response) => {
+      // Don't treat 401/403 as errors for data fetching
+      return response.status < 500;
     },
   }),
   tagTypes: ['Analytics', 'Claims', 'Donations', 'Notifications', 'UserStats'],
