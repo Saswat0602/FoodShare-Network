@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from 'react';
-
-import { logger } from '../../utils/logger';
 import {  View,
   Text,
   ScrollView,
@@ -84,9 +82,7 @@ const ProfileScreen: React.FC = () => {
             try {
               await logout();
               // RootNavigator will automatically navigate to AuthNavigator when auth state changes
-              logger.debug('✅ Logout completed - RootNavigator will handle navigation');
             } catch (error) {
-              logger.error('Logout failed:', error);
               Alert.alert('Error', 'Failed to logout. Please try again.');
             }
           },
@@ -134,8 +130,8 @@ const ProfileScreen: React.FC = () => {
   // Quick action items
   const quickActions = [
     { icon: 'pencil', label: 'Edit Profile', action: () => setEditModalVisible(true), color: theme.colors.primary, iconType: 'community' },
-    { icon: 'gift', label: 'My Donations', action: () => logger.debug('Navigate to Donations tab'), color: '#10b981', iconType: 'community' },
-    { icon: 'handshake', label: 'My Claims', action: () => logger.debug('Navigate to Claims tab'), color: '#f59e0b', iconType: 'community' },
+    { icon: 'gift', label: 'My Donations', action: () => {}, color: '#10b981', iconType: 'community' },
+    { icon: 'handshake', label: 'My Claims', action: () => {}, color: '#f59e0b', iconType: 'community' },
     { icon: 'chart-line', label: 'Analytics', action: () => (navigation as any).navigate('Analytics'), color: '#6366f1', iconType: 'community' },
     // Note: Achievements removed - now handled by GamificationSection
   ];
@@ -160,7 +156,6 @@ const ProfileScreen: React.FC = () => {
         user={user}
         onSave={data => {
           // TODO: Implement profile update
-          logger.debug('Profile update data:', data);
           setEditModalVisible(false);
         }}
       />
@@ -284,11 +279,9 @@ const ProfileScreen: React.FC = () => {
         <GamificationSection
           userId={user.id}
           onViewAllPress={() => {
-            logger.debug('Navigate to Gamification Screen');
             // navigation.navigate('Gamification' as never);
           }}
           onAchievementPress={(achievement) => {
-            logger.debug('Achievement pressed:', achievement);
             Alert.alert(
               achievement.title,
               `${achievement.description}\n\n+${achievement.points} points earned!`,
@@ -296,7 +289,6 @@ const ProfileScreen: React.FC = () => {
             );
           }}
           onBadgePress={(badge) => {
-            logger.debug('Badge pressed:', badge);
             Alert.alert(
               badge.title,
               badge.description,

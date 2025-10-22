@@ -109,7 +109,6 @@ export const useGamification = (): UseGamificationReturn => {
   const loadGamificationOverview = useCallback(async (userId: string): Promise<void> => {
     try {
       setState(prev => ({ ...prev, loading: true, error: null }));
-      logger.debug('Loading gamification overview', { userId }, 'useGamification');
 
       const overview = await gamificationService.getGamificationOverview(userId);
 
@@ -122,8 +121,6 @@ export const useGamification = (): UseGamificationReturn => {
         streaks: overview.streaks,
         challenges: overview.challenges || [],
       }));
-
-      logger.debug('Gamification overview loaded', undefined, 'useGamification');
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || error.message || 'Failed to load gamification data';
       logger.error('Failed to load gamification overview:', error, 'useGamification');

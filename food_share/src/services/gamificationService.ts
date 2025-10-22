@@ -38,13 +38,10 @@ class GamificationService {
    */
   async getUserAchievements(userId: string): Promise<Achievement[]> {
     try {
-      logger.debug('Fetching user achievements', { userId }, 'GamificationService');
-
       const response = await axiosInstance.get<Achievement[]>(
         API_ENDPOINTS.GAMIFICATION.USER_ACHIEVEMENTS(userId)
       );
 
-      logger.debug('User achievements fetched', { count: response.data.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
       logger.error('Error fetching user achievements:', error, 'GamificationService');
@@ -100,13 +97,10 @@ class GamificationService {
    */
   async getUserBadges(userId: string): Promise<Badge[]> {
     try {
-      logger.debug('Fetching user badges', { userId }, 'GamificationService');
-
       const response = await axiosInstance.get<Badge[]>(
         API_ENDPOINTS.GAMIFICATION.USER_BADGES(userId)
       );
 
-      logger.debug('User badges fetched', { count: response.data.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
       logger.error('Error fetching user badges:', error, 'GamificationService');
@@ -162,13 +156,10 @@ class GamificationService {
    */
   async getUserStreaks(userId: string): Promise<Streak[]> {
     try {
-      logger.debug('Fetching user streaks', { userId }, 'GamificationService');
-
       const response = await axiosInstance.get<Streak[]>(
         API_ENDPOINTS.GAMIFICATION.USER_STREAKS(userId)
       );
 
-      logger.debug('User streaks fetched', { count: response.data.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
       logger.error('Error fetching user streaks:', error, 'GamificationService');
@@ -224,13 +215,10 @@ class GamificationService {
    */
   async getUserPoints(userId: string): Promise<number> {
     try {
-      logger.debug('Fetching user points', { userId }, 'GamificationService');
-
       const response = await axiosInstance.get<{ points: number }>(
         API_ENDPOINTS.GAMIFICATION.USER_POINTS(userId)
       );
 
-      logger.debug('User points fetched', { points: response.data.points }, 'GamificationService');
       return response.data.points;
     } catch (error: any) {
       logger.error('Error fetching user points:', error, 'GamificationService');
@@ -449,8 +437,6 @@ class GamificationService {
    */
   async getGamificationOverview(userId: string): Promise<GamificationResponse> {
     try {
-      logger.debug('Building gamification overview from individual endpoints', { userId }, 'GamificationService');
-
       // Build overview from existing endpoints - fetch real data
       const [achievements, badges, streaks, points] = await Promise.allSettled([
         this.getUserAchievements(userId),
@@ -461,17 +447,23 @@ class GamificationService {
 
       // Build response from individual data
       const overview: GamificationResponse = {
+        stats: {
+          totalAchievements: achievements.status === 'fulfilled' ? achievements.value.length : 0,
+          totalBadges: badges.status === 'fulfilled' ? badges.value.length : 0,
+          currentLongestStreak: streaks.status === 'fulfilled' && streaks.value.length > 0 ? streaks.value[0].currentStreak : 0,
+          totalPoints: points.status === 'fulfilled' ? points.value : 0,
+          level: Math.floor((points.status === 'fulfilled' ? points.value : 0) / 100) + 1,
+          rank: 0,
+          nextLevelPoints: 100,
+          progressToNextLevel: 0,
+        },
         achievements: achievements.status === 'fulfilled' ? achievements.value : [],
         badges: badges.status === 'fulfilled' ? badges.value : [],
         streaks: streaks.status === 'fulfilled' ? streaks.value : [],
-        points: points.status === 'fulfilled' ? points.value : 0,
-        level: Math.floor((points.status === 'fulfilled' ? points.value : 0) / 100) + 1,
-        rank: 0, // Not available without leaderboard
         challenges: [], // Not implemented yet
-        rewards: [], // Not implemented yet
+        leaderboardPosition: 0, // Not available without leaderboard
       };
 
-      logger.debug('Gamification overview built successfully', undefined, 'GamificationService');
       return overview;
     } catch (error: any) {
       logger.error('Error building gamification overview:', error, 'GamificationService');

@@ -19,7 +19,7 @@ class Logger {
   private logToConsole: boolean;
 
   constructor() {
-    // Only enable in development
+    // Only enable in development, but reduce verbosity
     this.enabled = __DEV__;
     this.logToConsole = __DEV__;
   }

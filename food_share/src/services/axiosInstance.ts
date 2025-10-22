@@ -13,10 +13,6 @@ const createAxiosInstance = (): AxiosInstance => {
     const API_BASE_URL = API_CONFIG.BASE_URL;
     const API_TIMEOUT = API_CONFIG.TIMEOUT;
 
-    logger.debug('AxiosInstance initialized:', {
-      API_BASE_URL,
-      TIMEOUT: API_TIMEOUT,
-    }, 'AxiosInstance');
 
     return axios.create({
       baseURL: API_BASE_URL,
@@ -41,23 +37,14 @@ const createAxiosInstance = (): AxiosInstance => {
 // Create the axios instance
 const axiosInstance: AxiosInstance = createAxiosInstance();
 
-logger.debug('Axios instance created:', {
-  baseURL: axiosInstance.defaults.baseURL,
-  timeout: axiosInstance.defaults.timeout,
-}, 'AxiosInstance');
 
 // Request interceptor to add auth token
 axiosInstance.interceptors.request.use(
   async (config: InternalAxiosRequestConfig) => {
-    // Making request
-
     try {
       const token = await getAccessToken();
       if (token && config.headers) {
         config.headers.Authorization = `Bearer ${token}`;
-        // Authorization header added
-      } else {
-        // No token available
       }
     } catch (error) {
       logger.error('Error getting token:', error, 'AxiosInstance');
@@ -73,8 +60,6 @@ axiosInstance.interceptors.request.use(
 // Response interceptor to handle token refresh and validate responses
 axiosInstance.interceptors.response.use(
   (response: AxiosResponse) => {
-    // Response success
-
     // Validate API response format
     try {
       if (response.data) {
@@ -82,7 +67,6 @@ axiosInstance.interceptors.response.use(
       }
     } catch (validationError) {
       logger.warn('API Response validation failed:', validationError, 'AxiosInstance');
-      // Don't block the request, just log the warning
     }
     return response;
   },
@@ -90,51 +74,43 @@ axiosInstance.interceptors.response.use(
        const appError = handleError(error);
        logError(appError, 'Response Interceptor');
 
-       logger.error('Response Error:', {
-         status: error.response?.status,
-         url: error.config?.url,
-         method: error.config?.method?.toUpperCase(),
-         message: error.message,
-       }, 'AxiosInstance');
+       // Only log errors for non-401 status codes to reduce noise
+       if (error.response?.status !== 401) {
+         logger.error('Response Error:', {
+           status: error.response?.status,
+           url: error.config?.url,
+           method: error.config?.method?.toUpperCase(),
+           message: error.message,
+         }, 'AxiosInstance');
+       }
 
        const originalRequest = error.config;
 
        // Handle 401 errors and token refresh
        if (error.response?.status === 401 && !originalRequest._retry) {
-         // Attempting token refresh
          originalRequest._retry = true;
 
         try {
           const refreshToken = await getRefreshToken();
           if (refreshToken) {
-            // Refresh token found, attempting refresh
             const response = await axios.post(`${API_CONFIG.BASE_URL}/auth/refresh`, {
               refreshToken,
             });
 
             const { accessToken, refreshToken: newRefreshToken } = response.data;
             
-            // Update stored tokens using secure storage
             await updateTokens(accessToken, newRefreshToken);
-
-            // Token refresh successful
-
-            // Retry original request with new token
             originalRequest.headers.Authorization = `Bearer ${accessToken}`;
             return axiosInstance(originalRequest);
           } else {
-            // No refresh token found
-            // No refresh token, logout user
             await handleLogout();
           }
          } catch (refreshError) {
            logger.error('Token refresh failed:', refreshError, 'AxiosInstance');
-           // Refresh failed, logout user
            await handleLogout();
          }
        }
 
-       // If it's still a 401 after refresh attempt, logout
        if (error.response?.status === 401) {
          await handleLogout();
        }
@@ -146,8 +122,5 @@ axiosInstance.interceptors.response.use(
 // Re-export endpoints for backward compatibility
 export { API_ENDPOINTS };
 
-logger.debug('API Endpoints loaded:', {
-  endpoints: Object.keys(API_ENDPOINTS),
-}, 'AxiosInstance');
 
 export default axiosInstance; 
