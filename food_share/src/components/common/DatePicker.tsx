@@ -69,7 +69,6 @@ const CustomDatePicker: React.FC<DatePickerProps> = ({
         style={[
           styles.inputContainer,
           { 
-            borderColor: theme.colors.border,
             backgroundColor: theme.colors.surface,
             opacity: disabled ? 0.6 : 1
           }
@@ -163,9 +162,15 @@ const createStyles = (theme: any) => StyleSheet.create({
     alignItems: 'center',
     borderRadius: 12,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 4,
     borderWidth: 1,
+    borderColor: '#D0D0D0',
     minHeight: 48,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
   },
   icon: {
     marginRight: 12,
@@ -174,6 +179,7 @@ const createStyles = (theme: any) => StyleSheet.create({
     flex: 1,
     fontSize: 16,
     fontWeight: '400',
+    paddingVertical: 12,
   },
   clearButton: {
     padding: 4,

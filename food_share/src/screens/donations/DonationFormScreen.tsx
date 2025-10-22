@@ -312,7 +312,7 @@ const DonationFormScreen: React.FC<DonationFormScreenProps> = memo(({ navigation
             </View>
             <View style={{ flex: 1, marginLeft: 8 }}>
               <TouchableOpacity
-                style={[styles.unitSelector, { borderColor: theme.colors.border, backgroundColor: theme.colors.surface }]}
+                style={[styles.unitSelector, { backgroundColor: theme.colors.surface }]}
                 onPress={() => setShowUnitModal(true)}
               >
                 <Text style={[styles.unitText, { color: theme.colors.textPrimary }]}>
@@ -502,7 +502,7 @@ const DonationFormScreen: React.FC<DonationFormScreenProps> = memo(({ navigation
                 </View>
                 <View style={{ flex: 1, marginLeft: 8 }}>
                   <TouchableOpacity
-                    style={[styles.currencySelector, { borderColor: theme.colors.border }]}
+                    style={[styles.currencySelector, { backgroundColor: theme.colors.surface }]}
                     onPress={() => setShowCurrencyModal(true)}
                   >
                     <MaterialIcons name="currency-exchange" size={20} color={theme.colors.primary} />
