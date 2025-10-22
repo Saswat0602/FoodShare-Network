@@ -102,9 +102,9 @@ export class MatchingService {
     // Apply search query filter
     if (filters.searchQuery) {
       where.OR = [
-        { title: { contains: filters.searchQuery, mode: 'insensitive' } },
-        { description: { contains: filters.searchQuery, mode: 'insensitive' } },
-        { category: { contains: filters.searchQuery, mode: 'insensitive' } },
+        { title: { contains: filters.searchQuery } },
+        { description: { contains: filters.searchQuery } },
+        { subcategory: { contains: filters.searchQuery } },
       ];
     }
 

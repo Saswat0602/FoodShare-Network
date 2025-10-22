@@ -35,7 +35,9 @@ const MatchesTab: React.FC = () => {
     categories: [],
     maxDistance: 10,
     urgency: [],
-    dietary: []
+    dietary: [],
+    requiresRefrigeration: false,
+    requiresTransport: false
   });
 
   // Load initial matches
@@ -126,6 +128,17 @@ const MatchesTab: React.FC = () => {
         searchFilters.searchQuery = searchQuery.trim();
       }
       searchFilters.maxDistance = Number(filters.maxDistance) || 10;
+      
+      // Add boolean filters
+      if (filters.requiresRefrigeration !== undefined) {
+        searchFilters.requiresRefrigeration = filters.requiresRefrigeration;
+      }
+      if (filters.requiresTransport !== undefined) {
+        searchFilters.requiresTransport = filters.requiresTransport;
+      }
+      if (filters.verifiedDonorsOnly !== undefined) {
+        searchFilters.verifiedDonorsOnly = filters.verifiedDonorsOnly;
+      }
       
       // Call the actual search API
       const result = await searchMatches(searchFilters);
@@ -257,6 +270,17 @@ const MatchesTab: React.FC = () => {
         cleanFilters.searchQuery = searchQuery.trim();
       }
       cleanFilters.maxDistance = Number(newFilters.maxDistance) || 10;
+      
+      // Add boolean filters
+      if (newFilters.requiresRefrigeration !== undefined) {
+        cleanFilters.requiresRefrigeration = newFilters.requiresRefrigeration;
+      }
+      if (newFilters.requiresTransport !== undefined) {
+        cleanFilters.requiresTransport = newFilters.requiresTransport;
+      }
+      if (newFilters.verifiedDonorsOnly !== undefined) {
+        cleanFilters.verifiedDonorsOnly = newFilters.verifiedDonorsOnly;
+      }
       
       // Call the actual search API with filters
       const result = await searchMatches(cleanFilters);

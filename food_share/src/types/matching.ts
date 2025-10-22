@@ -73,6 +73,12 @@ export interface MatchingFilters {
   maxDistance: number;
   urgency: string[];
   dietary: string[];
+  requiresRefrigeration?: boolean;
+  requiresTransport?: boolean;
+  searchQuery?: string;
+  minQuantity?: number;
+  maxQuantity?: number;
+  verifiedDonorsOnly?: boolean;
 }
 
 export interface PersonalizedRecommendation {
