@@ -23,7 +23,6 @@ const AchievementsBadges: React.FC<AchievementsBadgesProps> = ({
 }) => {
   const { theme } = useTheme();
   
-  logger.debug('🎖️ AchievementsBadges - Badges received:', badges);
 
   const getAchievementIcon = (type: string) => {
     switch (type) {

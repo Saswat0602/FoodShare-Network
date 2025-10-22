@@ -55,21 +55,21 @@ export const useClaims = () => {
       setIsLoading(true);
       setError(null);
       
-      logger.debug('🔍 useClaims: Fetching claims for role:', { role, filters }, 'useClaims');
+      // Fetching claims - debug logging removed
       const response = await claimsService.getUserClaims(role, filters);
       
-      logger.debug('🔍 useClaims: Server response:', response);
+      // Server response - debug logging removed
       
       // Server returns { claims: [], pagination: {...} } directly
       if (response && Array.isArray(response.claims)) {
-        logger.debug('✅ useClaims: Successfully fetched', response.claims.length, 'claims');
+        // Successfully fetched claims - debug logging removed
         return response.claims;
       } else {
-        logger.error('❌ useClaims: Invalid response format:', response);
+        logger.error('Invalid response format:', response);
         throw new Error('Invalid response format from server');
       }
     } catch (err) {
-      logger.error('❌ useClaims: Error fetching claims:', err);
+      logger.error('Error fetching claims:', err);
       handleError(err as Error);
       return [];
     } finally {

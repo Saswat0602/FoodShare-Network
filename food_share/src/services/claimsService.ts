@@ -11,7 +11,7 @@ import {  Claim,
 } from '../types/claims';
 import { API_CONFIG } from '../config';
 import { API_ENDPOINTS } from '../config/endpoints';
-import { getStoredAccessToken } from '../utils/authPersistence';
+import { getAccessToken } from '../utils/secureTokenStorage';
 
 const API_BASE_URL = API_CONFIG.BASE_URL;
 
@@ -22,22 +22,17 @@ class ClaimsService {
   ): Promise<T> {
     const url = `${API_BASE_URL}${endpoint}`;
     
-    logger.debug('🔗 ClaimsService Request:', {
-      method: options.method || 'GET',
-      url,
-      endpoint,
-      baseURL: API_BASE_URL,
-      headers: options.headers,
-      body: options.body
-    });
+    // Request logging removed for cleaner console
     
     // Get authentication token
     let authToken = null;
     try {
-      authToken = await getStoredAccessToken();
-      logger.debug('🔑 Claims auth token available:', !!authToken);
+      authToken = await getAccessToken();
+      if (!authToken) {
+        logger.warn('No auth token found - user may not be logged in');
+      }
     } catch (error) {
-      logger.error('❌ Error getting auth token for claims:', error);
+      logger.error('Error getting auth token for claims:', error);
     }
 
     const defaultHeaders: Record<string, string> = {
@@ -58,37 +53,26 @@ class ClaimsService {
     };
 
     try {
-      logger.debug('📤 Making claims request to:', url);
-      logger.debug('📤 Request headers:', config.headers);
+      // Request details removed for cleaner console
       const response = await fetch(url, config);
       
-      logger.debug('📥 Claims response:', {
-        status: response.status,
-        statusText: response.statusText,
-        ok: response.ok,
-        url: response.url
-      });
+      // Response details removed for cleaner console
       
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        logger.error('❌ Claims API error:', {
+        logger.error('Claims API error:', {
           status: response.status,
-          statusText: response.statusText,
-          errorData,
-          url
+          message: errorData.message || 'Request failed'
         });
         throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
       }
 
       const data = await response.json();
-      logger.debug('✅ Claims API success:', { endpoint, dataLength: JSON.stringify(data).length });
+      // Success logging removed for cleaner console
       return data;
     } catch (error: any) {
-      logger.error('❌ Claims API request failed:', {
-        error: error?.message || 'Unknown error',
-        url,
-        endpoint,
-        method: options.method || 'GET'
+      logger.error('Claims API request failed:', {
+        error: error?.message || 'Unknown error'
       });
       throw error;
     }

@@ -30,7 +30,7 @@ const MyClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
   useEffect(() => {
     const loadData = async () => {
       try {
-        logger.debug('MyClaimsTab: Loading initial data');
+        // Loading initial data - debug removed
         const userClaims = await getUserClaims('claimant');
         setClaims(userClaims);
       } catch (err) {
@@ -150,7 +150,7 @@ const DonorClaimsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
   useEffect(() => {
     const loadData = async () => {
       try {
-        logger.debug('DonorClaimsTab: Loading initial data');
+        // Loading initial data - debug removed
         const donorClaims = await getUserClaims('donor');
         setClaims(donorClaims);
       } catch (err) {

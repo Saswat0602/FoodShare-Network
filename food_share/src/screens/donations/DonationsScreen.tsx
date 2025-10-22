@@ -33,7 +33,7 @@ const MyDonationsTab: React.FC<{ navigation: any }> = ({ navigation }) => {
   useEffect(() => {
     const loadData = async () => {
       try {
-        logger.debug('MyDonationsTab: Loading initial data');
+        // Loading initial data - debug removed
         await getMyDonations();
       } catch (err) {
         logger.error('MyDonationsTab: Error loading initial data:', err);
