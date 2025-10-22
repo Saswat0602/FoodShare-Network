@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
 
   // Bottom Spacing
   bottomSpacing: {
-    height: 20,
+    height: 100,
   },
   loadingText: {
     fontSize: 16,
