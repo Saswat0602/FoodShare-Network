@@ -11,6 +11,7 @@ import profileSlice from './slices/profileSlice';
 import claimsSlice from './slices/claimsSlice';
 import analyticsSlice from './slices/analyticsSlice';
 import userAnalyticsSlice from './slices/userAnalyticsSlice';
+import addressesSlice from './slices/addressesSlice';
 import { api } from './services/api';
 import notificationsSlice from './slices/notificationsSlice';
 import uiSlice from './slices/uiSlice';
@@ -23,6 +24,7 @@ const rootReducer = combineReducers({
   profile: profileSlice,
   claims: claimsSlice,
   analytics: analyticsSlice,
+  addresses: addressesSlice,
   notifications: notificationsSlice,
   ui: uiSlice,
   [api.reducerPath]: api.reducer,

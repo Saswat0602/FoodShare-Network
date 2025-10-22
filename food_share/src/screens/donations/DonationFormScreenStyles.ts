@@ -176,6 +176,156 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: 2,
   },
+  // Urgency styles
+  urgencyGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  urgencyItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#E0E0E0',
+    backgroundColor: '#F5F5F5',
+    minWidth: 100,
+  },
+  urgencyIndicator: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    marginRight: 8,
+  },
+  urgencyLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+
+  // Address styles
+  loadingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 20,
+  },
+  loadingText: {
+    marginLeft: 8,
+    fontSize: 14,
+  },
+  addressList: {
+    gap: 12,
+  },
+  addressItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 2,
+    backgroundColor: '#F5F5F5',
+  },
+  addressContent: {
+    flex: 1,
+  },
+  addressHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 4,
+  },
+  addressLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  defaultBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 12,
+  },
+  defaultBadgeText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  addressStreet: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  addressDetails: {
+    fontSize: 14,
+  },
+  addressActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  defaultIndicator: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  defaultIndicatorText: {
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  noAddressContainer: {
+    padding: 20,
+    alignItems: 'center',
+  },
+  noAddressText: {
+    fontSize: 14,
+    textAlign: 'center',
+  },
+
+  // Unit selector styles
+  unitSelector: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    backgroundColor: '#F5F5F5',
+  },
+  unitText: {
+    fontSize: 16,
+    flex: 1,
+  },
+
+  // Field label styles
+  fieldLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+
+  // Unit modal styles
+  unitList: {
+    maxHeight: 300,
+  },
+  unitItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E0E0E0',
+  },
+  unitInfo: {
+    flex: 1,
+  },
+  unitLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  unitDescription: {
+    fontSize: 14,
+  },
 });
 
 

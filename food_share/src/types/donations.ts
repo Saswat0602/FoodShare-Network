@@ -89,9 +89,10 @@ export interface CreateDonationData {
   pickupDate?: string;
   pickupTime?: string;
   location?: string;
-  availableFrom?: string;
-  availableUntil?: string;
-  urgency?: string;
+  availableFrom: string; // Required by API
+  availableUntil: string; // Required by API
+  urgency: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; // Required by API
+  addressId?: string; // Required by API
 }
 
 export interface DonationStats {

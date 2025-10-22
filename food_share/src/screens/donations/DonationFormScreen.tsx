@@ -2,9 +2,12 @@ import React, { useState, useEffect, memo } from 'react';
 import { View, Text, ScrollView, Alert, ActivityIndicator, TouchableOpacity, Modal } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useDonations } from '../../hooks/useDonations';
+import { useAuth } from '../../hooks/useAuth';
+import { useAddresses } from '../../hooks/useAddresses';
 import Header from '../../components/common/Header';
 import FormInput from '../../components/common/FormInput';
 import ActionButton from '../../components/common/ActionButton';
+import DatePicker from '../../components/common/DatePicker';
 import styles from './DonationFormScreenStyles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -12,6 +15,14 @@ import { DonationsStackNavigationProp, DonationsStackRouteProp } from '../../typ
 import { Donation, CreateDonationData, UpdateDonationData } from '../../types/donations';
 import { useRoute } from '@react-navigation/native';
 import { logger } from '../../utils/logger';
+import { 
+  categories, 
+  units, 
+  currencies, 
+  urgencyLevels, 
+  defaultFormData, 
+  validationMessages 
+} from './DonationFormData';
 
 interface DonationFormScreenProps {
   navigation: DonationsStackNavigationProp;
@@ -19,6 +30,8 @@ interface DonationFormScreenProps {
 
 const DonationFormScreen: React.FC<DonationFormScreenProps> = memo(({ navigation }) => {
   const { theme } = useTheme();
+  const { user } = useAuth();
+  const { addresses, defaultAddress, isLoading: addressesLoading, fetchAddresses } = useAddresses();
   const route = useRoute<DonationsStackRouteProp<'CreateDonation' | 'EditDonation'>>();
   const { createDonation, updateDonation, getDonationById, loading } = useDonations();
   
@@ -29,48 +42,42 @@ const DonationFormScreen: React.FC<DonationFormScreenProps> = memo(({ navigation
     title: '',
     description: '',
     quantity: '',
-    unit: '',
+    unit: 'kg', // Default unit
     category: '',
-    expiryDate: '',
+    expiryDate: undefined as Date | undefined,
     allergens: [] as string[],
     dietaryInfo: [] as string[],
     pickupInstructions: '',
     isFree: true,
     price: '',
     currency: 'INR',
-    addressId: '', // Required by backend
-    urgency: 'MEDIUM',
+    addressId: '', // Will be set from user's default address
+    availableFrom: new Date(), // Required by API - Date object
+    availableUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days from now - Date object
+    urgency: 'MEDIUM' as 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL', // Required by API
   });
 
-  // Indian food categories with icons (matching backend enum)
-  const categories = [
-    { value: 'GRAINS_CEREALS', label: 'Grains & Cereals', icon: 'grain', iconType: 'community' },
-    { value: 'FRUITS_VEGETABLES', label: 'Fruits & Vegetables', icon: 'food-apple', iconType: 'community' },
-    { value: 'DAIRY_PRODUCTS', label: 'Dairy Products', icon: 'cup-water', iconType: 'community' },
-    { value: 'MEAT_SEAFOOD', label: 'Meat & Seafood', icon: 'food-steak', iconType: 'community' },
-    { value: 'BAKERY_ITEMS', label: 'Bakery Items', icon: 'cake-variant', iconType: 'community' },
-    { value: 'PREPARED_MEALS', label: 'Prepared Meals', icon: 'food-variant', iconType: 'community' },
-    { value: 'PACKAGED_FOODS', label: 'Packaged Foods', icon: 'package-variant', iconType: 'community' },
-    { value: 'BEVERAGES', label: 'Beverages', icon: 'coffee', iconType: 'community' },
-    { value: 'FROZEN_FOODS', label: 'Frozen Foods', icon: 'snowflake', iconType: 'community' },
-    { value: 'CONDIMENTS_SPICES', label: 'Condiments & Spices', icon: 'spice', iconType: 'community' },
-    { value: 'OTHER', label: 'Other', icon: 'dots-horizontal', iconType: 'community' },
-  ];
+  const [showUnitModal, setShowUnitModal] = useState(false);
 
-  // Indian units
-  const units = [
-    'kg', 'grams', 'liters', 'pieces', 'packets', 'boxes', 'bottles', 'cans', 'dozens'
-  ];
-
-  // Currency options
-  const currencies = [
-    { code: 'INR', symbol: '₹', name: 'Indian Rupee' },
-    { code: 'USD', symbol: '$', name: 'US Dollar' },
-    { code: 'EUR', symbol: '€', name: 'Euro' },
-    { code: 'GBP', symbol: '£', name: 'British Pound' },
-  ];
 
   const [showCurrencyModal, setShowCurrencyModal] = useState(false);
+
+  // Load user addresses on component mount
+  useEffect(() => {
+    if (user && addresses.length === 0) {
+      fetchAddresses();
+    }
+  }, [user, addresses.length, fetchAddresses]);
+
+  // Set default address when addresses are loaded
+  useEffect(() => {
+    if (defaultAddress && !formData.addressId) {
+      setFormData(prev => ({ ...prev, addressId: defaultAddress.id }));
+    } else if (addresses.length > 0 && !formData.addressId) {
+      // Fallback to first address if no default found
+      setFormData(prev => ({ ...prev, addressId: addresses[0].id }));
+    }
+  }, [defaultAddress, addresses, formData.addressId]);
 
   // Load donation data for editing
   useEffect(() => {
@@ -86,7 +93,7 @@ const DonationFormScreen: React.FC<DonationFormScreenProps> = memo(({ navigation
               quantity: donation.quantity?.toString() || '',
               unit: donation.unit || '',
               category: donation.category || '',
-              expiryDate: donation.expiryDate || '',
+              expiryDate: donation.expiryDate ? new Date(donation.expiryDate) : undefined,
               allergens: donation.allergens || [],
               dietaryInfo: donation.dietaryInfo || [],
               pickupInstructions: donation.pickupInstructions || '',
@@ -94,12 +101,14 @@ const DonationFormScreen: React.FC<DonationFormScreenProps> = memo(({ navigation
               price: donation.price?.toString() || '',
               currency: donation.currency || 'INR',
               addressId: donation.pickupAddress?.id || '',
-              urgency: donation.urgency || 'MEDIUM',
+              availableFrom: new Date(), // Default to current date for editing
+              availableUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // Default to 7 days from now
+              urgency: (donation.urgency as 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL') || 'MEDIUM',
             });
           }
         } catch (error) {
           logger.error('Error loading donation for editing:', error);
-          Alert.alert('Error', 'Failed to load donation data for editing');
+          Alert.alert('Error', validationMessages.loadDonationError);
         }
       }
     };
@@ -113,17 +122,17 @@ const DonationFormScreen: React.FC<DonationFormScreenProps> = memo(({ navigation
     
     // Validate form data
     if (!formData.title || !formData.description || !formData.quantity || !formData.unit || !formData.category) {
-      Alert.alert('Error', 'Please fill in all required fields (Title, Description, Quantity, Unit, Category)');
+      Alert.alert('Error', validationMessages.requiredFields);
       return;
     }
 
     if (isNaN(Number(formData.quantity)) || Number(formData.quantity) <= 0) {
-      Alert.alert('Error', 'Please enter a valid quantity');
+      Alert.alert('Error', validationMessages.invalidQuantity);
       return;
     }
 
     if (!formData.isFree && (!formData.price || isNaN(Number(formData.price)) || Number(formData.price) <= 0)) {
-      Alert.alert('Error', 'Please enter a valid price for paid donations');
+      Alert.alert('Error', validationMessages.invalidPrice);
       return;
     }
 
@@ -138,7 +147,7 @@ const DonationFormScreen: React.FC<DonationFormScreenProps> = memo(({ navigation
           quantity: Number(formData.quantity),
           unit: formData.unit,
           category: formData.category,
-          expiryDate: formData.expiryDate ? new Date(formData.expiryDate).toISOString() : undefined,
+          expiryDate: formData.expiryDate?.toISOString(),
           allergens: formData.allergens,
           dietaryInfo: formData.dietaryInfo,
           pickupInstructions: formData.pickupInstructions,
@@ -151,7 +160,7 @@ const DonationFormScreen: React.FC<DonationFormScreenProps> = memo(({ navigation
         const result = await updateDonation(donationId, updateData);
         logger.debug('✅ Donation updated successfully:', result);
         
-        Alert.alert('Success', 'Donation updated successfully!', [
+        Alert.alert('Success', validationMessages.donationUpdated, [
           { text: 'OK', onPress: () => navigation.goBack() }
         ]);
       } else {
@@ -162,27 +171,31 @@ const DonationFormScreen: React.FC<DonationFormScreenProps> = memo(({ navigation
           quantity: Number(formData.quantity),
           unit: formData.unit,
           category: formData.category,
-          expiryDate: formData.expiryDate ? new Date(formData.expiryDate).toISOString() : undefined,
+          expiryDate: formData.expiryDate?.toISOString(),
           allergens: formData.allergens,
           dietaryInfo: formData.dietaryInfo,
           pickupInstructions: formData.pickupInstructions,
           isFree: formData.isFree,
           price: formData.price ? Number(formData.price) : undefined,
           currency: formData.currency,
+          availableFrom: formData.availableFrom.toISOString(), // Convert Date to ISO string
+          availableUntil: formData.availableUntil.toISOString(), // Convert Date to ISO string
+          urgency: formData.urgency,
+          addressId: formData.addressId, // Use the actual addressId from user's addresses
         };
 
         logger.debug('📤 Sending donation data to API:', donationData);
         const result = await createDonation(donationData);
         logger.debug('✅ Donation created successfully:', result);
         
-        Alert.alert('Success', 'Donation created successfully!', [
+        Alert.alert('Success', validationMessages.donationCreated, [
           { text: 'OK', onPress: () => navigation.goBack() }
         ]);
       }
     } catch (error: unknown) {
       logger.error(`❌ Error ${isEditing ? 'updating' : 'creating'} donation:`, error, 'DonationFormScreen');
       const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
-      Alert.alert('Error', `Failed to ${isEditing ? 'update' : 'create'} donation: ${errorMessage}`);
+      Alert.alert('Error', `${isEditing ? validationMessages.donationUpdateError : validationMessages.donationCreateError}: ${errorMessage}`);
     }
   };
 
@@ -194,9 +207,78 @@ const DonationFormScreen: React.FC<DonationFormScreenProps> = memo(({ navigation
         onBackPress={() => navigation.goBack()}
       />
       <ScrollView style={styles.content} contentContainerStyle={styles.contentContainer}>
+        {/* Address Selection */}
         <View style={styles.formSection}>
           <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
-            Donation Details
+            Pickup Location
+          </Text>
+          
+          {addressesLoading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="small" color={theme.colors.primary} />
+              <Text style={[styles.loadingText, { color: theme.colors.textSecondary }]}>
+                Loading addresses...
+              </Text>
+            </View>
+          ) : addresses.length > 0 ? (
+            <View style={styles.addressList}>
+              {addresses.map((address) => (
+                <TouchableOpacity
+                  key={address.id}
+                  style={[
+                    styles.addressItem,
+                    { 
+                      borderColor: formData.addressId === address.id ? theme.colors.primary : theme.colors.border,
+                      backgroundColor: formData.addressId === address.id ? theme.colors.primary + '10' : theme.colors.surface
+                    }
+                  ]}
+                  onPress={() => setFormData({...formData, addressId: address.id})}
+                >
+                  <View style={styles.addressContent}>
+                    <View style={styles.addressHeader}>
+                      <Text style={[styles.addressLabel, { color: theme.colors.primary }]}>
+                        {address.label || address.type || 'Address'}
+                      </Text>
+                      {address.isDefault && (
+                        <View style={[styles.defaultBadge, { backgroundColor: theme.colors.primary }]}>
+                          <Text style={styles.defaultBadgeText}>Default</Text>
+                        </View>
+                      )}
+                    </View>
+                    <Text style={[styles.addressStreet, { color: theme.colors.textPrimary }]}>
+                      {address.street}
+                    </Text>
+                    <Text style={[styles.addressDetails, { color: theme.colors.textSecondary }]}>
+                      {address.city}, {address.state} {address.postalCode}
+                    </Text>
+                  </View>
+                  <View style={styles.addressActions}>
+                    {address.isDefault && formData.addressId !== address.id && (
+                      <View style={[styles.defaultIndicator, { backgroundColor: theme.colors.primary + '20' }]}>
+                        <Text style={[styles.defaultIndicatorText, { color: theme.colors.primary }]}>
+                          Default
+                        </Text>
+                      </View>
+                    )}
+                    {formData.addressId === address.id && (
+                      <MaterialIcons name="check-circle" size={20} color={theme.colors.primary} />
+                    )}
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.noAddressContainer}>
+              <Text style={[styles.noAddressText, { color: theme.colors.textSecondary }]}>
+                No addresses found. Please add an address in your profile.
+              </Text>
+            </View>
+          )}
+        </View>
+
+        <View style={styles.formSection}>
+          <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
+            Food Details
           </Text>
           
           <FormInput
@@ -229,16 +311,15 @@ const DonationFormScreen: React.FC<DonationFormScreenProps> = memo(({ navigation
               />
             </View>
             <View style={{ flex: 1, marginLeft: 8 }}>
-              <FormInput
-                placeholder="Unit *"
-                value={formData.unit}
-                onChangeText={(text: string) => setFormData({...formData, unit: text})}
-                icon="tag"
-                iconColor={theme.colors.primary}
-              />
-              <Text style={[styles.helperText, { color: theme.colors.textSecondary }]}>
-                Common: kg, grams, liters, pieces, packets
-              </Text>
+              <TouchableOpacity
+                style={[styles.unitSelector, { borderColor: theme.colors.border, backgroundColor: theme.colors.surface }]}
+                onPress={() => setShowUnitModal(true)}
+              >
+                <Text style={[styles.unitText, { color: theme.colors.textPrimary }]}>
+                  {units.find(u => u.value === formData.unit)?.label || 'Select Unit'}
+                </Text>
+                <MaterialIcons name="arrow-drop-down" size={24} color={theme.colors.textSecondary} />
+              </TouchableOpacity>
             </View>
           </View>
 
@@ -281,13 +362,18 @@ const DonationFormScreen: React.FC<DonationFormScreenProps> = memo(({ navigation
             </View>
           </View>
 
-          <FormInput
-            placeholder="Expiry Date (optional)"
-            value={formData.expiryDate}
-            onChangeText={(text: string) => setFormData({...formData, expiryDate: text})}
-            icon="calendar"
-            iconColor={theme.colors.primary}
-          />
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
+              Expiry Date (optional)
+            </Text>
+            <DatePicker
+              value={formData.expiryDate}
+              onChange={(date) => setFormData({...formData, expiryDate: date})}
+              placeholder="Select expiry date"
+              minimumDate={new Date()} // Can't select past dates
+              mode="date"
+            />
+          </View>
 
           <FormInput
             placeholder="Pickup Instructions"
@@ -298,6 +384,70 @@ const DonationFormScreen: React.FC<DonationFormScreenProps> = memo(({ navigation
             multiline
             numberOfLines={2}
           />
+
+          {/* Urgency Selection */}
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
+              Urgency Level *
+            </Text>
+            <View style={styles.urgencyGrid}>
+              {urgencyLevels.map((level) => (
+                <TouchableOpacity
+                  key={level.value}
+                  style={[
+                    styles.urgencyItem,
+                    formData.urgency === level.value && { 
+                      backgroundColor: level.color + '20', 
+                      borderColor: level.color 
+                    }
+                  ]}
+                  onPress={() => setFormData({...formData, urgency: level.value as 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'})}
+                >
+                  <View style={[styles.urgencyIndicator, { backgroundColor: level.color }]} />
+                  <Text style={[
+                    styles.urgencyLabel,
+                    { color: formData.urgency === level.value ? level.color : theme.colors.textSecondary }
+                  ]}>
+                    {level.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          {/* Availability Section */}
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: theme.colors.textPrimary }]}>
+              Availability
+            </Text>
+            
+            <View style={styles.row}>
+              <View style={{ flex: 1, marginRight: 8 }}>
+                <Text style={[styles.fieldLabel, { color: theme.colors.textPrimary }]}>
+                  Available From *
+                </Text>
+                <DatePicker
+                  value={formData.availableFrom}
+                  onChange={(date) => setFormData({...formData, availableFrom: date || new Date()})}
+                  placeholder="Select start date"
+                  minimumDate={new Date()}
+                  mode="date"
+                />
+              </View>
+              <View style={{ flex: 1, marginLeft: 8 }}>
+                <Text style={[styles.fieldLabel, { color: theme.colors.textPrimary }]}>
+                  Available Until *
+                </Text>
+                <DatePicker
+                  value={formData.availableUntil}
+                  onChange={(date) => setFormData({...formData, availableUntil: date || new Date()})}
+                  placeholder="Select end date"
+                  minimumDate={formData.availableFrom}
+                  mode="date"
+                />
+              </View>
+            </View>
+          </View>
 
           {/* Pricing Section */}
           <View style={styles.section}>
@@ -421,6 +571,55 @@ const DonationFormScreen: React.FC<DonationFormScreenProps> = memo(({ navigation
                     </Text>
                   </View>
                   {formData.currency === currency.code && (
+                    <MaterialIcons name="check" size={20} color={theme.colors.primary} />
+                  )}
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Unit Selection Modal */}
+      <Modal
+        visible={showUnitModal}
+        transparent={true}
+        animationType="slide"
+        onRequestClose={() => setShowUnitModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: theme.colors.surface }]}>
+            <View style={styles.modalHeader}>
+              <Text style={[styles.modalTitle, { color: theme.colors.textPrimary }]}>
+                Select Unit
+              </Text>
+              <TouchableOpacity onPress={() => setShowUnitModal(false)}>
+                <MaterialIcons name="close" size={24} color={theme.colors.textSecondary} />
+              </TouchableOpacity>
+            </View>
+            
+            <ScrollView style={styles.unitList}>
+              {units.map((unit) => (
+                <TouchableOpacity
+                  key={unit.value}
+                  style={[
+                    styles.unitItem,
+                    formData.unit === unit.value && { backgroundColor: theme.colors.primary + '20' }
+                  ]}
+                  onPress={() => {
+                    setFormData({...formData, unit: unit.value});
+                    setShowUnitModal(false);
+                  }}
+                >
+                  <View style={styles.unitInfo}>
+                    <Text style={[styles.unitLabel, { color: theme.colors.textPrimary }]}>
+                      {unit.label}
+                    </Text>
+                    <Text style={[styles.unitDescription, { color: theme.colors.textSecondary }]}>
+                      {unit.description}
+                    </Text>
+                  </View>
+                  {formData.unit === unit.value && (
                     <MaterialIcons name="check" size={20} color={theme.colors.primary} />
                   )}
                 </TouchableOpacity>
