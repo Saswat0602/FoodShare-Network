@@ -19,14 +19,14 @@ export const useDonations = () => {
   // Fetch donations using service
   const getDonations = useCallback(async (filters: DonationFilters = {}) => {
     try {
-      logger.debug('useDonations: Fetching donations with filters:', filters);
+      // Fetching donations
       setLoading(true);
       setError(null);
       
       const response = await donationsService.getDonations(filters);
       setDonations(response.donations);
       
-      logger.debug('useDonations: Donations fetched successfully:', response.donations.length);
+      // Donations fetched successfully
       return response.donations;
     } catch (err: any) {
       logger.error('useDonations: Error fetching donations:', err);
@@ -40,14 +40,14 @@ export const useDonations = () => {
 
   const getNearbyDonations = useCallback(async (latitude: number, longitude: number, radius: number = 10, filters: DonationFilters = {}) => {
     try {
-      logger.debug('useDonations: Fetching nearby donations');
+      // Fetching nearby donations
       setLoading(true);
       setError(null);
       
       const response = await donationsService.getNearbyDonations(latitude, longitude, radius, filters);
       setDonations(response.donations);
       
-      logger.debug('useDonations: Nearby donations fetched successfully:', response.donations.length);
+      // Nearby donations fetched successfully
       return response.donations;
     } catch (err: any) {
       logger.error('useDonations: Error fetching nearby donations:', err);
@@ -61,9 +61,7 @@ export const useDonations = () => {
 
   const getDonationById = useCallback(async (id: string) => {
     try {
-      logger.debug('useDonations: Fetching donation by ID:', id);
       const donation = await donationsService.getDonationById(id);
-      logger.debug('useDonations: Donation fetched successfully:', donation.id);
       return donation;
     } catch (err: any) {
       logger.error('useDonations: Error fetching donation by ID:', err);
@@ -78,12 +76,10 @@ export const useDonations = () => {
     }
 
     try {
-      logger.debug('useDonations: Creating donation:', donationData);
       setLoading(true);
       setError(null);
       
       const donation = await donationsService.createDonation(donationData);
-      logger.debug('useDonations: Donation created successfully:', donation.id);
       return donation;
     } catch (err: any) {
       logger.error('useDonations: Error creating donation:', err);
@@ -101,12 +97,10 @@ export const useDonations = () => {
     }
 
     try {
-      logger.debug('useDonations: Updating donation:', { id, donationData }, 'useDonations');
       setLoading(true);
       setError(null);
       
       const donation = await donationsService.updateDonation(id, donationData);
-      logger.debug('useDonations: Donation updated successfully:', donation.id);
       return donation;
     } catch (err: any) {
       logger.error('useDonations: Error updating donation:', err);
@@ -124,12 +118,10 @@ export const useDonations = () => {
     }
 
     try {
-      logger.debug('useDonations: Deleting donation:', id);
       setLoading(true);
       setError(null);
       
       const result = await donationsService.deleteDonation(id);
-      logger.debug('useDonations: Donation deleted successfully');
       return result;
     } catch (err: any) {
       logger.error('useDonations: Error deleting donation:', err);
@@ -143,14 +135,14 @@ export const useDonations = () => {
 
   const getMyDonations = useCallback(async (filters: DonationFilters = {}) => {
     try {
-      logger.debug('useDonations: Fetching my donations with filters:', filters);
+      // Fetching my donations
       setLoading(true);
       setError(null);
       
       const response = await donationsService.getUserDonations(filters);
       setMyDonations(response.donations);
       
-      logger.debug('useDonations: My donations fetched successfully:', response.donations.length);
+      // My donations fetched successfully
       return response.donations;
     } catch (err: any) {
       logger.error('useDonations: Error fetching my donations:', err);
@@ -164,14 +156,11 @@ export const useDonations = () => {
 
   const searchDonations = useCallback(async (query: string, filters: DonationFilters = {}) => {
     try {
-      logger.debug('useDonations: Searching donations with query:', query);
       setLoading(true);
       setError(null);
       
       const response = await donationsService.searchDonations(query, filters);
       setDonations(response.donations);
-      
-      logger.debug('useDonations: Search results fetched successfully:', response.donations.length);
       return response.donations;
     } catch (err: any) {
       logger.error('useDonations: Error searching donations:', err);
@@ -186,9 +175,7 @@ export const useDonations = () => {
   // Additional service methods
   const getDonationStats = useCallback(async () => {
     try {
-      logger.debug('useDonations: Fetching donation stats');
       const stats = await donationsService.getDonationStats();
-      logger.debug('useDonations: Donation stats fetched successfully');
       return stats;
     } catch (err: any) {
       logger.error('useDonations: Error fetching donation stats:', err);
@@ -199,9 +186,7 @@ export const useDonations = () => {
 
   const getDonationTrends = useCallback(async (timeRange: string = '30d') => {
     try {
-      logger.debug('useDonations: Fetching donation trends for time range:', timeRange);
       const trends = await donationsService.getDonationTrends(timeRange);
-      logger.debug('useDonations: Donation trends fetched successfully');
       return trends;
     } catch (err: any) {
       logger.error('useDonations: Error fetching donation trends:', err);
@@ -212,9 +197,7 @@ export const useDonations = () => {
 
   const getSmartMatches = useCallback(async (userType: string, preferences: Record<string, unknown> = {}) => {
     try {
-      logger.debug('useDonations: Fetching smart matches for user type:', userType);
       const matches = await donationsService.getSmartMatches(userType, preferences);
-      logger.debug('useDonations: Smart matches fetched successfully:', matches.length);
       return matches;
     } catch (err: any) {
       logger.error('useDonations: Error fetching smart matches:', err);
@@ -225,9 +208,7 @@ export const useDonations = () => {
 
   const uploadDonationImages = useCallback(async (donationId: string, images: string[]) => {
     try {
-      logger.debug('useDonations: Uploading donation images for donation:', donationId);
       const result = await donationsService.uploadDonationImages(donationId, images);
-      logger.debug('useDonations: Donation images uploaded successfully');
       return result;
     } catch (err: any) {
       logger.error('useDonations: Error uploading donation images:', err);

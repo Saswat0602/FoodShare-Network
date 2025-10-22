@@ -35,7 +35,7 @@ export const storeAccessToken = async (token: string): Promise<void> => {
       token,
       KEYCHAIN_OPTIONS
     );
-    logger.debug('Access token stored securely', undefined, 'SecureTokenStorage');
+    // Access token stored securely
   } catch (error) {
     logger.error('Failed to store access token:', error, 'SecureTokenStorage');
     throw new Error('Failed to store access token securely');
@@ -53,7 +53,7 @@ export const storeRefreshToken = async (token: string): Promise<void> => {
       token,
       KEYCHAIN_OPTIONS
     );
-    logger.debug('Refresh token stored securely', undefined, 'SecureTokenStorage');
+    // Refresh token stored securely
   } catch (error) {
     logger.error('Failed to store refresh token:', error, 'SecureTokenStorage');
     throw new Error('Failed to store refresh token securely');
@@ -72,7 +72,7 @@ export const storeUserData = async (userData: any): Promise<void> => {
       userDataString,
       KEYCHAIN_OPTIONS
     );
-    logger.debug('User data stored securely', undefined, 'SecureTokenStorage');
+    // User data stored securely
   } catch (error) {
     logger.error('Failed to store user data:', error, 'SecureTokenStorage');
     throw new Error('Failed to store user data securely');
@@ -87,15 +87,15 @@ export const getAccessToken = async (): Promise<string | null> => {
     const credentials = await Keychain.getInternetCredentials(ACCESS_TOKEN_KEY);
     
     if (credentials && credentials.password) {
-      logger.debug('Access token retrieved from secure storage', undefined, 'SecureTokenStorage');
+        // Access token retrieved
       return credentials.password;
     }
     
-    logger.debug('No access token found in secure storage', undefined, 'SecureTokenStorage');
+    // No access token found
     return null;
   } catch (error) {
     // Don't log keychain errors to avoid spam - just return null silently
-    logger.debug('No access token available (keychain error)', undefined, 'SecureTokenStorage');
+    // No access token available
     return null;
   }
 };
@@ -108,15 +108,15 @@ export const getRefreshToken = async (): Promise<string | null> => {
     const credentials = await Keychain.getInternetCredentials(REFRESH_TOKEN_KEY);
     
     if (credentials && credentials.password) {
-      logger.debug('Refresh token retrieved from secure storage', undefined, 'SecureTokenStorage');
+        // Refresh token retrieved
       return credentials.password;
     }
     
-    logger.debug('No refresh token found in secure storage', undefined, 'SecureTokenStorage');
+    // No refresh token found
     return null;
   } catch (error) {
     // Don't log keychain errors to avoid spam - just return null silently
-    logger.debug('No refresh token available (keychain error)', undefined, 'SecureTokenStorage');
+    // No refresh token available
     return null;
   }
 };

@@ -49,19 +49,15 @@ logger.debug('Axios instance created:', {
 // Request interceptor to add auth token
 axiosInstance.interceptors.request.use(
   async (config: InternalAxiosRequestConfig) => {
-    logger.debug('Request:', {
-      method: config.method?.toUpperCase(),
-      url: config.url,
-      fullURL: `${config.baseURL}${config.url}`,
-    }, 'AxiosInstance');
+    // Making request
 
     try {
       const token = await getAccessToken();
       if (token && config.headers) {
         config.headers.Authorization = `Bearer ${token}`;
-        logger.debug('Authorization header added', undefined, 'AxiosInstance');
+        // Authorization header added
       } else {
-        logger.debug('No token available', undefined, 'AxiosInstance');
+        // No token available
       }
     } catch (error) {
       logger.error('Error getting token:', error, 'AxiosInstance');
@@ -77,11 +73,7 @@ axiosInstance.interceptors.request.use(
 // Response interceptor to handle token refresh and validate responses
 axiosInstance.interceptors.response.use(
   (response: AxiosResponse) => {
-    logger.debug('Response Success:', {
-      status: response.status,
-      url: response.config.url,
-      method: response.config.method?.toUpperCase(),
-    }, 'AxiosInstance');
+    // Response success
 
     // Validate API response format
     try {
@@ -109,13 +101,13 @@ axiosInstance.interceptors.response.use(
 
        // Handle 401 errors and token refresh
        if (error.response?.status === 401 && !originalRequest._retry) {
-         logger.debug('Attempting token refresh...', undefined, 'AxiosInstance');
+         // Attempting token refresh
          originalRequest._retry = true;
 
         try {
           const refreshToken = await getRefreshToken();
           if (refreshToken) {
-            logger.debug('Refresh token found, attempting refresh...', undefined, 'AxiosInstance');
+            // Refresh token found, attempting refresh
             const response = await axios.post(`${API_CONFIG.BASE_URL}/auth/refresh`, {
               refreshToken,
             });
@@ -125,13 +117,13 @@ axiosInstance.interceptors.response.use(
             // Update stored tokens using secure storage
             await updateTokens(accessToken, newRefreshToken);
 
-            logger.debug('Token refresh successful', undefined, 'AxiosInstance');
+            // Token refresh successful
 
             // Retry original request with new token
             originalRequest.headers.Authorization = `Bearer ${accessToken}`;
             return axiosInstance(originalRequest);
           } else {
-            logger.debug('No refresh token found', undefined, 'AxiosInstance');
+            // No refresh token found
             // No refresh token, logout user
             await handleLogout();
           }
