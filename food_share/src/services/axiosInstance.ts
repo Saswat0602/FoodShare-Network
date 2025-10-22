@@ -116,7 +116,7 @@ axiosInstance.interceptors.response.use(
           const refreshToken = await getRefreshToken();
           if (refreshToken) {
             logger.debug('Refresh token found, attempting refresh...', undefined, 'AxiosInstance');
-            const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
+            const response = await axios.post(`${API_CONFIG.BASE_URL}/auth/refresh`, {
               refreshToken,
             });
 

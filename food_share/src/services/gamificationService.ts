@@ -47,13 +47,8 @@ class GamificationService {
       logger.debug('User achievements fetched', { count: response.data.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      // If authentication fails, return empty array instead of throwing
-      if (error.response?.status === 401 || error.response?.status === 403) {
-        logger.warn('Authentication required for achievements, returning empty array', 'GamificationService');
-        return [];
-      }
       logger.error('Error fetching user achievements:', error, 'GamificationService');
-      return []; // Return empty array instead of throwing
+      throw error; // Re-throw to see what's happening
     }
   }
 
@@ -114,13 +109,8 @@ class GamificationService {
       logger.debug('User badges fetched', { count: response.data.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      // If authentication fails, return empty array instead of throwing
-      if (error.response?.status === 401 || error.response?.status === 403) {
-        logger.warn('Authentication required for badges, returning empty array', 'GamificationService');
-        return [];
-      }
       logger.error('Error fetching user badges:', error, 'GamificationService');
-      return []; // Return empty array instead of throwing
+      throw error; // Re-throw to see what's happening
     }
   }
 
@@ -181,13 +171,8 @@ class GamificationService {
       logger.debug('User streaks fetched', { count: response.data.length }, 'GamificationService');
       return response.data;
     } catch (error: any) {
-      // If authentication fails, return empty array instead of throwing
-      if (error.response?.status === 401 || error.response?.status === 403) {
-        logger.warn('Authentication required for streaks, returning empty array', 'GamificationService');
-        return [];
-      }
       logger.error('Error fetching user streaks:', error, 'GamificationService');
-      return []; // Return empty array instead of throwing
+      throw error; // Re-throw to see what's happening
     }
   }
 
@@ -248,13 +233,8 @@ class GamificationService {
       logger.debug('User points fetched', { points: response.data.points }, 'GamificationService');
       return response.data.points;
     } catch (error: any) {
-      // If authentication fails, return 0 instead of throwing
-      if (error.response?.status === 401 || error.response?.status === 403) {
-        logger.warn('Authentication required for points, returning 0', 'GamificationService');
-        return 0;
-      }
       logger.error('Error fetching user points:', error, 'GamificationService');
-      return 0; // Return 0 instead of throwing
+      throw error; // Re-throw to see what's happening
     }
   }
 
@@ -471,12 +451,12 @@ class GamificationService {
     try {
       logger.debug('Building gamification overview from individual endpoints', { userId }, 'GamificationService');
 
-      // Build overview from existing endpoints with fallbacks
+      // Build overview from existing endpoints - fetch real data
       const [achievements, badges, streaks, points] = await Promise.allSettled([
-        this.getUserAchievements(userId).catch(() => []),
-        this.getUserBadges(userId).catch(() => []),
-        this.getUserStreaks(userId).catch(() => []),
-        this.getUserPoints(userId).catch(() => 0)
+        this.getUserAchievements(userId),
+        this.getUserBadges(userId),
+        this.getUserStreaks(userId),
+        this.getUserPoints(userId)
       ]);
 
       // Build response from individual data
@@ -495,17 +475,8 @@ class GamificationService {
       return overview;
     } catch (error: any) {
       logger.error('Error building gamification overview:', error, 'GamificationService');
-      // Return empty overview instead of throwing
-      return {
-        achievements: [],
-        badges: [],
-        streaks: [],
-        points: 0,
-        level: 1,
-        rank: 0,
-        challenges: [],
-        rewards: [],
-      };
+      // Re-throw error to see what's happening with API calls
+      throw error;
     }
   }
 }

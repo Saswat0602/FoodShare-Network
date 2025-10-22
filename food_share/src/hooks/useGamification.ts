@@ -125,12 +125,13 @@ export const useGamification = (): UseGamificationReturn => {
 
       logger.debug('Gamification overview loaded', undefined, 'useGamification');
     } catch (error: any) {
-      logger.warn('Failed to load gamification overview, using defaults', 'useGamification');
-      // Set default values instead of showing error to user
+      const errorMessage = error.response?.data?.message || error.message || 'Failed to load gamification data';
+      logger.error('Failed to load gamification overview:', error, 'useGamification');
+      // Show error to user so they know what's happening
       setState(prev => ({
         ...prev,
         loading: false,
-        error: null, // Don't show error to user
+        error: errorMessage, // Show error to user
         stats: {
           totalAchievements: 0,
           totalBadges: 0,
