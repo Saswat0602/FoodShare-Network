@@ -151,30 +151,28 @@ const MatchesTab: React.FC = () => {
       }
       
       // Convert search results to Match[] format
-      // Note: Adjust this based on your actual API response structure
-      const searchResults: Match[] = Array.isArray(result) ? result.map((item: any) => ({
-        id: item.id || item.match?.id || item.donation?.id,
+      // The API returns { matches: [...], totalMatches: number, filters: {...} }
+      const searchResults: Match[] = result.matches ? result.matches.map((item: any) => ({
+        id: item.id,
         donation: {
-          id: item.match?.donation?.id || item.donation?.id || item.id,
-          title: item.match?.donation?.title || item.donation?.title || item.title || 'Unknown',
-          description: item.match?.donation?.description || item.donation?.description || item.description || '',
-          category: item.match?.donation?.category || item.donation?.category || item.category || 'Other',
-          urgency: item.match?.donation?.urgency || item.donation?.urgency || item.urgency || 'MEDIUM'
+          id: item.id,
+          title: item.title || 'Unknown',
+          description: item.description || '',
+          category: item.category || 'Other',
+          urgency: item.urgency || 'MEDIUM'
         },
         donor: {
           profile: {
-            firstName: item.match?.donor?.profile?.firstName || item.donor?.profile?.firstName || item.donor?.firstName || 'Donor',
-            lastName: item.match?.donor?.profile?.lastName || item.donor?.profile?.lastName || item.donor?.lastName || 'User',
-            averageRating: item.match?.donor?.profile?.averageRating || item.donor?.profile?.averageRating || item.donor?.rating || 4.0
+            firstName: item.donor?.profile?.firstName || 'Donor',
+            lastName: item.donor?.profile?.lastName || 'User',
+            averageRating: item.donor?.profile?.averageRating || 4.0
           }
         },
         relevanceScore: {
-          score: item.relevanceScore?.score || item.score || 50,
+          score: item.relevanceScore?.score || 50,
           reasons: item.relevanceScore?.reasons || ['Search result']
         },
-        matchQuality: item.matchQuality || (item.score >= 80 ? 'excellent' : 
-                     item.score >= 60 ? 'good' : 
-                     item.score >= 40 ? 'fair' : 'poor'),
+        matchQuality: item.matchQuality || 'fair',
         distance: item.distance || 2.0
       })) : [];
       

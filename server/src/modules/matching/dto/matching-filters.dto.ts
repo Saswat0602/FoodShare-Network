@@ -32,6 +32,12 @@ export class MatchingFiltersDto {
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return [value];
+    }
+    return value;
+  })
   categories?: string[];
 
   @ApiProperty({
@@ -59,6 +65,12 @@ export class MatchingFiltersDto {
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return [value];
+    }
+    return value;
+  })
   dietary?: string[];
 
   @ApiProperty({
@@ -69,6 +81,12 @@ export class MatchingFiltersDto {
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return [value];
+    }
+    return value;
+  })
   urgency?: string[];
 
   @ApiProperty({
@@ -79,6 +97,12 @@ export class MatchingFiltersDto {
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return [value];
+    }
+    return value;
+  })
   status?: string[];
 
   @ApiProperty({
@@ -128,11 +152,21 @@ export class MatchingFiltersDto {
   @ApiProperty({ description: 'Requires refrigeration', required: false })
   @IsOptional()
   @IsBoolean()
+  @Transform(({ value }) => {
+    if (value === 'true') return true;
+    if (value === 'false') return false;
+    return value;
+  })
   requiresRefrigeration?: boolean;
 
   @ApiProperty({ description: 'Requires transport', required: false })
   @IsOptional()
   @IsBoolean()
+  @Transform(({ value }) => {
+    if (value === 'true') return true;
+    if (value === 'false') return false;
+    return value;
+  })
   requiresTransport?: boolean;
 
   @ApiProperty({ description: 'Minimum expiration hours', required: false })
@@ -148,6 +182,11 @@ export class MatchingFiltersDto {
   @ApiProperty({ description: 'Verified donors only', required: false })
   @IsOptional()
   @IsBoolean()
+  @Transform(({ value }) => {
+    if (value === 'true') return true;
+    if (value === 'false') return false;
+    return value;
+  })
   verifiedDonorsOnly?: boolean;
 
   @ApiProperty({ enum: SortBy, description: 'Sort by field', required: false })

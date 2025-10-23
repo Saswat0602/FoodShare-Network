@@ -107,6 +107,11 @@ export type MatchingStackParamList = {
   SmartMatching: undefined;
   MatchDetails: { matchId: string };
   MatchPreferences: undefined;
+  MatchingDashboard: undefined;
+  MatchingInsights: undefined;
+  MatchesTab: undefined;
+  PersonalizedPreferences: undefined;
+  Preferences: undefined;
 };
 
 export type OnboardingStackParamList = {

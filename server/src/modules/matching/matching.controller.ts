@@ -18,10 +18,12 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { MatchingService } from './matching.service';
+import { MatchingPreferencesService } from './matching-preferences.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CreateAvailabilityAlertDto } from './dto/create-availability-alert.dto';
 import { UpdateAvailabilityAlertDto } from './dto/update-availability-alert.dto';
 import { MatchingPreferencesDto } from './dto/matching-preferences.dto';
+import { CreateMatchingPreferencesDto, UpdateMatchingPreferencesDto } from './dto/matching-preferences.dto';
 import { MatchingFiltersDto } from './dto/matching-filters.dto';
 import { MatchFeedbackDto } from './dto/match-feedback.dto';
 
@@ -30,7 +32,10 @@ import { MatchFeedbackDto } from './dto/match-feedback.dto';
 @UseGuards(JwtAuthGuard)
 @ApiBearerAuth()
 export class MatchingController {
-  constructor(private readonly matchingService: MatchingService) {}
+  constructor(
+    private readonly matchingService: MatchingService,
+    private readonly matchingPreferencesService: MatchingPreferencesService
+  ) {}
 
   @Post('smart-matches')
   @ApiOperation({ summary: 'Get smart matches based on preferences' })
@@ -330,5 +335,65 @@ export class MatchingController {
   })
   async getMatchingSuggestions(@Request() req: AuthenticatedRequest) {
     return this.matchingService.getMatchingSuggestions(req.user.id);
+  }
+
+  // ============================================
+  // MATCHING PREFERENCES
+  // ============================================
+
+  @Get('preferences')
+  @ApiOperation({ summary: 'Get user matching preferences' })
+  @ApiResponse({
+    status: 200,
+    description: 'Matching preferences retrieved successfully',
+  })
+  async getMatchingPreferences(@Request() req: AuthenticatedRequest) {
+    return this.matchingPreferencesService.getMatchingPreferences(req.user.id);
+  }
+
+  @Post('preferences')
+  @ApiOperation({ summary: 'Create user matching preferences' })
+  @ApiResponse({
+    status: 201,
+    description: 'Matching preferences created successfully',
+  })
+  async createMatchingPreferences(
+    @Request() req: AuthenticatedRequest,
+    @Body() dto: CreateMatchingPreferencesDto,
+  ) {
+    return this.matchingPreferencesService.createMatchingPreferences(req.user.id, dto);
+  }
+
+  @Put('preferences')
+  @ApiOperation({ summary: 'Update user matching preferences' })
+  @ApiResponse({
+    status: 200,
+    description: 'Matching preferences updated successfully',
+  })
+  async updateMatchingPreferences(
+    @Request() req: AuthenticatedRequest,
+    @Body() dto: UpdateMatchingPreferencesDto,
+  ) {
+    return this.matchingPreferencesService.updateMatchingPreferences(req.user.id, dto);
+  }
+
+  @Delete('preferences')
+  @ApiOperation({ summary: 'Delete user matching preferences' })
+  @ApiResponse({
+    status: 200,
+    description: 'Matching preferences deleted successfully',
+  })
+  async deleteMatchingPreferences(@Request() req: AuthenticatedRequest) {
+    return this.matchingPreferencesService.deleteMatchingPreferences(req.user.id);
+  }
+
+  @Post('preferences/reset')
+  @ApiOperation({ summary: 'Reset user matching preferences to default' })
+  @ApiResponse({
+    status: 200,
+    description: 'Matching preferences reset successfully',
+  })
+  async resetMatchingPreferences(@Request() req: AuthenticatedRequest) {
+    return this.matchingPreferencesService.resetMatchingPreferences(req.user.id);
   }
 }

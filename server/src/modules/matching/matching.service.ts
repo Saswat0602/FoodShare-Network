@@ -11,7 +11,7 @@ import { MatchingFiltersDto } from './dto/matching-filters.dto';
 import { MatchFeedbackDto } from './dto/match-feedback.dto';
 import { SmartMatchingService } from './services/smart-matching.service';
 import { AvailabilityAlertsService } from './services/availability-alerts.service';
-import { MatchingPreferencesService } from './services/matching-preferences.service';
+import { MatchingPreferencesService } from './matching-preferences.service';
 import { MatchingActionsService } from './services/matching-actions.service';
 
 @Injectable()
@@ -66,7 +66,7 @@ export class MatchingService {
 
     // Apply dietary filter
     if (filters.dietary && filters.dietary.length > 0) {
-      where.dietaryRestrictions = { hasSome: filters.dietary };
+      where.dietaryInfo = { hasSome: filters.dietary };
     }
 
     // Apply status filter

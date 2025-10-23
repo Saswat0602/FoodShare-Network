@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useMatching } from '../../hooks/useMatching';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { MatchingInsights, MatchingStats } from '../../types/matching';
+import { MatchingStackNavigationProp } from '../../types/navigation';
 
 interface MatchingDashboardProps {
-  onViewMatches: () => void;
-  onViewSaved: () => void;
-  onViewHistory: () => void;
+  onViewMatches?: () => void;
+  onViewSaved?: () => void;
+  onViewHistory?: () => void;
 }
 
 const MatchingDashboard: React.FC<MatchingDashboardProps> = ({
@@ -16,6 +18,7 @@ const MatchingDashboard: React.FC<MatchingDashboardProps> = ({
   onViewSaved,
   onViewHistory
 }) => {
+  const navigation = useNavigation<MatchingStackNavigationProp>();
   const { theme } = useTheme();
   const { 
     getMatchingInsights, 
@@ -42,7 +45,7 @@ const MatchingDashboard: React.FC<MatchingDashboardProps> = ({
 
       setInsights(insightsData);
       setStats(statsData);
-      setLiveMatchesCount(liveMatchesData.matches?.length || 0);
+      setLiveMatchesCount(Array.isArray(liveMatchesData) ? liveMatchesData.length : 0);
     } catch (error) {
       console.error('Error loading dashboard data:', error);
     }
@@ -160,7 +163,7 @@ const MatchingDashboard: React.FC<MatchingDashboardProps> = ({
         />
         <StatCard
           title="Success Rate"
-          value={`${stats?.successRate || 0}%`}
+          value={`${stats?.successfulClaims || 0}%`}
           icon="check-circle"
           color="#2196F3"
         />
@@ -189,7 +192,7 @@ const MatchingDashboard: React.FC<MatchingDashboardProps> = ({
           description="Browse available food donations"
           icon="food"
           color={theme.colors.primary}
-          onPress={onViewMatches}
+          onPress={onViewMatches || (() => navigation.navigate('MatchesTab'))}
         />
         
         <QuickAction
@@ -197,7 +200,7 @@ const MatchingDashboard: React.FC<MatchingDashboardProps> = ({
           description="Your bookmarked donations"
           icon="bookmark"
           color="#FF9800"
-          onPress={onViewSaved}
+          onPress={onViewSaved || (() => navigation.navigate('MatchesTab'))}
         />
         
         <QuickAction
@@ -205,7 +208,23 @@ const MatchingDashboard: React.FC<MatchingDashboardProps> = ({
           description="View your past interactions"
           icon="history"
           color="#9C27B0"
-          onPress={onViewHistory}
+          onPress={onViewHistory || (() => navigation.navigate('MatchingInsights'))}
+        />
+        
+        <QuickAction
+          title="Personalized Preferences"
+          description="Customize your matching experience"
+          icon="cog"
+          color="#607D8B"
+          onPress={() => navigation.navigate('PersonalizedPreferences')}
+        />
+        
+        <QuickAction
+          title="Advanced Preferences"
+          description="Detailed matching settings & filters"
+          icon="tune"
+          color="#4CAF50"
+          onPress={() => navigation.navigate('Preferences')}
         />
       </View>
 

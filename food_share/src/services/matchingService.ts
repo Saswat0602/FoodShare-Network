@@ -49,13 +49,23 @@ class MatchingService {
   // Search matches with filters
   async searchMatches(filters: MatchingFilters): Promise<MatchingResult> {
     try {
-      const arrayFields = ['category', 'urgency', 'status'];
-      const booleanFields = ['requiresRefrigeration', 'requiresTransport', 'verifiedDonorsOnly'];
+      // Convert array fields to multiple parameters for proper query string formatting
+      const params = new URLSearchParams();
       
-      const mappings = ParamBuilder.createMappings(filters, arrayFields, booleanFields);
-      const params = ParamBuilder.buildParams(filters, mappings);
+      Object.entries(filters).forEach(([key, value]) => {
+        if (Array.isArray(value)) {
+          value.forEach(item => params.append(key, item.toString()));
+        } else if (value !== undefined && value !== null) {
+          // Handle boolean values properly
+          if (typeof value === 'boolean') {
+            params.append(key, value.toString());
+          } else {
+            params.append(key, value.toString());
+          }
+        }
+      });
       
-      const response = await axiosInstance.get(`${API_ENDPOINTS.MATCHING.SEARCH}?${params}`);
+      const response = await axiosInstance.get(`${API_ENDPOINTS.MATCHING.SEARCH}?${params.toString()}`);
       return response.data;
     } catch (error) {
       logger.error('Error searching matches:', error);
@@ -174,8 +184,29 @@ class MatchingService {
     }
   }
 
+  // Create matching preferences
+  async createMatchingPreferences(preferences: Partial<MatchingPreferences>): Promise<MatchingPreferences> {
+    try {
+      const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.CREATE_PREFERENCES, preferences);
+      return response.data;
+    } catch (error) {
+      logger.error('Error creating matching preferences:', error);
+      throw error;
+    }
+  }
+
+  // Delete matching preferences
+  async deleteMatchingPreferences(): Promise<void> {
+    try {
+      await axiosInstance.delete(API_ENDPOINTS.MATCHING.DELETE_PREFERENCES);
+    } catch (error) {
+      logger.error('Error deleting matching preferences:', error);
+      throw error;
+    }
+  }
+
   // Reset matching preferences
-  async resetMatchingPreferences(): Promise<{ message: string }> {
+  async resetMatchingPreferences(): Promise<MatchingPreferences> {
     try {
       const response = await axiosInstance.post(API_ENDPOINTS.MATCHING.RESET_PREFERENCES);
       return response.data;

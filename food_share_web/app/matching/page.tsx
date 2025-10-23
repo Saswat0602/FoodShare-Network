@@ -13,6 +13,7 @@ import {
   MatchingPreferences, 
   MatchingInsights 
 } from '@/components/matching';
+import PreferencesForm from '@/components/matching/PreferencesForm';
 import { useMatchingWeb } from '@/hooks/useMatchingWeb';
 import { useToast } from '@/hooks/useToast';
 import { 
@@ -349,11 +350,8 @@ export default function MatchingPage() {
 
         {/* Preferences Tab */}
         <TabsContent value="preferences">
-          <MatchingPreferences
-            preferences={preferences}
-            onPreferencesChange={setPreferences}
+          <PreferencesForm
             onSave={handlePreferencesSaveWrapper}
-            isLoading={loading}
           />
         </TabsContent>
 
