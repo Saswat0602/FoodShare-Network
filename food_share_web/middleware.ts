@@ -2,10 +2,13 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 /**
- * Proxy configuration for Next.js 16
- * Replaces the deprecated middleware.ts convention
+ * Middleware for Next.js
+ * Restored to fix Vercel routing 404 errors.
+ * Note: You may see a "middleware file convention is deprecated" warning.
+ * This is expected and safe for Next.js 16 to ensure site availability.
  */
-export default function proxy(request: NextRequest) {
+export function middleware(request: NextRequest) {
+    // Pass through all requests
     return NextResponse.next();
 }
 
