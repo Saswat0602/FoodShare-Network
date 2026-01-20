@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   images: {
     // Image formats to support
     formats: ['image/webp', 'image/avif'],
-    
+
     // Allowed image domains
     remotePatterns: [
       {
@@ -25,25 +25,25 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
     ],
-    
+
     // Device sizes for responsive images
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-    
+
     // Image sizes for responsive images
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    
+
     // Minimum cache TTL in seconds (1 year)
     minimumCacheTTL: 31536000,
-    
+
     // Enable image optimization
     unoptimized: false,
-    
+
     // Allowed image quality range
     dangerouslyAllowSVG: false,
     contentDispositionType: 'attachment',
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
-  
+
   /* Performance Optimizations */
   compiler: {
     // Remove console.log in production
@@ -51,12 +51,15 @@ const nextConfig: NextConfig = {
       exclude: ['error', 'warn'],
     } : false,
   },
-  
+
   /* Experimental Features */
   experimental: {
     // Enable optimized image loading
     optimizePackageImports: ['lucide-react', 'framer-motion'],
   },
+
+  // Enable standalone output for Docker/Vercel stability
+  output: 'standalone',
 };
 
 export default nextConfig;
