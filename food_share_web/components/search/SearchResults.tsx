@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { globalSearchService, GlobalSearchResult, GlobalSearchResponse } from '@/services/globalSearchService';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 
 interface SearchResultsProps {
   query: string;
@@ -85,7 +86,7 @@ export function SearchResults({ query, initialResults, onResultClick }: SearchRe
     const date = new Date(dateString);
     const now = new Date();
     const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
-    
+
     if (diffInHours < 1) return 'Just now';
     if (diffInHours < 24) return `${diffInHours}h ago`;
     if (diffInHours < 48) return 'Yesterday';
@@ -99,10 +100,11 @@ export function SearchResults({ query, initialResults, onResultClick }: SearchRe
           {/* Image */}
           <div className="w-20 h-20 bg-muted rounded-lg flex-shrink-0 flex items-center justify-center relative overflow-hidden">
             {result.image ? (
-              <img
+              <Image
                 src={result.image}
                 alt={result.title || 'Donation'}
-                className="w-full h-full object-cover rounded-lg"
+                fill
+                className="object-cover rounded-lg"
               />
             ) : (
               <Package className="w-8 h-8 text-muted-foreground" />
@@ -119,7 +121,7 @@ export function SearchResults({ query, initialResults, onResultClick }: SearchRe
                 <p className="text-muted-foreground text-sm mt-1 line-clamp-2">
                   {result.description}
                 </p>
-                
+
                 {/* Details */}
                 <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                   <div className="flex items-center gap-1">
@@ -140,9 +142,9 @@ export function SearchResults({ query, initialResults, onResultClick }: SearchRe
                 <div className="flex items-center gap-2 mt-2">
                   <span className="text-sm text-muted-foreground">Donor:</span>
                   <span className="text-sm font-medium text-foreground">
-                    {result.donor?.profile?.displayName || 
-                     `${result.donor?.profile?.firstName || ''} ${result.donor?.profile?.lastName || ''}`.trim() ||
-                     'Anonymous'}
+                    {result.donor?.profile?.displayName ||
+                      `${result.donor?.profile?.firstName || ''} ${result.donor?.profile?.lastName || ''}`.trim() ||
+                      'Anonymous'}
                   </span>
                 </div>
               </div>
@@ -171,9 +173,9 @@ export function SearchResults({ query, initialResults, onResultClick }: SearchRe
           <Avatar className="w-16 h-16">
             <AvatarImage src={result.profile?.avatar} />
             <AvatarFallback className="text-lg">
-              {result.profile?.displayName?.charAt(0) || 
-               result.profile?.firstName?.charAt(0) || 
-               result.email?.charAt(0) || 'U'}
+              {result.profile?.displayName?.charAt(0) ||
+                result.profile?.firstName?.charAt(0) ||
+                result.email?.charAt(0) || 'U'}
             </AvatarFallback>
           </Avatar>
 
@@ -182,14 +184,14 @@ export function SearchResults({ query, initialResults, onResultClick }: SearchRe
             <div className="flex items-start justify-between">
               <div className="flex-1 min-w-0">
                 <h3 className="text-lg font-semibold text-foreground">
-                  {result.profile?.displayName || 
-                   `${result.profile?.firstName || ''} ${result.profile?.lastName || ''}`.trim() ||
-                   result.email}
+                  {result.profile?.displayName ||
+                    `${result.profile?.firstName || ''} ${result.profile?.lastName || ''}`.trim() ||
+                    result.email}
                 </h3>
                 <p className="text-muted-foreground text-sm mt-1">
                   {result.profile?.organizationName || result.role || 'User'}
                 </p>
-                
+
                 {result.profile?.bio && (
                   <p className="text-muted-foreground text-sm mt-2 line-clamp-2">
                     {result.profile.bio}
@@ -254,7 +256,7 @@ export function SearchResults({ query, initialResults, onResultClick }: SearchRe
                 <p className="text-muted-foreground text-sm mt-1">
                   {result.message || 'No message provided'}
                 </p>
-                
+
                 {/* Details */}
                 <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
                   <div className="flex items-center gap-1">

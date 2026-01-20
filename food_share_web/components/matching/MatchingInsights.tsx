@@ -154,7 +154,7 @@ export const MatchingInsights: React.FC<MatchingInsightsProps> = ({ insights }) 
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ quality, percentage }) => `${quality} (${percentage}%)`}
+                  label={(entry: any) => `${entry.quality} (${entry.percentage}%)`}
                   outerRadius={80}
                   fill="#8884d8"
                   dataKey="count"

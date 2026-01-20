@@ -11,7 +11,7 @@ import { Slider } from '../ui/slider';
 import { Badge } from '../ui/badge';
 import { Separator } from '../ui/separator';
 import { Alert, AlertDescription } from '../ui/alert';
-import { Loader2, Save, RotateCcw, CheckCircle, AlertCircle } from 'lucide-react';
+import { Loader2, Save, RotateCcw, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 const FOOD_CATEGORIES = [
@@ -59,11 +59,10 @@ interface PreferencesFormProps {
 }
 
 const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) => {
-  const { 
-    getMatchingPreferences, 
-    updateMatchingPreferences, 
-    resetMatchingPreferences,
-    loading 
+  const {
+    preferences: hookPreferences,
+    updatePreferences,
+    loading
   } = useMatchingWeb();
 
   const [preferences, setPreferences] = useState({
@@ -92,8 +91,10 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
       prioritizeDistance: true,
       prioritizeUrgency: true,
       prioritizeFreshness: true,
-      prioritizeQuantity: false
-    }
+      considerDonorRating: true,
+      considerUserRating: false
+    },
+    ...hookPreferences
   });
 
   const [hasChanges, setHasChanges] = useState(false);
@@ -101,28 +102,20 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    loadPreferences();
-  }, []);
-
-  const loadPreferences = async () => {
-    try {
-      const prefs = await getMatchingPreferences();
-      setPreferences(prefs);
-    } catch (err) {
-      console.error('Error loading preferences:', err);
-      setError('Failed to load preferences. Please try again.');
+    if (hookPreferences && Object.keys(hookPreferences).length > 0) {
+      setPreferences(prev => ({ ...prev, ...hookPreferences }));
     }
-  };
+  }, [hookPreferences]);
 
   const handleSave = async () => {
     try {
       setSaving(true);
       setError(null);
-      await updateMatchingPreferences(preferences);
+      await updatePreferences(preferences);
       setHasChanges(false);
       toast.success('Your preferences have been saved!');
       onSave?.();
-    } catch (err) {
+    } catch {
       setError('Failed to save preferences. Please try again.');
       toast.error('Failed to save preferences. Please try again.');
     } finally {
@@ -134,11 +127,41 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
     try {
       setSaving(true);
       setError(null);
-      const resetPrefs = await resetMatchingPreferences();
-      setPreferences(resetPrefs);
+      const defaultPrefs = {
+        preferredCategories: [] as string[],
+        acceptableCategories: [] as string[],
+        dietaryRestrictions: [] as string[],
+        maxDistance: 10.0,
+        urgencyPreferences: ['HIGH', 'MEDIUM', 'LOW'],
+        freshnessPreferences: ['EXCELLENT', 'GOOD', 'ACCEPTABLE'],
+        quantityPreferences: {
+          min: 1,
+          max: 100,
+          unit: 'items'
+        },
+        timePreferences: {
+          preferredHours: ['09:00', '12:00', '15:00', '18:00'],
+          maxPickupDelay: 24
+        },
+        notificationSettings: {
+          email: true,
+          push: true,
+          sms: false,
+          frequency: 'immediate'
+        },
+        algorithmSettings: {
+          prioritizeDistance: true,
+          prioritizeUrgency: true,
+          prioritizeFreshness: true,
+          considerDonorRating: true,
+          considerUserRating: false
+        }
+      };
+      await updatePreferences(defaultPrefs);
+      setPreferences(defaultPrefs);
       setHasChanges(false);
       toast.success('Preferences have been reset to default.');
-    } catch (err) {
+    } catch {
       setError('Failed to reset preferences. Please try again.');
       toast.error('Failed to reset preferences. Please try again.');
     } finally {
@@ -207,19 +230,18 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
     <Badge
       key={category.value}
       variant={isSelected ? "default" : "outline"}
-      className={`cursor-pointer transition-all hover:scale-105 ${
-        isSelected ? 'text-white' : 'hover:bg-gray-100'
-      }`}
-      style={{ 
+      className={`cursor-pointer transition-all hover:scale-105 ${isSelected ? 'text-white' : 'hover:bg-gray-100'
+        }`}
+      style={{
         backgroundColor: isSelected ? category.color : undefined,
         borderColor: isSelected ? category.color : undefined
       }}
       onClick={() => toggleArrayItem(
         isPreferred ? preferences.preferredCategories : preferences.acceptableCategories,
         category.value,
-        (items) => setPreferences(prev => ({ 
-          ...prev, 
-          [isPreferred ? 'preferredCategories' : 'acceptableCategories']: items 
+        (items) => setPreferences(prev => ({
+          ...prev,
+          [isPreferred ? 'preferredCategories' : 'acceptableCategories']: items
         }))
       )}
     >
@@ -232,9 +254,8 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
     <Badge
       key={dietary.value}
       variant={isSelected ? "default" : "outline"}
-      className={`cursor-pointer transition-all hover:scale-105 ${
-        isSelected ? 'bg-blue-500 text-white' : 'hover:bg-gray-100'
-      }`}
+      className={`cursor-pointer transition-all hover:scale-105 ${isSelected ? 'bg-blue-500 text-white' : 'hover:bg-gray-100'
+        }`}
       onClick={() => toggleArrayItem(
         preferences.dietaryRestrictions,
         dietary.value,
@@ -250,10 +271,9 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
     <Badge
       key={urgency.value}
       variant={isSelected ? "default" : "outline"}
-      className={`cursor-pointer transition-all hover:scale-105 ${
-        isSelected ? 'text-white' : 'hover:bg-gray-100'
-      }`}
-      style={{ 
+      className={`cursor-pointer transition-all hover:scale-105 ${isSelected ? 'text-white' : 'hover:bg-gray-100'
+        }`}
+      style={{
         backgroundColor: isSelected ? urgency.color : undefined,
         borderColor: isSelected ? urgency.color : undefined
       }}
@@ -271,10 +291,9 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
     <Badge
       key={freshness.value}
       variant={isSelected ? "default" : "outline"}
-      className={`cursor-pointer transition-all hover:scale-105 ${
-        isSelected ? 'text-white' : 'hover:bg-gray-100'
-      }`}
-      style={{ 
+      className={`cursor-pointer transition-all hover:scale-105 ${isSelected ? 'text-white' : 'hover:bg-gray-100'
+        }`}
+      style={{
         backgroundColor: isSelected ? freshness.color : undefined,
         borderColor: isSelected ? freshness.color : undefined
       }}
@@ -316,7 +335,7 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-2">
-            {FOOD_CATEGORIES.map(category => 
+            {FOOD_CATEGORIES.map(category =>
               renderCategoryChip(category, preferences.preferredCategories.includes(category.value), true)
             )}
           </div>
@@ -328,12 +347,12 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
         <CardHeader>
           <CardTitle>Acceptable Food Categories</CardTitle>
           <CardDescription>
-            Select categories you're willing to accept
+            Select categories you&apos;re willing to accept
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-2">
-            {FOOD_CATEGORIES.map(category => 
+            {FOOD_CATEGORIES.map(category =>
               renderCategoryChip(category, preferences.acceptableCategories.includes(category.value), false)
             )}
           </div>
@@ -350,7 +369,7 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-2">
-            {DIETARY_OPTIONS.map(dietary => 
+            {DIETARY_OPTIONS.map(dietary =>
               renderDietaryChip(dietary, preferences.dietaryRestrictions.includes(dietary.value))
             )}
           </div>
@@ -363,12 +382,12 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
           <CardHeader>
             <CardTitle>Preferred Urgency Levels</CardTitle>
             <CardDescription>
-              Select urgency levels you're interested in
+              Select urgency levels you&apos;re interested in
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2">
-              {URGENCY_LEVELS.map(urgency => 
+              {URGENCY_LEVELS.map(urgency =>
                 renderUrgencyChip(urgency, preferences.urgencyPreferences.includes(urgency.value))
               )}
             </div>
@@ -379,12 +398,12 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
           <CardHeader>
             <CardTitle>Preferred Freshness Levels</CardTitle>
             <CardDescription>
-              Select freshness levels you're comfortable with
+              Select freshness levels you&apos;re comfortable with
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2">
-              {FRESHNESS_LEVELS.map(freshness => 
+              {FRESHNESS_LEVELS.map(freshness =>
                 renderFreshnessChip(freshness, preferences.freshnessPreferences.includes(freshness.value))
               )}
             </div>
@@ -398,7 +417,7 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
           <CardHeader>
             <CardTitle>Maximum Distance</CardTitle>
             <CardDescription>
-              Maximum distance you're willing to travel (km)
+              Maximum distance you&apos;re willing to travel (km)
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -473,7 +492,7 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
         <CardHeader>
           <CardTitle>Time Preferences</CardTitle>
           <CardDescription>
-            Maximum pickup delay you're comfortable with
+            Maximum pickup delay you&apos;re comfortable with
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -596,13 +615,25 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
             <Separator />
             <div className="flex items-center justify-between">
               <div>
-                <Label htmlFor="prioritize-quantity">Prioritize Quantity</Label>
-                <p className="text-sm text-gray-500">Show larger quantities first</p>
+                <Label htmlFor="consider-donor-rating">Consider Donor Rating</Label>
+                <p className="text-sm text-gray-500">Factor in donor ratings when matching</p>
               </div>
               <Switch
-                id="prioritize-quantity"
-                checked={preferences.algorithmSettings.prioritizeQuantity}
-                onCheckedChange={(checked) => updateAlgorithm('prioritizeQuantity', checked)}
+                id="consider-donor-rating"
+                checked={preferences.algorithmSettings.considerDonorRating}
+                onCheckedChange={(checked) => updateAlgorithm('considerDonorRating', checked)}
+              />
+            </div>
+            <Separator />
+            <div className="flex items-center justify-between">
+              <div>
+                <Label htmlFor="consider-user-rating">Consider User Rating</Label>
+                <p className="text-sm text-gray-500">Factor in your rating when matching</p>
+              </div>
+              <Switch
+                id="consider-user-rating"
+                checked={preferences.algorithmSettings.considerUserRating}
+                onCheckedChange={(checked) => updateAlgorithm('considerUserRating', checked)}
               />
             </div>
           </div>
@@ -645,7 +676,7 @@ const PreferencesForm: React.FC<PreferencesFormProps> = ({ onSave, onCancel }) =
       {hasChanges && (
         <div className="flex items-center gap-2 text-sm text-amber-600 bg-amber-50 p-3 rounded-lg">
           <AlertCircle className="h-4 w-4" />
-          You have unsaved changes. Don't forget to save your preferences!
+          You have unsaved changes. Don&apos;t forget to save your preferences!
         </div>
       )}
     </div>

@@ -7,22 +7,21 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { 
-  MatchingCard, 
-  MatchingFilters, 
-  MatchingPreferences, 
-  MatchingInsights 
+import {
+  MatchingCard,
+  MatchingFilters,
+  MatchingInsights
 } from '@/components/matching';
 import PreferencesForm from '@/components/matching/PreferencesForm';
 import { useMatchingWeb } from '@/hooks/useMatchingWeb';
 import { useToast } from '@/hooks/useToast';
-import { 
-  Search, 
-  Filter, 
-  Settings, 
-  BarChart3, 
-  RefreshCw, 
-  Heart, 
+import {
+  Search,
+  Filter,
+  Settings,
+  BarChart3,
+  RefreshCw,
+  Heart,
   Bookmark,
   Star
 } from 'lucide-react';
@@ -57,8 +56,7 @@ export default function MatchingPage() {
     refreshMatches,
     isMatchLiked,
     isMatchSaved,
-    setError,
-    setPreferences
+    setError
   } = useMatchingWeb();
 
   // Load initial matches
@@ -77,7 +75,7 @@ export default function MatchingPage() {
       ...filters,
       // Add search logic here - you might need to extend the API
     };
-    
+
     await searchMatches(searchFilters);
   };
 
@@ -251,7 +249,7 @@ export default function MatchingPage() {
                 <div>
                   <p className="text-sm text-gray-600">Avg Match Score</p>
                   <p className="text-2xl font-bold">
-                    {matches.length > 0 
+                    {matches.length > 0
                       ? Math.round(matches.reduce((sum, match) => sum + match.relevanceScore, 0) / matches.length)
                       : 0}%
                   </p>
@@ -312,11 +310,10 @@ export default function MatchingPage() {
               </CardContent>
             </Card>
           ) : (
-            <div className={`grid gap-6 ${
-              viewMode === 'grid' 
-                ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' 
+            <div className={`grid gap-6 ${viewMode === 'grid'
+                ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
                 : 'grid-cols-1'
-            }`}>
+              }`}>
               {matches.map((match) => (
                 <MatchingCard
                   key={match.donation.id}
