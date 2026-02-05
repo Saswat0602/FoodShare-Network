@@ -263,7 +263,7 @@ class UserService {
     return response.data;
   }
 
-  async addAddress(addressData: AddressData): Promise<AddressData> {
+  async addAddress(addressData: Omit<AddressData, 'id'>): Promise<AddressData> {
     const response = await axiosInstance.post(API_ENDPOINTS.USERS.ADD_ADDRESS, addressData);
     return response.data;
   }

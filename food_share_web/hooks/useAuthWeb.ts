@@ -12,6 +12,7 @@ import {
   GoogleLoginData,
   RefreshTokenData,
 } from '../types/auth';
+import { AddressData, UserProfile } from '../types/user';
 import {
   loginUser,
   registerUser,
@@ -70,9 +71,9 @@ export const useAuthWeb = () => {
   }, [dispatch]);
 
   // Update profile
-  const updateProfile = useCallback(async (userData: Partial<any>) => {
+  const updateProfile = useCallback(async (userData: Partial<UserProfile>) => {
     try {
-      const updatedProfile = await userService.updateUserProfile(userData as any);
+      const updatedProfile = await userService.updateUserProfile(userData);
       // Re-fetch full user to keep store in sync
       const userDataFull = await userService.getCurrentUser();
       dispatch(getCurrentUser.fulfilled(userDataFull, '', undefined));
@@ -142,7 +143,7 @@ export const useAuthWeb = () => {
   }, []);
 
   // Add address
-  const addAddress = useCallback(async (addressData: any) => {
+  const addAddress = useCallback(async (addressData: Omit<AddressData, 'id'>) => {
     try {
       return await userService.addAddress(addressData);
     } catch (error: any) {
@@ -152,7 +153,7 @@ export const useAuthWeb = () => {
   }, []);
 
   // Update address
-  const updateAddress = useCallback(async (addressId: string, addressData: any) => {
+  const updateAddress = useCallback(async (addressId: string, addressData: AddressData) => {
     try {
       return await userService.updateAddress(addressId, addressData);
     } catch (error: any) {

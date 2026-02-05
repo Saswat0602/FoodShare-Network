@@ -1,3 +1,4 @@
+import axios, { AxiosError } from 'axios';
 import axiosInstance from './axiosInstance';
 import { API_ENDPOINTS } from '../config/endpoints';
 import {
@@ -29,6 +30,8 @@ import {
   SystemHealth,
   SystemStats,
   TimePeriod,
+  CreateUserDto,
+  UpdateUserDto,
 } from '../types/admin';
 
 class AdminService {
@@ -42,23 +45,25 @@ class AdminService {
   }
 
   // Error handling wrapper
-  private handleError(error: any, operation: string): never {
+  private handleError(error: unknown, operation: string): never {
     console.error(`Error in ${operation}:`, error);
-    
-    if (error.response?.status === 401) {
-      throw new Error('Unauthorized access. Please login again.');
-    } else if (error.response?.status === 403) {
-      throw new Error('Access denied. Admin privileges required.');
-    } else if (error.response?.status === 404) {
-      throw new Error('Resource not found.');
-    } else if (error.response?.status === 422) {
-      throw new Error('Invalid data provided.');
-    } else if (error.response?.status >= 500) {
-      throw new Error('Server error. Please try again later.');
-    } else if (error.code === 'NETWORK_ERROR') {
-      throw new Error('Network error. Please check your connection.');
+
+    if (axios.isAxiosError(error)) {
+      if (error.response?.status === 401) {
+        throw new Error('Unauthorized access. Please login again.');
+      } else if (error.response?.status === 403) {
+        throw new Error('Access denied. Admin privileges required.');
+      } else if (error.response?.status === 404) {
+        throw new Error('Resource not found.');
+      } else if (error.response?.status === 422) {
+        throw new Error('Invalid data provided.');
+      } else if (error.response?.status && error.response.status >= 500) {
+        throw new Error('Server error. Please try again later.');
+      } else if (error.code === 'NETWORK_ERROR') {
+        throw new Error('Network error. Please check your connection.');
+      }
     }
-    
+
     throw error;
   }
 
@@ -67,13 +72,13 @@ class AdminService {
     try {
       this.validateAdminAccess();
       const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.DASHBOARD);
-      
+
       if (!response.data) {
         throw new Error('Invalid response from server');
       }
-      
+
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       this.handleError(error, 'getDashboardStats');
     }
   }
@@ -93,7 +98,7 @@ class AdminService {
         `${API_ENDPOINTS.ADMIN.DASHBOARD_ADVANCED}?${params.toString()}`
       );
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting advanced dashboard:', error);
       throw error;
     }
@@ -103,7 +108,7 @@ class AdminService {
     try {
       const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.STATS_OVERVIEW);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting stats overview:', error);
       throw error;
     }
@@ -116,7 +121,7 @@ class AdminService {
         params: { period }
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting user analytics:', error);
       throw error;
     }
@@ -128,7 +133,7 @@ class AdminService {
         params: { period }
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting donation analytics:', error);
       throw error;
     }
@@ -138,7 +143,7 @@ class AdminService {
     try {
       const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_GEOGRAPHIC);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting geographic analytics:', error);
       throw error;
     }
@@ -150,7 +155,7 @@ class AdminService {
         params: { days }
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting claim analytics:', error);
       throw error;
     }
@@ -162,7 +167,7 @@ class AdminService {
         params: { days }
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting report analytics:', error);
       throw error;
     }
@@ -174,7 +179,7 @@ class AdminService {
         params: { days }
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting rating analytics:', error);
       throw error;
     }
@@ -184,7 +189,7 @@ class AdminService {
     try {
       const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_REALTIME);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting realtime analytics:', error);
       throw error;
     }
@@ -196,7 +201,7 @@ class AdminService {
         params: { days }
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting performance analytics:', error);
       throw error;
     }
@@ -213,7 +218,7 @@ class AdminService {
         params: { page, limit, ...filters }
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting users:', error);
       throw error;
     }
@@ -223,27 +228,27 @@ class AdminService {
     try {
       const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.USER_BY_ID(userId));
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting user by ID:', error);
       throw error;
     }
   }
 
-  async createUser(userData: any): Promise<AdminUser> {
+  async createUser(userData: CreateUserDto): Promise<AdminUser> {
     try {
       const response = await axiosInstance.post(API_ENDPOINTS.ADMIN.USERS, userData);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error creating user:', error);
       throw error;
     }
   }
 
-  async updateUser(userId: string, userData: any): Promise<AdminUser> {
+  async updateUser(userId: string, userData: UpdateUserDto): Promise<AdminUser> {
     try {
       const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.USER_BY_ID(userId), userData);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error updating user:', error);
       throw error;
     }
@@ -253,7 +258,7 @@ class AdminService {
     try {
       const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.USER_STATUS(userId), status);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error updating user status:', error);
       throw error;
     }
@@ -262,7 +267,7 @@ class AdminService {
   async deleteUser(userId: string): Promise<void> {
     try {
       await axiosInstance.delete(API_ENDPOINTS.ADMIN.DELETE_USER(userId));
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error deleting user:', error);
       throw error;
     }
@@ -274,7 +279,7 @@ class AdminService {
         data: deleteData
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error soft deleting user:', error);
       throw error;
     }
@@ -284,7 +289,7 @@ class AdminService {
     try {
       const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.RECOVER_USER(userId), recoverData);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error recovering user:', error);
       throw error;
     }
@@ -296,7 +301,7 @@ class AdminService {
         params: { page, limit }
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting deleted users:', error);
       throw error;
     }
@@ -306,7 +311,7 @@ class AdminService {
     try {
       const response = await axiosInstance.post(API_ENDPOINTS.ADMIN.BULK_USERS, bulkAction);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error performing bulk action:', error);
       throw error;
     }
@@ -328,7 +333,7 @@ class AdminService {
         params
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting reports:', error);
       throw error;
     }
@@ -341,7 +346,7 @@ class AdminService {
         resolution
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error updating report status:', error);
       throw error;
     }
@@ -361,7 +366,7 @@ class AdminService {
         `${API_ENDPOINTS.ADMIN.DONATIONS}?${params.toString()}`
       );
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting donations:', error);
       throw error;
     }
@@ -373,7 +378,7 @@ class AdminService {
         data: { reason }
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error deleting donation:', error);
       throw error;
     }
@@ -393,7 +398,7 @@ class AdminService {
         `${API_ENDPOINTS.ADMIN.CLAIMS}?${params.toString()}`
       );
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting claims:', error);
       throw error;
     }
@@ -405,7 +410,7 @@ class AdminService {
         data: { reason }
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error deleting claim:', error);
       throw error;
     }
@@ -425,7 +430,7 @@ class AdminService {
         `${API_ENDPOINTS.ADMIN.RATINGS}?${params.toString()}`
       );
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting ratings:', error);
       throw error;
     }
@@ -437,7 +442,7 @@ class AdminService {
         data: { reason }
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error deleting rating:', error);
       throw error;
     }
@@ -449,7 +454,7 @@ class AdminService {
         flagReason
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error flagging rating:', error);
       throw error;
     }
@@ -460,7 +465,7 @@ class AdminService {
     try {
       const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.SYSTEM_STATS);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting system stats:', error);
       throw error;
     }
@@ -470,7 +475,7 @@ class AdminService {
     try {
       const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.HEALTH);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting system health:', error);
       throw error;
     }
@@ -480,7 +485,7 @@ class AdminService {
     try {
       const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.SETTINGS);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting system settings:', error);
       throw error;
     }
@@ -490,7 +495,7 @@ class AdminService {
     try {
       const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.SETTINGS, { settings });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error updating system settings:', error);
       throw error;
     }
@@ -500,7 +505,7 @@ class AdminService {
     try {
       const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.SETTING_BY_KEY(key), { value });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error updating system setting:', error);
       throw error;
     }
@@ -510,7 +515,7 @@ class AdminService {
     try {
       const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.MODERATION);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error getting moderation queue:', error);
       throw error;
     }
@@ -520,7 +525,7 @@ class AdminService {
     try {
       const response = await axiosInstance.post(API_ENDPOINTS.ADMIN.BROADCAST_NOTIFICATION, notification);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error sending system notification:', error);
       throw error;
     }
@@ -534,7 +539,7 @@ class AdminService {
         responseType: 'blob'
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error exporting users:', error);
       throw error;
     }
@@ -547,7 +552,7 @@ class AdminService {
         responseType: 'blob'
       });
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error exporting donations:', error);
       throw error;
     }
