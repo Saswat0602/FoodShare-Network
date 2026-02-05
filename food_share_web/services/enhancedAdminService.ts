@@ -120,6 +120,11 @@ class EnhancedAdminService {
     return response.data;
   }
 
+  async getRatingStatistics(): Promise<any> {
+    const response = await axiosInstance.get(`${API_ENDPOINTS.ADMIN.RATINGS}/statistics`);
+    return response.data;
+  }
+
   // ===== USER SOFT DELETE & RECOVERY =====
 
   async softDeleteUser(userId: string, deleteData: SoftDeleteUser): Promise<{ success: boolean; message?: string }> {

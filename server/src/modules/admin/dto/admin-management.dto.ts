@@ -334,6 +334,9 @@ export class AdminRatingDto {
     id: string;
     name: string;
     email: string;
+    avatar?: string;
+    averageRating?: number;
+    totalRatings?: number;
   };
 
   @ApiProperty()
@@ -341,6 +344,9 @@ export class AdminRatingDto {
     id: string;
     name: string;
     email: string;
+    avatar?: string;
+    averageRating?: number;
+    totalRatings?: number;
   };
 
   @ApiProperty()
@@ -357,6 +363,22 @@ export class AdminRatingDto {
 
   @ApiPropertyOptional()
   relatedClaimId?: string;
+
+  @ApiPropertyOptional()
+  criteria?: Record<string, number>;
+
+  @ApiPropertyOptional()
+  donationDetails?: {
+    id: string;
+    title: string;
+    category: string;
+  };
+
+  @ApiPropertyOptional()
+  claimDetails?: {
+    id: string;
+    status: string;
+  };
 }
 
 export class DeletedUserDto {
@@ -449,4 +471,87 @@ export class AdminStatsOverviewDto {
 
   @ApiProperty()
   pendingVerifications!: number;
+}
+
+// ===== RATING STATISTICS DTOs =====
+
+export class RatingDistributionDto {
+  @ApiProperty()
+  score!: number;
+
+  @ApiProperty()
+  count!: number;
+
+  @ApiProperty()
+  percentage!: number;
+}
+
+export class RatingByTypeDto {
+  @ApiProperty()
+  type!: string;
+
+  @ApiProperty()
+  count!: number;
+
+  @ApiProperty()
+  averageScore!: number;
+}
+
+export class TopRatedUserDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty()
+  name!: string;
+
+  @ApiProperty()
+  email!: string;
+
+  @ApiPropertyOptional()
+  avatar?: string;
+
+  @ApiProperty()
+  averageRating!: number;
+
+  @ApiProperty()
+  totalRatings!: number;
+
+  @ApiProperty()
+  role!: string;
+
+  @ApiProperty()
+  userType!: string;
+}
+
+export class RatingStatisticsDto {
+  @ApiProperty()
+  totalRatings!: number;
+
+  @ApiProperty()
+  averageRating!: number;
+
+  @ApiProperty()
+  flaggedRatings!: number;
+
+  @ApiProperty()
+  flaggedPercentage!: number;
+
+  @ApiProperty({ type: [RatingDistributionDto] })
+  distribution!: RatingDistributionDto[];
+
+  @ApiProperty({ type: [RatingByTypeDto] })
+  byType!: RatingByTypeDto[];
+
+  @ApiProperty({ type: [TopRatedUserDto] })
+  topRatedDonors!: TopRatedUserDto[];
+
+  @ApiProperty({ type: [TopRatedUserDto] })
+  topRatedRecipients!: TopRatedUserDto[];
+
+  @ApiPropertyOptional()
+  recentTrend?: {
+    last7Days: number;
+    last30Days: number;
+    changePercent: number;
+  };
 }

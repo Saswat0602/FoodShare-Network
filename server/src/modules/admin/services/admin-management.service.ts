@@ -21,7 +21,7 @@ import {
 
 @Injectable()
 export class AdminManagementService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   // ===== USER MANAGEMENT WITH SOFT DELETE =====
 
@@ -222,8 +222,8 @@ export class AdminManagementService {
         );
         const daysSinceDeletion = user.deletedAt
           ? Math.floor(
-              (Date.now() - user.deletedAt.getTime()) / (1000 * 60 * 60 * 24),
-            )
+            (Date.now() - user.deletedAt.getTime()) / (1000 * 60 * 60 * 24),
+          )
           : 0;
 
         return {
@@ -233,10 +233,10 @@ export class AdminManagementService {
           userType: user.userType,
           profile: user.profile
             ? {
-                firstName: user.profile.firstName,
-                lastName: user.profile.lastName,
-                organizationName: user.profile.organizationName || undefined,
-              }
+              firstName: user.profile.firstName,
+              lastName: user.profile.lastName,
+              organizationName: user.profile.organizationName || undefined,
+            }
             : undefined,
           deletedAt: user.deletedAt!,
           deletedBy: user.deletedBy!,
@@ -348,10 +348,10 @@ export class AdminManagementService {
         claimedAt: claimedClaim?.createdAt,
         claimedBy: claimedClaim
           ? {
-              id: claimedClaim.claimantId,
-              name: 'Claimant', // Would need to join with claimant data
-              email: 'claimant@example.com',
-            }
+            id: claimedClaim.claimantId,
+            name: 'Claimant', // Would need to join with claimant data
+            email: 'claimant@example.com',
+          }
           : undefined,
       };
     });
@@ -620,8 +620,45 @@ export class AdminManagementService {
       this.prisma.rating.findMany({
         where: whereClause,
         include: {
-          fromUser: { include: { profile: true } },
-          toUser: { include: { profile: true } },
+          fromUser: {
+            include: {
+              profile: {
+                select: {
+                  firstName: true,
+                  lastName: true,
+                  avatar: true,
+                  averageRating: true,
+                  totalRatings: true,
+                }
+              }
+            }
+          },
+          toUser: {
+            include: {
+              profile: {
+                select: {
+                  firstName: true,
+                  lastName: true,
+                  avatar: true,
+                  averageRating: true,
+                  totalRatings: true,
+                }
+              }
+            }
+          },
+          donation: {
+            select: {
+              id: true,
+              title: true,
+              category: true,
+            }
+          },
+          claim: {
+            select: {
+              id: true,
+              status: true,
+            }
+          },
         },
         orderBy: { createdAt: 'desc' },
         skip: offset,
@@ -641,6 +678,9 @@ export class AdminManagementService {
           ? `${rating.fromUser.profile.firstName} ${rating.fromUser.profile.lastName}`
           : rating.fromUser.email,
         email: rating.fromUser.email,
+        avatar: rating.fromUser.profile?.avatar || undefined,
+        averageRating: rating.fromUser.profile?.averageRating || undefined,
+        totalRatings: rating.fromUser.profile?.totalRatings || undefined,
       },
       toUser: {
         id: rating.toUser.id,
@@ -648,12 +688,25 @@ export class AdminManagementService {
           ? `${rating.toUser.profile.firstName} ${rating.toUser.profile.lastName}`
           : rating.toUser.email,
         email: rating.toUser.email,
+        avatar: rating.toUser.profile?.avatar || undefined,
+        averageRating: rating.toUser.profile?.averageRating || undefined,
+        totalRatings: rating.toUser.profile?.totalRatings || undefined,
       },
       createdAt: rating.createdAt,
       isFlagged: rating.isFlagged,
       flagReason: rating.flagReason || undefined,
-      relatedDonationId: rating.relatedDonationId || undefined,
-      relatedClaimId: rating.relatedClaimId || undefined,
+      relatedDonationId: rating.donationId || undefined,
+      relatedClaimId: rating.claimId || undefined,
+      criteria: (rating.criteria as Record<string, number>) || undefined,
+      donationDetails: rating.donation ? {
+        id: rating.donation.id,
+        title: rating.donation.title,
+        category: rating.donation.category,
+      } : undefined,
+      claimDetails: rating.claim ? {
+        id: rating.claim.id,
+        status: rating.claim.status,
+      } : undefined,
     }));
 
     return {
@@ -746,6 +799,170 @@ export class AdminManagementService {
     });
 
     return rating;
+  }
+
+  async getRatingStatistics() {
+    const [
+      totalRatings,
+      averageRating,
+      flaggedRatings,
+      distributionData,
+      byTypeData,
+      last7DaysCount,
+      last30DaysCount,
+    ] = await Promise.all([
+      // Total ratings count
+      this.prisma.rating.count(),
+
+      // Average rating
+      this.prisma.rating.aggregate({
+        _avg: { score: true },
+      }),
+
+      // Flagged ratings count
+      this.prisma.rating.count({ where: { isFlagged: true } }),
+
+      // Rating distribution (1-5 stars)
+      this.prisma.rating.groupBy({
+        by: ['score'],
+        _count: { score: true },
+        orderBy: { score: 'asc' },
+      }),
+
+      // Ratings by type
+      this.prisma.rating.groupBy({
+        by: ['type'],
+        _count: { type: true },
+        _avg: { score: true },
+      }),
+
+      // Last 7 days count
+      this.prisma.rating.count({
+        where: {
+          createdAt: {
+            gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+          },
+        },
+      }),
+
+      // Last 30 days count
+      this.prisma.rating.count({
+        where: {
+          createdAt: {
+            gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+          },
+        },
+      }),
+    ]);
+
+    // Calculate distribution with percentages
+    const distribution = distributionData.map((item) => ({
+      score: item.score,
+      count: item._count.score,
+      percentage: totalRatings > 0 ? (item._count.score / totalRatings) * 100 : 0,
+    }));
+
+    // Format by type data
+    const byType = byTypeData.map((item) => ({
+      type: item.type,
+      count: item._count.type,
+      averageScore: Number(item._avg.score?.toFixed(2)) || 0,
+    }));
+
+    // Get top rated donors (users who received high ratings as donors)
+    const topRatedDonors = await this.prisma.user.findMany({
+      where: {
+        role: { in: ['DONOR', 'BOTH'] },
+        profile: {
+          totalRatings: { gt: 0 },
+          averageRating: { gte: 4 },
+        },
+        isActive: true,
+      },
+      include: {
+        profile: {
+          select: {
+            firstName: true,
+            lastName: true,
+            avatar: true,
+            averageRating: true,
+            totalRatings: true,
+          },
+        },
+      },
+      orderBy: {
+        profile: {
+          averageRating: 'desc',
+        },
+      },
+      take: 10,
+    });
+
+    // Get top rated recipients
+    const topRatedRecipients = await this.prisma.user.findMany({
+      where: {
+        role: { in: ['RECIPIENT', 'BOTH'] },
+        profile: {
+          totalRatings: { gt: 0 },
+          averageRating: { gte: 4 },
+        },
+        isActive: true,
+      },
+      include: {
+        profile: {
+          select: {
+            firstName: true,
+            lastName: true,
+            avatar: true,
+            averageRating: true,
+            totalRatings: true,
+          },
+        },
+      },
+      orderBy: {
+        profile: {
+          averageRating: 'desc',
+        },
+      },
+      take: 10,
+    });
+
+    // Format top rated users
+    const formatTopRatedUsers = (users: any[]) =>
+      users.map((user) => ({
+        id: user.id,
+        name: user.profile
+          ? `${user.profile.firstName} ${user.profile.lastName}`
+          : user.email,
+        email: user.email,
+        avatar: user.profile?.avatar || undefined,
+        averageRating: user.profile?.averageRating || 0,
+        totalRatings: user.profile?.totalRatings || 0,
+        role: user.role,
+        userType: user.userType,
+      }));
+
+    // Calculate trend
+    const changePercent =
+      last30DaysCount > 0
+        ? ((last7DaysCount - last30DaysCount / 4) / (last30DaysCount / 4)) * 100
+        : 0;
+
+    return {
+      totalRatings,
+      averageRating: Number(averageRating._avg.score?.toFixed(2)) || 0,
+      flaggedRatings,
+      flaggedPercentage: totalRatings > 0 ? (flaggedRatings / totalRatings) * 100 : 0,
+      distribution,
+      byType,
+      topRatedDonors: formatTopRatedUsers(topRatedDonors),
+      topRatedRecipients: formatTopRatedUsers(topRatedRecipients),
+      recentTrend: {
+        last7Days: last7DaysCount,
+        last30Days: last30DaysCount,
+        changePercent: Number(changePercent.toFixed(1)),
+      },
+    };
   }
 
   // ===== BULK ACTIONS =====

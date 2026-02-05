@@ -10,6 +10,7 @@ export * from './adminUsers';
 export * from './adminDonations';
 export * from './adminClaims';
 export * from './adminRatings';
+export type { RatingStatistics, RatingDistribution, RatingByType, TopRatedUser } from './adminRatings';
 
 // System Management
 export * from './adminSystem';

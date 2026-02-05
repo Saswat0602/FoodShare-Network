@@ -18,13 +18,16 @@ import {
 
 import {
   AdminRating,
-  AdminRatingQuery
+  AdminRatingQuery,
+  RatingStatistics
 } from '../../../types/admin';
 import { enhancedAdminService } from '../../../services/enhancedAdminService';
 
 const AdminRatingsPage: React.FC = () => {
   const [ratings, setRatings] = useState<AdminRating[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statistics, setStatistics] = useState<RatingStatistics | null>(null);
+  const [statsLoading, setStatsLoading] = useState(true);
   const [pagination, setPagination] = useState({
     total: 0,
     totalPages: 0,
@@ -95,9 +98,22 @@ const AdminRatingsPage: React.FC = () => {
     }
   }, [filters]);
 
+  const loadStatistics = useCallback(async () => {
+    try {
+      setStatsLoading(true);
+      const stats = await enhancedAdminService.getRatingStatistics();
+      setStatistics(stats);
+    } catch (error) {
+      console.error('Failed to load rating statistics:', error);
+    } finally {
+      setStatsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     loadRatings();
-  }, [loadRatings]);
+    loadStatistics();
+  }, [loadRatings, loadStatistics]);
 
   const handleFilterChange = (key: keyof AdminRatingQuery, value: string | number | boolean) => {
     setFilters(prev => ({
@@ -371,8 +387,8 @@ const AdminRatingsPage: React.FC = () => {
                           {rating.score || rating.rating || 0}/5
                         </span>
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${rating.type === 'DONOR' ? 'bg-info/20 text-info' :
-                            rating.type === 'RECIPIENT' ? 'bg-success/20 text-success' :
-                              'bg-muted text-foreground'
+                          rating.type === 'RECIPIENT' ? 'bg-success/20 text-success' :
+                            'bg-muted text-foreground'
                           }`}>
                           {rating.type}
                         </span>

@@ -69,7 +69,7 @@ export class AdminController {
     private readonly userManagementService: AdminUserManagementService,
     private readonly enhancedAnalyticsService: EnhancedAdminAnalyticsService,
     private readonly managementService: AdminManagementService,
-  ) {}
+  ) { }
 
   @Get('dashboard')
   @ApiOperation({ summary: 'Get admin dashboard statistics' })
@@ -663,6 +663,16 @@ export class AdminController {
   }
 
   // ===== RATINGS MANAGEMENT =====
+
+  @Get('ratings/statistics')
+  @ApiOperation({ summary: 'Get comprehensive rating statistics' })
+  @ApiResponse({
+    status: 200,
+    description: 'Rating statistics retrieved successfully',
+  })
+  async getRatingStatistics() {
+    return this.managementService.getRatingStatistics();
+  }
 
   @Get('ratings')
   @ApiOperation({ summary: 'Get all ratings with admin filters' })
