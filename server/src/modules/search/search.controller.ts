@@ -51,8 +51,8 @@ export class SearchController {
     @Query('radius') radius?: number,
     @Query('page') page?: number,
     @Query('limit') limit?: number,
-    @Query('isVerified') isVerified?: boolean,
-    @Query('minRating') minRating?: number,
+    @Query('isVerified') _isVerified?: boolean,
+    @Query('minRating') _minRating?: number,
   ) {
     return this.searchService.searchUsers({
       query,

@@ -170,7 +170,7 @@ export class ImageProcessorUtil {
           .toBuffer();
 
       default:
-        throw new BadRequestException(`Unsupported format: ${format}`);
+        throw new BadRequestException(`Unsupported format: ${format as any}`);
     }
   }
 

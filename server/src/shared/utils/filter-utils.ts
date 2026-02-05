@@ -183,7 +183,7 @@ export class DonationFilterBuilder implements FilterBuilder {
         case 'not_expired':
           where.availableUntil = { gt: now };
           break;
-        case 'expiring_soon':
+        case 'expiring_soon': {
           const expiryThreshold = new Date(
             now.getTime() + expiryHours * 60 * 60 * 1000,
           );
@@ -192,6 +192,7 @@ export class DonationFilterBuilder implements FilterBuilder {
             lte: expiryThreshold,
           };
           break;
+        }
       }
     }
 

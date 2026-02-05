@@ -1,10 +1,8 @@
-import { Claim, ClaimStatus, User, Donation } from '@prisma/client';
+import { Claim, Donation } from '@prisma/client';
 import {
   ValidationManager,
-  COMMON_VALIDATION_RULES,
   CLAIM_VALIDATION_RULES,
 } from '../../../shared/utils/validation-utils';
-import { mapClaimStatus } from '../../../shared/utils/status-mappers';
 
 export interface ClaimStats {
   totalClaims: number;

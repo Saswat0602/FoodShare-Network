@@ -2,8 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { SearchFiltersDto } from './dto/search-filters.dto';
 import { GlobalSearchDto } from './dto/global-search.dto';
-import { FoodCategory, DonationStatus, UserRole } from '@prisma/client';
-import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class SearchService {
@@ -14,12 +12,8 @@ export class SearchService {
       query,
       category,
       urgency,
-      latitude,
-      longitude,
-      radius = 10,
       page = 1,
       limit = 20,
-      sortBy = 'distance',
       sortOrder = 'asc',
       minQuantity,
       maxQuantity,
@@ -90,11 +84,6 @@ export class SearchService {
     if (availableUntil) {
       searchConditions.push(`d.available_until <= '${availableUntil}'`);
     }
-
-    const whereClause =
-      searchConditions.length > 0
-        ? `AND ${searchConditions.join(' AND ')}`
-        : '';
 
     // Use Prisma findMany instead of raw SQL to avoid column name issues
     const donations = await this.prisma.donation.findMany({
@@ -168,9 +157,9 @@ export class SearchService {
       query,
       role,
       userType,
-      latitude,
-      longitude,
-      radius = 50,
+      latitude: _latitude,
+      longitude: _longitude,
+      radius: _radius = 50,
       page = 1,
       limit = 20,
     } = searchFilters;

@@ -3,6 +3,7 @@ import { PrismaService } from '../../shared/database/prisma.service';
 import { PushNotificationService } from './push-notification.service';
 import { EmailNotificationService } from './email-notification.service';
 import { CreateNotificationDto } from './dto/create-notification.dto';
+
 import { NotificationType, NotificationPriority } from '@prisma/client';
 
 @Injectable()
@@ -274,7 +275,7 @@ export class NotificationsService {
   private async findNearbyCharities(
     latitude: number,
     longitude: number,
-    radius: number = 10,
+    _radius: number = 10,
   ) {
     // This would use a geospatial query to find charities within radius
     // For now, returning all charities

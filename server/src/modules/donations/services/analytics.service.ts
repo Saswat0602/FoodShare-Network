@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
-import { DonationHelper, DonationStats } from '../helpers/donation.helper';
+import { DonationHelper } from '../helpers/donation.helper';
 
 @Injectable()
 export class AnalyticsService {

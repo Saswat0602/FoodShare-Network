@@ -17,7 +17,7 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { NotificationsService } from './notifications.service';
-import { CreateNotificationDto } from './dto/create-notification.dto';
+
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { NotificationType } from '@prisma/client';
 

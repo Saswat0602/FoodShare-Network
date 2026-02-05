@@ -503,7 +503,7 @@ export class ReportsService {
   private async handleReportResolution(
     tx: any,
     userId: string,
-    reportType: ReportType,
+    _reportType: ReportType,
   ) {
     // Get user's report count
     const reportCount = await tx.report.count({

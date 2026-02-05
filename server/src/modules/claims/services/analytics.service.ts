@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
 import { ClaimStatus } from '@prisma/client';
-import { ClaimHelper, ClaimStats } from '../helpers/claim.helper';
+import { ClaimHelper } from '../helpers/claim.helper';
 
 @Injectable()
 export class AnalyticsService {

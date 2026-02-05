@@ -3,8 +3,6 @@
  * Following best practices with object-based calculations instead of conditionals
  */
 
-import { Prisma } from '@prisma/client';
-
 // ===== ANALYTICS CALCULATORS =====
 export interface AnalyticsCalculator<T = any, R = any> {
   calculate: (data: T) => R;
@@ -403,11 +401,12 @@ export class TimeSeriesCalculator {
         case 'daily':
           key = item.date.toISOString().split('T')[0];
           break;
-        case 'weekly':
+        case 'weekly': {
           const weekStart = new Date(item.date);
           weekStart.setDate(item.date.getDate() - item.date.getDay());
           key = weekStart.toISOString().split('T')[0];
           break;
+        }
         case 'monthly':
           key = item.date.toISOString().slice(0, 7);
           break;
@@ -439,7 +438,6 @@ export class TimeSeriesCalculator {
     const sumY = y.reduce((sum, val) => sum + val, 0);
     const sumXY = x.reduce((sum, val, index) => sum + val * y[index], 0);
     const sumXX = x.reduce((sum, val) => sum + val * val, 0);
-    const sumYY = y.reduce((sum, val) => sum + val * val, 0);
 
     const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
     const intercept = (sumY - slope * sumX) / n;

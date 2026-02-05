@@ -22,11 +22,7 @@ import { MatchingPreferencesService } from './services/matching-preferences.serv
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CreateAvailabilityAlertDto } from './dto/create-availability-alert.dto';
 import { UpdateAvailabilityAlertDto } from './dto/update-availability-alert.dto';
-import { MatchingPreferencesDto } from './dto/matching-preferences.dto';
-import {
-  CreateMatchingPreferencesDto,
-  UpdateMatchingPreferencesDto,
-} from './dto/matching-preferences.dto';
+import { UpdateMatchingPreferencesDto } from './dto/matching-preferences.dto';
 import { MatchingFiltersDto } from './dto/matching-filters.dto';
 import { MatchFeedbackDto } from './dto/match-feedback.dto';
 

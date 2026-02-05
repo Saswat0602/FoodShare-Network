@@ -79,7 +79,7 @@ export class PrismaService
 
       // Log connection metrics in development
       if (process.env.NODE_ENV !== 'production') {
-        this.logConnectionMetrics();
+        await this.logConnectionMetrics();
       }
     } catch (error) {
       this.logger.error('❌ Failed to connect to database', error);
@@ -138,7 +138,7 @@ export class PrismaService
           `📊 Database connections: ${stats.total_connections} total, ${stats.active_connections} active, ${stats.idle_connections} idle`,
         );
       }
-    } catch (error) {
+    } catch (_error) {
       // Silently fail - metrics are optional
     }
   }
@@ -170,8 +170,8 @@ export class PrismaService
 
     try {
       await this.$executeRawUnsafe(`TRUNCATE TABLE ${tables} CASCADE;`);
-    } catch (error) {
-      console.log({ error });
+    } catch (_error) {
+      // Ignore error during cleanup
     }
   }
 }

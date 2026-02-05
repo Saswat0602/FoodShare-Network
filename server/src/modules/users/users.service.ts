@@ -442,7 +442,11 @@ export class UsersService {
    * Change user role with proper validation and capability updates
    */
   async changeRole(userId: string, changeRoleDto: ChangeRoleDto) {
-    const { newRole, reason, updateCapabilities = true } = changeRoleDto;
+    const {
+      newRole,
+      reason: _reason,
+      updateCapabilities = true,
+    } = changeRoleDto;
     // TODO: Use reason for audit logging
 
     // Get current user

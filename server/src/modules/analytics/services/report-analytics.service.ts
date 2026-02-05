@@ -137,7 +137,7 @@ export class ReportAnalyticsService {
     }
   }
 
-  private async generateDonationsReport(filters?: any) {
+  private async generateDonationsReport(_filters?: any) {
     const donations = await this.prisma.donation.findMany({
       include: {
         donor: {
@@ -168,7 +168,7 @@ export class ReportAnalyticsService {
     return report;
   }
 
-  private async generateClaimsReport(filters?: any) {
+  private async generateClaimsReport(_filters?: any) {
     const claims = await this.prisma.claim.findMany({
       include: {
         claimant: {
@@ -206,7 +206,7 @@ export class ReportAnalyticsService {
     return report;
   }
 
-  private async generateUsersReport(filters?: any) {
+  private async generateUsersReport(_filters?: any) {
     const users = await this.prisma.user.findMany({
       include: {
         profile: true,
@@ -236,7 +236,7 @@ export class ReportAnalyticsService {
     return report;
   }
 
-  private async generateImpactReport(filters?: any) {
+  private async generateImpactReport(_filters?: any) {
     const donations = await this.prisma.donation.findMany({
       include: {
         claims: true,
@@ -263,7 +263,7 @@ export class ReportAnalyticsService {
     return report;
   }
 
-  private async generatePerformanceReport(filters?: any) {
+  private async generatePerformanceReport(_filters?: any) {
     const now = new Date();
     const oneMonthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
@@ -304,7 +304,7 @@ export class ReportAnalyticsService {
     return report;
   }
 
-  private async generateGeneralReport(filters?: any) {
+  private async generateGeneralReport(_filters?: any) {
     const [donations, claims, users, ratings] = await Promise.all([
       this.prisma.donation.count(),
       this.prisma.claim.count(),
@@ -520,12 +520,12 @@ export class ReportAnalyticsService {
     return totalQuantity * 5;
   }
 
-  private getImpactByCategory(donations: any[], claims: any[]) {
+  private getImpactByCategory(_donations: any[], _claims: any[]) {
     // Implementation would map claims to donations and aggregate by category
     return [];
   }
 
-  private getImpactByLocation(donations: any[], claims: any[]) {
+  private getImpactByLocation(_donations: any[], _claims: any[]) {
     // Implementation would map claims to donations and aggregate by location
     return [];
   }

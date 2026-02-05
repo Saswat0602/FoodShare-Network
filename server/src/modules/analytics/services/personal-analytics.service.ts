@@ -286,14 +286,6 @@ export class PersonalAnalyticsService {
       },
     });
 
-    const userImpact =
-      allUsers
-        .find((u) => u.id === userId)
-        ?.impactStats.reduce(
-          (sum, stat) =>
-            sum + stat.carbonSaved + stat.moneySaved + stat.peopleHelped,
-          0,
-        ) || 0;
     const ranking =
       allUsers
         .map((u) => ({

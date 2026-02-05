@@ -13,15 +13,6 @@ import { PrismaService } from '../../shared/database/prisma.service';
 import { UseGuards } from '@nestjs/common';
 import { WsJwtGuard } from './ws-jwt.guard';
 
-// Interface for JWT payload
-interface JwtPayload {
-  sub: string;
-  email: string;
-  role: string;
-  iat?: number;
-  exp?: number;
-}
-
 @WebSocketGateway({
   cors: {
     origin: process.env.CORS_ORIGIN
@@ -66,7 +57,7 @@ export class CustomWebSocketGateway
       this.connectedUsers.set(client.id, userId);
 
       // Join user-specific room
-      client.join(`user_${userId}`);
+      await client.join(`user_${userId}`);
 
       // Join role-specific rooms
       const user = await this.prisma.user.findUnique({
@@ -74,20 +65,20 @@ export class CustomWebSocketGateway
       });
 
       if (user) {
-        client.join(`role_${user.role.toLowerCase()}`);
+        await client.join(`role_${user.role.toLowerCase()}`);
 
         // Join location-based rooms for nearby updates
         const addresses = await this.prisma.address.findMany({
           where: { userId },
         });
 
-        addresses.forEach((address) => {
+        for (const address of addresses) {
           const locationRoom = this.getLocationRoom(
             address.latitude,
             address.longitude,
           );
-          client.join(locationRoom);
-        });
+          await client.join(locationRoom);
+        }
       }
 
       console.log(`User ${userId} connected`);
@@ -106,11 +97,11 @@ export class CustomWebSocketGateway
   }
 
   @SubscribeMessage('join_pickup_room')
-  handleJoinPickupRoom(
+  async handleJoinPickupRoom(
     @ConnectedSocket() client: Socket,
     @MessageBody() data: { pickupId: string },
   ) {
-    client.join(`pickup_${data.pickupId}`);
+    await client.join(`pickup_${data.pickupId}`);
     return { event: 'joined_pickup_room', pickupId: data.pickupId };
   }
 
@@ -136,11 +127,11 @@ export class CustomWebSocketGateway
   }
 
   @SubscribeMessage('join_donation_room')
-  handleJoinDonationRoom(
+  async handleJoinDonationRoom(
     @ConnectedSocket() client: Socket,
     @MessageBody() data: { donationId: string },
   ) {
-    client.join(`donation_${data.donationId}`);
+    await client.join(`donation_${data.donationId}`);
     return { event: 'joined_donation_room', donationId: data.donationId };
   }
 

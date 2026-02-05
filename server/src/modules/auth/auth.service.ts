@@ -224,7 +224,7 @@ export class AuthService {
         refreshToken: tokens.refreshToken,
         isNewUser,
       };
-    } catch (error) {
+    } catch (_error) {
       throw new UnauthorizedException('Google authentication failed');
     }
   }
@@ -278,7 +278,7 @@ export class AuthService {
         accessToken: tokens.accessToken,
         refreshToken: tokens.refreshToken,
       };
-    } catch (error) {
+    } catch (_error) {
       throw new UnauthorizedException('Invalid refresh token');
     }
   }
@@ -332,7 +332,7 @@ export class AuthService {
         accessToken: tokens.accessToken,
         refreshToken: tokens.refreshToken,
       };
-    } catch (error) {
+    } catch (_error) {
       throw new UnauthorizedException('Invalid refresh token');
     }
   }
@@ -365,7 +365,7 @@ export class AuthService {
         throw new UnauthorizedException('Invalid Google token');
       }
 
-      const { sub: googleId, email } = payload;
+      const { sub: googleId } = payload;
 
       // Check if Google account is already linked to another user
       const existingGoogleUser = await this.prisma.user.findFirst({
@@ -394,7 +394,7 @@ export class AuthService {
       });
 
       return { message: 'Google account linked successfully' };
-    } catch (error) {
+    } catch (_error) {
       throw new UnauthorizedException('Failed to link Google account');
     }
   }
@@ -599,9 +599,9 @@ export class AuthService {
 
   private excludePassword(user: any) {
     const {
-      password,
-      oauthAccessToken,
-      oauthRefreshToken,
+      password: _password,
+      oauthAccessToken: _oauthAccessToken,
+      oauthRefreshToken: _oauthRefreshToken,
       ...userWithoutSensitiveData
     } = user;
     return userWithoutSensitiveData;

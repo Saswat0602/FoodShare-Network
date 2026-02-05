@@ -2,7 +2,6 @@ import { Logger } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { ErrorHandlerUtil } from '../utils/error-handler.util';
 import {
-  ResourceNotFoundError,
   ResourceAlreadyExistsError,
   ValidationError,
   AuthorizationError,

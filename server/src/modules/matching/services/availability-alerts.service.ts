@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
 import { CreateAvailabilityAlertDto } from '../dto/create-availability-alert.dto';
 import { UpdateAvailabilityAlertDto } from '../dto/update-availability-alert.dto';

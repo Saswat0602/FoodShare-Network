@@ -131,6 +131,7 @@ export class SanitizationUtil {
     }
 
     // Remove path traversal attempts
+    // eslint-disable-next-line no-useless-escape
     let sanitized = filename.replace(/\.\./g, '').replace(/[\/\\]/g, '');
 
     // Remove dangerous characters

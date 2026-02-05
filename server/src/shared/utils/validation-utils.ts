@@ -62,7 +62,7 @@ export const COMMON_VALIDATION_RULES = {
   phone: (): ValidationRule => ({
     validate: (value: string) => {
       if (!value) return true; // Optional field
-      const phoneRegex = /^\+?[\d\s\-\(\)]+$/;
+      const phoneRegex = /^\+?[\d\s-()]+$/;
       return phoneRegex.test(value) && value.replace(/\D/g, '').length >= 10;
     },
     message: 'Invalid phone number format',

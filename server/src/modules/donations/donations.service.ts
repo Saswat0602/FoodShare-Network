@@ -7,7 +7,7 @@ import { PrismaService } from '../../shared/database/prisma.service';
 import { CreateDonationDto } from './dto/create-donation.dto';
 import { UpdateDonationDto } from './dto/update-donation.dto';
 import { DonationFiltersDto } from './dto/donation-filters.dto';
-import { DonationStatus, FoodCategory, DonationUrgency } from '@prisma/client';
+import { DonationStatus } from '@prisma/client';
 import { SearchService } from './services/search.service';
 import { MatchingService } from './services/matching.service';
 import { AnalyticsService } from './services/analytics.service';
@@ -616,7 +616,7 @@ export class DonationsService {
     }));
 
     // Save image records to database
-    const savedImages = await this.prisma.donationImage.createMany({
+    await this.prisma.donationImage.createMany({
       data: imageUrls.map((img) => ({
         donationId,
         ...img,

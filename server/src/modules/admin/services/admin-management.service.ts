@@ -4,10 +4,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
-import {
-  BUSINESS_VALIDATION_RULES,
-  ValidationManager,
-} from '../../../shared/utils/validation-utils';
+import { BUSINESS_VALIDATION_RULES } from '../../../shared/utils/validation-utils';
 import {
   AdminDonationQueryDto,
   AdminClaimQueryDto,

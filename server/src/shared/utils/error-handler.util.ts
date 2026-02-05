@@ -8,10 +8,7 @@ import {
   ResourceAlreadyExistsError,
   DatabaseError,
   ExternalServiceError,
-  RateLimitError,
   BusinessLogicError,
-  FileUploadError,
-  FileNotFoundError,
 } from '../errors/custom-errors';
 
 /**
@@ -67,18 +64,19 @@ export class ErrorHandlerUtil {
   /**
    * Transform Prisma errors to custom errors
    */
-  static handlePrismaError(error: any, context: string = 'Database'): never {
+  static handlePrismaError(error: any, _context: string = 'Database'): never {
     const code = error.code;
     const meta = error.meta;
 
     switch (code) {
-      case 'P2002':
+      case 'P2002': {
         // Unique constraint violation
         const field = meta?.target?.[0] || 'field';
         throw new ResourceAlreadyExistsError(
           field.charAt(0).toUpperCase() + field.slice(1),
           { field, value: meta?.target },
         );
+      }
 
       case 'P2025':
         // Record not found

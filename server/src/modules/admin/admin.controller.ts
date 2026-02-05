@@ -585,10 +585,7 @@ export class AdminController {
     status: 200,
     description: 'Donations data exported successfully',
   })
-  async exportDonations(
-    @Query('format') format: 'csv' | 'excel' = 'csv',
-    @Query('period') period?: string,
-  ) {
+  async exportDonations(@Query('format') format: 'csv' | 'excel' = 'csv') {
     return this.adminService.exportData(
       'donations',
       format === 'excel' ? 'json' : 'csv',
