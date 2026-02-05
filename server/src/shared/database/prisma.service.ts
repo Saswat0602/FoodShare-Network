@@ -10,8 +10,7 @@ import { ConfigService } from '@nestjs/config';
 @Injectable()
 export class PrismaService
   extends PrismaClient
-  implements OnModuleInit, OnModuleDestroy
-{
+  implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
 
   constructor(private configService?: ConfigService) {
@@ -20,7 +19,7 @@ export class PrismaService
     super({
       log: isProduction
         ? ['error', 'warn']
-        : ['query', 'info', 'warn', 'error'],
+        : ['warn', 'error'],
       errorFormat: isProduction ? 'minimal' : 'pretty',
       datasources: {
         db: {
