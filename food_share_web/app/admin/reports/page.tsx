@@ -2,10 +2,10 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  AlertTriangle, 
-  CheckCircle, 
-  Clock, 
+import {
+  AlertTriangle,
+  CheckCircle,
+  Clock,
   X,
   Eye,
   User,
@@ -122,7 +122,7 @@ export default function AdminReports() {
             <div>
               <p className="text-sm font-medium text-muted-foreground">Pending</p>
               <p className="text-2xl font-bold text-warning">
-                {reports.filter(r => r.status === 'PENDING').length}
+                {(reports || []).filter(r => r.status === 'PENDING').length}
               </p>
             </div>
             <Clock className="h-8 w-8 text-warning" />
@@ -139,7 +139,7 @@ export default function AdminReports() {
             <div>
               <p className="text-sm font-medium text-muted-foreground">Under Review</p>
               <p className="text-2xl font-bold text-info">
-                {reports.filter(r => r.status === 'UNDER_REVIEW').length}
+                {(reports || []).filter(r => r.status === 'UNDER_REVIEW').length}
               </p>
             </div>
             <Eye className="h-8 w-8 text-info" />
@@ -156,7 +156,7 @@ export default function AdminReports() {
             <div>
               <p className="text-sm font-medium text-muted-foreground">Resolved</p>
               <p className="text-2xl font-bold text-success">
-                {reports.filter(r => r.status === 'RESOLVED').length}
+                {(reports || []).filter(r => r.status === 'RESOLVED').length}
               </p>
             </div>
             <CheckCircle className="h-8 w-8 text-success" />
@@ -173,7 +173,7 @@ export default function AdminReports() {
             <div>
               <p className="text-sm font-medium text-muted-foreground">Dismissed</p>
               <p className="text-2xl font-bold text-muted-foreground">
-                {reports.filter(r => r.status === 'DISMISSED').length}
+                {(reports || []).filter(r => r.status === 'DISMISSED').length}
               </p>
             </div>
             <X className="h-8 w-8 text-muted-foreground" />
@@ -246,7 +246,7 @@ export default function AdminReports() {
                 </tr>
               </thead>
               <tbody className="bg-card divide-y divide-border">
-                {reports.map((report) => (
+                {(reports || []).map((report) => (
                   <motion.tr
                     key={report.id}
                     initial={{ opacity: 0 }}
@@ -391,7 +391,7 @@ export default function AdminReports() {
                 >
                   Close
                 </button>
-                
+
                 {selectedReport.status === 'PENDING' && (
                   <>
                     <button
@@ -408,7 +408,7 @@ export default function AdminReports() {
                     </button>
                   </>
                 )}
-                
+
                 {selectedReport.status === 'UNDER_REVIEW' && (
                   <>
                     <button

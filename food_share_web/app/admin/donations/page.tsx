@@ -104,9 +104,9 @@ const AdminDonationsPage: React.FC = () => {
 
   const handleSelectAll = () => {
     setSelectedDonations(
-      selectedDonations.length === donations.length
+      selectedDonations.length === (donations || []).length
         ? []
-        : donations.map(d => d.id)
+        : (donations || []).map(d => d.id)
     );
   };
 
@@ -144,7 +144,7 @@ const AdminDonationsPage: React.FC = () => {
     return category.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
   };
 
-  if (loading && donations.length === 0) {
+  if (loading && (donations || []).length === 0) {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
@@ -169,6 +169,11 @@ const AdminDonationsPage: React.FC = () => {
     );
   }
 
+  // Stats Summary
+  const activeDonationsCount = (donations || []).filter(d => d.status === 'ACTIVE').length;
+  const completedDonationsCount = (donations || []).filter(d => d.status === 'COMPLETED').length;
+  const cancelledDonationsCount = (donations || []).filter(d => d.status === 'CANCELLED').length;
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -179,7 +184,7 @@ const AdminDonationsPage: React.FC = () => {
             Manage and review all platform donations
           </p>
         </div>
-        
+
         <div className="flex items-center gap-4">
           <button
             onClick={() => setShowFilters(!showFilters)}
@@ -188,7 +193,7 @@ const AdminDonationsPage: React.FC = () => {
             <Filter className="h-4 w-4" />
             Filters
           </button>
-          
+
           <button
             onClick={handleExport}
             className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-muted transition-colors"
@@ -196,7 +201,7 @@ const AdminDonationsPage: React.FC = () => {
             <Download className="h-4 w-4" />
             Export
           </button>
-          
+
           <button
             onClick={loadDonations}
             disabled={loading}
@@ -223,7 +228,7 @@ const AdminDonationsPage: React.FC = () => {
               />
             </div>
           </div>
-          
+
           {showFilters && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <select
@@ -236,7 +241,7 @@ const AdminDonationsPage: React.FC = () => {
                   <option key={status} value={status}>{status}</option>
                 ))}
               </select>
-              
+
               <select
                 value={filters.category || ''}
                 onChange={(e) => handleFilterChange('category', e.target.value)}
@@ -249,7 +254,7 @@ const AdminDonationsPage: React.FC = () => {
                   </option>
                 ))}
               </select>
-              
+
               <select
                 value={filters.urgency || ''}
                 onChange={(e) => handleFilterChange('urgency', e.target.value)}
@@ -260,7 +265,7 @@ const AdminDonationsPage: React.FC = () => {
                   <option key={urgency} value={urgency}>{urgency}</option>
                 ))}
               </select>
-              
+
               <input
                 type="date"
                 value={filters.startDate || ''}
@@ -280,19 +285,19 @@ const AdminDonationsPage: React.FC = () => {
         </div>
         <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
           <div className="text-2xl font-bold text-success">
-            {donations.filter(d => d.status === 'ACTIVE').length}
+            {activeDonationsCount}
           </div>
           <div className="text-sm text-muted-foreground">Active</div>
         </div>
         <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
           <div className="text-2xl font-bold text-info">
-            {donations.filter(d => d.status === 'COMPLETED').length}
+            {completedDonationsCount}
           </div>
           <div className="text-sm text-muted-foreground">Completed</div>
         </div>
         <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
           <div className="text-2xl font-bold text-destructive">
-            {donations.filter(d => d.status === 'CANCELLED').length}
+            {cancelledDonationsCount}
           </div>
           <div className="text-sm text-muted-foreground">Cancelled</div>
         </div>
@@ -305,7 +310,7 @@ const AdminDonationsPage: React.FC = () => {
           <div className="flex items-center gap-4">
             <input
               type="checkbox"
-              checked={selectedDonations.length === donations.length && donations.length > 0}
+              checked={selectedDonations.length === (donations || []).length && (donations || []).length > 0}
               onChange={handleSelectAll}
               className="rounded border-border text-primary focus:ring-primary"
             />
@@ -317,7 +322,7 @@ const AdminDonationsPage: React.FC = () => {
 
         {/* Table Body */}
         <div className="divide-y divide-border">
-          {donations.map((donation) => (
+          {(donations || []).map((donation) => (
             <motion.div
               key={donation.id}
               initial={{ opacity: 0 }}
@@ -325,35 +330,33 @@ const AdminDonationsPage: React.FC = () => {
               className="p-6 hover:bg-muted transition-colors"
             >
               <div className="flex items-start gap-4">
-                                  <input
-                    type="checkbox"
-                    checked={selectedDonations.includes(donation.id)}
-                    onChange={() => handleSelectDonation(donation.id)}
-                    className="mt-1 rounded border-border text-primary focus:ring-primary"
-                  />
-                
+                <input
+                  type="checkbox"
+                  checked={selectedDonations.includes(donation.id)}
+                  onChange={() => handleSelectDonation(donation.id)}
+                  className="mt-1 rounded border-border text-primary focus:ring-primary"
+                />
+
                 <div className="flex-1">
                   <div className="flex items-start justify-between mb-3">
                     <div>
                       <h3 className="text-lg font-semibold text-foreground">{donation.title}</h3>
                       <p className="text-muted-foreground mt-1 line-clamp-2">{donation.description}</p>
                     </div>
-                    
+
                     <div className="flex items-center gap-2 ml-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        enhancedAdminService.getStatusBadgeColor(donation.status)
-                      }`}>
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${enhancedAdminService.getStatusBadgeColor(donation.status)
+                        }`}>
                         {donation.status}
                       </span>
-                      
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        enhancedAdminService.getUrgencyBadgeColor(donation.urgency || 'LOW')
-                      }`}>
+
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${enhancedAdminService.getUrgencyBadgeColor(donation.urgency || 'LOW')
+                        }`}>
                         {donation.urgency || 'LOW'}
                       </span>
                     </div>
                   </div>
-                  
+
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                     <div className="flex items-center gap-2">
                       <Package className="h-4 w-4 text-muted-foreground" />
@@ -361,7 +364,7 @@ const AdminDonationsPage: React.FC = () => {
                         {donation.quantity || 0} {donation.unit || 'units'} • {formatCategoryName(donation.category || 'unknown')}
                       </span>
                     </div>
-                    
+
                     <div className="flex items-center gap-2">
                       <User className="h-4 w-4 text-muted-foreground" />
                       <span className="text-muted-foreground">
@@ -371,14 +374,14 @@ const AdminDonationsPage: React.FC = () => {
                         )}
                       </span>
                     </div>
-                    
+
                     <div className="flex items-center gap-2">
                       <MapPin className="h-4 w-4 text-muted-foreground" />
                       <span className="text-muted-foreground">
                         {donation.address?.city || 'Unknown'}, {donation.address?.state || 'Unknown'}
                       </span>
                     </div>
-                    
+
                     <div className="flex items-center gap-2">
                       <Calendar className="h-4 w-4 text-muted-foreground" />
                       <span className="text-muted-foreground">
@@ -386,7 +389,7 @@ const AdminDonationsPage: React.FC = () => {
                       </span>
                     </div>
                   </div>
-                  
+
                   <div className="flex items-center justify-between mt-4">
                     <div className="flex items-center gap-4 text-sm text-muted-foreground">
                       <span>{donation.claimsCount || 0} claims</span>
@@ -403,12 +406,12 @@ const AdminDonationsPage: React.FC = () => {
                         </span>
                       )}
                     </div>
-                    
+
                     <div className="flex items-center gap-2">
                       <button className="p-2 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-colors">
                         <Eye className="h-4 w-4" />
                       </button>
-                      
+
                       <button
                         onClick={() => setDeleteModal({
                           isOpen: true,
@@ -419,7 +422,7 @@ const AdminDonationsPage: React.FC = () => {
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
-                      
+
                       <button className="p-2 text-muted-foreground hover:text-foreground rounded-lg hover:bg-muted transition-colors">
                         <MoreHorizontal className="h-4 w-4" />
                       </button>
@@ -438,7 +441,7 @@ const AdminDonationsPage: React.FC = () => {
               <div className="text-sm text-muted-foreground">
                 Page {pagination.currentPage} of {pagination.totalPages} • {pagination.total} total
               </div>
-              
+
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handlePageChange(pagination.currentPage - 1)}
@@ -447,7 +450,7 @@ const AdminDonationsPage: React.FC = () => {
                 >
                   Previous
                 </button>
-                
+
                 <button
                   onClick={() => handlePageChange(pagination.currentPage + 1)}
                   disabled={!pagination.hasNext}
@@ -468,11 +471,11 @@ const AdminDonationsPage: React.FC = () => {
             <h3 className="text-lg font-semibold text-foreground mb-4">
               Delete Donation
             </h3>
-            
+
             <p className="text-muted-foreground mb-4">
               Are you sure you want to delete &quot;{deleteModal.donationTitle}&quot;? This action cannot be undone.
             </p>
-            
+
             <div className="mb-4">
               <label className="block text-sm font-medium text-foreground mb-2">
                 Reason for deletion *
@@ -486,7 +489,7 @@ const AdminDonationsPage: React.FC = () => {
                 required
               />
             </div>
-            
+
             <div className="flex items-center justify-end gap-3">
               <button
                 onClick={() => {
@@ -497,7 +500,7 @@ const AdminDonationsPage: React.FC = () => {
               >
                 Cancel
               </button>
-              
+
               <button
                 onClick={handleDeleteDonation}
                 disabled={!deleteReason.trim()}
