@@ -1,0 +1,45 @@
+{
+    "name": "food-share-network",
+    "version": "0.1.0",
+    "description": "FoodShare Network - Monorepo for Backend, Web, and Mobile App",
+    "private": true,
+    "workspaces": [
+        "server",
+        "food_share_web",
+        "food_share"
+    ],
+    "scripts": {
+        "dev": "concurrently -n server,web -c magenta,cyan \"npm run dev:server\" \"npm run dev:web\"",
+        "dev:all": "concurrently -n server,web,metro,android -c magenta,cyan,yellow,blue \"npm run dev:server\" \"npm run dev:web\" \"npm run dev:mobile\" \"npm run dev:android\"",
+        "dev:web-stack": "concurrently -n server,web -c magenta,cyan \"npm run dev:server\" \"npm run dev:web\"",
+        "dev:mobile-stack": "concurrently -n server,metro,android -c magenta,yellow,blue \"npm run dev:server\" \"npm run dev:mobile\" \"npm run dev:android\"",
+        "dev:server": "dotenv -- npm run start:dev --workspace=server",
+        "dev:web": "dotenv -- npm run dev --workspace=fodd_share_web",
+        "dev:mobile": "npm run start --workspace=food_share",
+        "dev:android": "npm run android --workspace=food_share",
+        "build": "npm run build --workspaces --if-present",
+        "build:server": "dotenv -- npm run build --workspace=server",
+        "build:web": "npm run build --workspace=fodd_share_web",
+        "start": "npm run start --workspaces --if-present",
+        "lint": "npm run lint --workspaces --if-present",
+        "test": "npm run test --workspaces --if-present",
+        "clean": "npm run clean --workspaces --if-present && rm -rf node_modules",
+        "db:migrate": "dotenv -- npm run db:migrate --workspace=server",
+        "db:migrate:deploy": "dotenv -- npm run db:migrate:deploy --workspace=server",
+        "db:generate": "dotenv -- npm run db:generate --workspace=server",
+        "db:seed": "dotenv -- npm run db:seed --workspace=server",
+        "db:studio": "dotenv -- npm run db:studio --workspace=server",
+        "db:reset": "dotenv -- npm run db:reset --workspace=server",
+        "install:workspaces": "npm install --workspaces"
+    },
+    "devDependencies": {
+        "concurrently": "^9.1.0",
+        "dotenv-cli": "^7.4.2",
+        "husky": "^9.1.7",
+        "prettier": "^3.4.2"
+    },
+    "engines": {
+        "node": ">=22.0.0",
+        "npm": ">=9.0.0"
+    }
+}

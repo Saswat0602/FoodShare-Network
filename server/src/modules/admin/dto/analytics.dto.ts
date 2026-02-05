@@ -15,138 +15,138 @@ export class AnalyticsQueryDto {
 
 export class UserGrowthDto {
   @ApiProperty()
-  date!: string; 
+  date!: string;
 
   @ApiProperty()
-  total!: number; 
+  total!: number;
 
   @ApiProperty()
-  new!: number; 
+  new!: number;
 }
 
 export class UsersByRoleDto {
   @ApiProperty()
-  role!: string; 
+  role!: string;
 
   @ApiProperty()
-  count!: number; 
+  count!: number;
 
   @ApiProperty()
-  percentage!: number; 
+  percentage!: number;
 }
 
 export class UsersByTypeDto {
   @ApiProperty()
-  type!: string; 
+  type!: string;
 
   @ApiProperty()
-  count!: number; 
+  count!: number;
 }
 
 export class ActiveUsersDto {
   @ApiProperty()
-  date!: string; 
+  date!: string;
 
   @ApiProperty()
-  active!: number; 
+  active!: number;
 }
 
 export class UserAnalyticsDto {
   @ApiProperty({ type: [UserGrowthDto] })
-  userGrowth!: UserGrowthDto[]; 
+  userGrowth!: UserGrowthDto[];
 
   @ApiProperty({ type: [UsersByRoleDto] })
-  usersByRole!: UsersByRoleDto[]; 
+  usersByRole!: UsersByRoleDto[];
 
   @ApiProperty({ type: [UsersByTypeDto] })
-  usersByType!: UsersByTypeDto[]; 
+  usersByType!: UsersByTypeDto[];
 
   @ApiProperty({ type: [ActiveUsersDto] })
-  activeUsers!: ActiveUsersDto[]; 
+  activeUsers!: ActiveUsersDto[];
 }
 
 export class DonationStatsDto {
   @ApiProperty()
-  date!: string; 
+  date!: string;
 
   @ApiProperty()
-  donations!: number; 
+  donations!: number;
 
   @ApiProperty()
-  claims!: number; 
+  claims!: number;
 
   @ApiProperty()
-  completed!: number; 
+  completed!: number;
 }
 
 export class DonationsByCategoryDto {
   @ApiProperty()
-  category!: string; 
+  category!: string;
 
   @ApiProperty()
-  count!: number; 
+  count!: number;
 
   @ApiProperty()
-  percentage!: number; 
+  percentage!: number;
 }
 
 export class DonationsByUrgencyDto {
   @ApiProperty()
-  urgency!: string; 
+  urgency!: string;
 
   @ApiProperty()
-  count!: number; 
+  count!: number;
 }
 
 export class DonationAnalyticsDto {
   @ApiProperty({ type: [DonationStatsDto] })
-  donationStats!: DonationStatsDto[]; 
+  donationStats!: DonationStatsDto[];
 
   @ApiProperty({ type: [DonationsByCategoryDto] })
-  donationsByCategory!: DonationsByCategoryDto[]; 
+  donationsByCategory!: DonationsByCategoryDto[];
 
   @ApiProperty({ type: [DonationsByUrgencyDto] })
-  donationsByUrgency!: DonationsByUrgencyDto[]; 
+  donationsByUrgency!: DonationsByUrgencyDto[];
 
   @ApiProperty()
-  averagePickupTime!: number; 
+  averagePickupTime!: number;
 
   @ApiProperty()
-  completionRate!: number; 
+  completionRate!: number;
 }
 
 export class GeographicLocationDto {
   @ApiProperty()
-  city!: string; 
+  city!: string;
 
   @ApiProperty()
-  state!: string; 
+  state!: string;
 
   @ApiProperty()
-  count!: number; 
+  count!: number;
 
   @ApiProperty()
-  lat!: number; 
+  lat!: number;
 
   @ApiProperty()
-  lng!: number; 
+  lng!: number;
 }
 
 export class TopDonatingAreaDto {
   @ApiProperty()
-  area!: string; 
+  area!: string;
 
   @ApiProperty()
-  donations!: number; 
+  donations!: number;
 
   @ApiProperty()
-  claims!: number; 
+  claims!: number;
 }
 
 export class GeographicAnalyticsDto {
   @ApiProperty({ type: [GeographicLocationDto] })
-  donationsByLocation!: GeographicLocationDto[]; 
+  donationsByLocation!: GeographicLocationDto[];
 
   @ApiProperty({ type: [TopDonatingAreaDto] })
-  topDonatingAreas!: TopDonatingAreaDto[]; 
+  topDonatingAreas!: TopDonatingAreaDto[];
 }

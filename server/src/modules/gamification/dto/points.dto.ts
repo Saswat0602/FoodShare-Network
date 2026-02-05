@@ -14,14 +14,14 @@ export class UpdatePointsDto {
     example: 'ADD',
   })
   @IsEnum(PointsAction)
-  action!: PointsAction; 
+  action!: PointsAction;
 
   @ApiProperty({
     description: 'Number of points',
     example: 100,
   })
   @IsNumber()
-  points!: number; 
+  points!: number;
 
   @ApiPropertyOptional({
     description: 'Reason for points change',

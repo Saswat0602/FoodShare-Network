@@ -37,7 +37,10 @@ export class DonationsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create a new donation' })
   @ApiResponse({ status: 201, description: 'Donation created successfully' })
-  async create(@Request() req: AuthenticatedRequest, @Body() createDonationDto: CreateDonationDto) {
+  async create(
+    @Request() req: AuthenticatedRequest,
+    @Body() createDonationDto: CreateDonationDto,
+  ) {
     return this.donationsService.createDonation(req.user.id, createDonationDto);
   }
 
@@ -62,9 +65,12 @@ export class DonationsController {
     `,
   })
   @ApiResponse({ status: 200, description: 'Donations retrieved successfully' })
-  async findAll(@Query() filters: DonationFiltersDto, @Request() req?: AuthenticatedRequest) {
+  async findAll(
+    @Query() filters: DonationFiltersDto,
+    @Request() req?: AuthenticatedRequest,
+  ) {
     const userId = req?.user?.id;
-    
+
     // If coordinates are provided, use nearby search, otherwise get all donations
     if (filters.latitude && filters.longitude) {
       return this.donationsService.findNearbyDonations(
@@ -114,7 +120,10 @@ export class DonationsController {
     status: 200,
     description: 'Smart matches retrieved successfully',
   })
-  async getSmartMatches(@Request() req: AuthenticatedRequest, @Query() preferences: any) {
+  async getSmartMatches(
+    @Request() req: AuthenticatedRequest,
+    @Query() preferences: any,
+  ) {
     return this.donationsService.getSmartMatches(
       req.user.id,
       req.user.userType || '',
@@ -157,7 +166,10 @@ export class DonationsController {
     status: 200,
     description: 'User donations retrieved successfully',
   })
-  async getMyDonations(@Request() req: AuthenticatedRequest, @Query() filters: any) {
+  async getMyDonations(
+    @Request() req: AuthenticatedRequest,
+    @Query() filters: any,
+  ) {
     return this.donationsService.getUserDonations(req.user.id, filters);
   }
 

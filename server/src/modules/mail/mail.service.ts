@@ -73,7 +73,10 @@ export class MailService {
 
       this.logger.log(`Loaded ${this.templates.size} email templates`);
     } catch (error: unknown) {
-      this.logger.error('Failed to load email templates', error instanceof Error ? error.stack : undefined);
+      this.logger.error(
+        'Failed to load email templates',
+        error instanceof Error ? error.stack : undefined,
+      );
     }
   }
 
@@ -107,7 +110,9 @@ export class MailService {
    */
   async sendMail(options: MailOptions): Promise<void> {
     if (!this.transporter) {
-      this.logger.warn('Email transporter not initialized. Skipping email send.');
+      this.logger.warn(
+        'Email transporter not initialized. Skipping email send.',
+      );
       return;
     }
 
@@ -130,7 +135,10 @@ export class MailService {
       const info = await this.transporter.sendMail(mailOptions);
       this.logger.log(`Email sent successfully: ${info.messageId}`);
     } catch (error: unknown) {
-      this.logger.error('Failed to send email', error instanceof Error ? error.stack : undefined);
+      this.logger.error(
+        'Failed to send email',
+        error instanceof Error ? error.stack : undefined,
+      );
       throw error;
     }
   }
@@ -381,9 +389,11 @@ export class MailService {
       this.logger.log('Email connection verified successfully');
       return true;
     } catch (error: unknown) {
-      this.logger.error('Email connection failed', error instanceof Error ? error.stack : undefined);
+      this.logger.error(
+        'Email connection failed',
+        error instanceof Error ? error.stack : undefined,
+      );
       return false;
     }
   }
 }
-

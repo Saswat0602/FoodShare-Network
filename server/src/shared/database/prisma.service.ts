@@ -45,7 +45,8 @@ export class PrismaService
 
     // Connection pool settings (can be overridden via env vars)
     const connectionLimit =
-      process.env.DB_CONNECTION_LIMIT || (process.env.NODE_ENV === 'production' ? '20' : '10');
+      process.env.DB_CONNECTION_LIMIT ||
+      (process.env.NODE_ENV === 'production' ? '20' : '10');
     const poolTimeout = process.env.DB_POOL_TIMEOUT || '20';
     const connectTimeout = process.env.DB_CONNECT_TIMEOUT || '10';
 
@@ -107,7 +108,11 @@ export class PrismaService
 
       const stats = result[0];
       if (!stats) {
-        return { total_connections: 0, active_connections: 0, idle_connections: 0 };
+        return {
+          total_connections: 0,
+          active_connections: 0,
+          idle_connections: 0,
+        };
       }
 
       // Convert BigInt to Number for JSON serialization

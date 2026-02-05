@@ -321,10 +321,10 @@ export class AdminRatingDto {
   id!: string;
 
   @ApiProperty()
-  type!: string; 
+  type!: string;
 
   @ApiProperty()
-  score!: number; 
+  score!: number;
 
   @ApiPropertyOptional()
   comment?: string;
@@ -347,7 +347,7 @@ export class AdminRatingDto {
   createdAt!: Date;
 
   @ApiProperty()
-  isFlagged!: boolean; 
+  isFlagged!: boolean;
 
   @ApiPropertyOptional()
   flagReason?: string;
@@ -364,13 +364,13 @@ export class DeletedUserDto {
   id!: string;
 
   @ApiProperty()
-  email!: string; 
+  email!: string;
 
   @ApiProperty()
-  role!: string; 
+  role!: string;
 
   @ApiProperty()
-  userType!: string; 
+  userType!: string;
 
   @ApiProperty()
   profile?: {
@@ -380,73 +380,73 @@ export class DeletedUserDto {
   };
 
   @ApiProperty()
-  deletedAt!: Date; 
+  deletedAt!: Date;
 
   @ApiProperty()
-  deletedBy!: string; 
+  deletedBy!: string;
 
   @ApiProperty()
   deletionReason?: string;
 
   @ApiProperty()
-  originalCreatedAt!: Date; 
+  originalCreatedAt!: Date;
 
   @ApiProperty()
-  daysSinceCreation!: number; 
+  daysSinceCreation!: number;
 
   @ApiProperty()
-  daysSinceDeletion!: number; 
+  daysSinceDeletion!: number;
 
   @ApiProperty()
-  totalDonations!: number; 
+  totalDonations!: number;
 
   @ApiProperty()
-  totalClaims!: number; 
+  totalClaims!: number;
 
   @ApiProperty()
-  canRecover!: boolean; 
+  canRecover!: boolean;
 }
 
 export class AdminStatsOverviewDto {
   @ApiProperty()
-  totalUsers!: number; 
+  totalUsers!: number;
 
   @ApiProperty()
-  activeUsers!: number; 
+  activeUsers!: number;
 
   @ApiProperty()
-  deletedUsers!: number; 
+  deletedUsers!: number;
 
   @ApiProperty()
-  totalDonations!: number; 
+  totalDonations!: number;
 
   @ApiProperty()
-  activeDonations!: number; 
+  activeDonations!: number;
 
   @ApiProperty()
-  completedDonations!: number; 
+  completedDonations!: number;
 
   @ApiProperty()
-  totalClaims!: number; 
+  totalClaims!: number;
 
   @ApiProperty()
-  pendingClaims!: number; 
+  pendingClaims!: number;
 
   @ApiProperty()
-  completedClaims!: number; 
+  completedClaims!: number;
 
   @ApiProperty()
-  totalRatings!: number; 
+  totalRatings!: number;
 
   @ApiProperty()
-  flaggedRatings!: number; 
+  flaggedRatings!: number;
 
   @ApiProperty()
-  averageRating!: number; 
+  averageRating!: number;
 
   @ApiProperty()
-  pendingReports!: number; 
+  pendingReports!: number;
 
   @ApiProperty()
-  pendingVerifications!: number; 
+  pendingVerifications!: number;
 }

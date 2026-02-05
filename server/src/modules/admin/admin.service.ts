@@ -425,10 +425,12 @@ export class AdminService {
     });
 
     return {
-      userGrowth: _userGrowth.map((item: { createdAt: Date; _count: { createdAt: number } }) => ({
-        date: item.createdAt,
-        count: item._count.createdAt,
-      })),
+      userGrowth: _userGrowth.map(
+        (item: { createdAt: Date; _count: { createdAt: number } }) => ({
+          date: item.createdAt,
+          count: item._count.createdAt,
+        }),
+      ),
       userRoles,
       userTypes,
       verificationStatus,
@@ -585,7 +587,8 @@ export class AdminService {
       await this.prisma.$queryRaw`SELECT 1`;
       return { status: 'connected', latency: 'low' };
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error';
       return { status: 'disconnected', error: errorMessage };
     }
   }

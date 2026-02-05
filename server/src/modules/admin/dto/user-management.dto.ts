@@ -78,25 +78,25 @@ export class UpdateUserStatusDto {
 
 export class AdminUserDto {
   @ApiProperty()
-  id!: string; 
+  id!: string;
 
   @ApiProperty()
-  email!: string; 
+  email!: string;
 
   @ApiProperty({ enum: UserRole })
-  role!: UserRole; 
+  role!: UserRole;
 
   @ApiProperty({ enum: UserType })
-  userType!: UserType; 
+  userType!: UserType;
 
   @ApiProperty()
-  isActive!: boolean; 
+  isActive!: boolean;
 
   @ApiProperty()
-  isVerified!: boolean; 
+  isVerified!: boolean;
 
   @ApiProperty({ enum: VerificationStatus })
-  verificationStatus!: VerificationStatus; 
+  verificationStatus!: VerificationStatus;
 
   @ApiPropertyOptional()
   profile?: {
@@ -106,34 +106,34 @@ export class AdminUserDto {
   };
 
   @ApiProperty()
-  createdAt!: Date; 
+  createdAt!: Date;
 
   @ApiPropertyOptional()
   lastLoginAt?: Date;
 
   @ApiProperty()
-  totalDonations!: number; 
+  totalDonations!: number;
 
   @ApiProperty()
-  totalClaims!: number; 
+  totalClaims!: number;
 
   @ApiProperty()
-  impactScore!: number; 
+  impactScore!: number;
 }
 
 export class UserManagementResponseDto {
   @ApiProperty({ type: [AdminUserDto] })
-  users!: AdminUserDto[]; 
+  users!: AdminUserDto[];
 
   @ApiProperty()
-  total!: number; 
+  total!: number;
 
   @ApiProperty()
-  page!: number; 
+  page!: number;
 
   @ApiProperty()
-  limit!: number; 
+  limit!: number;
 
   @ApiProperty()
-  totalPages!: number; 
+  totalPages!: number;
 }

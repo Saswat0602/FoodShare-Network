@@ -57,4 +57,3 @@ export const mockUserWithProfile = {
   profile: mockUserProfile,
   addresses: [],
 };
-

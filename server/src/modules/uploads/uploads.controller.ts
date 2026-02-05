@@ -151,7 +151,10 @@ export class UploadsController {
   @ApiOperation({ summary: 'Delete file' })
   @ApiResponse({ status: 200, description: 'File deleted successfully' })
   @ApiResponse({ status: 404, description: 'File not found' })
-  async deleteFile(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
+  async deleteFile(
+    @Param('id') id: string,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.uploadsService.deleteFile(id, req.user.id);
   }
 

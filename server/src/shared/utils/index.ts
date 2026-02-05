@@ -17,11 +17,10 @@ export * from './filter-utils';
 
 /**
  * Usage:
- * 
+ *
  * import { ErrorHandlerUtil, SanitizationUtil, ImageProcessorUtil } from '@shared/utils';
- * 
+ *
  * or
- * 
+ *
  * import { ErrorHandlerUtil } from '@shared/utils/error-handler.util';
  */
-

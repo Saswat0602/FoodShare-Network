@@ -12,7 +12,7 @@ describe('Health API (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    
+
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
@@ -114,25 +114,20 @@ describe('Health API (e2e)', () => {
   describe('Performance', () => {
     it('should respond within 1 second', async () => {
       const start = Date.now();
-      
-      await request(app.getHttpServer())
-        .get('/health')
-        .expect(200);
-      
+
+      await request(app.getHttpServer()).get('/health').expect(200);
+
       const duration = Date.now() - start;
       expect(duration).toBeLessThan(1000);
     });
 
     it('ping endpoint should respond within 100ms', async () => {
       const start = Date.now();
-      
-      await request(app.getHttpServer())
-        .get('/health/ping')
-        .expect(200);
-      
+
+      await request(app.getHttpServer()).get('/health/ping').expect(200);
+
       const duration = Date.now() - start;
       expect(duration).toBeLessThan(100);
     });
   });
 });
-

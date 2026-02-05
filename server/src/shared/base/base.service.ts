@@ -48,12 +48,9 @@ export abstract class BaseService {
     resourceName?: string,
   ): Promise<void> {
     const exists = await (prisma as any)[model].findFirst({ where });
-    
+
     if (exists) {
-      throw new ResourceAlreadyExistsError(
-        resourceName || model,
-        { where },
-      );
+      throw new ResourceAlreadyExistsError(resourceName || model, { where });
     }
   }
 
@@ -76,30 +73,22 @@ export abstract class BaseService {
   /**
    * Validate array is not empty
    */
-  protected validateNotEmpty<T>(
-    array: T[],
-    fieldName: string,
-  ): void {
+  protected validateNotEmpty<T>(array: T[], fieldName: string): void {
     if (!array || array.length === 0) {
-      throw new ValidationError(
-        `${fieldName} cannot be empty`,
-        { field: fieldName },
-      );
+      throw new ValidationError(`${fieldName} cannot be empty`, {
+        field: fieldName,
+      });
     }
   }
 
   /**
    * Validate required field
    */
-  protected validateRequired(
-    value: any,
-    fieldName: string,
-  ): void {
+  protected validateRequired(value: any, fieldName: string): void {
     if (value === null || value === undefined || value === '') {
-      throw new ValidationError(
-        `${fieldName} is required`,
-        { field: fieldName },
-      );
+      throw new ValidationError(`${fieldName} is required`, {
+        field: fieldName,
+      });
     }
   }
 
@@ -179,10 +168,7 @@ export abstract class BaseService {
   /**
    * Log warning
    */
-  protected logWarning(
-    message: string,
-    metadata?: Record<string, any>,
-  ): void {
+  protected logWarning(message: string, metadata?: Record<string, any>): void {
     this.logger.warn(
       `[${this.serviceName}] ${message}${metadata ? ' ' + JSON.stringify(metadata) : ''}`,
     );
@@ -235,4 +221,3 @@ export abstract class BaseService {
     };
   }
 }
-

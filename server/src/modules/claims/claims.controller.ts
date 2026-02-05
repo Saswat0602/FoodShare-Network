@@ -33,7 +33,10 @@ export class ClaimsController {
   @ApiResponse({ status: 201, description: 'Claim created successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 404, description: 'Donation not found' })
-  async createClaim(@Request() req: AuthenticatedRequest, @Body() createClaimDto: CreateClaimDto) {
+  async createClaim(
+    @Request() req: AuthenticatedRequest,
+    @Body() createClaimDto: CreateClaimDto,
+  ) {
     return this.claimsService.createClaim(req.user.id, createClaimDto);
   }
 
@@ -86,7 +89,10 @@ export class ClaimsController {
   @ApiResponse({ status: 200, description: 'Claim completed successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 404, description: 'Claim not found' })
-  async completeClaim(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
+  async completeClaim(
+    @Param('id') id: string,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.claimsService.completeClaim(id, req.user.id);
   }
 

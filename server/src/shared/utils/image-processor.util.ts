@@ -104,7 +104,9 @@ export class ImageProcessorUtil {
 
       return result;
     } catch (error: unknown) {
-      throw new BadRequestException(`Image processing failed: ${error instanceof Error ? error.message : "Unknown error"}`);
+      throw new BadRequestException(
+        `Image processing failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
     }
   }
 
@@ -119,15 +121,16 @@ export class ImageProcessorUtil {
     quality: number = 80,
   ): Promise<Buffer> {
     try {
-      const thumbnail = sharp(buffer)
-        .resize(width, height, {
-          fit: 'cover',
-          position: 'center',
-        });
+      const thumbnail = sharp(buffer).resize(width, height, {
+        fit: 'cover',
+        position: 'center',
+      });
 
       return await this.convertToFormat(thumbnail, format, quality);
     } catch (error: unknown) {
-      throw new BadRequestException(`Thumbnail creation failed: ${error instanceof Error ? error.message : "Unknown error"}`);
+      throw new BadRequestException(
+        `Thumbnail creation failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
     }
   }
 
@@ -189,7 +192,11 @@ export class ImageProcessorUtil {
           withoutEnlargement: true,
         });
 
-        const resultBuffer = await this.convertToFormat(resized, format, quality);
+        const resultBuffer = await this.convertToFormat(
+          resized,
+          format,
+          quality,
+        );
         const metadata = await sharp(resultBuffer).metadata();
 
         images.set(width, {
@@ -219,7 +226,7 @@ export class ImageProcessorUtil {
       const metadata = await sharp(buffer).metadata();
       const format = metadata.format;
 
-      let image = sharp(buffer);
+      const image = sharp(buffer);
 
       switch (format) {
         case 'jpeg':
@@ -259,7 +266,9 @@ export class ImageProcessorUtil {
             .toBuffer();
       }
     } catch (error: unknown) {
-      throw new BadRequestException(`Image optimization failed: ${error instanceof Error ? error.message : "Unknown error"}`);
+      throw new BadRequestException(
+        `Image optimization failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
     }
   }
 
@@ -270,7 +279,9 @@ export class ImageProcessorUtil {
     try {
       return await sharp(buffer).metadata();
     } catch (error: unknown) {
-      throw new BadRequestException(`Failed to read image metadata: ${error instanceof Error ? error.message : "Unknown error"}`);
+      throw new BadRequestException(
+        `Failed to read image metadata: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
     }
   }
 
@@ -291,19 +302,27 @@ export class ImageProcessorUtil {
     }
 
     if (minWidth && metadata.width < minWidth) {
-      throw new BadRequestException(`Image width must be at least ${minWidth}px`);
+      throw new BadRequestException(
+        `Image width must be at least ${minWidth}px`,
+      );
     }
 
     if (minHeight && metadata.height < minHeight) {
-      throw new BadRequestException(`Image height must be at least ${minHeight}px`);
+      throw new BadRequestException(
+        `Image height must be at least ${minHeight}px`,
+      );
     }
 
     if (maxWidth && metadata.width > maxWidth) {
-      throw new BadRequestException(`Image width must not exceed ${maxWidth}px`);
+      throw new BadRequestException(
+        `Image width must not exceed ${maxWidth}px`,
+      );
     }
 
     if (maxHeight && metadata.height > maxHeight) {
-      throw new BadRequestException(`Image height must not exceed ${maxHeight}px`);
+      throw new BadRequestException(
+        `Image height must not exceed ${maxHeight}px`,
+      );
     }
 
     return true;
@@ -328,4 +347,3 @@ export class ImageProcessorUtil {
     };
   }
 }
-

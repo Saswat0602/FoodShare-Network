@@ -1,11 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { realTimeService } from '../services/realTimeService';
 import { getErrorMessage } from '../utils/errorUtils';
-import { 
-  RealTimeActivity, 
-  RealTimeAnalytics, 
-  RealTimeAchievement, 
-  RealTimeBadge, 
+import {
+  RealTimeActivity,
+  RealTimeAnalytics,
+  RealTimeAchievement,
+  RealTimeBadge,
   RealTimeStreak,
   RealTimeImpactStat,
 } from '../types';
@@ -17,7 +17,7 @@ export const useRealTimeDataWeb = () => {
   const [badges, setBadges] = useState<RealTimeBadge[]>([]);
   const [streaks, setStreaks] = useState<RealTimeStreak[]>([]);
   const [impactStats, setImpactStats] = useState<RealTimeImpactStat[]>([]);
-  
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,7 +26,7 @@ export const useRealTimeDataWeb = () => {
     try {
       setLoading(true);
       setError(null);
-      
+
       const [
         activitiesData,
         analyticsData,
@@ -133,7 +133,7 @@ export const useRealTimeDataWeb = () => {
   useEffect(() => {
     // Initialize WebSocket connection for real-time updates
     let ws: WebSocket | null = null;
-    let reconnectTimeout: NodeJS.Timeout;
+    let reconnectTimeout: ReturnType<typeof setTimeout>;
 
     const connectWebSocket = () => {
       try {
@@ -149,7 +149,7 @@ export const useRealTimeDataWeb = () => {
         ws.onmessage = (event) => {
           try {
             const data = JSON.parse(event.data);
-            
+
             // Handle different types of real-time updates
             switch (data.type) {
               case 'activity':
@@ -205,7 +205,7 @@ export const useRealTimeDataWeb = () => {
   // Auto-refresh data every 30 seconds (fallback for when WebSocket is not available)
   useEffect(() => {
     fetchAllData();
-    
+
     const interval = setInterval(() => {
       fetchActivities(); // Only refresh activities frequently
     }, 30000); // 30 seconds
@@ -234,11 +234,11 @@ export const useRealTimeDataWeb = () => {
     badges,
     streaks,
     impactStats,
-    
+
     // State
     loading,
     error,
-    
+
     // Actions
     fetchAllData,
     fetchActivities,

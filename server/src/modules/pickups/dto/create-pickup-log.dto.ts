@@ -14,7 +14,7 @@ export class CreatePickupLogDto {
 
   @ApiProperty({ description: 'User ID of verifier' })
   @IsString()
-  verifiedBy!: string; 
+  verifiedBy!: string;
 
   @ApiProperty({
     description: 'Verification photos URLs',

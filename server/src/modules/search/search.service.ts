@@ -442,7 +442,12 @@ export class SearchService {
   }
 
   async globalSearch(searchDto: GlobalSearchDto) {
-    const { query, types = ['donations', 'users', 'claims'], page = 1, limit = 10 } = searchDto;
+    const {
+      query,
+      types = ['donations', 'users', 'claims'],
+      page = 1,
+      limit = 10,
+    } = searchDto;
     const offset = (page - 1) * limit;
 
     const results: any = {
@@ -500,7 +505,7 @@ export class SearchService {
       });
 
       results.results.push(
-        ...donations.map(donation => ({
+        ...donations.map((donation) => ({
           type: 'donation',
           id: donation.id,
           title: donation.title,
@@ -513,7 +518,7 @@ export class SearchService {
           donor: donation.donor,
           address: donation.address,
           image: donation.images?.[0]?.imageUrl,
-        }))
+        })),
       );
       results.totalResults += donationCount;
     }
@@ -531,7 +536,9 @@ export class SearchService {
                   { firstName: { contains: query, mode: 'insensitive' } },
                   { lastName: { contains: query, mode: 'insensitive' } },
                   { displayName: { contains: query, mode: 'insensitive' } },
-                  { organizationName: { contains: query, mode: 'insensitive' } },
+                  {
+                    organizationName: { contains: query, mode: 'insensitive' },
+                  },
                   { bio: { contains: query, mode: 'insensitive' } },
                 ],
               },
@@ -564,7 +571,9 @@ export class SearchService {
                   { firstName: { contains: query, mode: 'insensitive' } },
                   { lastName: { contains: query, mode: 'insensitive' } },
                   { displayName: { contains: query, mode: 'insensitive' } },
-                  { organizationName: { contains: query, mode: 'insensitive' } },
+                  {
+                    organizationName: { contains: query, mode: 'insensitive' },
+                  },
                   { bio: { contains: query, mode: 'insensitive' } },
                 ],
               },
@@ -574,7 +583,7 @@ export class SearchService {
       });
 
       results.results.push(
-        ...users.map(user => ({
+        ...users.map((user) => ({
           type: 'user',
           id: user.id,
           email: user.email,
@@ -583,7 +592,7 @@ export class SearchService {
           profile: user.profile,
           addresses: user.addresses,
           createdAt: user.createdAt,
-        }))
+        })),
       );
       results.totalResults += userCount;
     }
@@ -610,7 +619,9 @@ export class SearchService {
                       OR: [
                         { firstName: { contains: query, mode: 'insensitive' } },
                         { lastName: { contains: query, mode: 'insensitive' } },
-                        { displayName: { contains: query, mode: 'insensitive' } },
+                        {
+                          displayName: { contains: query, mode: 'insensitive' },
+                        },
                       ],
                     },
                   },
@@ -683,7 +694,9 @@ export class SearchService {
                       OR: [
                         { firstName: { contains: query, mode: 'insensitive' } },
                         { lastName: { contains: query, mode: 'insensitive' } },
-                        { displayName: { contains: query, mode: 'insensitive' } },
+                        {
+                          displayName: { contains: query, mode: 'insensitive' },
+                        },
                       ],
                     },
                   },
@@ -695,7 +708,7 @@ export class SearchService {
       });
 
       results.results.push(
-        ...claims.map(claim => ({
+        ...claims.map((claim) => ({
           type: 'claim',
           id: claim.id,
           status: claim.status,
@@ -703,7 +716,7 @@ export class SearchService {
           createdAt: claim.createdAt,
           donation: claim.donation,
           claimant: claim.claimant,
-        }))
+        })),
       );
       results.totalResults += claimCount;
     }
@@ -740,14 +753,21 @@ export class SearchService {
       if (item.category?.toLowerCase().includes(queryLower)) score += 3;
     } else if (item.type === 'user') {
       if (item.email?.toLowerCase().includes(queryLower)) score += 8;
-      if (item.profile?.displayName?.toLowerCase().includes(queryLower)) score += 10;
-      if (item.profile?.firstName?.toLowerCase().includes(queryLower)) score += 7;
-      if (item.profile?.lastName?.toLowerCase().includes(queryLower)) score += 7;
-      if (item.profile?.organizationName?.toLowerCase().includes(queryLower)) score += 6;
+      if (item.profile?.displayName?.toLowerCase().includes(queryLower))
+        score += 10;
+      if (item.profile?.firstName?.toLowerCase().includes(queryLower))
+        score += 7;
+      if (item.profile?.lastName?.toLowerCase().includes(queryLower))
+        score += 7;
+      if (item.profile?.organizationName?.toLowerCase().includes(queryLower))
+        score += 6;
     } else if (item.type === 'claim') {
       if (item.donation?.title?.toLowerCase().includes(queryLower)) score += 8;
       if (item.claimant?.email?.toLowerCase().includes(queryLower)) score += 6;
-      if (item.claimant?.profile?.displayName?.toLowerCase().includes(queryLower)) score += 7;
+      if (
+        item.claimant?.profile?.displayName?.toLowerCase().includes(queryLower)
+      )
+        score += 7;
     }
 
     return score;

@@ -215,7 +215,10 @@ export class DonationsService {
       };
     } catch (error: unknown) {
       console.error('❌ Error creating donation:', error);
-      console.error('❌ Error details:', error instanceof Error ? error.message : String(error));
+      console.error(
+        '❌ Error details:',
+        error instanceof Error ? error.message : String(error),
+      );
       throw error;
     }
   }

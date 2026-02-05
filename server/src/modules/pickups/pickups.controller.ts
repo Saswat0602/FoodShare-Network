@@ -70,7 +70,10 @@ export class PickupsController {
   })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 404, description: 'Pickup assignment not found' })
-  async acceptPickup(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
+  async acceptPickup(
+    @Param('id') id: string,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.pickupsService.acceptPickup(id, req.user.id);
   }
 
@@ -92,7 +95,10 @@ export class PickupsController {
   @ApiResponse({ status: 200, description: 'Pickup completed successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 404, description: 'Pickup assignment not found' })
-  async completePickup(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
+  async completePickup(
+    @Param('id') id: string,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.pickupsService.completePickup(id, req.user.id);
   }
 

@@ -94,7 +94,10 @@ export class UsersController {
   }
 
   @Post('addresses')
-  async addAddress(@Request() req: AuthenticatedRequest, @Body() createAddressDto: CreateAddressDto) {
+  async addAddress(
+    @Request() req: AuthenticatedRequest,
+    @Body() createAddressDto: CreateAddressDto,
+  ) {
     return this.usersService.addAddress(req.user.id, createAddressDto);
   }
 
@@ -114,7 +117,10 @@ export class UsersController {
 
   // Delete an address
   @Delete('addresses/:addressId')
-  async deleteAddress(@Request() req: AuthenticatedRequest, @Param('addressId') addressId: string) {
+  async deleteAddress(
+    @Request() req: AuthenticatedRequest,
+    @Param('addressId') addressId: string,
+  ) {
     return this.usersService.deleteAddress(req.user.id, addressId);
   }
 
@@ -151,7 +157,10 @@ export class UsersController {
     description: 'Invalid role change request',
   })
   @Put('roles/change')
-  async changeRole(@Request() req: AuthenticatedRequest, @Body() changeRoleDto: ChangeRoleDto) {
+  async changeRole(
+    @Request() req: AuthenticatedRequest,
+    @Body() changeRoleDto: ChangeRoleDto,
+  ) {
     return this.usersService.changeRole(req.user.id, changeRoleDto);
   }
 
@@ -163,12 +172,18 @@ export class UsersController {
 
   // NEW: Social connection endpoints
   @Post('follow/:userId')
-  async followUser(@Request() req: AuthenticatedRequest, @Param('userId') userId: string) {
+  async followUser(
+    @Request() req: AuthenticatedRequest,
+    @Param('userId') userId: string,
+  ) {
     return this.usersService.followUser(req.user.id, userId);
   }
 
   @Delete('follow/:userId')
-  async unfollowUser(@Request() req: AuthenticatedRequest, @Param('userId') userId: string) {
+  async unfollowUser(
+    @Request() req: AuthenticatedRequest,
+    @Param('userId') userId: string,
+  ) {
     return this.usersService.unfollowUser(req.user.id, userId);
   }
 
@@ -199,7 +214,10 @@ export class UsersController {
   }
 
   @Put('preferences')
-  async updatePreferences(@Request() req: AuthenticatedRequest, @Body() preferencesData: any) {
+  async updatePreferences(
+    @Request() req: AuthenticatedRequest,
+    @Body() preferencesData: any,
+  ) {
     return this.usersService.updatePreferences(req.user.id, preferencesData);
   }
 
@@ -210,19 +228,28 @@ export class UsersController {
   }
 
   @Put('dietary-preferences')
-  async updateDietaryPreferences(@Request() req: AuthenticatedRequest, @Body() dietaryData: any) {
+  async updateDietaryPreferences(
+    @Request() req: AuthenticatedRequest,
+    @Body() dietaryData: any,
+  ) {
     return this.usersService.updateDietaryPreferences(req.user.id, dietaryData);
   }
 
   // NEW: Impact stats endpoints
   @Get('impact-stats')
-  async getImpactStats(@Request() req: AuthenticatedRequest, @Query('days') days?: string) {
+  async getImpactStats(
+    @Request() req: AuthenticatedRequest,
+    @Query('days') days?: string,
+  ) {
     const daysNum = days ? parseInt(days) : 30;
     return this.usersService.getImpactStats(req.user.id, daysNum);
   }
 
   @Post('impact-stats')
-  async addImpactStat(@Request() req: AuthenticatedRequest, @Body() impactData: any) {
+  async addImpactStat(
+    @Request() req: AuthenticatedRequest,
+    @Body() impactData: any,
+  ) {
     return this.usersService.addImpactStat(req.user.id, impactData);
   }
 
@@ -230,7 +257,10 @@ export class UsersController {
   @Post('avatar')
   @ApiOperation({ summary: 'Upload user avatar' })
   @ApiResponse({ status: 200, description: 'Avatar uploaded successfully' })
-  async uploadAvatar(@Request() req: AuthenticatedRequest, @Body() avatarData: { avatar: string }) {
+  async uploadAvatar(
+    @Request() req: AuthenticatedRequest,
+    @Body() avatarData: { avatar: string },
+  ) {
     return this.usersService.uploadAvatar(req.user.id, avatarData.avatar);
   }
 
@@ -257,7 +287,10 @@ export class UsersController {
   }
 
   @Put('social-settings')
-  async updateSocialSettings(@Request() req: AuthenticatedRequest, @Body() settings: any) {
+  async updateSocialSettings(
+    @Request() req: AuthenticatedRequest,
+    @Body() settings: any,
+  ) {
     return this.usersService.updateSocialSettings(req.user.id, settings);
   }
 
@@ -287,12 +320,18 @@ export class UsersController {
   }
 
   @Post('share-activity')
-  async shareActivity(@Request() req: AuthenticatedRequest, @Body() activityData: any) {
+  async shareActivity(
+    @Request() req: AuthenticatedRequest,
+    @Body() activityData: any,
+  ) {
     return this.usersService.shareActivity(req.user.id, activityData);
   }
 
   @Get('mutual-followers/:userId')
-  async getMutualFollowers(@Request() req: AuthenticatedRequest, @Param('userId') userId: string) {
+  async getMutualFollowers(
+    @Request() req: AuthenticatedRequest,
+    @Param('userId') userId: string,
+  ) {
     return this.usersService.getMutualFollowers(req.user.id, userId);
   }
 

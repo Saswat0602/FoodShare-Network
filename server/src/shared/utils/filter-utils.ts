@@ -20,14 +20,14 @@ export class DonationFilterBuilder implements FilterBuilder {
     PREPARED_FOODS: 'PREPARED_FOODS',
     BEVERAGES: 'BEVERAGES',
     SNACKS: 'SNACKS',
-    OTHER: 'OTHER'
+    OTHER: 'OTHER',
   } as const;
 
   private static readonly URGENCY_FILTERS = {
     LOW: 'LOW',
     MEDIUM: 'MEDIUM',
     HIGH: 'HIGH',
-    CRITICAL: 'CRITICAL'
+    CRITICAL: 'CRITICAL',
   } as const;
 
   private static readonly STATUS_FILTERS = {
@@ -36,7 +36,7 @@ export class DonationFilterBuilder implements FilterBuilder {
     PICKED_UP: 'PICKED_UP',
     COMPLETED: 'COMPLETED',
     EXPIRED: 'EXPIRED',
-    CANCELLED: 'CANCELLED'
+    CANCELLED: 'CANCELLED',
   } as const;
 
   build(filters: any): Prisma.DonationWhereInput {
@@ -94,11 +94,15 @@ export class DonationFilterBuilder implements FilterBuilder {
 
     // Quantity filters
     if (filters.minQuantity !== undefined) {
-      where.quantity = Object.assign(where.quantity || {}, { gte: filters.minQuantity });
+      where.quantity = Object.assign(where.quantity || {}, {
+        gte: filters.minQuantity,
+      });
     }
 
     if (filters.maxQuantity !== undefined) {
-      where.quantity = Object.assign(where.quantity || {}, { lte: filters.maxQuantity });
+      where.quantity = Object.assign(where.quantity || {}, {
+        lte: filters.maxQuantity,
+      });
     }
 
     return where;
@@ -111,21 +115,21 @@ export class DonationFilterBuilder implements FilterBuilder {
     if (filters.search) {
       where.OR = [
         { title: { contains: filters.search, mode: 'insensitive' } },
-        { description: { contains: filters.search, mode: 'insensitive' } }
+        { description: { contains: filters.search, mode: 'insensitive' } },
       ];
     }
 
     // Target recipients filter
     if (filters.targetRecipients && filters.targetRecipients.length > 0) {
       where.targetRecipients = {
-        hasSome: filters.targetRecipients
+        hasSome: filters.targetRecipients,
       };
     }
 
     // Dietary info filter
     if (filters.dietaryInfo && filters.dietaryInfo.length > 0) {
       where.dietaryInfo = {
-        hasSome: filters.dietaryInfo
+        hasSome: filters.dietaryInfo,
       };
     }
 
@@ -133,8 +137,8 @@ export class DonationFilterBuilder implements FilterBuilder {
     if (filters.excludeAllergens && filters.excludeAllergens.length > 0) {
       where.dietaryInfo = {
         not: {
-          hasSome: filters.excludeAllergens
-        }
+          hasSome: filters.excludeAllergens,
+        },
       } as any; // Type assertion for complex Prisma filter
     }
 
@@ -180,10 +184,12 @@ export class DonationFilterBuilder implements FilterBuilder {
           where.availableUntil = { gt: now };
           break;
         case 'expiring_soon':
-          const expiryThreshold = new Date(now.getTime() + expiryHours * 60 * 60 * 1000);
+          const expiryThreshold = new Date(
+            now.getTime() + expiryHours * 60 * 60 * 1000,
+          );
           where.availableUntil = {
             gt: now,
-            lte: expiryThreshold
+            lte: expiryThreshold,
           };
           break;
       }
@@ -191,11 +197,15 @@ export class DonationFilterBuilder implements FilterBuilder {
 
     // Date range filters
     if (filters.startDate) {
-      where.createdAt = Object.assign(where.createdAt || {}, { gte: new Date(filters.startDate) });
+      where.createdAt = Object.assign(where.createdAt || {}, {
+        gte: new Date(filters.startDate),
+      });
     }
 
     if (filters.endDate) {
-      where.createdAt = Object.assign(where.createdAt || {}, { lte: new Date(filters.endDate) });
+      where.createdAt = Object.assign(where.createdAt || {}, {
+        lte: new Date(filters.endDate),
+      });
     }
 
     return where;
@@ -230,18 +240,22 @@ export class ClaimFilterBuilder implements FilterBuilder {
 
     // Status filter
     if (filters.status) {
-      where.status = Array.isArray(filters.status) 
+      where.status = Array.isArray(filters.status)
         ? { in: filters.status }
         : filters.status;
     }
 
     // Date range filters
     if (filters.startDate) {
-      where.createdAt = Object.assign(where.createdAt || {}, { gte: new Date(filters.startDate) });
+      where.createdAt = Object.assign(where.createdAt || {}, {
+        gte: new Date(filters.startDate),
+      });
     }
 
     if (filters.endDate) {
-      where.createdAt = Object.assign(where.createdAt || {}, { lte: new Date(filters.endDate) });
+      where.createdAt = Object.assign(where.createdAt || {}, {
+        lte: new Date(filters.endDate),
+      });
     }
 
     // User filters
@@ -251,7 +265,7 @@ export class ClaimFilterBuilder implements FilterBuilder {
 
     if (filters.donorId) {
       where.donation = {
-        donorId: filters.donorId
+        donorId: filters.donorId,
       };
     }
 
@@ -263,9 +277,9 @@ export class ClaimFilterBuilder implements FilterBuilder {
     if (filters.category) {
       where.donation = {
         ...where.donation,
-        category: Array.isArray(filters.category) 
+        category: Array.isArray(filters.category)
           ? { in: filters.category }
-          : filters.category
+          : filters.category,
       };
     }
 
@@ -280,14 +294,14 @@ export class UserFilterBuilder implements FilterBuilder {
 
     // Role filter
     if (filters.role) {
-      where.role = Array.isArray(filters.role) 
+      where.role = Array.isArray(filters.role)
         ? { in: filters.role }
         : filters.role;
     }
 
     // User type filter
     if (filters.userType) {
-      where.userType = Array.isArray(filters.userType) 
+      where.userType = Array.isArray(filters.userType)
         ? { in: filters.userType }
         : filters.userType;
     }
@@ -307,19 +321,31 @@ export class UserFilterBuilder implements FilterBuilder {
 
     // Date range filters
     if (filters.startDate) {
-      where.createdAt = Object.assign(where.createdAt || {}, { gte: new Date(filters.startDate) });
+      where.createdAt = Object.assign(where.createdAt || {}, {
+        gte: new Date(filters.startDate),
+      });
     }
 
     if (filters.endDate) {
-      where.createdAt = Object.assign(where.createdAt || {}, { lte: new Date(filters.endDate) });
+      where.createdAt = Object.assign(where.createdAt || {}, {
+        lte: new Date(filters.endDate),
+      });
     }
 
     // Search filter
     if (filters.search) {
       where.OR = [
         { email: { contains: filters.search, mode: 'insensitive' } },
-        { profile: { firstName: { contains: filters.search, mode: 'insensitive' } } },
-        { profile: { lastName: { contains: filters.search, mode: 'insensitive' } } }
+        {
+          profile: {
+            firstName: { contains: filters.search, mode: 'insensitive' },
+          },
+        },
+        {
+          profile: {
+            lastName: { contains: filters.search, mode: 'insensitive' },
+          },
+        },
       ];
     }
 
@@ -334,18 +360,22 @@ export class PickupFilterBuilder implements FilterBuilder {
 
     // Status filter
     if (filters.status) {
-      where.status = Array.isArray(filters.status) 
+      where.status = Array.isArray(filters.status)
         ? { in: filters.status }
         : filters.status;
     }
 
     // Date range filters
     if (filters.startDate) {
-      where.assignedAt = Object.assign(where.assignedAt || {}, { gte: new Date(filters.startDate) });
+      where.assignedAt = Object.assign(where.assignedAt || {}, {
+        gte: new Date(filters.startDate),
+      });
     }
 
     if (filters.endDate) {
-      where.assignedAt = Object.assign(where.assignedAt || {}, { lte: new Date(filters.endDate) });
+      where.assignedAt = Object.assign(where.assignedAt || {}, {
+        lte: new Date(filters.endDate),
+      });
     }
 
     // User filters
@@ -355,7 +385,7 @@ export class PickupFilterBuilder implements FilterBuilder {
 
     if (filters.claimantId) {
       where.claim = {
-        claimantId: filters.claimantId
+        claimantId: filters.claimantId,
       };
     }
 
@@ -369,12 +399,12 @@ export class FilterBuilderFactory {
     donation: new DonationFilterBuilder(),
     claim: new ClaimFilterBuilder(),
     user: new UserFilterBuilder(),
-    pickup: new PickupFilterBuilder()
+    pickup: new PickupFilterBuilder(),
   } as const;
 
   static getBuilder<T extends keyof typeof FilterBuilderFactory.builders>(
-    type: T
-  ): typeof FilterBuilderFactory.builders[T] {
+    type: T,
+  ): (typeof FilterBuilderFactory.builders)[T] {
     return this.builders[type];
   }
 
@@ -405,47 +435,59 @@ export class OrderByBuilder {
     urgency: 'urgency',
     price: 'price',
     quantity: 'quantity',
-    title: 'title'
+    title: 'title',
   } as const;
 
   static build(sortBy?: string, sortOrder: 'asc' | 'desc' = 'desc'): any {
-    if (!sortBy || !this.SORT_OPTIONS[sortBy as keyof typeof this.SORT_OPTIONS]) {
+    if (
+      !sortBy ||
+      !this.SORT_OPTIONS[sortBy as keyof typeof this.SORT_OPTIONS]
+    ) {
       return { createdAt: 'desc' };
     }
 
     return {
-      [this.SORT_OPTIONS[sortBy as keyof typeof this.SORT_OPTIONS]]: sortOrder
+      [this.SORT_OPTIONS[sortBy as keyof typeof this.SORT_OPTIONS]]: sortOrder,
     };
   }
 
-  static buildMultiple(sorts: Array<{ field: string; order: 'asc' | 'desc' }>): any[] {
-    return sorts.map(sort => ({
-      [this.SORT_OPTIONS[sort.field as keyof typeof this.SORT_OPTIONS] || 'createdAt']: sort.order
+  static buildMultiple(
+    sorts: Array<{ field: string; order: 'asc' | 'desc' }>,
+  ): any[] {
+    return sorts.map((sort) => ({
+      [this.SORT_OPTIONS[sort.field as keyof typeof this.SORT_OPTIONS] ||
+      'createdAt']: sort.order,
     }));
   }
 }
 
 // ===== PAGINATION BUILDER =====
 export class PaginationBuilder {
-  static build(page?: number, limit?: number): { skip?: number; take?: number } {
+  static build(
+    page?: number,
+    limit?: number,
+  ): { skip?: number; take?: number } {
     if (!page || !limit) {
       return {};
     }
 
     return {
       skip: (page - 1) * limit,
-      take: limit
+      take: limit,
     };
   }
 
-  static buildCursor(cursor?: string, limit?: number): { cursor?: { id: string }; take?: number } {
+  static buildCursor(
+    cursor?: string,
+    limit?: number,
+  ): { cursor?: { id: string }; take?: number } {
     if (!cursor) {
       return { take: limit };
     }
 
     return {
       cursor: { id: cursor },
-      take: limit
+      take: limit,
     };
   }
 }
@@ -455,8 +497,10 @@ export class QueryOptionsBuilder {
   static build<T>(
     where: T,
     orderBy?: any,
-    pagination?: { skip?: number; take?: number } | { cursor?: { id: string }; take?: number },
-    include?: any
+    pagination?:
+      | { skip?: number; take?: number }
+      | { cursor?: { id: string }; take?: number },
+    include?: any,
   ): any {
     const options: any = { where };
 

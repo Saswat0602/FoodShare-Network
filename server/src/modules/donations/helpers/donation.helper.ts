@@ -1,5 +1,9 @@
 import { Donation, User, DonationStatus, FoodCategory } from '@prisma/client';
-import { mapDonationStatus, mapUrgencyLevel, mapCategory } from '../../../shared/utils/status-mappers';
+import {
+  mapDonationStatus,
+  mapUrgencyLevel,
+  mapCategory,
+} from '../../../shared/utils/status-mappers';
 import { ImpactCalculator } from '../../../shared/utils/analytics-utils';
 
 export interface RelevanceScore {

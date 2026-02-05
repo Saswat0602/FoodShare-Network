@@ -4,7 +4,10 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
-import { BUSINESS_VALIDATION_RULES, ValidationManager } from '../../../shared/utils/validation-utils';
+import {
+  BUSINESS_VALIDATION_RULES,
+  ValidationManager,
+} from '../../../shared/utils/validation-utils';
 import {
   AdminDonationQueryDto,
   AdminClaimQueryDto,
@@ -43,7 +46,7 @@ export class AdminManagementService {
     const validations = [
       BUSINESS_VALIDATION_RULES.userNotDeleted(user.deletedAt),
       BUSINESS_VALIDATION_RULES.adminCannotDeleteSelf(userId, adminId),
-      BUSINESS_VALIDATION_RULES.adminCannotDeleteAdmin(user.role)
+      BUSINESS_VALIDATION_RULES.adminCannotDeleteAdmin(user.role),
     ];
 
     for (const validation of validations) {
@@ -804,7 +807,11 @@ export class AdminManagementService {
         }
         results.push({ id, success: true, result });
       } catch (error: unknown) {
-        results.push({ id, success: false, error: error instanceof Error ? error.message : String(error) });
+        results.push({
+          id,
+          success: false,
+          error: error instanceof Error ? error.message : String(error),
+        });
       }
     }
 

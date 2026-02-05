@@ -106,7 +106,10 @@ export class SearchController {
   @Post('save')
   @ApiOperation({ summary: 'Save search query' })
   @ApiResponse({ status: 201, description: 'Search saved successfully' })
-  async saveSearch(@Request() req: AuthenticatedRequest, @Body() searchQuery: any) {
+  async saveSearch(
+    @Request() req: AuthenticatedRequest,
+    @Body() searchQuery: any,
+  ) {
     return this.searchService.saveSearch(req.user.id, searchQuery);
   }
 
@@ -120,7 +123,10 @@ export class SearchController {
   @Delete('saved/:id')
   @ApiOperation({ summary: 'Delete saved search' })
   @ApiResponse({ status: 200, description: 'Saved search deleted' })
-  async deleteSavedSearch(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
+  async deleteSavedSearch(
+    @Param('id') id: string,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.searchService.deleteSavedSearch(id, req.user.id);
   }
 

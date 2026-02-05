@@ -33,7 +33,7 @@ export * from './database/database.module';
 
 /**
  * Usage:
- * 
+ *
  * import {
  *   BaseService,
  *   HandleErrors,
@@ -42,4 +42,3 @@ export * from './database/database.module';
  *   PrismaService
  * } from '@/shared';
  */
-

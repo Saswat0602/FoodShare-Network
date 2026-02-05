@@ -34,7 +34,10 @@ export class RatingsController {
   @ApiOperation({ summary: 'Create a new rating' })
   @ApiResponse({ status: 201, description: 'Rating created successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
-  async createRating(@Request() req: AuthenticatedRequest, @Body() createRatingDto: CreateRatingDto) {
+  async createRating(
+    @Request() req: AuthenticatedRequest,
+    @Body() createRatingDto: CreateRatingDto,
+  ) {
     return this.ratingsService.createRating(req.user.id, createRatingDto);
   }
 
@@ -102,7 +105,10 @@ export class RatingsController {
   @ApiResponse({ status: 200, description: 'Rating deleted successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 404, description: 'Rating not found' })
-  async deleteRating(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
+  async deleteRating(
+    @Param('id') id: string,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.ratingsService.deleteRating(id, req.user.id);
   }
 

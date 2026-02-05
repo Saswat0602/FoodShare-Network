@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
 import { DonationFiltersDto } from '../dto/donation-filters.dto';
 import { DonationHelper } from '../helpers/donation.helper';
-import { FilterBuilderFactory, OrderByBuilder, PaginationBuilder } from '../../../shared/utils/filter-utils';
+import {
+  FilterBuilderFactory,
+  OrderByBuilder,
+  PaginationBuilder,
+} from '../../../shared/utils/filter-utils';
 
 @Injectable()
 export class SearchService {
@@ -38,9 +42,9 @@ export class SearchService {
         none: {
           claimantId: userId,
           status: {
-            in: ['PENDING', 'CONFIRMED', 'SCHEDULED']
-          }
-        }
+            in: ['PENDING', 'CONFIRMED', 'SCHEDULED'],
+          },
+        },
       };
     }
 
@@ -211,9 +215,9 @@ export class SearchService {
         none: {
           claimantId: userId,
           status: {
-            in: ['PENDING', 'CONFIRMED', 'SCHEDULED']
-          }
-        }
+            in: ['PENDING', 'CONFIRMED', 'SCHEDULED'],
+          },
+        },
       };
     }
 
@@ -467,7 +471,11 @@ export class SearchService {
           bValue = new Date(b.expiryDate).getTime();
           break;
         case 'urgency':
-          const urgencyOrder: Record<string, number> = { HIGH: 3, MEDIUM: 2, LOW: 1 };
+          const urgencyOrder: Record<string, number> = {
+            HIGH: 3,
+            MEDIUM: 2,
+            LOW: 1,
+          };
           aValue = urgencyOrder[a.urgency] || 0;
           bValue = urgencyOrder[b.urgency] || 0;
           break;

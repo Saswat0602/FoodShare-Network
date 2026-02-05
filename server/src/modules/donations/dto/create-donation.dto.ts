@@ -13,7 +13,7 @@ import { FoodCategory, DonationUrgency } from '@prisma/client';
 export class CreateDonationDto {
   @ApiProperty()
   @IsString()
-  title!: string; 
+  title!: string;
 
   @ApiProperty({ required: false })
   @IsOptional()
@@ -22,7 +22,7 @@ export class CreateDonationDto {
 
   @ApiProperty({ enum: FoodCategory })
   @IsEnum(FoodCategory)
-  category!: FoodCategory; 
+  category!: FoodCategory;
 
   @ApiProperty({ required: false })
   @IsOptional()
@@ -31,11 +31,11 @@ export class CreateDonationDto {
 
   @ApiProperty()
   @IsNumber()
-  quantity!: number; 
+  quantity!: number;
 
   @ApiProperty()
   @IsString()
-  unit!: string; 
+  unit!: string;
 
   @ApiProperty({ required: false })
   @IsOptional()
@@ -95,15 +95,15 @@ export class CreateDonationDto {
 
   @ApiProperty()
   @IsDateString()
-  availableFrom!: string; 
+  availableFrom!: string;
 
   @ApiProperty()
   @IsDateString()
-  availableUntil!: string; 
+  availableUntil!: string;
 
   @ApiProperty({ enum: DonationUrgency, default: 'MEDIUM' })
   @IsEnum(DonationUrgency)
-  urgency!: DonationUrgency; 
+  urgency!: DonationUrgency;
 
   @ApiProperty({ default: true })
   @IsOptional()

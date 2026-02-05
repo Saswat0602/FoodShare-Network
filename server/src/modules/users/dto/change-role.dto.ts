@@ -9,7 +9,7 @@ export class ChangeRoleDto {
     example: 'BOTH',
   })
   @IsEnum(UserRole)
-  newRole!: UserRole; 
+  newRole!: UserRole;
 
   @ApiPropertyOptional({
     description: 'Reason for role change',

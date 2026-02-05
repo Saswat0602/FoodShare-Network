@@ -5,7 +5,7 @@ import { ReportStatus } from '@prisma/client';
 export class UpdateReportDto {
   @ApiProperty({ enum: ReportStatus, description: 'New status for the report' })
   @IsEnum(ReportStatus)
-  status!: ReportStatus; 
+  status!: ReportStatus;
 
   @ApiProperty({ description: 'Resolution details', required: false })
   @IsOptional()

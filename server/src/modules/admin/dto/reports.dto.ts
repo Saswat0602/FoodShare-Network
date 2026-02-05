@@ -32,7 +32,7 @@ export class ReportsQueryDto {
 export class UpdateReportStatusDto {
   @ApiProperty({ enum: ReportStatus })
   @IsEnum(ReportStatus)
-  status!: ReportStatus; 
+  status!: ReportStatus;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -42,25 +42,25 @@ export class UpdateReportStatusDto {
 
 export class AdminReportDto {
   @ApiProperty()
-  id!: string; 
+  id!: string;
 
   @ApiProperty({ enum: ReportType })
-  type!: ReportType; 
+  type!: ReportType;
 
   @ApiProperty({ enum: ReportStatus })
-  status!: ReportStatus; 
+  status!: ReportStatus;
 
   @ApiProperty()
-  reporterName!: string; 
+  reporterName!: string;
 
   @ApiProperty()
-  reportedUserName!: string; 
+  reportedUserName!: string;
 
   @ApiProperty()
-  description!: string; 
+  description!: string;
 
   @ApiProperty()
-  createdAt!: Date; 
+  createdAt!: Date;
 
   @ApiPropertyOptional()
   resolvedAt?: Date;
@@ -71,17 +71,17 @@ export class AdminReportDto {
 
 export class ReportsManagementResponseDto {
   @ApiProperty({ type: [AdminReportDto] })
-  reports!: AdminReportDto[]; 
+  reports!: AdminReportDto[];
 
   @ApiProperty()
-  total!: number; 
+  total!: number;
 
   @ApiProperty()
-  page!: number; 
+  page!: number;
 
   @ApiProperty()
-  limit!: number; 
+  limit!: number;
 
   @ApiProperty()
-  totalPages!: number; 
+  totalPages!: number;
 }

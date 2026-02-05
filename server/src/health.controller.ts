@@ -13,7 +13,11 @@ interface HealthCheckResponse {
       status: 'up' | 'down';
       responseTime?: number;
       error?: string;
-      connections?: { total_connections: number; active_connections: number; idle_connections: number };
+      connections?: {
+        total_connections: number;
+        active_connections: number;
+        idle_connections: number;
+      };
     };
     redis: {
       status: 'up' | 'down' | 'not_configured';
@@ -52,14 +56,15 @@ export class HealthController {
     try {
       await this.prisma.$queryRaw`SELECT 1`;
       const connectionStats = await this.prisma.getConnectionStats();
-      
+
       checks.database = {
         status: 'up',
         responseTime: Date.now() - dbStart,
         connections: connectionStats || undefined,
       };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown database error';
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown database error';
       checks.database = {
         status: 'down',
         responseTime: Date.now() - dbStart,
@@ -77,7 +82,8 @@ export class HealthController {
         responseTime: Date.now() - redisStart,
       };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown Redis error';
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown Redis error';
       checks.redis = {
         status: 'down',
         responseTime: Date.now() - redisStart,

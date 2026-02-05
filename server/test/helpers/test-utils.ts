@@ -141,7 +141,11 @@ export class TestDataFactory {
     };
   }
 
-  static createClaimData(donationId: string, claimantId: string, overrides = {}) {
+  static createClaimData(
+    donationId: string,
+    claimantId: string,
+    overrides = {},
+  ) {
     return {
       donationId,
       claimantId,
@@ -164,4 +168,3 @@ export class TestDataFactory {
     };
   }
 }
-
