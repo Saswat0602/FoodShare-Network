@@ -20,7 +20,7 @@ import {
   AdminRating,
   AdminRatingQuery,
   RatingStatistics
-} from '../../../types/admin';
+} from '../../../types/admin/index';
 import { enhancedAdminService } from '../../../services/enhancedAdminService';
 
 const AdminRatingsPage: React.FC = () => {
