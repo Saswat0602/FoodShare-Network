@@ -54,4 +54,3 @@ export const createMockPrismaService = () => ({
   $executeRawUnsafe: jest.fn(),
   $queryRaw: jest.fn(),
 });
-

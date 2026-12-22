@@ -30,4 +30,3 @@ export class SanitizationMiddleware implements NestMiddleware {
     next();
   }
 }
-

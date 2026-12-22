@@ -321,10 +321,10 @@ export class AdminRatingDto {
   id!: string;
 
   @ApiProperty()
-  type!: string; 
+  type!: string;
 
   @ApiProperty()
-  score!: number; 
+  score!: number;
 
   @ApiPropertyOptional()
   comment?: string;
@@ -334,6 +334,9 @@ export class AdminRatingDto {
     id: string;
     name: string;
     email: string;
+    avatar?: string;
+    averageRating?: number;
+    totalRatings?: number;
   };
 
   @ApiProperty()
@@ -341,13 +344,16 @@ export class AdminRatingDto {
     id: string;
     name: string;
     email: string;
+    avatar?: string;
+    averageRating?: number;
+    totalRatings?: number;
   };
 
   @ApiProperty()
   createdAt!: Date;
 
   @ApiProperty()
-  isFlagged!: boolean; 
+  isFlagged!: boolean;
 
   @ApiPropertyOptional()
   flagReason?: string;
@@ -357,6 +363,22 @@ export class AdminRatingDto {
 
   @ApiPropertyOptional()
   relatedClaimId?: string;
+
+  @ApiPropertyOptional()
+  criteria?: Record<string, number>;
+
+  @ApiPropertyOptional()
+  donationDetails?: {
+    id: string;
+    title: string;
+    category: string;
+  };
+
+  @ApiPropertyOptional()
+  claimDetails?: {
+    id: string;
+    status: string;
+  };
 }
 
 export class DeletedUserDto {
@@ -364,13 +386,13 @@ export class DeletedUserDto {
   id!: string;
 
   @ApiProperty()
-  email!: string; 
+  email!: string;
 
   @ApiProperty()
-  role!: string; 
+  role!: string;
 
   @ApiProperty()
-  userType!: string; 
+  userType!: string;
 
   @ApiProperty()
   profile?: {
@@ -380,73 +402,156 @@ export class DeletedUserDto {
   };
 
   @ApiProperty()
-  deletedAt!: Date; 
+  deletedAt!: Date;
 
   @ApiProperty()
-  deletedBy!: string; 
+  deletedBy!: string;
 
   @ApiProperty()
   deletionReason?: string;
 
   @ApiProperty()
-  originalCreatedAt!: Date; 
+  originalCreatedAt!: Date;
 
   @ApiProperty()
-  daysSinceCreation!: number; 
+  daysSinceCreation!: number;
 
   @ApiProperty()
-  daysSinceDeletion!: number; 
+  daysSinceDeletion!: number;
 
   @ApiProperty()
-  totalDonations!: number; 
+  totalDonations!: number;
 
   @ApiProperty()
-  totalClaims!: number; 
+  totalClaims!: number;
 
   @ApiProperty()
-  canRecover!: boolean; 
+  canRecover!: boolean;
 }
 
 export class AdminStatsOverviewDto {
   @ApiProperty()
-  totalUsers!: number; 
+  totalUsers!: number;
 
   @ApiProperty()
-  activeUsers!: number; 
+  activeUsers!: number;
 
   @ApiProperty()
-  deletedUsers!: number; 
+  deletedUsers!: number;
 
   @ApiProperty()
-  totalDonations!: number; 
+  totalDonations!: number;
 
   @ApiProperty()
-  activeDonations!: number; 
+  activeDonations!: number;
 
   @ApiProperty()
-  completedDonations!: number; 
+  completedDonations!: number;
 
   @ApiProperty()
-  totalClaims!: number; 
+  totalClaims!: number;
 
   @ApiProperty()
-  pendingClaims!: number; 
+  pendingClaims!: number;
 
   @ApiProperty()
-  completedClaims!: number; 
+  completedClaims!: number;
 
   @ApiProperty()
-  totalRatings!: number; 
+  totalRatings!: number;
 
   @ApiProperty()
-  flaggedRatings!: number; 
+  flaggedRatings!: number;
 
   @ApiProperty()
-  averageRating!: number; 
+  averageRating!: number;
 
   @ApiProperty()
-  pendingReports!: number; 
+  pendingReports!: number;
 
   @ApiProperty()
-  pendingVerifications!: number; 
+  pendingVerifications!: number;
+}
+
+// ===== RATING STATISTICS DTOs =====
+
+export class RatingDistributionDto {
+  @ApiProperty()
+  score!: number;
+
+  @ApiProperty()
+  count!: number;
+
+  @ApiProperty()
+  percentage!: number;
+}
+
+export class RatingByTypeDto {
+  @ApiProperty()
+  type!: string;
+
+  @ApiProperty()
+  count!: number;
+
+  @ApiProperty()
+  averageScore!: number;
+}
+
+export class TopRatedUserDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty()
+  name!: string;
+
+  @ApiProperty()
+  email!: string;
+
+  @ApiPropertyOptional()
+  avatar?: string;
+
+  @ApiProperty()
+  averageRating!: number;
+
+  @ApiProperty()
+  totalRatings!: number;
+
+  @ApiProperty()
+  role!: string;
+
+  @ApiProperty()
+  userType!: string;
+}
+
+export class RatingStatisticsDto {
+  @ApiProperty()
+  totalRatings!: number;
+
+  @ApiProperty()
+  averageRating!: number;
+
+  @ApiProperty()
+  flaggedRatings!: number;
+
+  @ApiProperty()
+  flaggedPercentage!: number;
+
+  @ApiProperty({ type: [RatingDistributionDto] })
+  distribution!: RatingDistributionDto[];
+
+  @ApiProperty({ type: [RatingByTypeDto] })
+  byType!: RatingByTypeDto[];
+
+  @ApiProperty({ type: [TopRatedUserDto] })
+  topRatedDonors!: TopRatedUserDto[];
+
+  @ApiProperty({ type: [TopRatedUserDto] })
+  topRatedRecipients!: TopRatedUserDto[];
+
+  @ApiPropertyOptional()
+  recentTrend?: {
+    last7Days: number;
+    last30Days: number;
+    changePercent: number;
+  };
 }

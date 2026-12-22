@@ -176,7 +176,7 @@ export class PickupsService {
   async startPickup(
     assignmentId: string,
     volunteerId: string,
-    location: { latitude: number; longitude: number },
+    _location: { latitude: number; longitude: number },
   ) {
     const assignment = await this.prisma.pickupAssignment.findUnique({
       where: { id: assignmentId },

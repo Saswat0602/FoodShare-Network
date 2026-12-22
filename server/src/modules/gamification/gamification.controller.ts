@@ -93,7 +93,10 @@ export class GamificationController {
   @ApiResponse({ status: 201, description: 'Badge awarded successfully' })
   @ApiResponse({ status: 400, description: 'Badge already awarded' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async awardBadge(@Request() req: AuthenticatedRequest, @Body() badgeData: AwardBadgeDto) {
+  async awardBadge(
+    @Request() req: AuthenticatedRequest,
+    @Body() badgeData: AwardBadgeDto,
+  ) {
     return this.gamificationService.awardBadge(req.user.id, badgeData);
   }
 
@@ -127,7 +130,10 @@ export class GamificationController {
   @ApiOperation({ summary: 'Update user streak' })
   @ApiResponse({ status: 200, description: 'Streak updated successfully' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async updateStreak(@Request() req: AuthenticatedRequest, @Body() streakData: UpdateStreakDto) {
+  async updateStreak(
+    @Request() req: AuthenticatedRequest,
+    @Body() streakData: UpdateStreakDto,
+  ) {
     return this.gamificationService.updateStreak(req.user.id, streakData);
   }
 
@@ -135,7 +141,10 @@ export class GamificationController {
   @ApiOperation({ summary: 'Increment user streak for a specific type' })
   @ApiResponse({ status: 200, description: 'Streak incremented successfully' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async incrementStreak(@Request() req: AuthenticatedRequest, @Param('type') type: string) {
+  async incrementStreak(
+    @Request() req: AuthenticatedRequest,
+    @Param('type') type: string,
+  ) {
     return this.gamificationService.incrementStreak(req.user.id, type);
   }
 
@@ -159,7 +168,10 @@ export class GamificationController {
   @ApiResponse({ status: 200, description: 'Points updated successfully' })
   @ApiResponse({ status: 400, description: 'Invalid points action' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async updatePoints(@Request() req: AuthenticatedRequest, @Body() pointsData: UpdatePointsDto) {
+  async updatePoints(
+    @Request() req: AuthenticatedRequest,
+    @Body() pointsData: UpdatePointsDto,
+  ) {
     return this.gamificationService.updatePoints(req.user.id, pointsData);
   }
 

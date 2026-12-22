@@ -486,7 +486,7 @@ export class RatingsService {
     });
   }
 
-  async flagRating(ratingId: string, userId: string, reason: string) {
+  async flagRating(ratingId: string, userId: string, _reason: string) {
     const rating = await this.prisma.rating.findUnique({
       where: { id: ratingId },
       select: { id: true, isFlagged: true },

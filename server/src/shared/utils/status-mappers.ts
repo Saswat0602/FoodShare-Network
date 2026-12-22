@@ -5,485 +5,514 @@
 
 // ===== DONATION STATUS MAPPING =====
 export const DONATION_STATUS_MAP = {
-  ACTIVE: { 
-    label: 'Active', 
-    color: '#4CAF50', 
+  ACTIVE: {
+    label: 'Active',
+    color: '#4CAF50',
     icon: 'gift',
     priority: 1,
-    isActive: true
+    isActive: true,
   },
-  CLAIMED: { 
-    label: 'Claimed', 
-    color: '#2196F3', 
+  CLAIMED: {
+    label: 'Claimed',
+    color: '#2196F3',
     icon: 'check-circle',
     priority: 2,
-    isActive: false
+    isActive: false,
   },
-  PICKED_UP: { 
-    label: 'Picked Up', 
-    color: '#FF9800', 
+  PICKED_UP: {
+    label: 'Picked Up',
+    color: '#FF9800',
     icon: 'truck',
     priority: 3,
-    isActive: false
+    isActive: false,
   },
-  COMPLETED: { 
-    label: 'Completed', 
-    color: '#4CAF50', 
+  COMPLETED: {
+    label: 'Completed',
+    color: '#4CAF50',
     icon: 'check-circle',
     priority: 4,
-    isActive: false
+    isActive: false,
   },
-  EXPIRED: { 
-    label: 'Expired', 
-    color: '#757575', 
+  EXPIRED: {
+    label: 'Expired',
+    color: '#757575',
     icon: 'clock-alert',
     priority: 5,
-    isActive: false
+    isActive: false,
   },
-  CANCELLED: { 
-    label: 'Cancelled', 
-    color: '#F44336', 
+  CANCELLED: {
+    label: 'Cancelled',
+    color: '#F44336',
     icon: 'close-circle',
     priority: 6,
-    isActive: false
+    isActive: false,
   },
 } as const;
 
 export const mapDonationStatus = (status: string) => {
-  return DONATION_STATUS_MAP[status as keyof typeof DONATION_STATUS_MAP] || 
-         DONATION_STATUS_MAP.ACTIVE;
+  return (
+    DONATION_STATUS_MAP[status as keyof typeof DONATION_STATUS_MAP] ||
+    DONATION_STATUS_MAP.ACTIVE
+  );
 };
 
 // ===== CLAIM STATUS MAPPING =====
 export const CLAIM_STATUS_MAP = {
-  PENDING: { 
-    label: 'Pending', 
-    color: '#FF9800', 
+  PENDING: {
+    label: 'Pending',
+    color: '#FF9800',
     icon: 'clock-outline',
     priority: 1,
     isActive: true,
-    canCancel: true
+    canCancel: true,
   },
-  CONFIRMED: { 
-    label: 'Confirmed', 
-    color: '#2196F3', 
+  CONFIRMED: {
+    label: 'Confirmed',
+    color: '#2196F3',
     icon: 'check-circle-outline',
     priority: 2,
     isActive: true,
-    canCancel: true
+    canCancel: true,
   },
-  SCHEDULED: { 
-    label: 'Scheduled', 
-    color: '#9C27B0', 
+  SCHEDULED: {
+    label: 'Scheduled',
+    color: '#9C27B0',
     icon: 'calendar-clock',
     priority: 3,
     isActive: true,
-    canCancel: true
+    canCancel: true,
   },
-  IN_TRANSIT: { 
-    label: 'In Transit', 
-    color: '#673AB7', 
+  IN_TRANSIT: {
+    label: 'In Transit',
+    color: '#673AB7',
     icon: 'truck-delivery',
     priority: 4,
     isActive: true,
-    canCancel: false
+    canCancel: false,
   },
-  DELIVERED: { 
-    label: 'Delivered', 
-    color: '#FF5722', 
+  DELIVERED: {
+    label: 'Delivered',
+    color: '#FF5722',
     icon: 'truck-delivery',
     priority: 5,
     isActive: false,
-    canCancel: false
+    canCancel: false,
   },
-  COMPLETED: { 
-    label: 'Completed', 
-    color: '#4CAF50', 
+  COMPLETED: {
+    label: 'Completed',
+    color: '#4CAF50',
     icon: 'check-circle',
     priority: 6,
     isActive: false,
-    canCancel: false
+    canCancel: false,
   },
-  CANCELLED: { 
-    label: 'Cancelled', 
-    color: '#F44336', 
+  CANCELLED: {
+    label: 'Cancelled',
+    color: '#F44336',
     icon: 'close-circle',
     priority: 7,
     isActive: false,
-    canCancel: false
+    canCancel: false,
   },
-  EXPIRED: { 
-    label: 'Expired', 
-    color: '#757575', 
+  EXPIRED: {
+    label: 'Expired',
+    color: '#757575',
     icon: 'alert-circle',
     priority: 8,
     isActive: false,
-    canCancel: false
+    canCancel: false,
   },
 } as const;
 
 export const mapClaimStatus = (status: string) => {
-  return CLAIM_STATUS_MAP[status as keyof typeof CLAIM_STATUS_MAP] || 
-         CLAIM_STATUS_MAP.PENDING;
+  return (
+    CLAIM_STATUS_MAP[status as keyof typeof CLAIM_STATUS_MAP] ||
+    CLAIM_STATUS_MAP.PENDING
+  );
 };
 
 // ===== PICKUP STATUS MAPPING =====
 export const PICKUP_STATUS_MAP = {
-  ASSIGNED: { 
-    label: 'Assigned', 
-    color: '#2196F3', 
+  ASSIGNED: {
+    label: 'Assigned',
+    color: '#2196F3',
     icon: 'account-clock',
     priority: 1,
-    isActive: true
+    isActive: true,
   },
-  ACCEPTED: { 
-    label: 'Accepted', 
-    color: '#4CAF50', 
+  ACCEPTED: {
+    label: 'Accepted',
+    color: '#4CAF50',
     icon: 'check-circle',
     priority: 2,
-    isActive: true
+    isActive: true,
   },
-  EN_ROUTE: { 
-    label: 'En Route', 
-    color: '#FF9800', 
+  EN_ROUTE: {
+    label: 'En Route',
+    color: '#FF9800',
     icon: 'truck',
     priority: 3,
-    isActive: true
+    isActive: true,
   },
-  ARRIVED: { 
-    label: 'Arrived', 
-    color: '#9C27B0', 
+  ARRIVED: {
+    label: 'Arrived',
+    color: '#9C27B0',
     icon: 'map-marker',
     priority: 4,
-    isActive: true
+    isActive: true,
   },
-  PICKED_UP: { 
-    label: 'Picked Up', 
-    color: '#4CAF50', 
+  PICKED_UP: {
+    label: 'Picked Up',
+    color: '#4CAF50',
     icon: 'check-circle',
     priority: 5,
-    isActive: false
+    isActive: false,
   },
-  DELIVERED: { 
-    label: 'Delivered', 
-    color: '#4CAF50', 
+  DELIVERED: {
+    label: 'Delivered',
+    color: '#4CAF50',
     icon: 'truck-delivery',
     priority: 6,
-    isActive: false
+    isActive: false,
   },
-  COMPLETED: { 
-    label: 'Completed', 
-    color: '#4CAF50', 
+  COMPLETED: {
+    label: 'Completed',
+    color: '#4CAF50',
     icon: 'check-circle',
     priority: 7,
-    isActive: false
+    isActive: false,
   },
-  CANCELLED: { 
-    label: 'Cancelled', 
-    color: '#F44336', 
+  CANCELLED: {
+    label: 'Cancelled',
+    color: '#F44336',
     icon: 'close-circle',
     priority: 8,
-    isActive: false
+    isActive: false,
   },
 } as const;
 
 export const mapPickupStatus = (status: string) => {
-  return PICKUP_STATUS_MAP[status as keyof typeof PICKUP_STATUS_MAP] || 
-         PICKUP_STATUS_MAP.ASSIGNED;
+  return (
+    PICKUP_STATUS_MAP[status as keyof typeof PICKUP_STATUS_MAP] ||
+    PICKUP_STATUS_MAP.ASSIGNED
+  );
 };
 
 // ===== USER ROLE MAPPING =====
 export const USER_ROLE_MAP = {
-  DONOR: { 
-    label: 'Donor', 
-    color: '#4CAF50', 
+  DONOR: {
+    label: 'Donor',
+    color: '#4CAF50',
     icon: 'gift',
-    permissions: ['create_donation', 'manage_donations', 'view_claims']
+    permissions: ['create_donation', 'manage_donations', 'view_claims'],
   },
-  RECIPIENT: { 
-    label: 'Recipient', 
-    color: '#2196F3', 
+  RECIPIENT: {
+    label: 'Recipient',
+    color: '#2196F3',
     icon: 'account-heart',
-    permissions: ['create_claim', 'manage_claims', 'view_donations']
+    permissions: ['create_claim', 'manage_claims', 'view_donations'],
   },
-  VOLUNTEER: { 
-    label: 'Volunteer', 
-    color: '#FF9800', 
+  VOLUNTEER: {
+    label: 'Volunteer',
+    color: '#FF9800',
     icon: 'hand-heart',
-    permissions: ['accept_pickup', 'manage_pickups', 'view_assignments']
+    permissions: ['accept_pickup', 'manage_pickups', 'view_assignments'],
   },
-  ADMIN: { 
-    label: 'Admin', 
-    color: '#9C27B0', 
+  ADMIN: {
+    label: 'Admin',
+    color: '#9C27B0',
     icon: 'shield-account',
-    permissions: ['manage_users', 'view_analytics', 'moderate_content']
+    permissions: ['manage_users', 'view_analytics', 'moderate_content'],
   },
-  MODERATOR: { 
-    label: 'Moderator', 
-    color: '#673AB7', 
+  MODERATOR: {
+    label: 'Moderator',
+    color: '#673AB7',
     icon: 'shield-check',
-    permissions: ['moderate_content', 'view_reports', 'manage_flags']
+    permissions: ['moderate_content', 'view_reports', 'manage_flags'],
   },
 } as const;
 
 export const mapUserRole = (role: string) => {
-  return USER_ROLE_MAP[role as keyof typeof USER_ROLE_MAP] || 
-         USER_ROLE_MAP.RECIPIENT;
+  return (
+    USER_ROLE_MAP[role as keyof typeof USER_ROLE_MAP] || USER_ROLE_MAP.RECIPIENT
+  );
 };
 
 // ===== NOTIFICATION TYPE MAPPING =====
 export const NOTIFICATION_TYPE_MAP = {
-  DONATION_CREATED: { 
-    icon: 'gift', 
+  DONATION_CREATED: {
+    icon: 'gift',
     color: '#4CAF50',
     priority: 'MEDIUM',
-    category: 'donation'
+    category: 'donation',
   },
-  CLAIM_CREATED: { 
-    icon: 'check-circle', 
+  CLAIM_CREATED: {
+    icon: 'check-circle',
     color: '#2196F3',
     priority: 'HIGH',
-    category: 'claim'
+    category: 'claim',
   },
-  CLAIM_CONFIRMED: { 
-    icon: 'check-circle', 
+  CLAIM_CONFIRMED: {
+    icon: 'check-circle',
     color: '#4CAF50',
     priority: 'HIGH',
-    category: 'claim'
+    category: 'claim',
   },
-  CLAIM_CANCELLED: { 
-    icon: 'close-circle', 
+  CLAIM_CANCELLED: {
+    icon: 'close-circle',
     color: '#F44336',
     priority: 'MEDIUM',
-    category: 'claim'
+    category: 'claim',
   },
-  PICKUP_SCHEDULED: { 
-    icon: 'calendar-clock', 
+  PICKUP_SCHEDULED: {
+    icon: 'calendar-clock',
     color: '#FF9800',
     priority: 'HIGH',
-    category: 'pickup'
+    category: 'pickup',
   },
-  PICKUP_COMPLETED: { 
-    icon: 'truck-delivery', 
+  PICKUP_COMPLETED: {
+    icon: 'truck-delivery',
     color: '#4CAF50',
     priority: 'MEDIUM',
-    category: 'pickup'
+    category: 'pickup',
   },
-  RATING_RECEIVED: { 
-    icon: 'star', 
+  RATING_RECEIVED: {
+    icon: 'star',
     color: '#FFC107',
     priority: 'LOW',
-    category: 'rating'
+    category: 'rating',
   },
-  ACHIEVEMENT_UNLOCKED: { 
-    icon: 'trophy', 
+  ACHIEVEMENT_UNLOCKED: {
+    icon: 'trophy',
     color: '#FF9800',
     priority: 'MEDIUM',
-    category: 'gamification'
+    category: 'gamification',
   },
-  BADGE_EARNED: { 
-    icon: 'medal', 
+  BADGE_EARNED: {
+    icon: 'medal',
     color: '#9C27B0',
     priority: 'MEDIUM',
-    category: 'gamification'
+    category: 'gamification',
   },
 } as const;
 
 export const mapNotificationType = (type: string) => {
-  return NOTIFICATION_TYPE_MAP[type as keyof typeof NOTIFICATION_TYPE_MAP] || 
-         { icon: 'bell', color: '#757575', priority: 'LOW', category: 'general' };
+  return (
+    NOTIFICATION_TYPE_MAP[type as keyof typeof NOTIFICATION_TYPE_MAP] || {
+      icon: 'bell',
+      color: '#757575',
+      priority: 'LOW',
+      category: 'general',
+    }
+  );
 };
 
 // ===== ACHIEVEMENT TYPE MAPPING =====
 export const ACHIEVEMENT_TYPE_MAP = {
-  FIRST_DONATION: { 
-    title: 'First Donation', 
+  FIRST_DONATION: {
+    title: 'First Donation',
     description: 'Made your first donation',
     points: 50,
     icon: 'gift',
-    category: 'donation'
+    category: 'donation',
   },
-  FIRST_CLAIM: { 
-    title: 'First Claim', 
+  FIRST_CLAIM: {
+    title: 'First Claim',
     description: 'Made your first claim',
     points: 25,
     icon: 'check-circle',
-    category: 'claim'
+    category: 'claim',
   },
-  DONATION_STREAK_7: { 
-    title: 'Weekly Donor', 
+  DONATION_STREAK_7: {
+    title: 'Weekly Donor',
     description: 'Donated for 7 consecutive days',
     points: 100,
     icon: 'fire',
-    category: 'streak'
+    category: 'streak',
   },
-  DONATION_STREAK_30: { 
-    title: 'Monthly Donor', 
+  DONATION_STREAK_30: {
+    title: 'Monthly Donor',
     description: 'Donated for 30 consecutive days',
     points: 500,
     icon: 'fire',
-    category: 'streak'
+    category: 'streak',
   },
-  VOLUNTEER_HOURS_10: { 
-    title: 'Helpful Volunteer', 
+  VOLUNTEER_HOURS_10: {
+    title: 'Helpful Volunteer',
     description: 'Completed 10 volunteer hours',
     points: 200,
     icon: 'hand-heart',
-    category: 'volunteer'
+    category: 'volunteer',
   },
-  VOLUNTEER_HOURS_50: { 
-    title: 'Community Champion', 
+  VOLUNTEER_HOURS_50: {
+    title: 'Community Champion',
     description: 'Completed 50 volunteer hours',
     points: 1000,
     icon: 'trophy',
-    category: 'volunteer'
+    category: 'volunteer',
   },
-  PERFECT_RATING: { 
-    title: 'Perfect Rating', 
+  PERFECT_RATING: {
+    title: 'Perfect Rating',
     description: 'Maintained 5.0 rating for 10 interactions',
     points: 300,
     icon: 'star',
-    category: 'rating'
+    category: 'rating',
   },
-  FOOD_SAVER: { 
-    title: 'Food Saver', 
+  FOOD_SAVER: {
+    title: 'Food Saver',
     description: 'Helped save 100 lbs of food',
     points: 250,
     icon: 'leaf',
-    category: 'impact'
+    category: 'impact',
   },
 } as const;
 
 export const mapAchievementType = (type: string) => {
-  return ACHIEVEMENT_TYPE_MAP[type as keyof typeof ACHIEVEMENT_TYPE_MAP] || 
-         { title: 'Unknown Achievement', description: 'Unknown achievement', points: 0, icon: 'help', category: 'other' };
+  return (
+    ACHIEVEMENT_TYPE_MAP[type as keyof typeof ACHIEVEMENT_TYPE_MAP] || {
+      title: 'Unknown Achievement',
+      description: 'Unknown achievement',
+      points: 0,
+      icon: 'help',
+      category: 'other',
+    }
+  );
 };
 
 // ===== BADGE TYPE MAPPING =====
 export const BADGE_TYPE_MAP = {
-  EARLY_ADOPTER: { 
-    title: 'Early Adopter', 
+  EARLY_ADOPTER: {
+    title: 'Early Adopter',
     description: 'Joined in the first month',
     color: '#FFD700',
-    rarity: 'rare'
+    rarity: 'rare',
   },
-  COMMUNITY_BUILDER: { 
-    title: 'Community Builder', 
+  COMMUNITY_BUILDER: {
+    title: 'Community Builder',
     description: 'Helped build the community',
     color: '#C0C0C0',
-    rarity: 'uncommon'
+    rarity: 'uncommon',
   },
-  SUSTAINABILITY_CHAMPION: { 
-    title: 'Sustainability Champion', 
+  SUSTAINABILITY_CHAMPION: {
+    title: 'Sustainability Champion',
     description: 'Leading sustainability efforts',
     color: '#CD7F32',
-    rarity: 'epic'
+    rarity: 'epic',
   },
-  HELPER: { 
-    title: 'Helper', 
+  HELPER: {
+    title: 'Helper',
     description: 'Always ready to help',
     color: '#4CAF50',
-    rarity: 'common'
+    rarity: 'common',
   },
-  INFLUENCER: { 
-    title: 'Influencer', 
+  INFLUENCER: {
+    title: 'Influencer',
     description: 'Influencing positive change',
     color: '#9C27B0',
-    rarity: 'legendary'
+    rarity: 'legendary',
   },
 } as const;
 
 export const mapBadgeType = (type: string) => {
-  return BADGE_TYPE_MAP[type as keyof typeof BADGE_TYPE_MAP] || 
-         { title: 'Unknown Badge', description: 'Unknown badge', color: '#757575', rarity: 'common' };
+  return (
+    BADGE_TYPE_MAP[type as keyof typeof BADGE_TYPE_MAP] || {
+      title: 'Unknown Badge',
+      description: 'Unknown badge',
+      color: '#757575',
+      rarity: 'common',
+    }
+  );
 };
 
 // ===== URGENCY LEVEL MAPPING =====
 export const URGENCY_LEVEL_MAP = {
-  LOW: { 
-    label: 'Low', 
-    color: '#4CAF50', 
+  LOW: {
+    label: 'Low',
+    color: '#4CAF50',
     priority: 1,
-    hoursToExpiry: 72
+    hoursToExpiry: 72,
   },
-  MEDIUM: { 
-    label: 'Medium', 
-    color: '#FF9800', 
+  MEDIUM: {
+    label: 'Medium',
+    color: '#FF9800',
     priority: 2,
-    hoursToExpiry: 48
+    hoursToExpiry: 48,
   },
-  HIGH: { 
-    label: 'High', 
-    color: '#F44336', 
+  HIGH: {
+    label: 'High',
+    color: '#F44336',
     priority: 3,
-    hoursToExpiry: 24
+    hoursToExpiry: 24,
   },
-  CRITICAL: { 
-    label: 'Critical', 
-    color: '#9C27B0', 
+  CRITICAL: {
+    label: 'Critical',
+    color: '#9C27B0',
     priority: 4,
-    hoursToExpiry: 12
+    hoursToExpiry: 12,
   },
 } as const;
 
 export const mapUrgencyLevel = (urgency: string) => {
-  return URGENCY_LEVEL_MAP[urgency as keyof typeof URGENCY_LEVEL_MAP] || 
-         URGENCY_LEVEL_MAP.MEDIUM;
+  return (
+    URGENCY_LEVEL_MAP[urgency as keyof typeof URGENCY_LEVEL_MAP] ||
+    URGENCY_LEVEL_MAP.MEDIUM
+  );
 };
 
 // ===== CATEGORY MAPPING =====
 export const CATEGORY_MAP = {
-  FRUITS_VEGETABLES: { 
-    label: 'Fruits & Vegetables', 
+  FRUITS_VEGETABLES: {
+    label: 'Fruits & Vegetables',
     icon: 'apple',
     color: '#4CAF50',
-    requiresRefrigeration: false
+    requiresRefrigeration: false,
   },
-  DAIRY: { 
-    label: 'Dairy', 
+  DAIRY: {
+    label: 'Dairy',
     icon: 'milk',
     color: '#2196F3',
-    requiresRefrigeration: true
+    requiresRefrigeration: true,
   },
-  MEAT_POULTRY: { 
-    label: 'Meat & Poultry', 
+  MEAT_POULTRY: {
+    label: 'Meat & Poultry',
     icon: 'food-drumstick',
     color: '#FF5722',
-    requiresRefrigeration: true
+    requiresRefrigeration: true,
   },
-  BAKERY: { 
-    label: 'Bakery', 
+  BAKERY: {
+    label: 'Bakery',
     icon: 'bread-slice',
     color: '#FF9800',
-    requiresRefrigeration: false
+    requiresRefrigeration: false,
   },
-  PREPARED_FOODS: { 
-    label: 'Prepared Foods', 
+  PREPARED_FOODS: {
+    label: 'Prepared Foods',
     icon: 'food',
     color: '#9C27B0',
-    requiresRefrigeration: true
+    requiresRefrigeration: true,
   },
-  BEVERAGES: { 
-    label: 'Beverages', 
+  BEVERAGES: {
+    label: 'Beverages',
     icon: 'cup',
     color: '#00BCD4',
-    requiresRefrigeration: false
+    requiresRefrigeration: false,
   },
-  SNACKS: { 
-    label: 'Snacks', 
+  SNACKS: {
+    label: 'Snacks',
     icon: 'cookie',
     color: '#795548',
-    requiresRefrigeration: false
+    requiresRefrigeration: false,
   },
-  OTHER: { 
-    label: 'Other', 
+  OTHER: {
+    label: 'Other',
     icon: 'package-variant',
     color: '#757575',
-    requiresRefrigeration: false
+    requiresRefrigeration: false,
   },
 } as const;
 
 export const mapCategory = (category: string) => {
-  return CATEGORY_MAP[category as keyof typeof CATEGORY_MAP] || 
-         CATEGORY_MAP.OTHER;
+  return (
+    CATEGORY_MAP[category as keyof typeof CATEGORY_MAP] || CATEGORY_MAP.OTHER
+  );
 };

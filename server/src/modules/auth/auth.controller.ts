@@ -144,7 +144,10 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'User logout' })
   @ApiResponse({ status: 200, description: 'Logout successful' })
-  async logout(@Request() req: AuthenticatedRequest, @Body() body: { refreshToken: string }) {
+  async logout(
+    @Request() req: AuthenticatedRequest,
+    @Body() body: { refreshToken: string },
+  ) {
     return this.authService.logout(req.user.id, body.refreshToken);
   }
 

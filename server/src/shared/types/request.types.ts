@@ -1,6 +1,6 @@
 /**
  * Request Types for NestJS Controllers
- * 
+ *
  * Provides type-safe request interfaces for authenticated endpoints
  */
 
@@ -31,4 +31,3 @@ export interface AuthenticatedRequest extends Request {
 export interface OptionalAuthRequest extends Request {
   user?: JwtPayload;
 }
-

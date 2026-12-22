@@ -386,15 +386,9 @@ export class AdminUserManagementService {
       lastName,
       displayName,
       phone,
-      address,
-      city,
-      state,
-      zipCode,
-      country,
+
       organizationName,
-      organizationType,
       website,
-      description,
       isActive = true,
     } = createUserDto;
 
@@ -483,15 +477,9 @@ export class AdminUserManagementService {
       lastName,
       displayName,
       phone,
-      address,
-      city,
-      state,
-      zipCode,
-      country,
-      organizationName,
-      organizationType,
+
       website,
-      description,
+      organizationName,
     } = updateUserDto;
 
     // Update user

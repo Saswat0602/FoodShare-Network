@@ -1,37 +1,66 @@
-import { IsArray, IsBoolean, IsNumber, IsOptional, IsString, IsObject } from 'class-validator';
+import {
+  IsArray,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsObject,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateMatchingPreferencesDto {
-  @ApiProperty({ description: 'Preferred food categories', type: [String], required: false })
+  @ApiProperty({
+    description: 'Preferred food categories',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   preferredCategories?: string[];
 
-  @ApiProperty({ description: 'Acceptable food categories', type: [String], required: false })
+  @ApiProperty({
+    description: 'Acceptable food categories',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   acceptableCategories?: string[];
 
-  @ApiProperty({ description: 'Dietary restrictions', type: [String], required: false })
+  @ApiProperty({
+    description: 'Dietary restrictions',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   dietaryRestrictions?: string[];
 
-  @ApiProperty({ description: 'Maximum distance in kilometers', required: false })
+  @ApiProperty({
+    description: 'Maximum distance in kilometers',
+    required: false,
+  })
   @IsOptional()
   @IsNumber()
   maxDistance?: number;
 
-  @ApiProperty({ description: 'Urgency preferences', type: [String], required: false })
+  @ApiProperty({
+    description: 'Urgency preferences',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
   urgencyPreferences?: string[];
 
-  @ApiProperty({ description: 'Freshness preferences', type: [String], required: false })
+  @ApiProperty({
+    description: 'Freshness preferences',
+    type: [String],
+    required: false,
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
@@ -78,3 +107,5 @@ export class CreateMatchingPreferencesDto {
 export class UpdateMatchingPreferencesDto extends CreateMatchingPreferencesDto {
   // All fields are optional for updates
 }
+
+export class MatchingPreferencesDto extends CreateMatchingPreferencesDto {}

@@ -8,10 +8,7 @@ import {
   ResourceAlreadyExistsError,
   DatabaseError,
   ExternalServiceError,
-  RateLimitError,
   BusinessLogicError,
-  FileUploadError,
-  FileNotFoundError,
 } from '../errors/custom-errors';
 
 /**
@@ -67,18 +64,19 @@ export class ErrorHandlerUtil {
   /**
    * Transform Prisma errors to custom errors
    */
-  static handlePrismaError(error: any, context: string = 'Database'): never {
+  static handlePrismaError(error: any, _context: string = 'Database'): never {
     const code = error.code;
     const meta = error.meta;
 
     switch (code) {
-      case 'P2002':
+      case 'P2002': {
         // Unique constraint violation
         const field = meta?.target?.[0] || 'field';
         throw new ResourceAlreadyExistsError(
           field.charAt(0).toUpperCase() + field.slice(1),
           { field, value: meta?.target },
         );
+      }
 
       case 'P2025':
         // Record not found
@@ -88,38 +86,34 @@ export class ErrorHandlerUtil {
 
       case 'P2003':
         // Foreign key constraint violation
-        throw new DatabaseError(
-          'Foreign key constraint failed',
-          { field: meta?.field_name },
-        );
+        throw new DatabaseError('Foreign key constraint failed', {
+          field: meta?.field_name,
+        });
 
       case 'P2014':
         // Required relation violation
-        throw new ValidationError(
-          'Invalid relation',
-          { relation: meta?.relation_name },
-        );
+        throw new ValidationError('Invalid relation', {
+          relation: meta?.relation_name,
+        });
 
       case 'P2021':
         // Table does not exist
-        throw new DatabaseError(
-          `Table ${meta?.table} does not exist`,
-          { table: meta?.table },
-        );
+        throw new DatabaseError(`Table ${meta?.table} does not exist`, {
+          table: meta?.table,
+        });
 
       case 'P2024':
         // Connection timeout
-        throw new DatabaseError(
-          'Database connection timeout',
-          { timeout: true },
-        );
+        throw new DatabaseError('Database connection timeout', {
+          timeout: true,
+        });
 
       default:
         // Unknown Prisma error
-        throw new DatabaseError(
-          error.message || 'Database operation failed',
-          { code, meta },
-        );
+        throw new DatabaseError(error.message || 'Database operation failed', {
+          code,
+          meta,
+        });
     }
   }
 
@@ -135,12 +129,12 @@ export class ErrorHandlerUtil {
       return await operation();
     } catch (error) {
       this.handleError(error, context);
-      
+
       // If error is already a CustomError, re-throw it
       if (error instanceof CustomError) {
         throw error;
       }
-      
+
       // Otherwise, wrap in a BusinessLogicError
       throw new BusinessLogicError(errorMessage, {
         originalError: error instanceof Error ? error.message : String(error),
@@ -183,11 +177,11 @@ export class ErrorHandlerUtil {
     identifier?: any,
   ): Promise<T> {
     const resource = await findOperation();
-    
+
     if (!resource) {
       throw new ResourceNotFoundError(resourceName, identifier);
     }
-    
+
     return resource;
   }
 
@@ -279,7 +273,12 @@ export class ErrorHandlerUtil {
     try {
       return await operation();
     } catch (error: unknown) {
-      if (error && typeof error === 'object' && 'name' in error && (error as any).name?.includes('Prisma')) {
+      if (
+        error &&
+        typeof error === 'object' &&
+        'name' in error &&
+        (error as any).name?.includes('Prisma')
+      ) {
         this.handlePrismaError(error, context);
       }
       throw error;
@@ -302,7 +301,7 @@ export class ErrorHandlerUtil {
         return await operation();
       } catch (error) {
         lastError = error;
-        
+
         if (attempt < maxRetries) {
           const delay = baseDelay * Math.pow(2, attempt - 1);
           this.logger.warn(
@@ -349,10 +348,10 @@ export class ErrorHandlerUtil {
     action: string,
   ): void {
     if (!condition) {
-      throw new AuthorizationError(
-        `Not authorized to ${action} ${resource}`,
-        { resource, action },
-      );
+      throw new AuthorizationError(`Not authorized to ${action} ${resource}`, {
+        resource,
+        action,
+      });
     }
   }
 
@@ -379,7 +378,8 @@ export class ErrorHandlerUtil {
     try {
       return JSON.parse(json);
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Invalid JSON';
+      const errorMessage =
+        error instanceof Error ? error.message : 'Invalid JSON';
       this.logger.warn(`[${context}] Failed to parse JSON: ${errorMessage}`);
       return defaultValue;
     }
@@ -399,4 +399,3 @@ export class ErrorHandlerUtil {
     });
   }
 }
-

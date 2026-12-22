@@ -7,32 +7,21 @@ export const AuthExample: React.FC = () => {
   const {
     // State from Redux
     user,
-    token,
     isAuthenticated,
     isLoading,
     error,
-    
+
     // Auth actions
     login,
     register,
     logout,
-    refreshAuthToken,
-    forgotPassword,
-    resetPassword,
-    verifyOTP,
-    googleLogin,
     restoreAuth,
-    
+
     // User actions
-    getCurrentUser,
     updateProfile,
-    getUserAddresses,
     addAddress,
-    updateAddress,
-    deleteAddress,
-    getAvailableRoles,
     changeRole,
-    
+
     // Utility actions
     clearError,
   } = useAuthWeb();
@@ -103,13 +92,10 @@ export const AuthExample: React.FC = () => {
   // Example of user profile operations
   const handleUpdateProfile = async () => {
     if (!user) return;
-    
+
     try {
       const updatedProfile = await updateProfile({
-        profile: {
-          ...user.profile,
-          bio: 'Updated bio from example',
-        },
+        bio: 'Updated bio from example',
       });
       console.log('Profile updated:', updatedProfile);
     } catch (error) {
@@ -158,7 +144,7 @@ export const AuthExample: React.FC = () => {
   return (
     <div className="auth-example">
       <h1>Auth Architecture Example</h1>
-      
+
       {error && (
         <div className="error">
           Error: {error}
@@ -227,7 +213,7 @@ export const AuthExample: React.FC = () => {
           <h2>Welcome, {user?.profile?.firstName || user?.email}!</h2>
           <p>Role: {user?.role}</p>
           <p>Authenticated: {isAuthenticated ? 'Yes' : 'No'}</p>
-          
+
           <div className="actions">
             <button onClick={handleUpdateProfile}>Update Profile</button>
             <button onClick={handleAddAddress}>Add Address</button>

@@ -4,12 +4,12 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useSelector } from "react-redux"
-import { 
-  User, 
-  Settings, 
-  Star, 
-  MapPin, 
-  Mail, 
+import {
+  User,
+  Settings,
+  Star,
+  MapPin,
+  Mail,
   Phone,
   Edit,
   Camera,
@@ -83,7 +83,7 @@ export default function ProfilePage() {
       showToast("Failed to sign out. Please try again.", {
         type: "error"
       })
-      }
+    }
   }
 
   const handleSaveEdits = async (values: { name?: string; phone?: string; address?: string }) => {
@@ -108,15 +108,15 @@ export default function ProfilePage() {
 
   const handleRoleChange = async (newRole: string) => {
     if (newRole === currentUser.role) return;
-    
+
     try {
       setIsChangingRole(true);
       // Here you would call the API to change the user's role
       // For now, we'll just show a success message
-      showToast(`Role changed to ${newRole}. This will take effect immediately.`, { 
-        type: "success" 
+      showToast(`Role changed to ${newRole}. This will take effect immediately.`, {
+        type: "success"
       });
-      
+
       // Update the local state to reflect the change
       setProfileData(prev => prev ? { ...prev, role: newRole } : null);
     } catch {
@@ -128,17 +128,17 @@ export default function ProfilePage() {
 
   // Use real user data or fallback to mock data
   const currentUser: ProfileDisplayData = {
-    name: profileData?.firstName && profileData?.lastName 
-      ? `${profileData.firstName} ${profileData.lastName}` 
+    name: profileData?.firstName && profileData?.lastName
+      ? `${profileData.firstName} ${profileData.lastName}`
       : user?.email || "User",
     email: user?.email || "user@example.com",
     phone: profileData?.contactPhone || user?.phone || "+1 (555) 123-4567",
-    address: user?.address?.street 
+    address: user?.address?.street
       ? `${user.address.street}, ${user.address.city}, ${user.address.state}`
       : "123 Main St, Downtown, City, State 12345",
     avatar: profileData?.avatar || user?.profilePhoto || "/api/placeholder/120/120",
     rating: profileData?.averageRating || user?.rating || 4.8,
-    memberSince: user?.createdAt 
+    memberSince: user?.createdAt
       ? new Date(user.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
       : "March 2024",
     totalDonations: profileData?.totalDonations || 24,
@@ -194,18 +194,25 @@ export default function ProfilePage() {
                       <Calendar className="h-4 w-4 text-muted-foreground" />
                       <p className="text-muted-foreground">Member since {currentUser.memberSince}</p>
                     </div>
-                    <div className="flex items-center justify-center space-x-2">
-                      <Star className="h-4 w-4 text-yellow-500 fill-current" />
-                      <span className="text-sm text-muted-foreground">{currentUser.rating}</span>
-                    </div>
+                    <Link href="/my-ratings">
+                      <div className="flex items-center justify-center space-x-2 cursor-pointer hover:bg-muted/30 p-2 rounded-lg transition-colors group">
+                        <Star className="h-4 w-4 text-yellow-500 fill-current group-hover:scale-110 transition-transform" />
+                        <span className="text-sm text-muted-foreground group-hover:text-foreground transition-colors font-medium">
+                          {currentUser.rating} ⭐
+                        </span>
+                        <span className="text-xs text-muted-foreground group-hover:text-primary transition-colors">
+                          (View all ratings)
+                        </span>
+                      </div>
+                    </Link>
                     <div className="flex items-center justify-center space-x-2">
                       <Badge variant={currentUser.isVerified ? "default" : "secondary"}>
                         {currentUser.isVerified ? "Verified" : "Unverified"}
                       </Badge>
                       <div className="flex items-center space-x-2">
                         <span className="text-sm text-muted-foreground">Role:</span>
-                        <Select 
-                          value={currentUser.role} 
+                        <Select
+                          value={currentUser.role}
                           onValueChange={handleRoleChange}
                           disabled={isChangingRole}
                         >
@@ -241,8 +248,8 @@ export default function ProfilePage() {
 
                   {/* Actions */}
                   <div className="space-y-4 pt-6 border-t border-border">
-                    <Button 
-                      variant="outline" 
+                    <Button
+                      variant="outline"
                       className="w-full justify-start group transition-all duration-200 hover:bg-primary/5 hover:border-primary/20"
                       onClick={() => setEditOpen(true)}
                     >
@@ -256,8 +263,8 @@ export default function ProfilePage() {
                       </Button>
                     </Link>
                     <div className="pt-2">
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         className="w-full justify-start text-destructive border-destructive/20 hover:bg-destructive/5 hover:border-destructive/30 group transition-all duration-200"
                         onClick={handleSignOut}
                         disabled={loading}
@@ -327,8 +334,8 @@ export default function ProfilePage() {
                       key={achievement.id}
                       className={cn(
                         "flex items-center space-x-4 p-6 rounded-xl border transition-colors duration-200 hover:shadow-md",
-                        achievement.earned 
-                          ? "achievement-card-earned" 
+                        achievement.earned
+                          ? "achievement-card-earned"
                           : "achievement-card-locked"
                       )}
                     >

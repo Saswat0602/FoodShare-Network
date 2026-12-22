@@ -241,7 +241,10 @@ export class AnalyticsController {
     status: 200,
     description: 'Analytics report downloaded successfully',
   })
-  async downloadReport(@Param('reportId') reportId: string, @Request() req: AuthenticatedRequest) {
+  async downloadReport(
+    @Param('reportId') reportId: string,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.analyticsService.downloadReport(req.user.id, reportId);
   }
 
@@ -283,7 +286,10 @@ export class AnalyticsController {
     status: 200,
     description: 'Analytics settings updated successfully',
   })
-  async updateAnalyticsSettings(@Body() settings: any, @Request() req: AuthenticatedRequest) {
+  async updateAnalyticsSettings(
+    @Body() settings: any,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.analyticsService.updateAnalyticsSettings(req.user.id, settings);
   }
 
@@ -294,7 +300,10 @@ export class AnalyticsController {
     status: 200,
     description: 'Analytics data exported successfully',
   })
-  async exportAnalytics(@Body() exportOptions: any, @Request() req: AuthenticatedRequest) {
+  async exportAnalytics(
+    @Body() exportOptions: any,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.analyticsService.exportAnalytics(req.user.id, exportOptions);
   }
 }

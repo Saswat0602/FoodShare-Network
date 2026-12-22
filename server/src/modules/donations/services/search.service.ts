@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../shared/database/prisma.service';
 import { DonationFiltersDto } from '../dto/donation-filters.dto';
 import { DonationHelper } from '../helpers/donation.helper';
-import { FilterBuilderFactory, OrderByBuilder, PaginationBuilder } from '../../../shared/utils/filter-utils';
+import { FilterBuilderFactory } from '../../../shared/utils/filter-utils';
 
 @Injectable()
 export class SearchService {
@@ -38,9 +38,9 @@ export class SearchService {
         none: {
           claimantId: userId,
           status: {
-            in: ['PENDING', 'CONFIRMED', 'SCHEDULED']
-          }
-        }
+            in: ['PENDING', 'CONFIRMED', 'SCHEDULED'],
+          },
+        },
       };
     }
 
@@ -211,9 +211,9 @@ export class SearchService {
         none: {
           claimantId: userId,
           status: {
-            in: ['PENDING', 'CONFIRMED', 'SCHEDULED']
-          }
-        }
+            in: ['PENDING', 'CONFIRMED', 'SCHEDULED'],
+          },
+        },
       };
     }
 
@@ -370,13 +370,14 @@ export class SearchService {
         case 'not_expired':
           where.expiryDate = { gte: now };
           break;
-        case 'expiring_soon':
+        case 'expiring_soon': {
           const expiryHours = filters.expiryHours || 24; // Default to 24 hours
           const expiryThreshold = new Date(
             now.getTime() + expiryHours * 60 * 60 * 1000,
           );
           where.expiryDate = { gte: now, lte: expiryThreshold };
           break;
+        }
       }
     }
 
@@ -422,11 +423,12 @@ export class SearchService {
       case 'expiryDate':
         orderBy.push({ expiryDate: sortOrder });
         break;
-      case 'urgency':
+      case 'urgency': {
         // Map urgency to numbers for proper sorting
-        const urgencyOrder = { HIGH: 3, MEDIUM: 2, LOW: 1 };
+
         orderBy.push({ urgency: sortOrder });
         break;
+      }
       case 'distance':
         // Distance sorting is handled in the application layer
         orderBy.push({ publishedAt: 'desc' });
@@ -466,11 +468,16 @@ export class SearchService {
           aValue = new Date(a.expiryDate).getTime();
           bValue = new Date(b.expiryDate).getTime();
           break;
-        case 'urgency':
-          const urgencyOrder: Record<string, number> = { HIGH: 3, MEDIUM: 2, LOW: 1 };
+        case 'urgency': {
+          const urgencyOrder: Record<string, number> = {
+            HIGH: 3,
+            MEDIUM: 2,
+            LOW: 1,
+          };
           aValue = urgencyOrder[a.urgency] || 0;
           bValue = urgencyOrder[b.urgency] || 0;
           break;
+        }
         default:
           aValue = new Date(a.publishedAt).getTime();
           bValue = new Date(b.publishedAt).getTime();
@@ -496,10 +503,6 @@ export class SearchService {
     // Ensure limit is a number
     const numericLimit = parseInt(String(limit), 10);
     const skip = (page - 1) * numericLimit;
-    const searchTerms = query
-      .toLowerCase()
-      .split(' ')
-      .filter((term) => term.length > 0);
 
     const where: any = {
       status: 'ACTIVE',

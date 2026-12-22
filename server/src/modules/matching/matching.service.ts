@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CreateAvailabilityAlertDto } from './dto/create-availability-alert.dto';
 import { UpdateAvailabilityAlertDto } from './dto/update-availability-alert.dto';
@@ -11,7 +7,7 @@ import { MatchingFiltersDto } from './dto/matching-filters.dto';
 import { MatchFeedbackDto } from './dto/match-feedback.dto';
 import { SmartMatchingService } from './services/smart-matching.service';
 import { AvailabilityAlertsService } from './services/availability-alerts.service';
-import { MatchingPreferencesService } from './matching-preferences.service';
+import { MatchingPreferencesService } from './services/matching-preferences.service';
 import { MatchingActionsService } from './services/matching-actions.service';
 
 @Injectable()
@@ -343,7 +339,7 @@ export class MatchingService {
     };
   }
 
-  async getMatchingReports(userId: string) {
+  async getMatchingReports(_userId: string) {
     // Since matchingReport doesn't exist in the schema, we'll return a mock response
     return {
       reports: [],
@@ -351,13 +347,13 @@ export class MatchingService {
     };
   }
 
-  async downloadMatchingReport(userId: string, reportId: string) {
+  async downloadMatchingReport(_userId: string, _reportId: string) {
     // Since matchingReport doesn't exist in the schema, we'll throw an error
     throw new NotFoundException('Report not found');
   }
 
   // Real-time
-  async getLiveMatches(userId: string) {
+  async getLiveMatches(_userId: string) {
     // Get recent donations (last 24 hours)
     const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
 

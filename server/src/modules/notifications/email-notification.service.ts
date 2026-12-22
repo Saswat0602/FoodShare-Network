@@ -154,7 +154,10 @@ export class EmailNotificationService {
       `),
     };
 
-    const templates_typed: Record<string, handlebars.TemplateDelegate<any>> = templates;
+    const templates_typed: Record<
+      string,
+      handlebars.TemplateDelegate<any>
+    > = templates;
     return templates_typed[type] || templates.default;
   }
 

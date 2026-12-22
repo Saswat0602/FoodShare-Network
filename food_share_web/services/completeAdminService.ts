@@ -122,7 +122,7 @@ export interface AdminReport {
 
 class CompleteAdminService {
   // ===== DASHBOARD & ANALYTICS =====
-  
+
   async getDashboardStats(): Promise<AdminDashboardStats> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.DASHBOARD);
     return response.data;
@@ -130,7 +130,7 @@ class CompleteAdminService {
 
   async getAdvancedDashboard(query: AdvancedAnalyticsQuery = { period: TimePeriod.LAST_7_DAYS }): Promise<AdvancedDashboard> {
     const params = new URLSearchParams();
-    
+
     if (query.period) params.append('period', query.period);
     if (query.startDate) params.append('startDate', query.startDate);
     if (query.endDate) params.append('endDate', query.endDate);
@@ -174,7 +174,7 @@ class CompleteAdminService {
   }
 
   // ===== USER MANAGEMENT =====
-  
+
   async getUsers(
     page: number = 1,
     limit: number = 10,
@@ -206,7 +206,7 @@ class CompleteAdminService {
   }
 
   async updateUserStatus(
-    userId: string, 
+    userId: string,
     status: { isActive?: boolean; isVerified?: boolean; verificationStatus?: string }
   ) {
     const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.USER_STATUS(userId), status);
@@ -247,9 +247,9 @@ class CompleteAdminService {
   // Donations Management
   async getDonations(query: AdminDonationQuery = {}): Promise<PaginatedResponse<any>> {
     const params = new URLSearchParams();
-    
+
     Object.entries(query).forEach(([key, value]) => {
-      if (value !== undefined && value !== null) {
+      if (value !== undefined && value !== null && value !== '') {
         params.append(key, value.toString());
       }
     });
@@ -270,9 +270,9 @@ class CompleteAdminService {
   // Claims Management
   async getClaims(query: AdminClaimQuery = {}): Promise<PaginatedResponse<any>> {
     const params = new URLSearchParams();
-    
+
     Object.entries(query).forEach(([key, value]) => {
-      if (value !== undefined && value !== null) {
+      if (value !== undefined && value !== null && value !== '') {
         params.append(key, value.toString());
       }
     });
@@ -293,9 +293,9 @@ class CompleteAdminService {
   // Ratings Management
   async getRatings(query: AdminRatingQuery = {}): Promise<PaginatedResponse<any>> {
     const params = new URLSearchParams();
-    
+
     Object.entries(query).forEach(([key, value]) => {
-      if (value !== undefined && value !== null) {
+      if (value !== undefined && value !== null && value !== '') {
         params.append(key, value.toString());
       }
     });
@@ -321,7 +321,7 @@ class CompleteAdminService {
   }
 
   // ===== REPORTS MANAGEMENT =====
-  
+
   async getReports(
     page: number = 1,
     limit: number = 10,
@@ -357,7 +357,7 @@ class CompleteAdminService {
   }
 
   // ===== SYSTEM SETTINGS =====
-  
+
   async getSystemSettings(): Promise<Record<string, unknown>> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.SYSTEM_STATS);
     return response.data;
@@ -369,7 +369,7 @@ class CompleteAdminService {
   }
 
   // ===== MODERATION =====
-  
+
   async getModerationQueue(filters?: {
     type?: string;
     status?: string;
@@ -387,14 +387,14 @@ class CompleteAdminService {
   }
 
   // ===== SYSTEM HEALTH =====
-  
+
   async getSystemHealth(): Promise<SystemHealth> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.SYSTEM_STATS);
     return response.data;
   }
 
   // ===== TREND ANALYTICS =====
-  
+
   async getUserTrends(days: number = 30): Promise<unknown> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_USERS, {
       params: { days }
@@ -410,7 +410,7 @@ class CompleteAdminService {
   }
 
   // ===== SPECIFIC ANALYTICS =====
-  
+
   async getClaimAnalytics(period: string = '30d'): Promise<unknown> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.ANALYTICS_DONATIONS, {
       params: { period }
@@ -433,7 +433,7 @@ class CompleteAdminService {
   }
 
   // ===== NOTIFICATIONS =====
-  
+
   async broadcastNotification(notification: {
     title: string;
     message: string;
@@ -446,7 +446,7 @@ class CompleteAdminService {
   }
 
   // ===== EXPORT FUNCTIONALITY =====
-  
+
   async exportUsers(format: 'csv' | 'excel' = 'csv'): Promise<Blob> {
     const response = await axiosInstance.get(API_ENDPOINTS.ADMIN.EXPORT_USERS, {
       params: { format },
@@ -512,7 +512,7 @@ class CompleteAdminService {
   } {
     const isPositive = comparison.change > 0;
     const isNegative = comparison.change < 0;
-    
+
     return {
       text: `${isPositive ? '+' : ''}${comparison.changePercent.toFixed(1)}%`,
       color: isPositive ? 'text-green-600' : isNegative ? 'text-red-600' : 'text-gray-600',
@@ -523,13 +523,13 @@ class CompleteAdminService {
   formatDateRange(startDate: string, endDate: string): string {
     const start = new Date(startDate);
     const end = new Date(endDate);
-    
+
     const options: Intl.DateTimeFormatOptions = {
       month: 'short',
       day: 'numeric',
       year: start.getFullYear() !== end.getFullYear() ? 'numeric' : undefined
     };
-    
+
     return `${start.toLocaleDateString('en-US', options)} - ${end.toLocaleDateString('en-US', options)}`;
   }
 
@@ -573,7 +573,7 @@ class CompleteAdminService {
   }
 
   // ===== BACKWARD COMPATIBILITY ALIASES =====
-  
+
   // Aliases for the old adminService methods
   getUserManagement = this.getUsers;
   sendSystemNotification = this.broadcastNotification;

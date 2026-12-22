@@ -21,7 +21,7 @@ class EnhancedAdminService {
 
   async getAdvancedDashboard(query: AdvancedAnalyticsQuery = { period: TimePeriod.LAST_7_DAYS }): Promise<AdvancedDashboard> {
     const params = new URLSearchParams();
-    
+
     if (query.period) params.append('period', query.period);
     if (query.startDate) params.append('startDate', query.startDate);
     if (query.endDate) params.append('endDate', query.endDate);
@@ -44,7 +44,7 @@ class EnhancedAdminService {
 
   async getDonations(query: AdminDonationQuery = {}): Promise<PaginatedResponse<any>> {
     const params = new URLSearchParams();
-    
+
     Object.entries(query).forEach(([key, value]) => {
       if (value !== undefined && value !== null) {
         params.append(key, value.toString());
@@ -68,21 +68,21 @@ class EnhancedAdminService {
 
   async getClaims(query: AdminClaimQuery = {}): Promise<PaginatedResponse<any>> {
     const params = new URLSearchParams();
-    
+
     Object.entries(query).forEach(([key, value]) => {
-      if (value !== undefined && value !== null) {
+      if (value !== undefined && value !== null && value !== '') {
         params.append(key, value.toString());
       }
     });
 
     const response: AxiosResponse<PaginatedResponse<any>> = await axiosInstance.get(
-      `${API_ENDPOINTS.ADMIN.REPORTS}?${params.toString()}`
+      `${API_ENDPOINTS.ADMIN.CLAIMS}?${params.toString()}`
     );
     return response.data;
   }
 
   async deleteClaim(claimId: string, reason: string): Promise<{ success: boolean; message: string }> {
-    const response = await axiosInstance.delete(`${API_ENDPOINTS.ADMIN.REPORTS}/${claimId}`, {
+    const response = await axiosInstance.delete(API_ENDPOINTS.ADMIN.DELETE_CLAIM(claimId), {
       data: { reason }
     });
     return response.data;
@@ -92,30 +92,36 @@ class EnhancedAdminService {
 
   async getRatings(query: AdminRatingQuery = {}): Promise<PaginatedResponse<any>> {
     const params = new URLSearchParams();
-    
+
     Object.entries(query).forEach(([key, value]) => {
-      if (value !== undefined && value !== null) {
+      // Skip undefined, null, empty strings, and false booleans
+      if (value !== undefined && value !== null && value !== '' && value !== false) {
         params.append(key, value.toString());
       }
     });
 
     const response: AxiosResponse<PaginatedResponse<any>> = await axiosInstance.get(
-      `${API_ENDPOINTS.ADMIN.REPORTS}?${params.toString()}`
+      `${API_ENDPOINTS.ADMIN.RATINGS}?${params.toString()}`
     );
     return response.data;
   }
 
   async deleteRating(ratingId: string, reason: string): Promise<{ success: boolean; message: string }> {
-    const response = await axiosInstance.delete(`${API_ENDPOINTS.ADMIN.REPORTS}/${ratingId}`, {
+    const response = await axiosInstance.delete(API_ENDPOINTS.ADMIN.DELETE_RATING(ratingId), {
       data: { reason }
     });
     return response.data;
   }
 
   async flagRating(ratingId: string, flagReason: string): Promise<{ success: boolean }> {
-    const response = await axiosInstance.put(`${API_ENDPOINTS.ADMIN.REPORTS}/${ratingId}/flag`, {
+    const response = await axiosInstance.put(API_ENDPOINTS.ADMIN.FLAG_RATING(ratingId), {
       flagReason
     });
+    return response.data;
+  }
+
+  async getRatingStatistics(): Promise<any> {
+    const response = await axiosInstance.get(`${API_ENDPOINTS.ADMIN.RATINGS}/statistics`);
     return response.data;
   }
 
@@ -171,7 +177,7 @@ class EnhancedAdminService {
   } {
     const isPositive = comparison.change > 0;
     const isNegative = comparison.change < 0;
-    
+
     return {
       text: `${isPositive ? '+' : ''}${comparison.changePercent.toFixed(1)}%`,
       color: isPositive ? 'text-green-600' : isNegative ? 'text-red-600' : 'text-gray-600',
@@ -182,13 +188,13 @@ class EnhancedAdminService {
   formatDateRange(startDate: string, endDate: string): string {
     const start = new Date(startDate);
     const end = new Date(endDate);
-    
+
     const options: Intl.DateTimeFormatOptions = {
       month: 'short',
       day: 'numeric',
       year: start.getFullYear() !== end.getFullYear() ? 'numeric' : undefined
     };
-    
+
     return `${start.toLocaleDateString('en-US', options)} - ${end.toLocaleDateString('en-US', options)}`;
   }
 

@@ -51,8 +51,8 @@ export class SearchController {
     @Query('radius') radius?: number,
     @Query('page') page?: number,
     @Query('limit') limit?: number,
-    @Query('isVerified') isVerified?: boolean,
-    @Query('minRating') minRating?: number,
+    @Query('isVerified') _isVerified?: boolean,
+    @Query('minRating') _minRating?: number,
   ) {
     return this.searchService.searchUsers({
       query,
@@ -106,7 +106,10 @@ export class SearchController {
   @Post('save')
   @ApiOperation({ summary: 'Save search query' })
   @ApiResponse({ status: 201, description: 'Search saved successfully' })
-  async saveSearch(@Request() req: AuthenticatedRequest, @Body() searchQuery: any) {
+  async saveSearch(
+    @Request() req: AuthenticatedRequest,
+    @Body() searchQuery: any,
+  ) {
     return this.searchService.saveSearch(req.user.id, searchQuery);
   }
 
@@ -120,7 +123,10 @@ export class SearchController {
   @Delete('saved/:id')
   @ApiOperation({ summary: 'Delete saved search' })
   @ApiResponse({ status: 200, description: 'Saved search deleted' })
-  async deleteSavedSearch(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
+  async deleteSavedSearch(
+    @Param('id') id: string,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.searchService.deleteSavedSearch(id, req.user.id);
   }
 

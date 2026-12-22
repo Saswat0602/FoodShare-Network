@@ -2,81 +2,98 @@
 
 export interface AdminRating {
   id: string;
-  fromUserId: string;
-  toUserId: string;
-  rating: number;
-  score?: number; // Alternative property name for rating
+  type: string;
+  score: number;
   comment?: string;
-  type: 'DONOR' | 'RECIPIENT' | 'GENERAL';
-  donationId?: string;
+  fromUser: {
+    id: string;
+    name: string;
+    email: string;
+    avatar?: string;
+    averageRating?: number;
+    totalRatings?: number;
+  };
+  toUser: {
+    id: string;
+    name: string;
+    email: string;
+    avatar?: string;
+    averageRating?: number;
+    totalRatings?: number;
+  };
+  createdAt: string;
   isFlagged: boolean;
   flagReason?: string;
-  flaggedAt?: string;
-  flaggedBy?: string;
-  isVisible: boolean;
-  fromUser?: {
-    id: string;
-    name: string;
-    email: string;
-  };
-  toUser?: {
-    id: string;
-    name: string;
-    email: string;
-  };
-  donation?: {
-    id: string;
-    title: string;
-  };
   relatedDonationId?: string;
   relatedClaimId?: string;
-  createdAt: string;
-  updatedAt: string;
+  criteria?: Record<string, number>;
+  donationDetails?: {
+    id: string;
+    title: string;
+    category: string;
+  };
+  claimDetails?: {
+    id: string;
+    status: string;
+  };
 }
 
 export interface AdminRatingQuery {
-  rating?: number;
+  page?: number;
+  limit?: number;
+  type?: string;
   minScore?: number;
   maxScore?: number;
-  type?: string;
   flaggedOnly?: boolean;
   fromUserId?: string;
   toUserId?: string;
-  donationId?: string;
-  page?: number;
-  limit?: number;
-  search?: string;
-  startDate?: string;
-  endDate?: string;
-  sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
-  [key: string]: unknown;
 }
 
 export interface AdminRatingResponse {
   ratings: AdminRating[];
-  data?: AdminRating[]; // Alternative property name
   total: number;
   totalPages: number;
-  page: number;
-  limit: number;
 }
 
-export interface RatingStats {
-  total: number;
-  average: number;
-  byScore: Array<{ score: number; count: number }>;
-  byType: Array<{ type: string; count: number; average: number }>;
-  flagged: number;
-  recentActivity: Array<{
-    id: string;
-    action: string;
-    timestamp: string;
-    ratingId: string;
-    fromUserName: string;
-    toUserName: string;
-    score: number;
-  }>;
+// ===== RATING STATISTICS TYPES =====
+
+export interface RatingDistribution {
+  score: number;
+  count: number;
+  percentage: number;
+}
+
+export interface RatingByType {
+  type: string;
+  count: number;
+  averageScore: number;
+}
+
+export interface TopRatedUser {
+  id: string;
+  name: string;
+  email: string;
+  avatar?: string;
+  averageRating: number;
+  totalRatings: number;
+  role: string;
+  userType: string;
+}
+
+export interface RatingStatistics {
+  totalRatings: number;
+  averageRating: number;
+  flaggedRatings: number;
+  flaggedPercentage: number;
+  distribution: RatingDistribution[];
+  byType: RatingByType[];
+  topRatedDonors: TopRatedUser[];
+  topRatedRecipients: TopRatedUser[];
+  recentTrend?: {
+    last7Days: number;
+    last30Days: number;
+    changePercent: number;
+  };
 }
 
 export interface RatingFlagData {

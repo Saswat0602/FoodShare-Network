@@ -4,7 +4,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
-import { AchievementType, BadgeType } from '@prisma/client';
+
 import { UnlockAchievementDto } from './dto/unlock-achievement.dto';
 import { AwardBadgeDto } from './dto/award-badge.dto';
 import { UpdateStreakDto } from './dto/update-streak.dto';
@@ -470,7 +470,6 @@ export class GamificationService {
 
     const donationCount = user.donations.length;
     const claimCount = user.claims.length;
-    const achievementCount = user.achievements.length;
 
     const challenges: any[] = [];
 

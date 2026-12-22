@@ -33,7 +33,10 @@ export class ReportsController {
   @ApiOperation({ summary: 'Create a new report' })
   @ApiResponse({ status: 201, description: 'Report created successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
-  async createReport(@Request() req: AuthenticatedRequest, @Body() createReportDto: CreateReportDto) {
+  async createReport(
+    @Request() req: AuthenticatedRequest,
+    @Body() createReportDto: CreateReportDto,
+  ) {
     return this.reportsService.createReport(req.user.id, createReportDto);
   }
 

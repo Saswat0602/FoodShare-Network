@@ -14,7 +14,7 @@ export class MatchFeedbackDto {
   @IsNumber()
   @Min(1)
   @Max(5)
-  rating!: number; 
+  rating!: number;
 
   @ApiProperty({ description: 'Feedback comment', required: false })
   @IsOptional()
@@ -50,7 +50,7 @@ export class MatchFeedbackDto {
 
   @ApiProperty({ description: 'Whether the match was helpful' })
   @IsBoolean()
-  wasHelpful!: boolean; 
+  wasHelpful!: boolean;
 
   @ApiProperty({ description: 'Feedback comment', required: false })
   @IsOptional()

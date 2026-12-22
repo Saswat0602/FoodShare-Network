@@ -108,9 +108,9 @@ const AdminClaimsPage: React.FC = () => {
 
   const handleSelectAll = () => {
     setSelectedClaims(
-      selectedClaims.length === claims.length
+      selectedClaims.length === (claims || []).length
         ? []
-        : claims.map(c => c.id)
+        : (claims || []).map(c => c.id)
     );
   };
 
@@ -152,7 +152,7 @@ const AdminClaimsPage: React.FC = () => {
     }
   };
 
-  if (loading && claims.length === 0) {
+  if (loading && (claims || []).length === 0) {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
@@ -187,7 +187,7 @@ const AdminClaimsPage: React.FC = () => {
             Monitor and manage donation claims across the platform
           </p>
         </div>
-        
+
         <div className="flex items-center gap-4">
           <button
             onClick={() => setShowFilters(!showFilters)}
@@ -196,7 +196,7 @@ const AdminClaimsPage: React.FC = () => {
             <Filter className="h-4 w-4" />
             Filters
           </button>
-          
+
           <button
             onClick={loadClaims}
             disabled={loading}
@@ -222,7 +222,7 @@ const AdminClaimsPage: React.FC = () => {
                 <option key={status} value={status}>{status}</option>
               ))}
             </select>
-            
+
             <input
               type="date"
               value={filters.startDate || ''}
@@ -230,7 +230,7 @@ const AdminClaimsPage: React.FC = () => {
               placeholder="Start Date"
               className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
             />
-            
+
             <input
               type="date"
               value={filters.endDate || ''}
@@ -238,7 +238,7 @@ const AdminClaimsPage: React.FC = () => {
               placeholder="End Date"
               className="px-3 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-input text-foreground"
             />
-            
+
             <input
               type="text"
               value={filters.claimantId || ''}
@@ -258,25 +258,25 @@ const AdminClaimsPage: React.FC = () => {
         </div>
         <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
           <div className="text-2xl font-bold text-warning">
-            {claims.filter(c => c.status === 'PENDING').length}
+            {(claims || []).filter(c => c.status === 'PENDING').length}
           </div>
           <div className="text-sm text-muted-foreground">Pending</div>
         </div>
         <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
           <div className="text-2xl font-bold text-info">
-            {claims.filter(c => c.status === 'IN_PROGRESS').length}
+            {(claims || []).filter(c => c.status === 'IN_PROGRESS').length}
           </div>
           <div className="text-sm text-muted-foreground">In Progress</div>
         </div>
         <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
           <div className="text-2xl font-bold text-success">
-            {claims.filter(c => c.status === 'COMPLETED').length}
+            {(claims || []).filter(c => c.status === 'COMPLETED').length}
           </div>
           <div className="text-sm text-muted-foreground">Completed</div>
         </div>
         <div className="bg-card rounded-lg p-4 shadow-sm border border-border">
           <div className="text-2xl font-bold text-destructive">
-            {claims.filter(c => c.status === 'CANCELLED').length}
+            {(claims || []).filter(c => c.status === 'CANCELLED').length}
           </div>
           <div className="text-sm text-muted-foreground">Cancelled</div>
         </div>
@@ -289,7 +289,7 @@ const AdminClaimsPage: React.FC = () => {
           <div className="flex items-center gap-4">
             <input
               type="checkbox"
-              checked={selectedClaims.length === claims.length && claims.length > 0}
+              checked={selectedClaims.length === (claims || []).length && (claims || []).length > 0}
               onChange={handleSelectAll}
               className="rounded border-border text-primary focus:ring-primary"
             />
@@ -301,7 +301,7 @@ const AdminClaimsPage: React.FC = () => {
 
         {/* Claims List */}
         <div className="divide-y divide-gray-200">
-          {claims.map((claim) => (
+          {(claims || []).map((claim) => (
             <motion.div
               key={claim.id}
               initial={{ opacity: 0 }}
@@ -315,7 +315,7 @@ const AdminClaimsPage: React.FC = () => {
                   onChange={() => handleSelectClaim(claim.id)}
                   className="mt-1 rounded border-gray-300 text-primary focus:ring-primary"
                 />
-                
+
                 <div className="flex-1">
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
@@ -326,17 +326,16 @@ const AdminClaimsPage: React.FC = () => {
                         {claim.donation?.quantity || 0} {claim.donation?.unit || 'units'} of {claim.donation?.category || 'unknown category'}
                       </p>
                     </div>
-                    
+
                     <div className="flex items-center gap-2 ml-4">
                       {getStatusIcon(claim.status)}
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        enhancedAdminService.getStatusBadgeColor(claim.status)
-                      }`}>
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${enhancedAdminService.getStatusBadgeColor(claim.status)
+                        }`}>
                         {claim.status}
                       </span>
                     </div>
                   </div>
-                  
+
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm mb-4">
                     <div className="flex items-center gap-2">
                       <User className="h-4 w-4 text-gray-400" />
@@ -347,14 +346,14 @@ const AdminClaimsPage: React.FC = () => {
                         )}
                       </span>
                     </div>
-                    
+
                     <div className="flex items-center gap-2">
                       <Package className="h-4 w-4 text-gray-400" />
                       <span className="text-gray-600">
                         Donor: {claim.donor?.name || 'Unknown'}
                       </span>
                     </div>
-                    
+
                     <div className="flex items-center gap-2">
                       <Calendar className="h-4 w-4 text-gray-400" />
                       <span className="text-gray-600">
@@ -362,7 +361,7 @@ const AdminClaimsPage: React.FC = () => {
                       </span>
                     </div>
                   </div>
-                  
+
                   {claim.scheduledPickupTime && (
                     <div className="mb-3">
                       <div className="flex items-center gap-2 text-sm">
@@ -373,7 +372,7 @@ const AdminClaimsPage: React.FC = () => {
                       </div>
                     </div>
                   )}
-                  
+
                   {claim.completedAt && (
                     <div className="mb-3">
                       <div className="flex items-center gap-2 text-sm">
@@ -384,7 +383,7 @@ const AdminClaimsPage: React.FC = () => {
                       </div>
                     </div>
                   )}
-                  
+
                   {claim.notes && (
                     <div className="mb-3">
                       <div className="text-sm text-gray-600">
@@ -392,7 +391,7 @@ const AdminClaimsPage: React.FC = () => {
                       </div>
                     </div>
                   )}
-                  
+
                   {claim.pickupLocation && (
                     <div className="mb-3">
                       <div className="flex items-center gap-2 text-sm">
@@ -403,18 +402,18 @@ const AdminClaimsPage: React.FC = () => {
                       </div>
                     </div>
                   )}
-                  
+
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4 text-sm text-gray-600">
                       <span>Claim ID: {claim.id}</span>
                       <span>Donation ID: {claim.donation?.id || 'N/A'}</span>
                     </div>
-                    
+
                     <div className="flex items-center gap-2">
                       <button className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors">
                         <Eye className="h-4 w-4" />
                       </button>
-                      
+
                       <button
                         onClick={() => setDeleteModal({
                           isOpen: true,
@@ -425,7 +424,7 @@ const AdminClaimsPage: React.FC = () => {
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
-                      
+
                       <button className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors">
                         <MoreHorizontal className="h-4 w-4" />
                       </button>
@@ -444,7 +443,7 @@ const AdminClaimsPage: React.FC = () => {
               <div className="text-sm text-gray-600">
                 Page {pagination.currentPage} of {pagination.totalPages} • {pagination.total} total
               </div>
-              
+
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handlePageChange(pagination.currentPage - 1)}
@@ -453,7 +452,7 @@ const AdminClaimsPage: React.FC = () => {
                 >
                   Previous
                 </button>
-                
+
                 <button
                   onClick={() => handlePageChange(pagination.currentPage + 1)}
                   disabled={!pagination.hasNext}
@@ -474,11 +473,11 @@ const AdminClaimsPage: React.FC = () => {
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
               Delete Claim
             </h3>
-            
+
             <p className="text-gray-600 mb-4">
               Are you sure you want to delete the claim for &quot;{deleteModal.donationTitle}&quot;? This action cannot be undone.
             </p>
-            
+
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Reason for deletion *
@@ -492,7 +491,7 @@ const AdminClaimsPage: React.FC = () => {
                 required
               />
             </div>
-            
+
             <div className="flex items-center justify-end gap-3">
               <button
                 onClick={() => {
@@ -503,7 +502,7 @@ const AdminClaimsPage: React.FC = () => {
               >
                 Cancel
               </button>
-              
+
               <button
                 onClick={handleDeleteClaim}
                 disabled={!deleteReason.trim()}

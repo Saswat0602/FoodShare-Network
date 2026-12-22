@@ -3,17 +3,8 @@ import { API_CONFIG } from '../config';
 import { retryManager } from '../lib/retry';
 import { cacheManager, createApiCacheKey } from '../lib/cache';
 import { API_ENDPOINTS } from '../config/endpoints';
-import { 
-  isAuthEndpoint, 
-  shouldSkipAuth, 
-  isRetryableRequest,
-  isTokenRefreshError,
-  isNetworkError,
-  isServerError,
-  isClientError,
-  shouldRetryRequest,
-  getRetryDelay,
-  getUserFriendlyMessage,
+import {
+  isAuthEndpoint,
   getErrorAction,
   logError,
   ERROR_RECOVERY_ACTIONS
@@ -145,7 +136,7 @@ axiosInstance.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry) {
       // Skip token refresh for auth endpoints (login, register, etc.)
       const isAuthEndpointUrl = isAuthEndpoint(originalRequest.url || '');
-      
+
       if (isAuthEndpointUrl) {
         return Promise.reject(error);
       }
@@ -162,7 +153,7 @@ axiosInstance.interceptors.response.use(
       try {
         // Get refresh token from localStorage
         const refreshToken = localStorage.getItem('refreshToken');
-        
+
         if (!refreshToken) {
           throw new Error('No refresh token available');
         }
@@ -185,13 +176,13 @@ axiosInstance.interceptors.response.use(
         return axiosInstance(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
-        
+
         // Use error recovery action for auth errors
         const action = getErrorAction(refreshError as ApiError);
         if (action === 'redirect_to_login') {
           ERROR_RECOVERY_ACTIONS.redirect_to_login();
         }
-        
+
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
@@ -200,7 +191,7 @@ axiosInstance.interceptors.response.use(
 
     // Log error for debugging
     logError(error, 'Response Interceptor');
-    
+
     return Promise.reject(error);
   }
 );
@@ -208,7 +199,7 @@ axiosInstance.interceptors.response.use(
 // Enhanced axios instance with retry and cache methods
 export const enhancedAxios = {
   ...axiosInstance,
-  
+
   // GET with caching
   getCached: async (url: string, config?: ExtendedAxiosRequestConfig) => {
     const cacheKey = createApiCacheKey(url, config?.params);

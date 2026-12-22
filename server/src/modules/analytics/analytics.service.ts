@@ -163,18 +163,21 @@ export class AnalyticsService {
       },
     });
 
-    const geographicData = donations.reduce((acc, donation) => {
-      const city = donation.address?.city || 'Unknown';
-      const state = donation.address?.state || 'Unknown';
-      const country = donation.address?.country || 'Unknown';
+    const geographicData = donations.reduce(
+      (acc, donation) => {
+        const city = donation.address?.city || 'Unknown';
+        const state = donation.address?.state || 'Unknown';
+        const country = donation.address?.country || 'Unknown';
 
-      if (!acc[country]) acc[country] = {};
-      if (!acc[country][state]) acc[country][state] = {};
-      if (!acc[country][state][city]) acc[country][state][city] = 0;
+        if (!acc[country]) acc[country] = {};
+        if (!acc[country][state]) acc[country][state] = {};
+        if (!acc[country][state][city]) acc[country][state][city] = 0;
 
-      acc[country][state][city]++;
-      return acc;
-    }, {} as Record<string, Record<string, Record<string, number>>>);
+        acc[country][state][city]++;
+        return acc;
+      },
+      {} as Record<string, Record<string, Record<string, number>>>,
+    );
 
     return {
       geographicData,
@@ -297,10 +300,13 @@ export class AnalyticsService {
       select: { userType: true },
     });
 
-    const breakdown = users.reduce((acc, user) => {
-      acc[user.userType] = (acc[user.userType] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const breakdown = users.reduce(
+      (acc, user) => {
+        acc[user.userType] = (acc[user.userType] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return Object.entries(breakdown).map(([userType, count]) => ({
       userType,
@@ -322,10 +328,13 @@ export class AnalyticsService {
       select: { category: true },
     });
 
-    const breakdown = donations.reduce((acc, donation) => {
-      acc[donation.category] = (acc[donation.category] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const breakdown = donations.reduce(
+      (acc, donation) => {
+        acc[donation.category] = (acc[donation.category] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return Object.entries(breakdown).map(([category, count]) => ({
       category,
@@ -347,10 +356,13 @@ export class AnalyticsService {
       select: { status: true },
     });
 
-    const breakdown = claims.reduce((acc, claim) => {
-      acc[claim.status] = (acc[claim.status] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const breakdown = claims.reduce(
+      (acc, claim) => {
+        acc[claim.status] = (acc[claim.status] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return Object.entries(breakdown).map(([status, count]) => ({
       status,
@@ -383,10 +395,13 @@ export class AnalyticsService {
       select: { score: true },
     });
 
-    const distribution = ratings.reduce((acc, rating) => {
-      acc[rating.score] = (acc[rating.score] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const distribution = ratings.reduce(
+      (acc, rating) => {
+        acc[rating.score] = (acc[rating.score] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return Object.entries(distribution).map(([score, count]) => ({
       score: parseInt(score),
@@ -442,11 +457,14 @@ export class AnalyticsService {
   }
 
   private groupByDate(data: any[], dateField: string) {
-    const grouped = data.reduce((acc, item) => {
-      const date = new Date(item[dateField]).toDateString();
-      acc[date] = (acc[date] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
+    const grouped = data.reduce(
+      (acc, item) => {
+        const date = new Date(item[dateField]).toDateString();
+        acc[date] = (acc[date] || 0) + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
 
     return Object.entries(grouped).map(([date, count]) => ({
       date,

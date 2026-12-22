@@ -69,7 +69,7 @@ export class AdminController {
     private readonly userManagementService: AdminUserManagementService,
     private readonly enhancedAnalyticsService: EnhancedAdminAnalyticsService,
     private readonly managementService: AdminManagementService,
-  ) {}
+  ) { }
 
   @Get('dashboard')
   @ApiOperation({ summary: 'Get admin dashboard statistics' })
@@ -115,7 +115,10 @@ export class AdminController {
   @ApiOperation({ summary: 'Delete user' })
   @ApiResponse({ status: 200, description: 'User deleted successfully' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  async deleteUser(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
+  async deleteUser(
+    @Param('id') id: string,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.userManagementService.deleteUser(id, req.user.id);
   }
 
@@ -582,10 +585,7 @@ export class AdminController {
     status: 200,
     description: 'Donations data exported successfully',
   })
-  async exportDonations(
-    @Query('format') format: 'csv' | 'excel' = 'csv',
-    @Query('period') period?: string,
-  ) {
+  async exportDonations(@Query('format') format: 'csv' | 'excel' = 'csv') {
     return this.adminService.exportData(
       'donations',
       format === 'excel' ? 'json' : 'csv',
@@ -663,6 +663,16 @@ export class AdminController {
   }
 
   // ===== RATINGS MANAGEMENT =====
+
+  @Get('ratings/statistics')
+  @ApiOperation({ summary: 'Get comprehensive rating statistics' })
+  @ApiResponse({
+    status: 200,
+    description: 'Rating statistics retrieved successfully',
+  })
+  async getRatingStatistics() {
+    return this.managementService.getRatingStatistics();
+  }
 
   @Get('ratings')
   @ApiOperation({ summary: 'Get all ratings with admin filters' })
@@ -742,7 +752,10 @@ export class AdminController {
     status: 200,
     description: 'Bulk action completed successfully',
   })
-  async performBulkAction(@Body() bulkAction: BulkActionDto, @Request() req: AuthenticatedRequest) {
+  async performBulkAction(
+    @Body() bulkAction: BulkActionDto,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.managementService.performBulkAction(bulkAction, req.user.id);
   }
 
@@ -752,7 +765,10 @@ export class AdminController {
     status: 200,
     description: 'Bulk user operations completed successfully',
   })
-  async bulkUserOperations(@Body() bulkAction: BulkActionDto, @Request() req: AuthenticatedRequest) {
+  async bulkUserOperations(
+    @Body() bulkAction: BulkActionDto,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.managementService.performBulkAction(bulkAction, req.user.id);
   }
 
@@ -763,7 +779,10 @@ export class AdminController {
     description: 'User created successfully',
   })
   @ApiResponse({ status: 400, description: 'Invalid user data' })
-  async createUser(@Body() createUserDto: any, @Request() req: AuthenticatedRequest) {
+  async createUser(
+    @Body() createUserDto: any,
+    @Request() req: AuthenticatedRequest,
+  ) {
     return this.userManagementService.createUser(createUserDto, req.user.id);
   }
 

@@ -18,12 +18,11 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { MatchingService } from './matching.service';
-import { MatchingPreferencesService } from './matching-preferences.service';
+import { MatchingPreferencesService } from './services/matching-preferences.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CreateAvailabilityAlertDto } from './dto/create-availability-alert.dto';
 import { UpdateAvailabilityAlertDto } from './dto/update-availability-alert.dto';
-import { MatchingPreferencesDto } from './dto/matching-preferences.dto';
-import { CreateMatchingPreferencesDto, UpdateMatchingPreferencesDto } from './dto/matching-preferences.dto';
+import { UpdateMatchingPreferencesDto } from './dto/matching-preferences.dto';
 import { MatchingFiltersDto } from './dto/matching-filters.dto';
 import { MatchFeedbackDto } from './dto/match-feedback.dto';
 
@@ -34,7 +33,7 @@ import { MatchFeedbackDto } from './dto/match-feedback.dto';
 export class MatchingController {
   constructor(
     private readonly matchingService: MatchingService,
-    private readonly matchingPreferencesService: MatchingPreferencesService
+    private readonly matchingPreferencesService: MatchingPreferencesService,
   ) {}
 
   @Post('smart-matches')
@@ -43,7 +42,10 @@ export class MatchingController {
     status: 200,
     description: 'Smart matches retrieved successfully',
   })
-  async getSmartMatches(@Request() req: AuthenticatedRequest, @Body() preferences: any) {
+  async getSmartMatches(
+    @Request() req: AuthenticatedRequest,
+    @Body() preferences: any,
+  ) {
     return this.matchingService.getSmartMatches(req.user.id, preferences);
   }
 
@@ -63,7 +65,10 @@ export class MatchingController {
     status: 200,
     description: 'Matches search completed successfully',
   })
-  async searchMatches(@Request() req: AuthenticatedRequest, @Query() filters: MatchingFiltersDto) {
+  async searchMatches(
+    @Request() req: AuthenticatedRequest,
+    @Query() filters: MatchingFiltersDto,
+  ) {
     return this.matchingService.searchMatches(req.user.id, filters);
   }
 
@@ -152,42 +157,7 @@ export class MatchingController {
     return this.matchingService.deleteAvailabilityAlert(req.user.id, alertId);
   }
 
-  // Matching Preferences
-  @Get('preferences')
-  @ApiOperation({ summary: 'Get matching preferences' })
-  @ApiResponse({
-    status: 200,
-    description: 'Matching preferences retrieved successfully',
-  })
-  async getMatchingPreferences(@Request() req: AuthenticatedRequest) {
-    return this.matchingService.getMatchingPreferences(req.user.id);
-  }
-
-  @Put('preferences')
-  @ApiOperation({ summary: 'Update matching preferences' })
-  @ApiResponse({
-    status: 200,
-    description: 'Matching preferences updated successfully',
-  })
-  async updateMatchingPreferences(
-    @Request() req: AuthenticatedRequest,
-    @Body() preferencesDto: MatchingPreferencesDto,
-  ) {
-    return this.matchingService.updateMatchingPreferences(
-      req.user.id,
-      preferencesDto,
-    );
-  }
-
-  @Post('preferences/reset')
-  @ApiOperation({ summary: 'Reset matching preferences' })
-  @ApiResponse({
-    status: 200,
-    description: 'Matching preferences reset successfully',
-  })
-  async resetMatchingPreferences(@Request() req: AuthenticatedRequest) {
-    return this.matchingService.resetMatchingPreferences(req.user.id);
-  }
+  // Matches settings methods follow...
 
   // Matching Settings
   @Get('settings')
@@ -206,7 +176,10 @@ export class MatchingController {
     status: 200,
     description: 'Matching settings updated successfully',
   })
-  async updateMatchingSettings(@Request() req: AuthenticatedRequest, @Body() settings: any) {
+  async updateMatchingSettings(
+    @Request() req: AuthenticatedRequest,
+    @Body() settings: any,
+  ) {
     return this.matchingService.updateMatchingSettings(req.user.id, settings);
   }
 
@@ -262,28 +235,40 @@ export class MatchingController {
   @Post('like/:donationId')
   @ApiOperation({ summary: 'Like a match' })
   @ApiResponse({ status: 200, description: 'Match liked successfully' })
-  async likeMatch(@Request() req: AuthenticatedRequest, @Param('donationId') donationId: string) {
+  async likeMatch(
+    @Request() req: AuthenticatedRequest,
+    @Param('donationId') donationId: string,
+  ) {
     return this.matchingService.likeMatch(req.user.id, donationId);
   }
 
   @Delete('like/:donationId')
   @ApiOperation({ summary: 'Unlike a match' })
   @ApiResponse({ status: 200, description: 'Match unliked successfully' })
-  async unlikeMatch(@Request() req: AuthenticatedRequest, @Param('donationId') donationId: string) {
+  async unlikeMatch(
+    @Request() req: AuthenticatedRequest,
+    @Param('donationId') donationId: string,
+  ) {
     return this.matchingService.unlikeMatch(req.user.id, donationId);
   }
 
   @Post('save/:donationId')
   @ApiOperation({ summary: 'Save a match' })
   @ApiResponse({ status: 200, description: 'Match saved successfully' })
-  async saveMatch(@Request() req: AuthenticatedRequest, @Param('donationId') donationId: string) {
+  async saveMatch(
+    @Request() req: AuthenticatedRequest,
+    @Param('donationId') donationId: string,
+  ) {
     return this.matchingService.saveMatch(req.user.id, donationId);
   }
 
   @Delete('save/:donationId')
   @ApiOperation({ summary: 'Unsave a match' })
   @ApiResponse({ status: 200, description: 'Match unsaved successfully' })
-  async unsaveMatch(@Request() req: AuthenticatedRequest, @Param('donationId') donationId: string) {
+  async unsaveMatch(
+    @Request() req: AuthenticatedRequest,
+    @Param('donationId') donationId: string,
+  ) {
     return this.matchingService.unsaveMatch(req.user.id, donationId);
   }
 
@@ -351,19 +336,6 @@ export class MatchingController {
     return this.matchingPreferencesService.getMatchingPreferences(req.user.id);
   }
 
-  @Post('preferences')
-  @ApiOperation({ summary: 'Create user matching preferences' })
-  @ApiResponse({
-    status: 201,
-    description: 'Matching preferences created successfully',
-  })
-  async createMatchingPreferences(
-    @Request() req: AuthenticatedRequest,
-    @Body() dto: CreateMatchingPreferencesDto,
-  ) {
-    return this.matchingPreferencesService.createMatchingPreferences(req.user.id, dto);
-  }
-
   @Put('preferences')
   @ApiOperation({ summary: 'Update user matching preferences' })
   @ApiResponse({
@@ -374,17 +346,10 @@ export class MatchingController {
     @Request() req: AuthenticatedRequest,
     @Body() dto: UpdateMatchingPreferencesDto,
   ) {
-    return this.matchingPreferencesService.updateMatchingPreferences(req.user.id, dto);
-  }
-
-  @Delete('preferences')
-  @ApiOperation({ summary: 'Delete user matching preferences' })
-  @ApiResponse({
-    status: 200,
-    description: 'Matching preferences deleted successfully',
-  })
-  async deleteMatchingPreferences(@Request() req: AuthenticatedRequest) {
-    return this.matchingPreferencesService.deleteMatchingPreferences(req.user.id);
+    return this.matchingPreferencesService.updateMatchingPreferences(
+      req.user.id,
+      dto,
+    );
   }
 
   @Post('preferences/reset')
@@ -394,6 +359,8 @@ export class MatchingController {
     description: 'Matching preferences reset successfully',
   })
   async resetMatchingPreferences(@Request() req: AuthenticatedRequest) {
-    return this.matchingPreferencesService.resetMatchingPreferences(req.user.id);
+    return this.matchingPreferencesService.resetMatchingPreferences(
+      req.user.id,
+    );
   }
 }

@@ -4,7 +4,7 @@ import * as admin from 'firebase-admin';
 
 @Injectable()
 export class PushNotificationService implements OnModuleInit {
-  private firebaseApp?:admin.app.App;
+  private firebaseApp?: admin.app.App;
 
   constructor(private configService: ConfigService) {}
 

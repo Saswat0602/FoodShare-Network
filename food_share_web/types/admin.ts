@@ -498,10 +498,10 @@ export interface AdvancedDashboard {
     topCities: Array<{ city: string; count: number; state: string; donationCount: number; userCount: number }>;
   };
   platformHealth: {
-    keyMetrics: Array<{ 
-      title: string; 
-      value: string | number; 
-      change?: string; 
+    keyMetrics: Array<{
+      title: string;
+      value: string | number;
+      change?: string;
       changeType?: 'increase' | 'decrease';
       icon?: string | React.ComponentType<{ className?: string }>;
       color?: string;
@@ -808,4 +808,22 @@ export interface SystemStats {
   lastBackup: string;
   storageUsed: string;
   activeConnections: number;
+}
+
+export interface CreateUserDto {
+  email: string;
+  password?: string;
+  role: string;
+  firstName: string;
+  lastName: string;
+  userType?: string;
+  phoneNumber?: string;
+  organizationName?: string;
+  [key: string]: unknown;
+}
+
+export interface UpdateUserDto extends Partial<CreateUserDto> {
+  isActive?: boolean;
+  isVerified?: boolean;
+  verificationStatus?: string;
 }

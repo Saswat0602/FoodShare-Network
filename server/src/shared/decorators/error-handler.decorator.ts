@@ -3,7 +3,7 @@ import { ErrorHandlerUtil } from '../utils/error-handler.util';
 
 /**
  * Decorator to wrap service methods with automatic error handling
- * 
+ *
  * Usage:
  * @HandleErrors('UserService.createUser')
  * async createUser(data: CreateUserDto) {
@@ -34,7 +34,7 @@ export function HandleErrors(context?: string) {
 
 /**
  * Decorator to handle Prisma-specific errors
- * 
+ *
  * Usage:
  * @HandlePrismaErrors('UserService.findUser')
  * async findUser(id: string) {
@@ -63,7 +63,7 @@ export function HandlePrismaErrors(context?: string) {
 
 /**
  * Decorator to retry operations with exponential backoff
- * 
+ *
  * Usage:
  * @RetryWithBackoff(3, 1000, 'ExternalAPI.fetchData')
  * async fetchExternalData() {
@@ -98,7 +98,7 @@ export function RetryWithBackoff(
 
 /**
  * Decorator to log method execution time and errors
- * 
+ *
  * Usage:
  * @LogExecution('UserService.expensiveOperation')
  * async expensiveOperation() {
@@ -137,4 +137,3 @@ export function LogExecution(context?: string) {
     return descriptor;
   };
 }
-

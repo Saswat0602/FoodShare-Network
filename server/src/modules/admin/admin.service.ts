@@ -254,7 +254,7 @@ export class AdminService {
     });
   }
 
-  async updateSystemSetting(key: string, value: string, adminId: string) {
+  async updateSystemSetting(key: string, value: string, _adminId: string) {
     const setting = await this.prisma.systemSetting.findUnique({
       where: { key },
     });
@@ -271,7 +271,7 @@ export class AdminService {
 
   async updateSystemSettings(
     settings: Array<{ key: string; value: string }>,
-    adminId: string,
+    _adminId: string,
   ) {
     const updatePromises = settings.map((setting) =>
       this.prisma.systemSetting.update({
@@ -425,10 +425,12 @@ export class AdminService {
     });
 
     return {
-      userGrowth: _userGrowth.map((item: { createdAt: Date; _count: { createdAt: number } }) => ({
-        date: item.createdAt,
-        count: item._count.createdAt,
-      })),
+      userGrowth: _userGrowth.map(
+        (item: { createdAt: Date; _count: { createdAt: number } }) => ({
+          date: item.createdAt,
+          count: item._count.createdAt,
+        }),
+      ),
       userRoles,
       userTypes,
       verificationStatus,
@@ -585,7 +587,8 @@ export class AdminService {
       await this.prisma.$queryRaw`SELECT 1`;
       return { status: 'connected', latency: 'low' };
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      const errorMessage =
+        error instanceof Error ? error.message : 'Unknown error';
       return { status: 'disconnected', error: errorMessage };
     }
   }
@@ -595,14 +598,14 @@ export class AdminService {
     return { count: 10, maxConnections: 100 };
   }
 
-  private getSystemUptime() {
+  private async getSystemUptime() {
     return {
       uptime: process.uptime(),
       startTime: new Date(Date.now() - process.uptime() * 1000),
     };
   }
 
-  private getMemoryUsage() {
+  private async getMemoryUsage() {
     const usage = process.memoryUsage();
     return {
       rss: usage.rss,
@@ -612,7 +615,7 @@ export class AdminService {
     };
   }
 
-  private getDiskUsage() {
+  private async getDiskUsage() {
     // This would typically use a library like diskusage
     return { free: 1000000000, total: 10000000000 }; // Mock data
   }

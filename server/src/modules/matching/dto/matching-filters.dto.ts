@@ -54,7 +54,7 @@ export class MatchingFiltersDto {
   })
   @IsOptional()
   @IsNumber()
-  @Transform(({ value }) => value ? Number(value) : undefined)
+  @Transform(({ value }) => (value ? Number(value) : undefined))
   maxDistance?: number;
 
   @ApiProperty({
@@ -111,7 +111,7 @@ export class MatchingFiltersDto {
   })
   @IsOptional()
   @IsNumber()
-  @Transform(({ value }) => value ? Number(value) : undefined)
+  @Transform(({ value }) => (value ? Number(value) : undefined))
   latitude?: number;
 
   @ApiProperty({
@@ -120,13 +120,13 @@ export class MatchingFiltersDto {
   })
   @IsOptional()
   @IsNumber()
-  @Transform(({ value }) => value ? Number(value) : undefined)
+  @Transform(({ value }) => (value ? Number(value) : undefined))
   longitude?: number;
 
   @ApiProperty({ description: 'Search radius in kilometers', required: false })
   @IsOptional()
   @IsNumber()
-  @Transform(({ value }) => value ? Number(value) : undefined)
+  @Transform(({ value }) => (value ? Number(value) : undefined))
   radius?: number;
 
   @ApiProperty({ description: 'Available from date/time', required: false })

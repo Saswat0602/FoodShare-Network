@@ -62,7 +62,7 @@ export class AdminNotificationsService {
         });
 
         // Optional: Send email notification for important announcements
-        if (type === 'error' || type === 'warning') {
+        if ((type as string) === 'error' || (type as string) === 'warning') {
           // Here you would integrate with email service
           // await this.emailService.sendSystemNotification(user.email, title, message);
         }
@@ -98,16 +98,7 @@ export class AdminNotificationsService {
   }
 
   async getSystemStats(): Promise<SystemStatsDto> {
-    const [
-      userCount,
-      donationCount,
-      claimCount,
-      activeSessionCount,
-      todayActivityCount,
-    ] = await Promise.all([
-      this.prisma.user.count(),
-      this.prisma.donation.count(),
-      this.prisma.claim.count(),
+    const [activeSessionCount, todayActivityCount] = await Promise.all([
       this.getActiveSessionCount(),
       this.getTodayActivityCount(),
     ]);
@@ -225,7 +216,7 @@ export class AdminNotificationsService {
         SELECT pg_size_pretty(pg_database_size(current_database())) as size;
       `;
       return result[0]?.size || 'Unknown';
-    } catch (error) {
+    } catch (_error) {
       return 'Unknown';
     }
   }

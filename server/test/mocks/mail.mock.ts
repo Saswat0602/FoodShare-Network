@@ -12,4 +12,3 @@ export const createMockMailService = () => ({
   sendMail: jest.fn().mockResolvedValue(undefined),
   testConnection: jest.fn().mockResolvedValue(true),
 });
-

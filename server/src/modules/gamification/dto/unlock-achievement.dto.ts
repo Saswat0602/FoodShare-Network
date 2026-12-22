@@ -9,21 +9,21 @@ export class UnlockAchievementDto {
     example: 'DONATION_MILESTONE',
   })
   @IsEnum(AchievementType)
-  type!: AchievementType; 
+  type!: AchievementType;
 
   @ApiProperty({
     description: 'Achievement title',
     example: 'First Donation',
   })
   @IsString()
-  title!: string; 
+  title!: string;
 
   @ApiProperty({
     description: 'Achievement description',
     example: 'You made your first donation!',
   })
   @IsString()
-  description!: string; 
+  description!: string;
 
   @ApiPropertyOptional({
     description: 'Achievement icon',

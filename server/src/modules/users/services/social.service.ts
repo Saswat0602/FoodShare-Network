@@ -202,7 +202,7 @@ export class SocialService {
   /**
    * Get social leaderboard
    */
-  async getSocialLeaderboard(userId: string) {
+  async getSocialLeaderboard(_userId: string) {
     const topUsers = await this.prisma.user.findMany({
       include: {
         profile: true,
@@ -227,7 +227,7 @@ export class SocialService {
   /**
    * Get social challenges
    */
-  async getSocialChallenges(userId: string) {
+  async getSocialChallenges(_userId: string) {
     // Mock social challenges - in a real app, this would come from a challenges table
     return [
       {
@@ -250,7 +250,7 @@ export class SocialService {
   /**
    * Get social groups
    */
-  async getSocialGroups(userId: string) {
+  async getSocialGroups(_userId: string) {
     // Mock social groups - in a real app, this would come from a groups table
     return [
       {
@@ -266,7 +266,7 @@ export class SocialService {
   /**
    * Get social events
    */
-  async getSocialEvents(userId: string) {
+  async getSocialEvents(_userId: string) {
     // Mock social events - in a real app, this would come from an events table
     return [
       {

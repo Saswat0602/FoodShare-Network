@@ -108,4 +108,3 @@ export class SecureCreateDonationDto {
   @StripHtml()
   specialRequirements?: string;
 }
-

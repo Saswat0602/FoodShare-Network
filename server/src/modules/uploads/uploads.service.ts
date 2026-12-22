@@ -112,7 +112,9 @@ export class UploadsService {
 
       return fileRecord;
     } catch (error: unknown) {
-      throw new BadRequestException(`File upload failed: ${error instanceof Error ? error.message : String(error)}`);
+      throw new BadRequestException(
+        `File upload failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
   }
 
@@ -187,7 +189,9 @@ export class UploadsService {
 
       return { message: 'File deleted successfully' };
     } catch (error: unknown) {
-      throw new BadRequestException(`File deletion failed: ${error instanceof Error ? error.message : String(error)}`);
+      throw new BadRequestException(
+        `File deletion failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
   }
 
@@ -264,7 +268,7 @@ export class UploadsService {
         ...uploadFileDto,
         fileType: 'image',
       });
-      
+
       thumbnailUrl = thumbnailRecord.url;
     }
 

@@ -10,8 +10,7 @@ import { ConfigService } from '@nestjs/config';
 @Injectable()
 export class PrismaService
   extends PrismaClient
-  implements OnModuleInit, OnModuleDestroy
-{
+  implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
 
   constructor(private configService?: ConfigService) {
@@ -20,7 +19,7 @@ export class PrismaService
     super({
       log: isProduction
         ? ['error', 'warn']
-        : ['query', 'info', 'warn', 'error'],
+        : ['warn', 'error'],
       errorFormat: isProduction ? 'minimal' : 'pretty',
       datasources: {
         db: {
@@ -45,7 +44,8 @@ export class PrismaService
 
     // Connection pool settings (can be overridden via env vars)
     const connectionLimit =
-      process.env.DB_CONNECTION_LIMIT || (process.env.NODE_ENV === 'production' ? '20' : '10');
+      process.env.DB_CONNECTION_LIMIT ||
+      (process.env.NODE_ENV === 'production' ? '20' : '10');
     const poolTimeout = process.env.DB_POOL_TIMEOUT || '20';
     const connectTimeout = process.env.DB_CONNECT_TIMEOUT || '10';
 
@@ -78,7 +78,7 @@ export class PrismaService
 
       // Log connection metrics in development
       if (process.env.NODE_ENV !== 'production') {
-        this.logConnectionMetrics();
+        await this.logConnectionMetrics();
       }
     } catch (error) {
       this.logger.error('❌ Failed to connect to database', error);
@@ -107,7 +107,11 @@ export class PrismaService
 
       const stats = result[0];
       if (!stats) {
-        return { total_connections: 0, active_connections: 0, idle_connections: 0 };
+        return {
+          total_connections: 0,
+          active_connections: 0,
+          idle_connections: 0,
+        };
       }
 
       // Convert BigInt to Number for JSON serialization
@@ -133,7 +137,7 @@ export class PrismaService
           `📊 Database connections: ${stats.total_connections} total, ${stats.active_connections} active, ${stats.idle_connections} idle`,
         );
       }
-    } catch (error) {
+    } catch (_error) {
       // Silently fail - metrics are optional
     }
   }
@@ -165,8 +169,8 @@ export class PrismaService
 
     try {
       await this.$executeRawUnsafe(`TRUNCATE TABLE ${tables} CASCADE;`);
-    } catch (error) {
-      console.log({ error });
+    } catch (_error) {
+      // Ignore error during cleanup
     }
   }
 }

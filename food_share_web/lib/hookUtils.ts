@@ -43,7 +43,7 @@ export const createErrorHandler = (
   return (error: { response?: { status: number }; code?: string }) => {
     const errorType = error.response?.status || error.code || 'UNKNOWN';
     const strategy = errorStrategies[errorType];
-    
+
     if (strategy) {
       return strategy(error);
     }
@@ -103,7 +103,7 @@ export const createFilterManager = <T extends Record<string, unknown>>(
       });
     },
     getActiveFilters: () => {
-      return Object.entries(filters).filter(([, value]) => 
+      return Object.entries(filters).filter(([, value]) =>
         value !== undefined && value !== null && value !== ''
       );
     }
@@ -159,14 +159,14 @@ export const createPaginationManager = (
 export const createDebounceManager = <T extends (...args: unknown[]) => unknown>(
   delay: number = 300
 ) => {
-  let timeoutId: NodeJS.Timeout | null = null;
-  
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+
   return {
     debounce: (func: T, ...args: Parameters<T>) => {
       if (timeoutId) {
         clearTimeout(timeoutId);
       }
-      
+
       timeoutId = setTimeout(() => {
         func(...args);
         timeoutId = null;
@@ -186,17 +186,17 @@ export const createCacheManager = <K extends string, V>(
   ttl: number = 5 * 60 * 1000 // 5 minutes default
 ) => {
   const cache = new Map<K, { value: V; timestamp: number; ttl: number }>();
-  
+
   return {
     get: (key: K): V | null => {
       const item = cache.get(key);
       if (!item) return null;
-      
+
       if (Date.now() - item.timestamp > item.ttl) {
         cache.delete(key);
         return null;
       }
-      
+
       return item.value;
     },
     set: (key: K, value: V, customTtl?: number) => {
@@ -215,12 +215,12 @@ export const createCacheManager = <K extends string, V>(
     has: (key: K): boolean => {
       const item = cache.get(key);
       if (!item) return false;
-      
+
       if (Date.now() - item.timestamp > item.ttl) {
         cache.delete(key);
         return false;
       }
-      
+
       return true;
     },
     size: () => cache.size,
@@ -235,14 +235,14 @@ export const createValidationManager = <T extends Record<string, unknown>>(
   return {
     validate: (data: T): Record<keyof T, string> => {
       const errors: Record<keyof T, string> = {} as Record<keyof T, string>;
-      
+
       Object.entries(rules).forEach(([key, rule]) => {
         const error = rule(data[key as keyof T]);
         if (error) {
           errors[key as keyof T] = error;
         }
       });
-      
+
       return errors;
     },
     validateField: (key: keyof T, value: unknown): string | null => {
@@ -269,7 +269,7 @@ export const createFormManager = <T extends Record<string, unknown>>(
 ) => {
   let data = { ...initialData };
   const validationManager = validationRules ? createValidationManager(validationRules) : null;
-  
+
   return {
     getData: () => data,
     setField: (key: keyof T, value: T[keyof T]) => {

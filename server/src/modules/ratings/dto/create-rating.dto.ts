@@ -13,7 +13,7 @@ import { RatingType } from '@prisma/client';
 export class CreateRatingDto {
   @ApiProperty({ description: 'ID of the user being rated' })
   @IsString()
-  toUserId!: string; 
+  toUserId!: string;
 
   @ApiProperty({
     description: 'ID of the donation (optional)',
@@ -30,13 +30,13 @@ export class CreateRatingDto {
 
   @ApiProperty({ enum: RatingType, description: 'Type of rating' })
   @IsEnum(RatingType)
-  type!: RatingType; 
+  type!: RatingType;
 
   @ApiProperty({ description: 'Rating score (1-5)', minimum: 1, maximum: 5 })
   @IsNumber()
   @Min(1)
   @Max(5)
-  score!: number; 
+  score!: number;
 
   @ApiProperty({ description: 'Review text', required: false })
   @IsOptional()

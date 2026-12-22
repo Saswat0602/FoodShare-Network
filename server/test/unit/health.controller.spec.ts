@@ -5,7 +5,7 @@ import { createMockPrismaService } from '../mocks/prisma.mock';
 
 describe('HealthController', () => {
   let controller: HealthController;
-  let prismaService: any;
+  let prismaService: jest.Mocked<PrismaService>;
 
   beforeEach(async () => {
     const mockPrisma = createMockPrismaService();
@@ -21,7 +21,7 @@ describe('HealthController', () => {
     }).compile();
 
     controller = module.get<HealthController>(HealthController);
-    prismaService = module.get<PrismaService>(PrismaService);
+    prismaService = module.get(PrismaService);
   });
 
   afterEach(() => {
@@ -115,7 +115,7 @@ describe('HealthController', () => {
       prismaService.$queryRaw.mockImplementation(() => {
         return new Promise((resolve) => {
           setTimeout(() => resolve([{ 1: 1 }]), 50);
-        });
+        }) as any;
       });
 
       const result = await controller.check();
@@ -174,4 +174,3 @@ describe('HealthController', () => {
     });
   });
 });
-

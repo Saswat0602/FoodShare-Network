@@ -1,4 +1,9 @@
-import { Donation, DonationStatus, FoodCategory, DonationUrgency } from '@prisma/client';
+import {
+  Donation,
+  DonationStatus,
+  FoodCategory,
+  DonationUrgency,
+} from '@prisma/client';
 
 export const mockDonation: Partial<Donation> = {
   id: 'donation-id-123',
@@ -49,4 +54,3 @@ export const mockDonationWithAddress = {
     updatedAt: new Date('2025-01-01'),
   },
 };
-

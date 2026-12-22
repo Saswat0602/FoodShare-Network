@@ -717,7 +717,6 @@ export class AdminAnalyticsService {
   async getRealtimeAnalytics() {
     const now = new Date();
     const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
-    const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
 
     const [
       activeUsers,

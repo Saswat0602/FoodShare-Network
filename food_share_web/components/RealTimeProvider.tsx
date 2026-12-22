@@ -31,7 +31,7 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
   const [isConnected, setIsConnected] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'disconnected' | 'error'>('disconnected');
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isCancelledRef = useRef(false);
 
   // Note: handleMessage is currently disabled to prevent infinite API calls
@@ -39,7 +39,7 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleMessage = useCallback((data: { type: string; payload?: unknown; message?: string; notificationType?: string }) => {
     setLastUpdate(new Date());
-    
+
     // Handle different types of real-time updates
     switch (data.type) {
       case 'donation_update':
@@ -65,7 +65,7 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
       case 'notification':
         // Show notification toast
         const notifType = data.notificationType === 'destructive' ? 'error' : 'info';
-        showToast(data.message || 'New notification', { 
+        showToast(data.message || 'New notification', {
           type: notifType
         });
         break;
@@ -77,7 +77,7 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
   const reconnect = useCallback(() => {
     if (connectionStatus === 'error' || connectionStatus === 'disconnected') {
       setConnectionStatus('connecting');
-      
+
       Promise.all([
         realTimeService.getRealTimeActivities(),
         realTimeService.getRealTimeAnalytics(),
@@ -99,7 +99,7 @@ export const RealTimeProvider = ({ children }: RealTimeProviderProps) => {
     console.log('RealTimeProvider: COMPLETELY DISABLED - No polling to prevent infinite API calls');
     setConnectionStatus('disconnected');
     setIsConnected(false);
-    
+
     // Cleanup function
     return () => {
       console.log('RealTimeProvider: Cleanup - No active polling');

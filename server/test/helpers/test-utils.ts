@@ -1,4 +1,4 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test, TestingModule, ModuleMetadata } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { PrismaService } from '../../src/shared/database/prisma.service';
 import * as request from 'supertest';
@@ -11,9 +11,9 @@ export class TestUtils {
    * Create a testing module with common configurations
    */
   static async createTestingModule(
-    imports: any[],
-    providers: any[] = [],
-    controllers: any[] = [],
+    imports: ModuleMetadata['imports'] = [],
+    providers: ModuleMetadata['providers'] = [],
+    controllers: ModuleMetadata['controllers'] = [],
   ): Promise<TestingModule> {
     return Test.createTestingModule({
       imports,
@@ -100,7 +100,7 @@ export class TestUtils {
   /**
    * Create authenticated request
    */
-  static createAuthRequest(app: INestApplication, token: string) {
+  static createAuthRequest(app: INestApplication, token: string): request.Test {
     return request(app.getHttpServer()).set('Authorization', `Bearer ${token}`);
   }
 }
@@ -141,7 +141,11 @@ export class TestDataFactory {
     };
   }
 
-  static createClaimData(donationId: string, claimantId: string, overrides = {}) {
+  static createClaimData(
+    donationId: string,
+    claimantId: string,
+    overrides = {},
+  ) {
     return {
       donationId,
       claimantId,
@@ -164,4 +168,3 @@ export class TestDataFactory {
     };
   }
 }
-
